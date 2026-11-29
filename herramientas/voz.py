@@ -16,7 +16,8 @@ Deja:
                         subtitulos y el volumen a 60 cuadros por segundo para la boca de Tor;
                         no tiene audio, va a git)
   videos/<id>-voz.wav   la pista de voz (fuera de git: es la voz del autor)
-  videos/<id>-voz/      cada linea generada y sus candidatas (cache: si el texto no cambia, no se rehace)
+  videos/<id>-voz/      cada linea generada y sus candidatas (cache: si el texto no cambia, no se rehace;
+                        una linea igual ya generada en otro video, como el cierre, se reusa)
 Con --grabar llama a grabar.js con esos tiempos y esa pista y deja videos/<id>-voz.mp4.
 
 Como elige cada linea clonada: genera dos candidatas, las transcribe con whisper y se queda
@@ -28,7 +29,7 @@ signos) con los tiempos que da whisper palabra por palabra.
 Necesita Python 3.10-3.13 con: torch (CPU), chatterbox-tts (solo para clonar), transformers,
 librosa, soundfile, numpy. Ver CLAUDE.md, "Plano secuencia".
 """
-import argparse, base64, difflib, hashlib, json, os, re, subprocess, sys, unicodedata
+import argparse, base64, difflib, glob, hashlib, json, os, re, shutil, subprocess, sys, unicodedata
 
 import numpy as np
 import soundfile as sf
@@ -188,6 +189,12 @@ def clonar_lineas(g, refs, carpeta):
             lineas.append(np.zeros(int(0.2 * SR), dtype=np.float32)); continue
         clave = hashlib.md5(('%s|%s|%.2f|%.2f' % (texto, huella_ref, ex, cfg)).encode()).hexdigest()[:10]
         final = os.path.join(carpeta, '%02d-%s.wav' % (i + 1, clave))
+        if not os.path.exists(final):
+            # la misma linea ya generada en otro video (el cierre "Sigueme para mas contenido." va en todos)
+            otras = sorted(glob.glob(os.path.join(os.path.dirname(carpeta), '*-voz', '[0-9][0-9]-%s.wav' % clave)))
+            if otras:
+                shutil.copyfile(otras[0], final)
+                print('  linea %d (de %s)' % (i + 1, os.path.basename(os.path.dirname(otras[0]))))
         if os.path.exists(final):
             y, _ = sf.read(final, dtype='float32'); lineas.append(y); print('  linea %d (guardada, %s): %s' % (i + 1, quien, texto)); continue
         if modelo is None:
