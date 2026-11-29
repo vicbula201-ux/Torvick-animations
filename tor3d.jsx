@@ -1001,6 +1001,63 @@
     p.pies = [10 + 10 * Math.sin(a), 10 + 10 * Math.sin(a + Math.PI)];
     return p;
   }
+  // caminadora (cinta): { p, giro, avance (metros que corrio la cinta) }. La banda va de z -0.85 a 0.85 con
+  // su cara de arriba a 0.17 (CINTA_SUELO); la consola y las barandas quedan adelante (+z).
+  var CINTA_SUELO = 0.17;
+  OBJ.cinta = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group();
+    [-1, 1].forEach(function (s) {
+      var lado = caja(0.12, 0.1, 1.8, m.oscuro); lado.position.set(s * 0.36, 0.08, 0); g.add(lado);
+      var poste = cilindro(0.035, 1.2, 12, m.gris); g.add(poste); entre(poste, v(s * 0.37, 0.12, 0.82), v(s * 0.37, 1.22, 1.0));
+      var baranda = cilindro(0.025, 0.55, 12, m.gris); g.add(baranda); entre(baranda, v(s * 0.37, 1.0, 0.92), v(s * 0.37, 1.0, 0.4));
+      var tope = cilindro(0.03, 0.03, 10, m.amarillo); tope.position.set(s * 0.37, 1.0, 0.39); tope.rotation.x = Math.PI / 2; g.add(tope);
+    });
+    var banda = caja(0.6, 0.04, 1.72, m.gris); banda.position.set(0, CINTA_SUELO - 0.02, 0); g.add(banda);
+    var motor = caja(0.84, 0.2, 0.3, m.oscuro); motor.position.set(0, 0.1, 1.0); g.add(motor);
+    [-0.86, 0.86].forEach(function (z) { var rod = cilindro(0.055, 0.6, 16, m.oscuro); rod.rotation.z = Math.PI / 2; rod.position.set(0, CINTA_SUELO - 0.04, z); g.add(rod); });
+    var consola = caja(0.82, 0.1, 0.32, m.oscuro); consola.position.set(0, 1.27, 1.0); consola.rotation.x = -0.45; g.add(consola);
+    var pantalla = caja(0.36, 0.02, 0.16, m.amarillo, 0); pantalla.position.set(0, 1.33, 0.99); pantalla.rotation.x = -0.45; g.add(pantalla);
+    // las tablillas de la banda: corren hacia atras con el avance (asi se ve que la cinta se mueve)
+    var N = 9, PASO = 1.7 / N;
+    var tablas = [];
+    for (var i = 0; i < N; i++) { var t = caja(0.56, 0.006, 0.035, m.oscuro, 0); g.add(t); tablas.push(t); }
+    var sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m.sombra); sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.002; sombra.scale.set(1.0, 2.3, 1); g.add(sombra);
+    return {
+      g: g, poner: function (o) {
+        ubicar(g, o);
+        var av = o.avance || 0;
+        tablas.forEach(function (t, i) {
+          var z = ((i * PASO - av) % 1.7 + 1.7) % 1.7 - 0.85;
+          t.position.set(0, CINTA_SUELO + 0.001, z);
+          t.visible = Math.abs(z) < 0.83;
+        });
+      }
+    };
+  };
+  // la pose de correr: fase en zancadas (1 = un ciclo, las dos piernas), sobre un suelo a la altura suelo
+  // (CINTA_SUELO en la caminadora). Los pies apoyados van hacia atras (la cinta los lleva) y vuelven por el
+  // aire; los brazos van al reves que las piernas, con los codos doblados. cansancio 0..1: pasos mas cortos,
+  // pies que casi no suben, el tronco que se cae adelante y los brazos que cuelgan.
+  function correr(fase, o) {
+    o = o || {};
+    var a = (fase || 0) * Math.PI * 2, X = o.x || 0, Z = o.z || 0, S = o.suelo == null ? 0 : o.suelo;
+    var c = clamp01(o.cansancio || 0), L = (o.largo == null ? 0.27 : o.largo) * (1 - 0.3 * c), H = (o.alto == null ? 0.24 : o.alto) * (1 - 0.55 * c);
+    var p = {
+      cadera: [X + 0.015 * Math.sin(a), S + 0.975 - 0.015 * c + 0.022 * Math.cos(2 * a), Z],
+      tronco: [7 + 9 * c, 7 * Math.sin(a), 3 * c * Math.sin(a * 0.5)], cabeza: [-6 - 4 * c, -5 * Math.sin(a), 0],
+      rodillaI: [0.04, 0, 1], rodillaD: [0.04, 0, 1], pies: [0, 0]
+    };
+    [0, 1].forEach(function (i) {
+      var ai = a + i * Math.PI, s = i ? 1 : -1, sn = Math.sin(ai), lift = sn < 0 ? H * Math.pow(-sn, 0.8) : 0;
+      p[i ? 'pieD' : 'pieI'] = [X + s * 0.12, S + 0.115 + lift, Z + L * Math.cos(ai) - 0.06 * lift / Math.max(H, 0.01)];
+      p.pies[i] = sn < 0 ? 28 * -sn : 4;
+      // el brazo de este lado va al reves que su pierna
+      var f = -Math.cos(ai) * (1 - 0.5 * c), L2 = s < 0 ? 'I' : 'D';
+      p['mano' + L2] = [X + s * (0.27 + 0.03 * c), S + 1.08 - 0.12 * c + 0.1 * Math.max(0, f), Z + 0.06 + 0.24 * f];
+      p['codo' + L2] = [0.15, -0.7, -0.75];
+    });
+    return p;
+  }
   OBJ.colchoneta = function () {
     var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group(), c = cojin(1, 0.04, 1, m.gris); g.add(c);
     return { g: g, poner: function (o) { ubicar(g, o); c.scale.set(o.ancho || 0.7, 1, o.largo || 1.9); c.position.y = 0.02; } };
@@ -2005,7 +2062,7 @@
 
   global.TOR3D = {
     Lienzo: Lienzo, vista: vista, proyectar: proyectar, tomaEn: tomaEn, esqueleto: esqueleto,
-    encuadrar: encuadrar, puntosVista: puntosVista, cajaEnPantalla: cajaEnPantalla, bici: bici,
+    encuadrar: encuadrar, puntosVista: puntosVista, cajaEnPantalla: cajaEnPantalla, bici: bici, correr: correr, CINTA_SUELO: CINTA_SUELO,
     v: v, lerpV: function (a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
   };
 })(window);
