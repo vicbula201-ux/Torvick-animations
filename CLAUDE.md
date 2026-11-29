@@ -87,6 +87,11 @@ plano.jsx                        window.PS: el formato PLANO SECUENCIA (videos d
 pesado-liviano.jsx, fallo.jsx,
 cardio-musculo.jsx,
 maquinas-libre.jsx, parciales.jsx  los primeros 5 en plano secuencia (con la voz clonada de Victor)
+contar-calorias.jsx (cocina),
+maraton-sin-parar.jsx,
+liviano-sin-parar.jsx            plano secuencia nuevos (noviembre de 2026): ¿contar calorias?, y dos
+                                 "absurdos" (¿y si corres una maraton y nunca paras? ¿y si levantas un
+                                 peso liviano y nunca paras?): el tiempo vuela con un contador
 voces/<id>.js                    la voz de cada plano secuencia: duraciones, palabras con su tiempo y
                                  volumen (sin audio; lo genera herramientas/voz.py)
 tor-passa.jsx                    colaboración con Passa Trainer (Edgar Martínez, @passa_trainer):
@@ -560,7 +565,14 @@ en los comentarios. `pesado-liviano.jsx` es la referencia. Lo que trae:
   `'habla'` con `abre` (se abre con el volumen de la voz), `PS.Toque` (toca la pantalla: anillos y
   la grieta del vidrio), `PS.Rebobina` (rebobina el video), el clon que aparece en una nube de tiza,
   el que cae del cielo. Mancuernas por mano con color y tamaño (`pesaColor`, `pesaTam`), la bici
-  estática (`tipo: 'bici'`, `TOR3D.bici(pedal)`).
+  estática (`tipo: 'bici'`, `TOR3D.bici(pedal)`) y la caminadora (`tipo: 'cinta'`, con `avance`: los
+  metros que corrió la banda, así se ve que se mueve; su suelo está a `TOR3D.CINTA_SUELO`) con
+  `TOR3D.correr(fase, { x, z, suelo, cansancio, largo, alto })` (la pose de correr: una fase = una
+  zancada de cada pierna; con `cansancio` los pasos se acortan y el tronco se cae).
+- **Los "absurdos"** (pedido del autor: "¿qué pasaría si...?", videos que se comparten): una sola acción
+  que nunca para y un contador que hace volar el tiempo (km y reloj en `maraton-sin-parar.jsx`, las
+  repeticiones sobre la cabeza en `liviano-sin-parar.jsx`); cada etapa con su dato y su estudio, y la
+  moraleja seria al final (descansar, llegar cerca del fallo). Lo absurdo es la premisa, no los datos.
 - **Subtítulos** palabra por palabra (abajo, y 1440): cada palabra entra con rebote cuando se dice,
   la que suena va en amarillo, y `claves` pinta palabras (`{ pesado: 'rojo', liviano: 'verde' }`).
 - **Tarjetas:** `PS.Estudio` (autor, año y qué midió: el dato siempre con su estudio),
