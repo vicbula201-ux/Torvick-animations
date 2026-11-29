@@ -281,8 +281,6 @@ def main():
                 oidos.append(None); continue
             antes = len(y) / SR
             y = acortar_pausas(y, SR); lineas[i] = y
-            if abs(a.tempo - 1) > 0.005:
-                y = estirar(y, SR, a.tempo); lineas[i] = y
             if antes - len(y) / SR > 0.05:
                 print('  linea %d: pausas acortadas %.2f -> %.2f s' % (i + 1, antes, len(y) / SR))
             oidas, _ = transcribir(y, SR)
@@ -302,6 +300,11 @@ def main():
                     y = y[:int(fin * SR)].copy(); n = int(0.03 * SR); y[-n:] *= np.linspace(1, 0, n)
                     print('  linea %d: cola cortada a %.2f s' % (i + 1, fin))
                     lineas[i] = y
+            if abs(a.tempo - 1) > 0.005:
+                # el ritmo va despues de cortar la cola (si no, whisper no siempre encuentra la ultima palabra)
+                lineas[i] = estirar(lineas[i], SR, a.tempo)
+                if oidas: oidas = [(w[0] / a.tempo, w[1] / a.tempo, w[2]) for w in oidas]
+                print('  linea %d: ritmo x%.2f -> %.2f s' % (i + 1, a.tempo, len(lineas[i]) / SR))
             oidos.append(oidas)
         pista, durs, inicios = armar(g, lineas)
         desfase = [0.0] * len(durs)
