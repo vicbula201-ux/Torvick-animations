@@ -357,6 +357,21 @@
   // la boca: habla con la voz (abre) o queda en otra forma
   function boca(abre, otra) { return abre != null ? { boca: 'habla', abre: abre, cerrada: otra || 'sonrisa' } : { boca: otra || 'sonrisa' }; }
 
+  /* ---------------- el momento en que la voz dice una palabra ----------------
+     PS.palabra(id, escena, 'empuja') -> el segundo en que empieza esa palabra en esa escena (la primera que
+     coincide; cual = 1 para la segunda), o null si todavia no hay voz. Asi un rotulo o un movimiento calza con
+     lo que se dice, con la voz clonada o con la tuya (siempre con un f(fraccion) de respaldo). */
+  function palabra(id, j, texto, cual) {
+    var vz = (global.VOCES || {})[id];
+    if (!vz || !vz.palabras) return null;
+    var n = norm(texto), k = 0;
+    for (var i = 0; i < vz.palabras.length; i++) {
+      var q = vz.palabras[i];
+      if (q[3] === j && norm(q[2]) === n) { if (k === (cual || 0)) return q[0]; k++; }
+    }
+    return null;
+  }
+
   /* ---------------- ayudas para los videos de "como lograr..." y los que mueven a Tor ---------------- */
   // mezcla dos poses campo por campo (k 0 = a .. 1 = c)
   function mezclar(a, c, k) {
@@ -649,6 +664,6 @@
     Tarjeta: Tarjeta, Etiqueta: Etiqueta, Estudio: Estudio, Barras: Barras, Encuesta: Encuesta, Grande: Grande, Toque: Toque,
     depie: depie, mirarCamara: mirarCamara, senalar: senalar, camaraEn: camaraEn, ZONA: ZONA,
     rep: rep, curl: curl, ejeCurl: ejeCurl, boca: boca, Reserva: Reserva, Rebobina: Rebobina,
-    mezclar: mezclar, girar: girar, caminar: caminar, Paso: Paso, Pastilla: Pastilla, medir: medir
+    mezclar: mezclar, girar: girar, caminar: caminar, Paso: Paso, Pastilla: Pastilla, medir: medir, palabra: palabra
   };
 })(window);

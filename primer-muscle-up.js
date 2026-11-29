@@ -148,6 +148,18 @@
       gesto: gesto || 0
     });
   }
+
+  // cuando dice jala, pasa y empuja (escena 5): de la voz, o fracciones si todavia no hay voz
+  function momentos(b) {
+    var tJ = PS.palabra('primer-muscle-up', 5, 'jala'),
+      tP = PS.palabra('primer-muscle-up', 5, 'pasa'),
+      tE = PS.palabra('primer-muscle-up', 5, 'empuja');
+    return {
+      j: tJ == null ? b.f(5, 0.29) : tJ,
+      p: tP == null ? b.f(5, 0.56) : tP,
+      e: tE == null ? b.f(5, 0.78) : tE
+    };
+  }
   function pose(T, b) {
     // 0 Gancho: jala, se traba con el pecho en la barra y se cae
     if (T < b.f(1, 0)) {
@@ -183,7 +195,12 @@
     if (T < b.f(5, 0.04)) return PS.caminar(T, [XB, -0.42], [0, 0], b.k(T, [4, 0.92], [5, 0.04]));
     // 5 Todo junto: salta a la barra y hace el muscle up entero
     if (T < b.f(5, 0.1)) return PS.mezclar(depie(T), colgado(0), b.k(T, [5, 0.04], [5, 0.1], Easing.easeOutCubic));
-    if (T < b.f(5, 0.82)) return muscleUp(3 * b.k(T, [5, 0.12], [5, 0.8]));
+    var mo = momentos(b);
+    if (T < mo.e + 0.5) {
+      // jala hasta que dice "pasa", pasa el pecho hasta que dice "empuja" y empuja
+      var u = T < mo.p - 0.1 ? b.k(T, [5, 0.12], mo.p - 0.1) : T < mo.e - 0.1 ? 1 + b.k(T, mo.p - 0.1, mo.e - 0.1) : 2 + b.k(T, mo.e - 0.1, mo.e + 0.45);
+      return muscleUp(u);
+    }
     // 6 arriba de la barra, le habla a la camara
     var p6 = apoyo(BY);
     p6.cadera[1] += 0.01 * Math.sin(T * 1.6);
@@ -579,15 +596,16 @@
         titulo: "LA PASADA",
         sub: "BARRA BAJA, PIES EN EL PISO"
       }));
-      if (b.entre(T, [5, 0.0], [5, 0.85])) {
-        var paso = T < b.f(5, 0.39) ? 'JALA' : T < b.f(5, 0.6) ? 'PASA EL PECHO' : 'EMPUJA';
+      var mo = momentos(b);
+      if (b.entre(T, [5, 0.0], mo.e + 0.6)) {
+        var paso = T < mo.p ? 'JALA' : T < mo.e ? 'PASA EL PECHO' : 'EMPUJA';
         r.push(/*#__PURE__*/React.createElement(E3.Rot, {
           key: 'jt' + paso,
           T: T,
           text: '*' + paso + '*',
           y: 300,
           s: 1.05,
-          cuando: T < b.f(5, 0.39) ? b.f(5, 0.1) : T < b.f(5, 0.6) ? b.f(5, 0.39) : b.f(5, 0.6)
+          cuando: T < mo.p ? mo.j - 0.05 : T < mo.e ? mo.p - 0.05 : mo.e - 0.05
         }));
       }
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
