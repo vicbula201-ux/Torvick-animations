@@ -47,7 +47,9 @@ def norm(w):
 
 
 # como se le dice a la voz clonada lo que se escribe distinto (el subtitulo usa el texto del guion)
-PRONUNCIA = {'Kentucky': 'Kentuqui', 'Passa': 'Pasa', 'BCAAs': 'be ce a a', 'BCAA': 'be ce a a'}
+PRONUNCIA = {'Kentucky': 'Kentuqui', 'Passa': 'Pasa', 'BCAAs': 'be ce a a', 'BCAA': 'be ce a a',
+             'muscle up': 'másel ap', 'L-sit': 'ele sit', 'Ironman': 'Áironman', 'B12': 'be doce', 'SOS': 'ese o ese',
+             'Wilson': 'Uílson', 'Selkirk': 'Sélkirk', 'sprint': 'esprint', 'gym': 'yim'}
 
 
 def pronunciar(texto):
@@ -102,6 +104,17 @@ def recortar(y, sr):
     yt, idx = librosa.effects.trim(y, top_db=38, frame_length=1024, hop_length=256)
     a = max(0, idx[0] - int(0.03 * sr)); b = min(len(y), idx[1] + int(0.06 * sr))
     return y[a:b]
+
+
+def estirar(y, sr, tempo):
+    """acelera la linea (atempo de ffmpeg: no cambia el tono); solo para la voz clonada de los borradores"""
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        a, b = os.path.join(d, 'a.wav'), os.path.join(d, 'b.wav')
+        sf.write(a, y, sr)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a, '-filter:a', 'atempo=%.4f' % tempo, b], check=True)
+        z, _ = sf.read(b, dtype='float32')
+    return z if z.ndim == 1 else z.mean(axis=1)
 
 
 def acortar_pausas(y, sr, maximo=0.22):
@@ -229,6 +242,8 @@ def main():
     ap.add_argument('--oidas', help='con --pista: las palabras de cada escena con su tiempo (el .palabras.json de dialogo.py)')
     ap.add_argument('--ex', type=float, default=0.7); ap.add_argument('--cfg', type=float, default=0.3)
     ap.add_argument('--grabar', action='store_true')
+    ap.add_argument('--tempo', type=float, default=1.0,
+                    help='solo con la voz clonada (borradores): acelera cada linea sin cambiar el tono (1.12 = 12 %% mas rapido)')
     ap.add_argument('--voces', help='otras voces para las lineas con habla: passa=ruta.wav[:exaggeration],...')
     a = ap.parse_args()
     g = guion(a.id)
@@ -266,6 +281,8 @@ def main():
                 oidos.append(None); continue
             antes = len(y) / SR
             y = acortar_pausas(y, SR); lineas[i] = y
+            if abs(a.tempo - 1) > 0.005:
+                y = estirar(y, SR, a.tempo); lineas[i] = y
             if antes - len(y) / SR > 0.05:
                 print('  linea %d: pausas acortadas %.2f -> %.2f s' % (i + 1, antes, len(y) / SR))
             oidas, _ = transcribir(y, SR)

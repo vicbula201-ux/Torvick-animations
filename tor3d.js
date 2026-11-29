@@ -35,6 +35,8 @@
    'alzadas'; color { c: 'verde' | 'rojo' | 'amarillo', v }; mejillas; nariz
    'roja'; parpadeo 0..1.
    Ropa (ropa): { camiseta, mangas, short } con colores de la paleta (y 'caqui' para el short).
+   Barba (barba 0..1: de barba de dias, gris, a la del naufrago, oscura y larga) y audifonos (audifonos:
+   true | 'uno', cuando se quito uno), para cualquier figura.
    Acabado (window.TOR3D_ACABADO, antes de dibujar): 'plano' (el de siempre, dos tonos casi
    planos), 'cel' (dibujo 2D pro: sombra marcada y un brillo duro en el musculo que trabaja) o
    'arcilla' (3D de estudio: sombreado suave, bordes que se oscurecen y brillo de vinilo).
@@ -748,6 +750,58 @@
         p.cabeza.add(trazo([[s * (ex2 + 0.03), 0.06, enCara(s * (ex2 + 0.03), 0.06)], [s * (ex2 - 0.024), 0.05, enCara(s * (ex2 - 0.024), 0.05)]], 0.011));
       });
     }
+    // la barba del naufrago (f.barba 0..1: crece con los dias) y los audifonos (f.audifonos: true | 'uno')
+    (function () {
+      var pl = toon(0x2B2623, INK);
+      pl.side = THREE.DoubleSide;
+      p.matBarba = pl;
+      var bg = new THREE.Group();
+      p.barba = bg;
+      p.cabeza.add(bg);
+      // la barba: un casco que va de oreja a oreja por la mandibula; en los costados sube hasta las
+      // patillas y adelante empieza debajo de la boca (la boca queda a la vista)
+      var geo = new THREE.PlaneGeometry(1, 1, 36, 10),
+        pos = geo.attributes.position;
+      for (var i = 0; i < pos.count; i++) {
+        var ph = Math.PI / 2 + pos.getX(i) * 3.2,
+          u = pos.getY(i) + 0.5,
+          fr = Math.pow(Math.cos(ph - Math.PI / 2), 2);
+        var th0 = Math.PI * (0.5 + 0.255 * fr),
+          th = th0 + (1 - u) * (Math.PI * 0.985 - th0);
+        var y = Math.cos(th),
+          k = angosta(y);
+        pos.setXYZ(i, -Math.cos(ph) * Math.sin(th) * k, y, Math.sin(ph) * Math.sin(th) * k);
+      }
+      geo.computeVertexNormals();
+      p.barbaMenton = new THREE.Mesh(geo, pl);
+      bg.add(p.barbaMenton);
+      p.barbaPatillas = [];
+      p.barbaBulto = elipsoide(0.085, 0.07, 0.07, pl, 0.012);
+      bg.add(p.barbaBulto);
+      p.bigote = [-1, 1].map(function (s) {
+        var b = elipsoide(0.038, 0.012, 0.016, pl, 0.008);
+        b.position.set(s * 0.03, -0.066, enCara(s * 0.03, -0.066) + 0.004);
+        b.rotation.z = -s * 0.28;
+        bg.add(b);
+        return b;
+      });
+      bg.visible = false;
+      var au = new THREE.Group();
+      p.audifonos = au;
+      p.cabeza.add(au);
+      var arco = new THREE.Mesh(new THREE.TorusGeometry(1, 0.075, 10, 32, Math.PI), m.oscuro);
+      arco.scale.set(cx + 0.03, cy + 0.035, 0.16);
+      arco.position.set(0, -0.012, -0.012);
+      au.add(arco);
+      p.copas = [-1, 1].map(function (s) {
+        var c = cilindro(0.046, 0.034, 24, m.oscuro, 0.01);
+        c.rotation.z = Math.PI / 2;
+        c.position.set(s * (cx + 0.026), -0.016, -0.012);
+        au.add(c);
+        return c;
+      });
+      au.visible = false;
+    })();
     raiz.add(p.cabeza);
 
     // brazos y piernas
@@ -1498,6 +1552,34 @@
     p.panza.visible = pz > 0.02;
     if (pz > 0.02) {
       p.panza.scale.set(0.7 + 0.7 * pz, 0.8 + 0.45 * pz, 0.3 + 1.5 * pz);
+    }
+    // barba y audifonos
+    var bb = clamp01(f.barba || 0);
+    p.barba.visible = bb > 0.01;
+    if (bb > 0.01) {
+      var bx = 0.003 + 0.024 * bb,
+        hc = D.cabeza;
+      p.barbaMenton.scale.set(hc[0] + bx, hc[1] + bx * 1.3, hc[2] + bx);
+      // de barba de dias (gris) a barba de naufrago (oscura)
+      var cb = clamp01(bb / 0.45),
+        cB = new global.THREE.Color(0xC9C3B8).lerp(new global.THREE.Color(0x3B342E), cb),
+        cS = new global.THREE.Color(0xB7AFA2).lerp(new global.THREE.Color(INK), cb);
+      p.matBarba.uniforms.base.value.copy(cB);
+      p.matBarba.uniforms.sombra.value.copy(cS);
+      var kb = clamp01((bb - 0.3) / 0.7);
+      p.barbaBulto.visible = kb > 0.01;
+      p.barbaBulto.scale.set(0.55 + 0.55 * kb, 0.35 + 1.0 * kb, 0.55 + 0.35 * kb);
+      p.barbaBulto.position.set(0, -hc[1] * 0.86 - 0.055 * kb, hc[2] * 0.42);
+      p.bigote.forEach(function (b) {
+        b.visible = bb > 0.15;
+        b.scale.setScalar(0.7 + 0.4 * bb);
+      });
+    }
+    p.audifonos.visible = !!f.audifonos;
+    if (f.audifonos) {
+      var uno = f.audifonos === 'uno';
+      p.copas[0].position.set(-(D.cabeza[0] + 0.026) - (uno ? 0.045 : 0), uno ? -0.1 : -0.016, uno ? -0.05 : -0.012);
+      p.copas[0].rotation.set(0, uno ? 0.5 : 0, Math.PI / 2);
     }
     p.sombra.visible = f.sombra !== false;
     p.sombra.position.set(J.cadera.x, 0.003, J.cadera.z * 0.5 + 0.05);
@@ -2587,6 +2669,377 @@
       }
     };
   };
+
+  /* --- la isla (el naufrago) --- */
+  function madera() {
+    return tonoEsc(0xC9A57A, 0xA88660);
+  }
+  function maderaOscura() {
+    return tonoEsc(0x8A6A4E, 0x6E5440);
+  }
+  // coco: abierto (con la tapa cortada y una pajita) o entero
+  OBJ.coco = chico(function (g, m) {
+    g.add(elipsoide(0.085, 0.092, 0.085, maderaOscura(), 0.01));
+    var tapa = cilindro(0.058, 0.006, 24, m.blanco, 0);
+    tapa.position.y = 0.08;
+    g.add(tapa);
+    var pajita = cilindro(0.008, 0.16, 8, m.amarillo, 0.004);
+    pajita.position.set(0.025, 0.14, 0);
+    pajita.rotation.z = -0.3;
+    g.add(pajita);
+    g.userData.act = function (o) {
+      tapa.visible = pajita.visible = !!o.abierto;
+    };
+  });
+  // fogata: piedras, lenos en tipi y llamas que titilan (o.llama 0..1, o.T)
+  OBJ.fogata = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group();
+    for (var i = 0; i < 9; i++) {
+      var a = i / 9 * Math.PI * 2,
+        pi = elipsoide(0.075, 0.05, 0.065, tonoEsc(GRY, 0xB7AFA2), 0.01);
+      pi.position.set(0.32 * Math.cos(a), 0.035, 0.32 * Math.sin(a));
+      g.add(pi);
+    }
+    for (var k = 0; k < 4; k++) {
+      var b = k / 4 * Math.PI * 2 + 0.4,
+        l = cilindro(0.032, 1, 10, maderaOscura(), 0.01);
+      entre(l, v(0.24 * Math.cos(b), 0.02, 0.24 * Math.sin(b)), v(0.03 * Math.cos(b), 0.34, 0.03 * Math.sin(b)));
+      g.add(l);
+    }
+    var llamas = [[0, 0, 0.13, 0.5, RED], [0.06, 0.05, 0.075, 0.34, YEL], [-0.07, 0.03, 0.07, 0.3, YEL], [0.01, -0.07, 0.07, 0.32, YEL], [0.0, 0.06, 0.05, 0.22, RED]].map(function (q) {
+      var c = new THREE.Mesh(new THREE.ConeGeometry(q[2], q[3], 14), plana(q[4]));
+      c.userData.q = q;
+      g.add(c);
+      return c;
+    });
+    var halo = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16), luzMat(YEL, 0.1));
+    halo.position.y = 0.3;
+    g.add(halo);
+    return {
+      g: g,
+      poner: function (o) {
+        ubicar(g, o);
+        var t = o.T || 0,
+          k = o.llama == null ? 1 : o.llama;
+        llamas.forEach(function (c, i) {
+          var q = c.userData.q,
+            f = (0.82 + 0.18 * Math.sin(t * (8 + i * 3.1) + i)) * k;
+          c.visible = k > 0.02;
+          c.scale.set(Math.max(0.01, k), Math.max(0.01, f), Math.max(0.01, k));
+          c.position.set(q[0] + 0.015 * Math.sin(t * 6 + i * 2) * k, 0.06 + q[3] * f / 2, q[1]);
+        });
+        halo.visible = k > 0.05 && !!o.brillo;
+        halo.scale.setScalar(0.6 + 0.4 * k + 0.05 * Math.sin(t * 9));
+      }
+    };
+  };
+  // lanza: el palo entre o.de y o.a, con la punta en o.a
+  OBJ.lanza = function () {
+    var THREE = global.THREE,
+      g = new THREE.Group();
+    var palo = cilindro(0.014, 1, 8, madera(), 0.006);
+    g.add(palo);
+    var punta = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.13, 10), tonoEsc(GRY, 0xB7AFA2));
+    g.add(punta);
+    return {
+      g: g,
+      poner: function (o) {
+        var a = vec(o.de),
+          b = vec(o.a);
+        entre(palo, a, b);
+        var d = b.clone().sub(a).normalize();
+        punta.position.copy(b).add(d.clone().multiplyScalar(0.055));
+        punta.quaternion.setFromUnitVectors(v(0, 1, 0), d);
+      }
+    };
+  };
+  // pez (mira a +x)
+  OBJ.pez = chico(function (g, m, THREE) {
+    g.add(elipsoide(0.12, 0.05, 0.026, m.amarillo, 0.01));
+    var cola = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.08, 3), m.amarillo);
+    cola.rotation.z = -Math.PI / 2;
+    cola.position.x = -0.14;
+    cola.scale.z = 0.4;
+    g.add(cola);
+    [-1, 1].forEach(function (s) {
+      var o = elipsoide(0.011, 0.011, 0.005, m.tinta, 0);
+      o.position.set(0.075, 0.014, s * 0.024);
+      g.add(o);
+    });
+  });
+  // cangrejo
+  OBJ.cangrejo = chico(function (g, m) {
+    var c = elipsoide(0.1, 0.045, 0.075, m.rojo, 0.01);
+    c.position.y = 0.065;
+    g.add(c);
+    [-1, 1].forEach(function (s) {
+      var pinza = elipsoide(0.042, 0.026, 0.03, m.rojo, 0.008);
+      pinza.position.set(s * 0.13, 0.085, 0.09);
+      g.add(pinza);
+      g.add(trazo([[s * 0.07, 0.065, 0.04], [s * 0.12, 0.085, 0.075]], 0.011, m.rojo));
+      for (var i = 0; i < 3; i++) g.add(trazo([[s * 0.08, 0.055, -0.02 + i * 0.03], [s * 0.15, 0.035, -0.03 + i * 0.03], [s * 0.17, 0.0, -0.035 + i * 0.03]], 0.007, m.tinta));
+      var ojo = elipsoide(0.015, 0.015, 0.015, m.blanco, 0.006);
+      ojo.position.set(s * 0.03, 0.125, 0.05);
+      g.add(ojo);
+      var pu = elipsoide(0.006, 0.006, 0.004, m.tinta, 0);
+      pu.position.set(s * 0.03, 0.125, 0.066);
+      g.add(pu);
+    });
+  });
+  // la pelota con cara (el amigo del naufrago): o.pinta 0..1 dibuja la cara de a poco
+  OBJ.pelota = chico(function (g, m) {
+    var r = 0.115;
+    g.add(elipsoide(r, r, r, m.blanco, 0.012));
+    var arco = function (f) {
+      var pts = [];
+      for (var i = 0; i <= 12; i++) {
+        var t = -1.25 + 2.5 * i / 12;
+        pts.push(f(t));
+      }
+      return trazo(pts, 0.0045, m.linea);
+    };
+    g.add(arco(function (t) {
+      return [r * 0.42, r * 0.905 * Math.cos(t), -r * 0.905 * Math.sin(t)];
+    }));
+    g.add(arco(function (t) {
+      return [-r * 0.42, r * 0.905 * Math.cos(t), -r * 0.905 * Math.sin(t)];
+    }));
+    g.add(arco(function (t) {
+      return [r * 0.905 * Math.sin(t), r * 0.42, -r * 0.905 * Math.cos(t)];
+    }));
+    var en = function (x, y) {
+      return [x, y, Math.sqrt(Math.max(r * r - x * x - y * y, 0)) + 0.002];
+    };
+    var ojos = [-1, 1].map(function (s) {
+      var o = elipsoide(0.012, 0.016, 0.006, m.tinta, 0);
+      var q = en(s * 0.035, 0.028);
+      o.position.set(q[0], q[1], q[2]);
+      g.add(o);
+      return o;
+    });
+    var pts = [];
+    for (var i = 0; i <= 10; i++) {
+      var t = i / 10,
+        x = -0.05 + 0.1 * t;
+      pts.push(en(x, -0.02 - 0.03 * Math.sin(Math.PI * t)));
+    }
+    var boca = trazo(pts, 0.007, m.tinta);
+    g.add(boca);
+    g.userData.act = function (o) {
+      var k = o.pinta == null ? 1 : o.pinta;
+      ojos[0].visible = k > 0.2;
+      ojos[1].visible = k > 0.4;
+      boca.visible = k > 0.75;
+    };
+  });
+  // tronco (para cargar al hombro): entre o.de y o.a
+  OBJ.tronco = function () {
+    var THREE = global.THREE,
+      g = new THREE.Group();
+    var t = cilindro(0.1, 1, 16, maderaOscura(), 0.012);
+    g.add(t);
+    var tapas = [0, 1].map(function () {
+      var c = cilindro(0.088, 0.012, 16, tonoEsc(0xE6CFA0, 0xD9B98A), 0);
+      g.add(c);
+      return c;
+    });
+    return {
+      g: g,
+      poner: function (o) {
+        var a = vec(o.de),
+          b = vec(o.a),
+          d = b.clone().sub(a).normalize();
+        entre(t, a, b);
+        tapas[0].position.copy(a).sub(d.clone().multiplyScalar(0.004));
+        tapas[0].quaternion.setFromUnitVectors(v(0, 1, 0), d);
+        tapas[1].position.copy(b).add(d.clone().multiplyScalar(0.004));
+        tapas[1].quaternion.setFromUnitVectors(v(0, 1, 0), d);
+      }
+    };
+  };
+  // un arbol con una rama horizontal a la altura alto (para colgarse)
+  OBJ.rama = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group();
+    var tronco = cilindro(0.14, 1, 14, madera(), 0.012);
+    g.add(tronco);
+    var rama = cilindro(0.045, 1, 10, madera(), 0.008);
+    g.add(rama);
+    var punta = cilindro(0.03, 1, 8, madera(), 0.006);
+    g.add(punta);
+    var hojas = [[-1.0, 0.95, 0, 0.75], [-0.55, 0.75, 0.1, 0.5], [-1.35, 0.7, -0.1, 0.55], [0.7, 0.18, 0, 0.3]].map(function (q, i) {
+      var h = elipsoide(q[3], q[3] * 0.8, q[3] * 0.85, i % 2 ? tonoEsc(0x0F7A50, 0x0B5C3C) : tonoEsc(GRN, 0x0F7A50), 0.02);
+      h.userData.q = q;
+      g.add(h);
+      return h;
+    });
+    return {
+      g: g,
+      poner: function (o) {
+        ubicar(g, o);
+        var alto = o.alto || 2.3;
+        entre(tronco, v(-0.95, 0, -0.05), v(-0.95, alto + 0.75, -0.05));
+        entre(rama, v(-0.95, alto, 0), v(0.6, alto - 0.03, 0));
+        entre(punta, v(0.6, alto - 0.03, 0), v(0.95, alto + 0.12, 0));
+        hojas.forEach(function (h) {
+          var q = h.userData.q;
+          h.position.set(q[0], alto + q[1], q[2]);
+        });
+      }
+    };
+  };
+  // el barco del rescate
+  OBJ.barco = chico(function (g, m) {
+    var casco = caja(2.4, 0.55, 0.9, m.blanco, 0.02);
+    casco.position.y = 0.28;
+    g.add(casco);
+    var franja = caja(2.42, 0.12, 0.92, m.rojo, 0);
+    franja.position.y = 0.4;
+    g.add(franja);
+    var cab = caja(0.9, 0.55, 0.7, m.blanco, 0.02);
+    cab.position.set(-0.25, 0.82, 0);
+    g.add(cab);
+    [-0.5, -0.25, 0].forEach(function (x) {
+      var ve = caja(0.16, 0.16, 0.72, m.tinta, 0);
+      ve.position.set(x, 0.9, 0);
+      g.add(ve);
+    });
+    var mastil = cilindro(0.03, 1.0, 8, m.oscuro, 0.008);
+    mastil.position.set(0.35, 1.3, 0);
+    g.add(mastil);
+    var bandera = caja(0.36, 0.22, 0.02, m.amarillo, 0.008);
+    bandera.position.set(0.55, 1.68, 0);
+    g.add(bandera);
+    var proa = elipsoide(0.5, 0.27, 0.45, m.blanco, 0.02);
+    proa.position.set(1.2, 0.3, 0);
+    proa.scale.x = 0.7;
+    g.add(proa);
+  });
+  // SOS escrito con piedras en la arena (o.k 0..1: las piedras aparecen de a poco)
+  OBJ.sos = function () {
+    var THREE = global.THREE,
+      g = new THREE.Group(),
+      piedras = [];
+    var S = [[0.32, 0.38], [0.1, 0.48], [-0.18, 0.44], [-0.32, 0.26], [-0.2, 0.06], [0.0, 0.0], [0.2, -0.06], [0.32, -0.26], [0.18, -0.44], [-0.1, -0.48], [-0.32, -0.38]];
+    var O = [];
+    for (var i = 0; i <= 16; i++) {
+      var a = i / 16 * Math.PI * 2;
+      O.push([0.34 * Math.cos(a), 0.46 * Math.sin(a)]);
+    }
+    var muestra = function (pts, x0) {
+      var out = [];
+      for (var j = 0; j < pts.length - 1; j++) {
+        var a = pts[j],
+          b = pts[j + 1],
+          d = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          n = Math.max(1, Math.round(d / 0.11));
+        for (var k = 0; k < n; k++) out.push([x0 + a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+      }
+      return out;
+    };
+    muestra(S, -1.05).concat(muestra(O, 0)).concat(muestra(S, 1.05)).forEach(function (q, i) {
+      var pi = elipsoide(0.05, 0.03, 0.045, tonoEsc(GRY, 0xB7AFA2), 0.008);
+      pi.position.set(q[0], 0.02, -q[1]);
+      pi.rotation.y = azar(i) * 3;
+      g.add(pi);
+      piedras.push(pi);
+    });
+    return {
+      g: g,
+      poner: function (o) {
+        ubicar(g, o);
+        var k = o.k == null ? 1 : o.k,
+          n = Math.round(piedras.length * k);
+        piedras.forEach(function (pi, i) {
+          pi.visible = i < n;
+        });
+        g.scale.setScalar(o.s || 1);
+      }
+    };
+  };
+  /* --- el triatlon: la piscina contracorriente (Tor nada en el lugar) --- */
+  function texAgua(a, b, rep) {
+    return texturaCanvas(256, 256, function (cx) {
+      cx.fillStyle = a;
+      cx.fillRect(0, 0, 256, 256);
+      cx.strokeStyle = b;
+      cx.lineWidth = 6;
+      cx.lineCap = 'round';
+      for (var k = 0; k < 14; k++) {
+        var x = azar(k) * 256,
+          y = azar(k + 40) * 256;
+        cx.beginPath();
+        cx.moveTo(x - 26, y);
+        cx.quadraticCurveTo(x, y - 10, x + 26, y);
+        cx.stroke();
+      }
+      cx.strokeStyle = 'rgba(255,255,255,0.7)';
+      cx.lineWidth = 3;
+      for (var j = 0; j < 8; j++) {
+        var x2 = azar(j + 90) * 256,
+          y2 = azar(j + 130) * 256;
+        cx.beginPath();
+        cx.moveTo(x2 - 14, y2);
+        cx.quadraticCurveTo(x2, y2 - 6, x2 + 14, y2);
+        cx.stroke();
+      }
+    }, rep);
+  }
+  OBJ.piscina = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group(),
+      W = 1.7,
+      L = 3.6,
+      H = 0.46;
+    [-1, 1].forEach(function (s) {
+      var lado = caja(0.1, H, L + 0.2, m.blanco, 0.015);
+      lado.position.set(s * (W / 2 + 0.05), H / 2, 0);
+      g.add(lado);
+      var cab = caja(W + 0.2, H, 0.1, m.blanco, 0.015);
+      cab.position.set(0, H / 2, s * (L / 2 + 0.05));
+      g.add(cab);
+    });
+    var tex = texAgua('#9ED9BE', '#7CCBA8', [2, 4]);
+    var agua = new THREE.Mesh(new THREE.PlaneGeometry(W, L), new THREE.MeshBasicMaterial({
+      map: tex
+    }));
+    agua.rotation.x = -Math.PI / 2;
+    agua.position.y = H - 0.07;
+    g.add(agua);
+    for (var i = 0; i < 16; i++) {
+      var b = elipsoide(0.035, 0.03, 0.05, i % 2 ? m.amarillo : m.rojo, 0.006);
+      b.position.set(W / 2 - 0.14, H - 0.06, -L / 2 + 0.12 + i * (L - 0.24) / 15);
+      g.add(b);
+    }
+    [-0.2, 0.2].forEach(function (x) {
+      var e = cilindro(0.02, 0.8, 8, m.gris, 0.006);
+      e.position.set(x, H + 0.25, -L / 2 - 0.05);
+      g.add(e);
+    });
+    return {
+      g: g,
+      poner: function (o) {
+        ubicar(g, o);
+        tex.offset.y = -(o.T || 0) * 0.35;
+      }
+    };
+  };
+  OBJ.cigarro = chico(function (g, m) {
+    var c = cilindro(0.009, 0.075, 10, m.blanco, 0.004);
+    c.rotation.z = Math.PI / 2;
+    g.add(c);
+    var f = cilindro(0.0095, 0.025, 10, tonoEsc(0xE6CFA0, 0xD9B98A), 0.004);
+    f.rotation.z = Math.PI / 2;
+    f.position.x = -0.05;
+    g.add(f);
+    var brasa = elipsoide(0.009, 0.009, 0.009, m.rojo, 0);
+    brasa.position.x = 0.04;
+    g.add(brasa);
+  });
   function objeto(o, i) {
     var clave = o.id || o.tipo + '#' + i;
     var ob = MOTOR.objetos[clave];
@@ -2603,7 +3056,7 @@
 
   /* ---------------- escenarios (pedido del autor: "que no sea solo un fondo blanco"; y despues: "dependiendo del
      ejercicio y de lo que estemos hablando, en un escenario u otro, la gran mayoria en el gimnasio") ----------------
-     vt.escenario = 'gym' | 'parque' | 'super' | 'casa' | 'cocina' | 'calle', o { tipo, noche, luz: [x, z] }.
+     vt.escenario = 'gym' | 'parque' | 'super' | 'casa' | 'cocina' | 'calle' | 'isla', o { tipo, noche, luz: [x, z] }.
        gym     el gimnasio de Tor: sala redonda de 12 paneles (radio 5,2), piso de goma en baldosas, charco de luz,
                paredes oscuras con la franja amarilla, racks de mancuernas, ventanas, espejos, discos y los neones
        parque  pasto, el piso de goma de la zona de calistenia debajo de Tor, arboles, arbustos, bancos, faroles,
@@ -2612,6 +3065,7 @@
        casa    la sala: ventana, cuadros, biblioteca, lampara, planta, tele y puerta (de noche, la ventana oscura)
        cocina  muebles con meson, estufa, lavaplatos con ventana y alacena; piso de damero
        calle   una plaza rodeada de fachadas con ventanas, el bar con su neon, tiendas con toldo y faroles
+       isla    una isla chiquita de arena con el mar alrededor (se mueve), palmeras, rocas, un refugio e islotes
      Los elementos del lado de la camara se esconden, asi la camara gira libre alrededor de Tor sin chocar con nada.
      Sin escenario (false), el lienzo sigue blanco como siempre. Los tonos salen de la paleta (mas claros u oscuros). */
   var ESC_R = 5.2,
@@ -2696,6 +3150,21 @@
         cx.fillRect(i * 64, j * 64, 64, 64);
       }
     }, rep);
+  }
+  function texArena(a, b, rep) {
+    return texturaCanvas(512, 512, function (cx) {
+      cx.fillStyle = a;
+      cx.fillRect(0, 0, 512, 512);
+      for (var k = 0; k < 260; k++) {
+        cx.fillStyle = k % 3 ? b : 'rgba(255,255,255,0.5)';
+        var x = azar(k) * 512,
+          y = azar(k + 700) * 512;
+        cx.fillRect(x, y, 5, 5);
+      }
+    }, rep);
+  }
+  function texMar(a, b, rep) {
+    return texAgua(a, b, rep);
   }
   function texPasto(a, b, rep) {
     return texturaCanvas(512, 512, function (cx) {
@@ -3404,9 +3873,88 @@
     tachoParque: decoTachoParque,
     edificio: decoFachada('edificio'),
     bar: decoFachada('bar'),
-    tienda: decoFachada('tienda')
+    tienda: decoFachada('tienda'),
+    palmera: decoPalmera,
+    roca: decoRoca,
+    refugio: decoRefugio,
+    islote: decoIslote
   };
   // la configuracion de cada escenario
+  /* --- la isla --- */
+  function palmera(g, idx, k) {
+    var THREE = global.THREE,
+      alto = (3.3 + 0.8 * azar(idx)) * k,
+      inc = (0.35 + 0.3 * azar(idx + 3)) * k,
+      prev = v(0, 0, 0);
+    for (var i = 1; i <= 6; i++) {
+      var t = i / 6,
+        q = v(Math.sin(t * 1.25) * inc * 1.7, alto * t, 0),
+        s = cilindro((0.15 - 0.055 * t) * k, 1, 12, madera(), 0.012);
+      entre(s, prev, q);
+      g.add(s);
+      prev = q;
+    }
+    for (var j = 0; j < 7; j++) {
+      var a = j / 7 * Math.PI * 2 + azar(idx + j),
+        piv = new THREE.Group();
+      piv.position.copy(prev);
+      piv.rotation.y = -a;
+      var h = elipsoide(0.78 * k, 0.05 * k, 0.17 * k, j % 2 ? tonoEsc(GRN, 0x0F7A50) : tonoEsc(0x0F7A50, 0x0B5C3C), 0.012);
+      h.position.set(0.6 * k, -0.2 * k, 0);
+      h.rotation.z = -0.5 - 0.2 * azar(idx * 3 + j);
+      piv.add(h);
+      g.add(piv);
+    }
+    [0, 2.1, 4.2].forEach(function (a) {
+      var cc = elipsoide(0.09 * k, 0.09 * k, 0.09 * k, maderaOscura(), 0.01);
+      cc.position.copy(prev).add(v(Math.cos(a) * 0.13 * k, -0.15 * k, Math.sin(a) * 0.13 * k));
+      g.add(cc);
+    });
+  }
+  function decoPalmera(g, m, w, cfg, c, idx) {
+    palmera(g, idx, 1);
+  }
+  function decoRoca(g, m, w, cfg, c, idx) {
+    [[0, 0.25, 0.5], [0.45, 0.16, 0.32], [-0.35, 0.12, 0.28]].forEach(function (q, i) {
+      var r = elipsoide(q[2], q[2] * 0.7, q[2] * 0.8, tonoEsc(GRY, 0xB7AFA2), 0.02);
+      r.position.set(q[0], q[1], 0);
+      r.rotation.y = azar(idx + i) * 3;
+      g.add(r);
+    });
+  }
+  function decoRefugio(g, m) {
+    // un refugio de palos con techo de hojas (abierto hacia el centro de la isla)
+    [[-0.75, 1.3, 0.45], [0.75, 1.3, 0.45], [-0.75, 0.45, -0.5], [0.75, 0.45, -0.5]].forEach(function (q) {
+      var po = cilindro(0.045, q[1], 8, madera(), 0.01);
+      po.position.set(q[0], q[1] / 2, q[2]);
+      g.add(po);
+    });
+    var techo = caja(1.75, 0.06, 1.3, tonoEsc(0x8FBF6A, 0x6FA352), 0.018);
+    techo.position.set(0, 0.88, -0.02);
+    techo.rotation.x = -0.62;
+    g.add(techo);
+    for (var i = 0; i < 5; i++) {
+      var h = elipsoide(0.42, 0.04, 0.12, tonoEsc(GRN, 0x0F7A50), 0.01);
+      h.position.set(-0.68 + i * 0.34, 0.92, 0.02);
+      h.rotation.set(-0.62, 0, 0.1 * (i - 2));
+      g.add(h);
+    }
+  }
+  function decoIslote(g, m, w, cfg, c, idx) {
+    var THREE = global.THREE,
+      ar = elipsoide(3.2, 0.5, 2.0, tonoEsc(0xF2DC9A, 0xE6CC82), 0.03);
+    ar.position.y = -0.2;
+    g.add(ar);
+    var p1 = new THREE.Group();
+    palmera(p1, idx + 40, 0.8);
+    p1.position.set(-0.6, 0.1, 0);
+    g.add(p1);
+    var p2 = new THREE.Group();
+    palmera(p2, idx + 41, 0.65);
+    p2.position.set(0.9, 0.1, 0.3);
+    p2.rotation.y = 2.5;
+    g.add(p2);
+  }
   function cfgEscenario(tipo, noche) {
     var m = MOTOR.mat;
     if (tipo === 'super') return {
@@ -3462,6 +4010,21 @@
       },
       items: [['arbol', 160, 7.5], ['arbusto', 132, 5.6], ['barras', 105, 6.2], ['arbol', 75, 8.5], ['farola', 55, 5.5], ['arbusto', 30, 6.2], ['arbol', 8, 9], ['bancoParque', 335, 5.4], ['arbol', 305, 8], ['arbusto', 280, 5.8], ['tachoParque', 260, 5.2], ['arbol', 235, 7.2], ['farola', 212, 5.6], ['bancoParque', 190, 5.5], ['arbol', 185, 10.5], ['arbol', 125, 11], ['arbol', 250, 11.5], ['arbol', 40, 11], ['arbol', 320, 11]]
     };
+    if (tipo === 'isla') return {
+      afuera: true,
+      noche: noche,
+      fondo: noche ? 0x1B1714 : 0xFBF4E2,
+      cielo: !noche,
+      radio: 30,
+      mar: true,
+      piso: texMar(noche ? '#2E5E50' : '#86D3B4', noche ? '#264F43' : '#6CC3A2', [18, 18]),
+      arena: {
+        r: 3.7,
+        tex: texArena(noche ? '#9C8F68' : '#F2DC9A', noche ? '#8A7E5A' : '#E3C97E', [3, 3]),
+        espuma: noche ? 0x8FA89A : 0xFFFFFF
+      },
+      items: [['palmera', 150, 3.0], ['palmera', 116, 3.25], ['roca', 92, 3.2], ['palmera', 66, 2.9], ['arbusto', 40, 3.1], ['palmera', 18, 3.25], ['refugio', 206, 2.75], ['palmera', 244, 3.1], ['roca', 268, 3.3], ['palmera', 296, 2.9], ['arbusto', 326, 3.1], ['palmera', 348, 3.3], ['islote', 140, 19], ['islote', 250, 22], ['islote', 20, 24]]
+    };
     if (tipo === 'calle') return {
       afuera: true,
       noche: noche,
@@ -3511,6 +4074,19 @@
       aro.rotation.x = -Math.PI / 2;
       aro.position.y = -0.001;
       g.add(aro);
+    }
+    if (cfg.arena) {
+      // la isla: la arena y la espuma de la orilla
+      var ar = new THREE.Mesh(new THREE.CircleGeometry(cfg.arena.r, 72), new THREE.MeshBasicMaterial({
+        map: cfg.arena.tex
+      }));
+      ar.rotation.x = -Math.PI / 2;
+      ar.position.y = -0.0016;
+      g.add(ar);
+      var esp = new THREE.Mesh(new THREE.RingGeometry(cfg.arena.r, cfg.arena.r + 0.22, 72), plana(cfg.arena.espuma));
+      esp.rotation.x = -Math.PI / 2;
+      esp.position.y = -0.0014;
+      g.add(esp);
     }
     if (cfg.alfombra) {
       var alf = new THREE.Mesh(new THREE.CircleGeometry(1.9, 64), plana(0xC24A3F));
@@ -3643,7 +4219,8 @@
       paneles: paneles,
       carteles: carteles,
       luz: luz,
-      fondo: cfg.fondo
+      fondo: cfg.fondo,
+      mar: cfg.mar ? cfg.piso : null
     };
   }
   function escenario(vt) {
@@ -3682,6 +4259,7 @@
     var c = e && e.luz || [0, 0];
     E.luz.position.x = c[0];
     E.luz.position.z = c[1];
+    if (E.mar) E.mar.offset.set((vt.T || 0) * 0.012, (vt.T || 0) * 0.02); // el mar se mueve
   }
 
   /* ---------------- armar la escena de un cuadro ---------------- */

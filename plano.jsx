@@ -357,6 +357,66 @@
   // la boca: habla con la voz (abre) o queda en otra forma
   function boca(abre, otra) { return abre != null ? { boca: 'habla', abre: abre, cerrada: otra || 'sonrisa' } : { boca: otra || 'sonrisa' }; }
 
+  /* ---------------- ayudas para los videos de "como lograr..." y los que mueven a Tor ---------------- */
+  // mezcla dos poses campo por campo (k 0 = a .. 1 = c)
+  function mezclar(a, c, k) {
+    var out = {};
+    Object.keys(Object.assign({}, a, c)).forEach(function (n) {
+      var x = a[n], y = c[n];
+      if (Array.isArray(x) && Array.isArray(y) && x.length === y.length) out[n] = x.map(function (q, i) { return q + (y[i] - q) * k; });
+      else if (x && y && typeof x === 'object' && typeof y === 'object' && !Array.isArray(x)) out[n] = mezclar(x, y, k);
+      else out[n] = (k < 0.5 && x != null) || y == null ? x : y;
+    });
+    return out;
+  }
+  // gira una pose armada en el origen (mirando a +z) ang grados alrededor del eje y, y la lleva a (x, z)
+  function girar(p, ang, x, z) {
+    var a = ang * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), out = Object.assign({}, p);
+    ['cadera', 'manoI', 'manoD', 'pieI', 'pieD'].forEach(function (n) { var q = p[n]; if (q) out[n] = [(x || 0) + q[0] * c + q[2] * s, q[1], (z || 0) - q[0] * s + q[2] * c]; });
+    var t = p.tronco || [0, 0, 0]; out.tronco = [t[0], t[1] + ang, t[2]];
+    return out;
+  }
+  // caminar de desde [x, z] a hasta [x, z] (u 0..1 del trayecto), mirando hacia donde va
+  function caminar(T, desde, hasta, u) {
+    var dx = hasta[0] - desde[0], dz = hasta[1] - desde[1], ang = Math.atan2(dx, dz) * 180 / Math.PI;
+    var p = TOR3D.correr(T * 1.9, { x: 0, z: 0, largo: 0.17, alto: 0.05 });
+    p.tronco = [3, p.tronco[1] * 0.5, 0];
+    return girar(p, ang, desde[0] + dx * u, desde[1] + dz * u);
+  }
+  // tarjeta de un paso: el numero en un circulo, el titulo y una linea debajo
+  function Paso(props) {
+    var sub = props.sub, h = props.h || (sub ? 230 : 160), cy = sub ? 112 : 80, w = props.w || 840;
+    return (
+      <Tarjeta T={props.T} cuando={props.cuando} hasta={props.hasta} x={props.x} y={props.y == null ? 270 : props.y} w={w} h={h} sombra={props.sombra || 'amarillo'}>
+        <circle cx={92} cy={cy} r={54} fill={COLOR[props.color] || C.YEL} stroke={C.INK} strokeWidth={7} />
+        <text x={92} y={cy + 23} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={64} fill={props.color === 'rojo' || props.color === 'verde' ? '#ffffff' : C.INK}>{props.n}</text>
+        <text x={176} y={sub ? 98 : cy + 20} fontFamily={FUENTE} fontWeight={800} fontSize={60} fill={C.INK}>{props.titulo}</text>
+        {sub ? <text x={176} y={174} fontFamily={FUENTE} fontWeight={600} fontSize={40} fill="#5a534b">{sub}</text> : null}
+        {props.children}
+      </Tarjeta>
+    );
+  }
+  // el contador de arriba a la derecha: una pastilla negra con la etiqueta y el valor (como el km del maraton)
+  function Pastilla(props) {
+    var T = props.T, e = Easing.easeOutBack(clamp((T - (props.cuando || 0)) / 0.5, 0, 1));
+    var sale = props.hasta == null ? 0 : clamp((T - props.hasta) / 0.35, 0, 1);
+    if (e <= 0 || sale >= 1) return null;
+    var px = 42, wv = Math.max(110, medir(String(props.valor), px) + 60), wl = medir(props.label, 28) + 44, w = wl + wv + 14;
+    var pulso = props.pulso ? 1 + 0.12 * Math.max(0, 1 - Math.abs(T - props.pulso) / 0.25) : 1;
+    var col = COLOR[props.color] || C.YEL;
+    return (
+      <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
+        <g opacity={1 - sale} transform={'translate(1044 140) scale(' + (e * pulso).toFixed(3) + ') translate(' + (-w) + ' 0)'}>
+          <rect x={8} y={8} width={w} height={76} rx={38} fill={C.YEL} stroke={C.INK} strokeWidth={5} />
+          <rect x={0} y={0} width={w} height={76} rx={38} fill={C.INK} />
+          <text x={24} y={50} fontFamily={FUENTE} fontWeight={800} fontSize={28} fill="#ffffff" letterSpacing={2}>{props.label}</text>
+          <rect x={wl} y={10} width={wv} height={56} rx={28} fill={col} />
+          <text x={wl + wv / 2} y={53} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={px - 6} fill={props.color === 'rojo' || props.color === 'verde' ? '#ffffff' : C.INK}>{props.valor}</text>
+        </g>
+      </svg>
+    );
+  }
+
   /* ---------------- el medidor de repeticiones en reserva ---------------- */
   function Reserva(props) {
     var T = props.T, n = props.n, e = entrada(T, props.cuando, props.hasta);
@@ -588,6 +648,7 @@
     video: video, linea: linea, volumen: volumen, hablando: hablando, Subtitulos: Subtitulos,
     Tarjeta: Tarjeta, Etiqueta: Etiqueta, Estudio: Estudio, Barras: Barras, Encuesta: Encuesta, Grande: Grande, Toque: Toque,
     depie: depie, mirarCamara: mirarCamara, senalar: senalar, camaraEn: camaraEn, ZONA: ZONA,
-    rep: rep, curl: curl, ejeCurl: ejeCurl, boca: boca, Reserva: Reserva, Rebobina: Rebobina
+    rep: rep, curl: curl, ejeCurl: ejeCurl, boca: boca, Reserva: Reserva, Rebobina: Rebobina,
+    mezclar: mezclar, girar: girar, caminar: caminar, Paso: Paso, Pastilla: Pastilla, medir: medir
   };
 })(window);

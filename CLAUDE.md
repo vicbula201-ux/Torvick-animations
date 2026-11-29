@@ -92,6 +92,15 @@ maraton-sin-parar.jsx,
 liviano-sin-parar.jsx            plano secuencia nuevos (noviembre de 2026): ¿contar calorias?, y dos
                                  "absurdos" (¿y si corres una maraton y nunca paras? ¿y si levantas un
                                  peso liviano y nunca paras?): el tiempo vuela con un contador
+primera-dominada.jsx,
+primer-muscle-up.jsx,
+primer-l-sit.jsx (parque),
+que-es-peor.jsx, crush-gym.jsx,
+isla.jsx, ironman.jsx,
+veganos.jsx (super)              la tanda de 8 plano secuencia (noviembre de 2026): los tres "como lograr
+                                 tu primer..." (40 s como maximo), ¿que es peor? (dos Tors), el crush del
+                                 gym (con la novia de Tor), la isla (Tor naufrago con barba y Wilson),
+                                 el Ironman (tres Tors: piscina, bici y caminadora) y veganos
 voces/<id>.js                    la voz de cada plano secuencia: duraciones, palabras con su tiempo y
                                  volumen (sin audio; lo genera herramientas/voz.py)
 tor-passa.jsx                    colaboración con Passa Trainer (Edgar Martínez, @passa_trainer):
@@ -569,6 +578,15 @@ en los comentarios. `pesado-liviano.jsx` es la referencia. Lo que trae:
   metros que corrió la banda, así se ve que se mueve; su suelo está a `TOR3D.CINTA_SUELO`) con
   `TOR3D.correr(fase, { x, z, suelo, cansancio, largo, alto })` (la pose de correr: una fase = una
   zancada de cada pierna; con `cansancio` los pasos se acortan y el tronco se cae).
+- **Los "como lograr tu primer..."** (dominada, muscle up, L-sit; maximo 40 s con la accion y el cierre):
+  un contador arriba a la derecha (`PS.Pastilla`: DOMINADAS 0 en rojo que pasa a 1 en verde cuando sale), los
+  pasos numerados en tarjetas (`PS.Paso`, con `children` y `h` para meter algo adentro, como la barra de
+  dificultad del remo invertido) y la ultima escena con la primera repeticion entera (confeti y `PS.Grande`).
+  Tor va de una estacion a otra caminando (`PS.caminar(T, desde, hasta, u)`: mira hacia donde va) y las
+  poses se arman con `PS.mezclar(a, b, k)` y `PS.girar(pose, grados, x, z)`. Las barras y paralelas son
+  `barraFija` y `paralelas` (la barra baja del remo invertido es otra `barraFija` con `alto` 1,25). Con varias
+  figuras, `encuadre: false` deja a una fuera del encuadre automatico (en el Ironman la camara sigue al que
+  habla y los otros dos siguen entrenando al costado).
 - **Los "absurdos"** (pedido del autor: "¿qué pasaría si...?", videos que se comparten): una sola acción
   que nunca para y un contador que hace volar el tiempo (km y reloj en `maraton-sin-parar.jsx`, las
   repeticiones sobre la cabeza en `liviano-sin-parar.jsx`); cada etapa con su dato y su estudio, y la
@@ -578,6 +596,18 @@ en los comentarios. `pesado-liviano.jsx` es la referencia. Lo que trae:
 - **Tarjetas:** `PS.Estudio` (autor, año y qué midió: el dato siempre con su estudio),
   `PS.Barras`, `PS.Encuesta` (el debate), `PS.Grande`, `PS.Reserva` (repeticiones en reserva),
   `PS.Tarjeta` + `PS.Etiqueta` para armar otras.
+
+**La isla** (`escenario: 'isla'`, `isla.jsx`): una isla chiquita de arena (radio 3,7) con el mar alrededor (se
+mueve), palmeras, rocas, un refugio de palos y hojas, islotes a lo lejos, sol y nubes (de noche, la luna).
+Objetos: `coco` (`abierto` con su pajita), `fogata` (`llama` 0..1 que titila con `T`; `brillo` de noche),
+`lanza` (`de`, `a`), `pez`, `cangrejo`, `pelota` (la pelota con cara: `pinta` 0..1 dibuja la cara; es la
+parodia de la pelicula, sin copiar su dibujo), `tronco` (`de`, `a`: al hombro), `rama` (un arbol con una rama
+horizontal a la altura `alto`, para colgarse), `barco` (el rescate) y `sos` (piedras en la arena, `k` 0..1).
+La noche se hace con un rectangulo INK encima (como en el maraton) y el fuego con `V.Halo`. Las figuras
+llevan `barba` 0..1 (de barba de dias, gris, a barba de naufrago, oscura y larga: crece con los dias) y
+`audifonos` (`true` o `'uno'`: se quito uno). Ademas: `piscina` (la piscina contracorriente del Ironman,
+el agua se mueve con `T`; Tor nada en el lugar con medio cuerpo bajo el agua) y `cigarro` (en la boca, con
+`V.Humo`; el que tira en ¿que es peor?).
 
 **La voz del plano secuencia** (`herramientas/voz.py`): con la voz clonada de Víctor
 (`python3 herramientas/voz.py <id> --ref ~/.torvick/voz/ref.wav [--grabar]`, Chatterbox
@@ -589,7 +619,9 @@ largas (la voz no se procesa), arma la pista, cada escena dura su línea + un re
 a git, no tiene audio) y `videos/<id>-voz.wav` (fuera de git). `--grabar` llama a `grabar.js
 --tiempos --pista`. La referencia de su voz vive en `~/.torvick/voz/` (fuera de git). Parecido de
 la voz clonada medido con ECAPA: ~0,79 contra 0,89 de su voz real consigo misma (se parece, no es
-idéntica). Al subir un video con la voz clonada, marcarlo como contenido hecho con IA (TikTok e
+idéntica). La clonada lee mas lento que Víctor: `--tempo 1.12` acelera cada linea sin cambiar el tono
+(atempo de ffmpeg) para que un borrador entre en su tope (los de 40 s); su voz real nunca se toca.
+`PRONUNCIA` lleva tambien muscle up, L-sit, Ironman, B12, SOS, Wilson, Selkirk, sprint y gym. Al subir un video con la voz clonada, marcarlo como contenido hecho con IA (TikTok e
 Instagram lo piden para el audio realista generado). Necesita Python 3.10-3.13 con torch (CPU),
 chatterbox-tts, transformers, librosa y soundfile.
 
