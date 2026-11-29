@@ -22,6 +22,8 @@ Con --grabar llama a grabar.js con esos tiempos y esa pista y deja videos/<id>-v
 
 Como elige cada linea clonada: genera dos candidatas, las transcribe con whisper y se queda
 con la que dice el texto mas completo (y sin cola de ruido); recorta los silencios del borde.
+Los numeros que whisper escribe con cifras (10.000, 22%) se comparan en letras, como los escribe
+el guion, y cada candidata se compara con el texto respelado de PRONUNCIA y con el original.
 Cada escena dura lo que dura su linea mas un respiro corto (la coreografia se estira sola,
 porque todo va con f(fraccion)). Los subtitulos usan el texto del guion (con sus tildes y
 signos) con los tiempos que da whisper palabra por palabra.
@@ -94,10 +96,39 @@ def transcribir(y, sr):
     return out, r.get('text', '')
 
 
+_UNI = ('cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis '
+        'diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco '
+        'veintiseis veintisiete veintiocho veintinueve').split()
+_DEC = 'treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split()
+_CEN = 'ciento doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos'.split()
+
+
+def en_letras(n):
+    if n < 30: return _UNI[n]
+    if n < 100: return _DEC[n // 10 - 3] + ('' if n % 10 == 0 else ' y ' + _UNI[n % 10])
+    if n == 100: return 'cien'
+    if n < 1000: return _CEN[n // 100 - 1] + ('' if n % 100 == 0 else ' ' + en_letras(n % 100))
+    if n < 1000000:
+        m, r = divmod(n, 1000)
+        return ('mil' if m == 1 else en_letras(m) + ' mil') + ('' if r == 0 else ' ' + en_letras(r))
+    return str(n)
+
+
+def cifras_en_letras(s):
+    """whisper escribe los numeros con cifras y el guion en letras: 10.000 -> diez mil, 3,8 -> tres coma ocho,
+    22% -> veintidos por ciento (si no, una linea bien dicha sacaba 0,75 y se generaban candidatas de mas)"""
+    def uno(m):
+        t = en_letras(int(re.sub(r'\D', '', m.group(1))))
+        if m.group(2): t += ' coma ' + en_letras(int(m.group(2)))
+        if m.group(3): t += ' por ciento'
+        return ' %s ' % t
+    return re.sub(r'(\d{1,3}(?:[.\s]\d{3})+(?!\d)|\d+)(?:[.,](\d{1,2})(?!\d))?\s*(%)?', uno, s)
+
+
 def parecido(texto, oido):
     # por letras y sin espacios: whisper a veces junta palabras ("o livianas" -> "olivianas")
-    a = ''.join(norm(w) for w in palabras_guion(texto))
-    b = ''.join(norm(w) for w in oido.split())
+    a = ''.join(norm(w) for w in palabras_guion(cifras_en_letras(texto)))
+    b = ''.join(norm(w) for w in cifras_en_letras(oido).split())
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
@@ -184,7 +215,8 @@ def clonar_lineas(g, refs, carpeta):
         quien = e.get('habla') or 'tor'
         if quien not in refs: quien = 'tor'
         ref, ex, cfg = refs[quien]; huella_ref = huellas[quien]
-        texto = pronunciar(re.sub(r'[*_]', '', e.get('vo') or '').strip())
+        original = re.sub(r'[*_]', '', e.get('vo') or '').strip()
+        texto = pronunciar(original)
         if not texto:
             lineas.append(np.zeros(int(0.2 * SR), dtype=np.float32)); continue
         clave = hashlib.md5(('%s|%s|%.2f|%.2f' % (texto, huella_ref, ex, cfg)).encode()).hexdigest()[:10]
@@ -204,7 +236,8 @@ def clonar_lineas(g, refs, carpeta):
             w = modelo.generate(texto, language_id='es', audio_prompt_path=ref, exaggeration=ex, cfg_weight=cfg, temperature=0.7)
             y = recortar(w.squeeze(0).numpy().astype(np.float32), modelo.sr)
             _, oido = transcribir(y, modelo.sr)
-            nota = parecido(texto, oido)
+            # contra el texto respelado y contra el original: whisper escribe "Wilson", no "Uilson"
+            nota = max(parecido(texto, oido), parecido(original, oido))
             dur = len(y) / modelo.sr
             # palabras por segundo fuera de lo normal = cola de ruido o palabras comidas
             pps = len(palabras_guion(texto)) / max(0.3, dur)
