@@ -621,7 +621,7 @@ a git, no tiene audio) y `videos/<id>-voz.wav` (fuera de git). `--grabar` llama 
 la voz clonada medido con ECAPA: ~0,79 contra 0,89 de su voz real consigo misma (se parece, no es
 idéntica). La clonada lee mas lento que Víctor: `--tempo 1.12` acelera cada linea sin cambiar el tono
 (atempo de ffmpeg) para que un borrador entre en su tope (los de 40 s); su voz real nunca se toca.
-`PRONUNCIA` lleva tambien muscle up, L-sit, Ironman, B12, SOS, Wilson, Selkirk, sprint y gym. Al subir un video con la voz clonada, marcarlo como contenido hecho con IA (TikTok e
+`PRONUNCIA` lleva tambien muscle up, L-sit, Ironman, B12, SOS, Wilson, Selkirk, sprint, gym y vitamina D. Al subir un video con la voz clonada, marcarlo como contenido hecho con IA (TikTok e
 Instagram lo piden para el audio realista generado). Necesita Python 3.10-3.13 con torch (CPU),
 chatterbox-tts, transformers, librosa y soundfile.
 

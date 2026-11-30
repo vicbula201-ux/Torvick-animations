@@ -52,7 +52,8 @@ def norm(w):
 # como se le dice a la voz clonada lo que se escribe distinto (el subtitulo usa el texto del guion)
 PRONUNCIA = {'Kentucky': 'Kentuqui', 'Passa': 'Pasa', 'BCAAs': 'be ce a a', 'BCAA': 'be ce a a',
              'muscle up': 'másel ap', 'L-sit': 'ele sit', 'Ironman': 'Áironman', 'B12': 'be doce', 'SOS': 'ese o ese',
-             'Wilson': 'Uílson', 'Selkirk': 'Sélkirk', 'sprint': 'esprint', 'gym': 'yim'}
+             'Wilson': 'Uílson', 'Selkirk': 'Sélkirk', 'sprint': 'esprint', 'gym': 'yim',
+             'vitamina D': 'vitamina de'}
 
 
 def pronunciar(texto):
