@@ -358,8 +358,9 @@
     }), props.children));
   }
   function Etiqueta(props) {
+    // el texto lleva letterSpacing 2: measureText no lo cuenta ("SU RESCATADOR, 1712" perdia el 2)
     var px = props.px || 30,
-      w = medir(props.text, px) * 1.04 + 36;
+      w = medir(props.text, px) + String(props.text).length * 2 + 36;
     return /*#__PURE__*/React.createElement("g", {
       transform: 'translate(' + props.x + ' ' + props.y + ')'
     }, /*#__PURE__*/React.createElement("rect", {

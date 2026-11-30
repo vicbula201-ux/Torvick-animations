@@ -198,7 +198,8 @@
     );
   }
   function Etiqueta(props) {
-    var px = props.px || 30, w = medir(props.text, px) * 1.04 + 36;
+    // el texto lleva letterSpacing 2: measureText no lo cuenta ("SU RESCATADOR, 1712" perdia el 2)
+    var px = props.px || 30, w = medir(props.text, px) + String(props.text).length * 2 + 36;
     return (
       <g transform={'translate(' + props.x + ' ' + props.y + ')'}>
         <rect x={0} y={-px * 0.95} width={w} height={px * 1.5} rx={px * 0.75} fill={props.fondo || C.INK} />
