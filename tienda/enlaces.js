@@ -22,9 +22,9 @@
      contar visitas sin cookies).
    ========================================================= */
 var ENLACES = {
-  sitio: '',
+  sitio: 'https://entrenacontor.netlify.app/',
   checkout: {
-    errores: '',       // US$1,99 · Los 7 errores      https://pay.hotmart.com/XXXXXXXX
+    errores: '',       // US$3,99 · Los 7 errores      https://pay.hotmart.com/XXXXXXXX
     rutinas: '',       // US$9,99 · Rutina de 12 semanas https://pay.hotmart.com/YYYYYYYY
     pack: '',          // (catálogo, oculto en el piloto)
     biomecanica: '',
@@ -33,7 +33,7 @@ var ENLACES = {
     asesoria: ''       // un formulario de solicitud o tu WhatsApp
   },
   precios: {
-    errores: 'US$1,99',
+    errores: 'US$3,99',
     rutinas: 'US$9,99',
     pack: 'US$34,90',
     biomecanica: 'US$14,90',

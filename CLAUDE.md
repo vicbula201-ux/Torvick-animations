@@ -115,10 +115,10 @@ identidad.jsx/.html  foto de perfil y portadas de destacadas (PNG en identidad/)
 tor-hoja.jsx/.html   hoja de modelo de Tor 3D (frente, press inclinado 3/4, perfil con bíceps)
                      en 1920x1080, por acabado; node herramientas/tor-hoja.js -> identidad/
 tienda/           la tienda de Entrena con Tor (HTML estático): index.html (la tienda),
-                  7-errores.html (la página de los anuncios, US$1,99), gracias-7-errores.html
+                  7-errores.html (la página de los anuncios, US$3,99), gracias-7-errores.html
                   (después de pagar); links de pago, precios, redes y píxeles en enlaces.js
 ebooks/           los e-books en A4 (HTML -> PDF): ebook.css, 7-errores.html (la guía de
-                  US$1,99, con su edición regalo), img/ (láminas de los reels); la rutina va
+                  US$3,99, con su edición regalo), img/ (láminas de los reels); la rutina va
                   en ebooks/privado/ (fuera de git)
 face-pull.html    redirige a reels.html#face-pull
 largo.html        videos largos de YouTube (16:9): el video con cortes + capas encima
@@ -982,7 +982,7 @@ viewBox, así las flechas, guías y mancuernas siguen al cuerpo. Músculos:
    (`7-errores-regalo.pdf`, con dedicatoria y una hoja 13 con 4 preguntas: qué
    aprendiste, qué te confundió, qué aplicaste, qué necesitas). Sus respuestas mejoran
    el producto y los textos; un comentario solo se publica con su permiso.
-2. **Producto de entrada, US$1,99** (precio de lanzamiento): la misma guía, vendida con
+2. **Producto de entrada, US$3,99** (precio de lanzamiento): la misma guía, vendida con
    contenido y anuncios que llevan a `tienda/7-errores.html`. Tiene que valer por sí
    sola (la checklist y el plan de la primera semana son parte de eso).
 3. **Producto siguiente, US$9,99**: la Rutina para principiantes (12 semanas). La guía
@@ -1017,6 +1017,13 @@ días), quién está detrás, preguntas y una barra de compra fija en el celular
 `?estado=pendiente` para PSE/Efecty): dónde llega la guía, el permiso para el
 seguimiento por correo (casilla obligatoria) y la rutina como paso siguiente.
 
+**Publicada en Netlify** (diciembre de 2026): el proyecto `entrenacontor` del equipo de Víctor sirve la
+carpeta `tienda/` tal cual en https://entrenacontor.netlify.app/ (`ENLACES.sitio`). Para volver a publicar,
+se copia `tienda/` a una carpeta aparte con un `netlify.toml` (`publish = "."`) y se usa la operación
+deploy-site del conector de Netlify (el comando que da corre con `NODE_USE_ENV_PROXY=1` detrás del proxy).
+Las vistas previas que no son producción piden iniciar sesión en Netlify; la producción es pública. Si se
+compra un dominio, se conecta en Netlify y se cambia `sitio`.
+
 `tienda/index.html` es una página estática (sin React ni compilación) para el
 link de la bio. En la portada Tor saluda (cuadros `tor-saludo-a/b/c`), pregunta
 el objetivo y el nivel, recomienda una guía y hace un **tour** de 4 pasos por
@@ -1039,13 +1046,13 @@ exportarlos. Los cobros van por Hotmart: cada botón toma su link de
 testimonios ni cifras de ventas inventadas.
 
 **Modo piloto** (`<body class="piloto">`, el estado actual): solo se ven los dos
-pasos: **1, la guía de los 7 errores** (`#p-errores`, US$1,99, con su portada real y
+pasos: **1, la guía de los 7 errores** (`#p-errores`, US$3,99, con su portada real y
 una hoja de muestra, y "Ver por dentro" a `7-errores.html`) y **2, la Rutina para
 principiantes** (`#p-rutinas`, US$9,99, con `img/muestra-rutina.jpg`, el equipo que
 hace falta y el precio). El pack y las demás guías siguen en el HTML con la
 clase `catalogo` (ocultas); sacar `piloto` del `<body>` las vuelve a mostrar.
-En el piloto, Tor recomienda la rutina a quien empieza (o primero la guía) y la guía
-de US$1,99 a quien ya entrena; los referidos piden seguir a @entrenacontor y dan un
+En el piloto, Tor recomienda primero la guía de US$3,99 a todos (pedido del autor: es el
+producto que se empuja) y la rutina como paso 2; los referidos piden seguir a @entrenacontor y dan un
 cupón de 25 % para la rutina o la próxima guía. Los videos van en MP4 y WebM (el script elige
 el que el navegador reproduce) con un botón de play si no arrancan solos; las
 kcal de la calculadora salen de sumar los macros. Las páginas legales
