@@ -5,10 +5,14 @@
    <IDENTIDAD.Perfil variante="amarillo" | "negro" />   foto de perfil 1080x1080
        (Instagram y TikTok la recortan en circulo: todo va dentro del circulo)
    <IDENTIDAD.Destacada tipo alto />   portada de historia destacada
-       tipo: 'entreno' (mancuerna) | 'nutricion' (manzana) | 'descanso' (luna)
-             | 'suplementos' (shaker); alto 1920 (historia) o 1080 (cuadrada)
+       tipo: 'entreno' (mancuerna) | 'nutricion' (manzana) | 'top3' (podio) | 'ciencia'
+             (matraz: mitos) | 'calistenia' (colgado de la barra) | 'suplementos' (shaker)
+             | 'habitos' (calendario con vistos) | 'ysi' (globo con ?) | 'biomecanica'
+             (brazo con el angulo del codo) | 'descanso' (luna) | 'guias' (libro) | 'colabs'
+             (Tor y un invitado); alto 1920 (historia) o 1080 (cuadrada). NOMBRES[tipo] es
+             el nombre que va debajo en Instagram (el orden de ICONOS es el sugerido)
    <IDENTIDAD.Icono tipo s />   el icono suelto (viewBox 400x400)
-   <IDENTIDAD.Maqueta />   vista previa de la cabecera del perfil (1080x760)
+   <IDENTIDAD.Maqueta />   vista previa de la cabecera del perfil con la bio y las destacadas
 
    identidad.html las muestra; herramientas/imagenes.js las exporta a PNG.
    ============================================================ */
@@ -80,7 +84,184 @@
     );
   }
 
-  var ICONOS = { entreno: Mancuerna, nutricion: Manzana, descanso: Luna, suplementos: Shaker };
+  var NUM = "'Archivo Black', sans-serif";
+
+  // estrella de cinco puntas centrada en (cx, cy)
+  function estrella(cx, cy, r1, r2) {
+    var d = '';
+    for (var k = 0; k < 10; k++) {
+      var a = (-90 + k * 36) * Math.PI / 180, r = k % 2 ? r2 : r1;
+      d += (k ? ' L ' : 'M ') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1);
+    }
+    return d + ' Z';
+  }
+
+  // top 3: el podio con su estrella
+  function Podio() {
+    var num = { fontFamily: NUM, textAnchor: 'middle', fill: C.INK };
+    return (
+      <g>
+        <path d={estrella(200, 96, 48, 21)} fill={C.YEL} {...TRAZO} strokeWidth={16} />
+        <rect x={60} y={222} width={100} height={114} rx={10} fill={BLANCO} {...TRAZO} />
+        <rect x={240} y={254} width={100} height={82} rx={10} fill={C.GRY} {...TRAZO} />
+        <rect x={150} y={166} width={100} height={170} rx={10} fill={C.YEL} {...TRAZO} />
+        <text x={200} y={262} fontSize={70} {...num}>1</text>
+        <text x={110} y={300} fontSize={56} {...num}>2</text>
+        <text x={290} y={320} fontSize={48} {...num}>3</text>
+      </g>
+    );
+  }
+
+  // ciencia / mitos: el matraz con burbujas
+  function Matraz() {
+    var cuerpo = 'M 172 150 L 172 100 L 228 100 L 228 150 L 306 300 Q 318 332 284 332 L 116 332 Q 82 332 94 300 Z';
+    var liquido = 'M 127 236 L 273 236 L 306 300 Q 318 332 284 332 L 116 332 Q 82 332 94 300 Z';
+    return (
+      <g>
+        <path d={cuerpo} fill={BLANCO} {...TRAZO} />
+        <path d={liquido} fill={C.YEL} stroke="none" />
+        <path d="M 138 236 L 262 236" {...TRAZO} strokeWidth={14} />
+        <path d={cuerpo} fill="none" {...TRAZO} />
+        <circle cx={172} cy={288} r={15} fill={BLANCO} {...TRAZO} strokeWidth={12} />
+        <circle cx={228} cy={304} r={9} fill={BLANCO} {...TRAZO} strokeWidth={10} />
+        <circle cx={214} cy={198} r={12} fill={BLANCO} {...TRAZO} strokeWidth={11} />
+        <circle cx={190} cy={164} r={7} fill={BLANCO} {...TRAZO} strokeWidth={9} />
+        <rect x={154} y={70} width={92} height={34} rx={12} fill={C.GRY} {...TRAZO} />
+      </g>
+    );
+  }
+
+  // calistenia: alguien colgado de la barra
+  function Barra() {
+    return (
+      <g>
+        <path d="M 74 84 L 74 44 M 326 84 L 326 44" {...TRAZO} />
+        <rect x={52} y={70} width={296} height={30} rx={15} fill={BLANCO} {...TRAZO} />
+        <path d="M 146 98 L 168 210 M 254 98 L 232 210" {...TRAZO} strokeWidth={30} />
+        <path d="M 188 300 L 182 352 M 212 300 L 218 352" {...TRAZO} strokeWidth={28} />
+        <path d="M 156 206 L 244 206 L 226 290 L 174 290 Z" fill={C.YEL} {...TRAZO} strokeWidth={18} />
+        <rect x={172} y={280} width={56} height={34} rx={9} fill={C.GRY} {...TRAZO} strokeWidth={16} />
+        <circle cx={200} cy={160} r={36} fill={BLANCO} {...TRAZO} strokeWidth={18} />
+        <circle cx={146} cy={86} r={20} fill={BLANCO} {...TRAZO} strokeWidth={14} />
+        <circle cx={254} cy={86} r={20} fill={BLANCO} {...TRAZO} strokeWidth={14} />
+      </g>
+    );
+  }
+
+  // habitos: el calendario con vistos y una X
+  function Calendario() {
+    var celdas = [['si', 0, 0], ['si', 1, 0], ['no', 2, 0], ['si', 0, 1], ['si', 1, 1], ['', 2, 1]];
+    return (
+      <g>
+        <rect x={66} y={96} width={268} height={240} rx={24} fill={BLANCO} {...TRAZO} />
+        <path d="M 66 160 L 334 160 L 334 120 Q 334 96 310 96 L 90 96 Q 66 96 66 120 Z" fill={C.YEL} {...TRAZO} />
+        <rect x={118} y={64} width={24} height={56} rx={10} fill={C.GRY} {...TRAZO} strokeWidth={14} />
+        <rect x={258} y={64} width={24} height={56} rx={10} fill={C.GRY} {...TRAZO} strokeWidth={14} />
+        {celdas.map(function (c, i) {
+          var x = 92 + c[1] * 76, y = 180 + c[2] * 72, cx = x + 32, cy = y + 30;
+          return (
+            <g key={i}>
+              <rect x={x} y={y} width={64} height={60} rx={12} fill={BLANCO} {...TRAZO} strokeWidth={10} />
+              {c[0] === 'si' ? <path d={'M ' + (cx - 16) + ' ' + (cy + 1) + ' L ' + (cx - 4) + ' ' + (cy + 13) + ' L ' + (cx + 17) + ' ' + (cy - 12)}
+                fill="none" stroke={C.GRN} strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" /> : null}
+              {c[0] === 'no' ? <path d={'M ' + (cx - 13) + ' ' + (cy - 13) + ' L ' + (cx + 13) + ' ' + (cy + 13) + ' M ' + (cx + 13) + ' ' + (cy - 13) + ' L ' + (cx - 13) + ' ' + (cy + 13)}
+                fill="none" stroke={C.RED} strokeWidth={13} strokeLinecap="round" /> : null}
+            </g>
+          );
+        })}
+      </g>
+    );
+  }
+
+  // ¿y si...?: el globo con la pregunta
+  function Pregunta() {
+    return (
+      <g>
+        <path d="M 98 88 L 302 88 Q 336 88 336 122 L 336 250 Q 336 284 302 284 L 196 284 L 138 336 L 146 284 L 98 284 Q 64 284 64 250 L 64 122 Q 64 88 98 88 Z"
+          fill={BLANCO} {...TRAZO} />
+        <text x={200} y={256} textAnchor="middle" fontFamily={NUM} fontSize={186} fill={C.YEL}
+          stroke={C.INK} strokeWidth={16} strokeLinejoin="round" paintOrder="stroke">?</text>
+      </g>
+    );
+  }
+
+  // guias: el libro abierto
+  function Libro() {
+    var lineas = [0, 1, 2, 3].map(function (k) {
+      var d = k * 38;
+      return 'M 108 ' + (150 + d) + ' Q 140 ' + (144 + d) + ' 176 ' + (158 + d) +
+        ' M 224 ' + (158 + d) + ' Q 260 ' + (144 + d) + ' 292 ' + (150 + d);
+    }).join(' ');
+    return (
+      <g>
+        <path d="M 200 150 Q 136 116 56 128 L 56 322 Q 136 310 200 342 Q 264 310 344 322 L 344 128 Q 264 116 200 150 Z" fill={C.YEL} {...TRAZO} />
+        <path d="M 200 132 Q 144 94 80 104 L 80 298 Q 144 290 200 322 Z" fill={BLANCO} {...TRAZO} />
+        <path d="M 200 132 Q 256 94 320 104 L 320 298 Q 256 290 200 322 Z" fill={BLANCO} {...TRAZO} />
+        <path d={lineas} fill="none" stroke={C.GRY} strokeWidth={12} strokeLinecap="round" />
+      </g>
+    );
+  }
+
+  // biomecanica: el brazo que sube una mancuerna, con el angulo del codo marcado
+  function Brazo() {
+    var hueso = 'M 112 96 L 146 276 L 284 190';
+    // sector del angulo entre el brazo (hacia el hombro) y el antebrazo, radio 124
+    var a1 = Math.atan2(96 - 276, 112 - 146), a2 = Math.atan2(190 - 276, 284 - 146), r = 124;
+    var sector = 'M 146 276 L ' + (146 + r * Math.cos(a1)).toFixed(1) + ' ' + (276 + r * Math.sin(a1)).toFixed(1) +
+      ' A ' + r + ' ' + r + ' 0 0 1 ' + (146 + r * Math.cos(a2)).toFixed(1) + ' ' + (276 + r * Math.sin(a2)).toFixed(1) + ' Z';
+    return (
+      <g>
+        <path d={sector} fill={C.YEL} stroke={C.INK} strokeWidth={12} strokeLinejoin="round" />
+        <path d={hueso} fill="none" stroke={C.INK} strokeWidth={78} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={hueso} fill="none" stroke={BLANCO} strokeWidth={50} strokeLinecap="round" strokeLinejoin="round" />
+        <g transform="rotate(-32 296 182)">
+          <rect x={288} y={112} width={16} height={140} rx={6} fill={BLANCO} {...TRAZO} strokeWidth={14} />
+          <rect x={270} y={104} width={52} height={30} rx={9} fill={C.GRY} {...TRAZO} strokeWidth={14} />
+          <rect x={270} y={230} width={52} height={30} rx={9} fill={C.GRY} {...TRAZO} strokeWidth={14} />
+        </g>
+        <circle cx={292} cy={186} r={30} fill={BLANCO} {...TRAZO} strokeWidth={18} />
+        <circle cx={146} cy={276} r={13} fill={C.INK} />
+      </g>
+    );
+  }
+
+  // colabs: Tor y un invitado (con pelo), y un destello entre los dos
+  function Colabs() {
+    function cara(cx, pelo) {
+      return (
+        <g>
+          <path d={'M ' + (cx - 64) + ' 222 Q ' + (cx - 76) + ' 226 ' + (cx - 72) + ' 244'} fill="none" {...TRAZO} strokeWidth={14} />
+          <path d={'M ' + (cx + 64) + ' 222 Q ' + (cx + 76) + ' 226 ' + (cx + 72) + ' 244'} fill="none" {...TRAZO} strokeWidth={14} />
+          <ellipse cx={cx} cy={226} rx={62} ry={78} fill={BLANCO} {...TRAZO} strokeWidth={18} />
+          {pelo ? <path d={'M ' + (cx - 60) + ' 206 Q ' + (cx - 58) + ' 140 ' + cx + ' 144 Q ' + (cx + 58) + ' 140 ' + (cx + 60) + ' 206 Q ' +
+            (cx + 24) + ' 176 ' + (cx - 60) + ' 206 Z'} fill={C.INK} stroke={C.INK} strokeWidth={10} strokeLinejoin="round" /> : null}
+          <circle cx={cx - 22} cy={226} r={8} fill={C.INK} />
+          <circle cx={cx + 22} cy={226} r={8} fill={C.INK} />
+          <path d={'M ' + (cx - 20) + ' 258 Q ' + cx + ' 274 ' + (cx + 20) + ' 258'} fill="none" {...TRAZO} strokeWidth={10} />
+        </g>
+      );
+    }
+    return (
+      <g>
+        {cara(124, false)}
+        {cara(276, true)}
+        <path d="M 200 72 L 212 104 L 244 116 L 212 128 L 200 160 L 188 128 L 156 116 L 188 104 Z" fill={C.YEL} {...TRAZO} strokeWidth={14} />
+      </g>
+    );
+  }
+
+  // el orden es el sugerido para el perfil
+  var ICONOS = {
+    entreno: Mancuerna, nutricion: Manzana, top3: Podio, ciencia: Matraz, calistenia: Barra,
+    suplementos: Shaker, habitos: Calendario, ysi: Pregunta, biomecanica: Brazo, descanso: Luna,
+    guias: Libro, colabs: Colabs
+  };
+  // el nombre que va debajo de cada destacada en Instagram
+  var NOMBRES = {
+    entreno: 'Ejercicios', nutricion: 'Nutrición', top3: 'Top 3', ciencia: 'Mitos', calistenia: 'Calistenia',
+    suplementos: 'Suplementos', habitos: 'Hábitos', ysi: '¿Y si...?', biomecanica: 'Biomecánica',
+    descanso: 'Descanso', guias: 'Guías', colabs: 'Colabs'
+  };
 
   function Icono(props) {
     var Ic = ICONOS[props.tipo] || Mancuerna;
@@ -146,24 +327,28 @@
     );
   }
 
+  // la cabecera del perfil con la bio propuesta y las destacadas en el orden sugerido
+  var BIO = ['¡Hola! Soy Tor 👋', 'Entrenamiento y nutrición con ciencia,', 'explicados fácil y sin mitos.', 'Creado por @eltorvick'];
+
   function Maqueta() {
-    var dest = [['entreno', 'Entreno'], ['nutricion', 'Nutrición'], ['descanso', 'Descanso'], ['suplementos', 'Suplementos']];
     var txt = { fontFamily: "'Barlow Semi Condensed', sans-serif", color: '#F2EFE9' };
     return (
-      <div style={{ width: 1080, height: 760, background: '#171614', position: 'relative', padding: 56, boxSizing: 'border-box' }}>
+      <div style={{ width: 1080, background: '#171614', position: 'relative', padding: 56, boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 56 }}>
           <Circulo d={260} lado={1080} borde={6}><Perfil variante="amarillo" /></Circulo>
           <div style={txt}>
-            <div style={{ fontSize: 58, fontWeight: 700 }}>eltorvick</div>
-            <div style={{ fontSize: 34, fontWeight: 500, opacity: 0.75, marginTop: 10 }}>Entrenamiento y nutrición, explicados</div>
+            <div style={{ fontSize: 58, fontWeight: 700 }}>entrenacontor</div>
+            {BIO.map(function (l, i) {
+              return <div key={i} style={{ fontSize: 34, fontWeight: 500, opacity: i === 3 ? 0.6 : 0.85, marginTop: i ? 4 : 12 }}>{l}</div>;
+            })}
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 54, marginTop: 90, paddingLeft: 14 }}>
-          {dest.map(function (d) {
+        <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: 34, rowGap: 40, marginTop: 70, paddingLeft: 6 }}>
+          {Object.keys(ICONOS).map(function (t) {
             return (
-              <div key={d[0]} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18 }}>
-                <Circulo d={180} lado={1080}><Destacada tipo={d[0]} alto={1080} /></Circulo>
-                <div style={Object.assign({ fontSize: 32, fontWeight: 600 }, txt)}>{d[1]}</div>
+              <div key={t} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, width: 140 }}>
+                <Circulo d={140} lado={1080}><Destacada tipo={t} alto={1080} /></Circulo>
+                <div style={Object.assign({ fontSize: 27, fontWeight: 600, whiteSpace: 'nowrap' }, txt)}>{NOMBRES[t]}</div>
               </div>
             );
           })}
@@ -172,5 +357,5 @@
     );
   }
 
-  global.IDENTIDAD = { Perfil: Perfil, Destacada: Destacada, Icono: Icono, Maqueta: Maqueta, ICONOS: Object.keys(ICONOS) };
+  global.IDENTIDAD = { Perfil: Perfil, Destacada: Destacada, Icono: Icono, Maqueta: Maqueta, ICONOS: Object.keys(ICONOS), NOMBRES: NOMBRES };
 })(window);

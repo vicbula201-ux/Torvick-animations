@@ -931,8 +931,14 @@ grasas", "Estás comiendo pocos carbohidratos", "Estás olvidando los
 minerales", "Estás entrenando sin un objetivo claro".
 
 **Identidad:** `identidad.html` (doble clic) muestra la foto de perfil de
-Tor (amarilla y negra) y las portadas de historias destacadas (entreno,
-nutrición, descanso, suplementos). `node herramientas/imagenes.js` las
+Tor (amarilla y negra) y las portadas de historias destacadas, en el orden
+sugerido para el perfil (diciembre de 2026): Ejercicios (mancuerna), Nutrición
+(manzana), Top 3 (podio), Mitos (matraz: lo que dice la ciencia), Calistenia
+(colgado de la barra), Suplementos (shaker), Hábitos (calendario con vistos y una
+X), ¿Y si...? (globo con la pregunta), Biomecánica (el brazo con el ángulo del
+codo), Descanso (luna), Guías (libro) y Colabs (Tor y un invitado). El nombre de
+cada una está en `IDENTIDAD.NOMBRES`; la vista previa muestra la cabecera de
+@entrenacontor con la bio propuesta. `node herramientas/imagenes.js` las
 exporta a `identidad/` en 1080x1080 (perfil y destacadas cuadradas) y
 1080x1920 (destacadas para subir como historia).
 
