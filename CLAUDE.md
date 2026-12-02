@@ -105,6 +105,10 @@ voces/<id>.js                    la voz de cada plano secuencia: duraciones, pal
                                  volumen (sin audio; lo genera herramientas/voz.py)
 tor-passa.jsx                    colaboración con Passa Trainer (Edgar Martínez, @passa_trainer):
                                  Tor y Passa discuten sobre los BCAA, dos personajes y dos voces
+zombis.jsx                       window.ZB: las piezas de la serie APOCALIPSIS FIT (zombis con Passa)
+zombis-1.jsx, zombis-2.jsx,
+zombis-3.jsx                     sus 3 capítulos (la calle, el súper y el gimnasio abandonados); el 2 y
+                                 el 3 en dos versiones (zombis-2b, zombis-3b) según lo que decidió el público
 novato-avanzado.jsx,
 calistenia-gym.jsx               pantalla dividida: los dos Tors en paralelo
 gluteos.jsx                      con la novia de Tor (público femenino)
@@ -682,6 +686,44 @@ y su arroba), y "SÍGUENOS PARA MÁS". `Figura` es el componente 2D del invitado
 En `tor-passa.jsx` además acompañan lo que se dice: el "¡CÁLLATE!" de la interrupción, un
 marcador TOR : PASSA arriba a la derecha que suma un punto cuando alguien gana un argumento, y
 globos de historieta ("!" de Tor enojado, "¿?" de Passa ofendido).
+
+**APOCALIPSIS FIT, la serie de zombis con Passa** (pedido del autor, diciembre de 2026: "un mundo
+postapocalíptico con zombies, Passa y Tor sobreviviendo", lo absurdo y divertido con educación fitness).
+Tres capítulos en plano secuencia de 60 s como máximo, cada uno con un tema núcleo y su estudio:
+`zombis-1.jsx` CORRE (resistencia: base aeróbica y los intervalos 4x4 de Helgerud 2007; en la calle con
+autos), `zombis-2.jsx` LEVANTA (fuerza: bisagra de cadera, lanzar, el agarre de Leong 2015 y qué comer en
+el fin del mundo; en el súper abandonado) y `zombis-3.jsx` APUNTA (agilidad y coordinación: el zigzag, los
+esguinces de tobillo de Hübscher 2010, apuntar-respirar-disparar, saltar un muro y cómo entrenarlo; en el
+gimnasio abandonado). Las reglas de la serie:
+
+- **Suspenso de serie y el público decide:** cada capítulo termina en un cliffhanger con `ZB.Decide` (la
+  meta de likes, o comentar una palabra: ABRIR o HUIR) y el siguiente abre con `ZB.Anterior` ("en el
+  capítulo anterior" + lo que ganó). Por eso el 2 y el 3 salen en **dos versiones** del mismo archivo
+  (`variante 'a'` / `'b'`, ids `zombis-2` / `zombis-2b`): misma voz (`voz: 'zombis-2'`) y misma animación,
+  solo cambia esa tarjeta; se sube la que corresponda a lo que pasó.
+- **Ganchos que rompen el molde:** un zombi que golpea la pantalla desde adentro, un zombi haciendo press de
+  banca, la flecha que le da a la cámara (`Grieta`: el vidrio roto en un punto fijo de la pantalla; un punto
+  3D cerca de la cámara se mueve con el temblor). La cuarta pared, siempre que se pueda.
+- **Sin sangre:** el zombi que cae se deshace en polvo verde (`ZB.Deshace`); las armas son de caricatura
+  (la ballesta y su virote). Passa sigue sin barba; mordido se pone verde (`cara.color` verde) y le salen
+  los ojos en espiral.
+- **Zombis** (`quien: 'zombi'` en TOR3D: piel verde, un ojo grande y otro chico, boca torcida con dos
+  dientes, ropa rota de `ZB.ROPA`): `TOR3D.zombi(fase, { x, z, largo, ataque, lado })` es la caminata
+  (brazos adelante, cabeza caída, bamboleo) y `ZB.zombi(x, z, ang, fase, o)` la gira hacia `ang`. En el
+  capítulo 3, `zp` suma `embiste` (se lanza contra el que pasa), `estira` (por encima del muro), `agacha`
+  y `muerde`. Los zombis van con `encuadre: false` (la cámara sigue a Tor y a Passa) y no atraviesan a
+  nadie: esperan en su lugar hasta que la escena los manda.
+- **Objetos nuevos:** `auto` (`color`, `ladea`: la rueda pinchada, `roto`), `bidon` (`inclina`, `ladea`,
+  `giro`: para lanzarlo), `estanteria` (`cae` 0..1), `lata` (`'atun'` o `'alta'`), `ballesta` (`de` la
+  culata, `a` la punta, `cargada`), `virote` (`p`, `dir`), `muro` (`ancho` x `alto`, 0,3 de grueso) y
+  `cajon` (el cajón pliométrico). Una barra que se suelta en el piso lleva `encuadre: false` (si no, el
+  encuadre automático aleja la cámara para que entren sus discos).
+- **Escenarios abandonados:** `{ tipo: 'gym', abandonado: true }` (oscuro, ventanas tapiadas, neones rotos,
+  espejo roto; `ZB.Parpadeo` es la luz que falla) y `{ tipo: 'super', abandonado: true }` (neveras apagadas
+  y la puerta del almacén, de donde sale el golpe del final del 2).
+- **Las voces:** borrador con las voces clonadas de los dos (`voz.py ... --voces passa=...`); se publica
+  así solo con el permiso de Edgar y marcado como hecho con IA, o se graba con las voces reales y se
+  sincroniza (como `tor-passa.jsx`).
 
 **Top 3 por músculo** (formato de `biceps-top3.jsx`, ~16 s con la acción y
 el cierre): `TOP3.gancho({ musculo, fig, figura, tomas })` (el músculo
