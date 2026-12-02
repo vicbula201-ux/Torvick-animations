@@ -17,7 +17,7 @@
   LANDING DE LOS 7 ERRORES (US$3,99): la página a la que llevan los anuncios.
   Un solo producto y un solo botón: comprar la guía. Los links de pago, los precios
   y la medición salen de enlaces.js (la misma configuración de toda la tienda).
-  Las muestras de img/errores/ son las hojas reales del PDF de venta: si cambia la
+  Las muestras de img/errores/ (borrosa-XX.jpg, para no adelantar el contenido) salen de las hojas reales del PDF de venta: si cambia la
   guía, se vuelven a sacar con  node herramientas/ebook.js ebooks/7-errores.html --hojas <carpeta>
   (ver CLAUDE.md, "Landing de la tienda").
   Para los anuncios, usar el link con sus utm: 7-errores.html?utm_source=meta&utm_campaign=errores-1
@@ -112,6 +112,35 @@
   .globo { background: var(--blanco); border: var(--borde); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 18px; font-size: 20px; font-weight: 600; position: relative; }
   .globo b { background: var(--yel); padding: 0 3px; }
 
+  /* el test y las cartas bloqueadas */
+  [hidden] { display: none !important; }
+  .botones { display: flex; flex-wrap: wrap; gap: 12px; }
+  .boton.blanco { background: var(--blanco); }
+  .test { max-width: 640px; margin: 0 auto 26px; text-align: center; }
+  .test-n { font-family: 'Archivo Black', sans-serif; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: #6a6259; }
+  .test-q { font-size: clamp(22px, 4.6vw, 28px); font-weight: 700; line-height: 1.2; margin: 10px 0 18px; min-height: 2.4em; }
+  .test-r { display: flex; justify-content: center; gap: 14px; }
+  .test-r .boton { min-width: 120px; }
+  .test-total { font-family: 'Archivo Black', sans-serif; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; margin-bottom: 10px; }
+  .test-total b { font-weight: 400; background: var(--yel); padding: 0 6px; }
+  .test-fin .botones { justify-content: center; margin-top: 18px; }
+  .cartas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .carta { position: relative; background: var(--blanco); border: var(--borde); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 8px; min-height: 168px; transition: background 0.3s ease; }
+  .carta:last-child { grid-column: 1 / -1; }
+  .carta .n { font-family: 'Archivo Black', sans-serif; font-size: 30px; line-height: 1; }
+  .carta p { font-size: 17px; font-weight: 600; line-height: 1.25; flex: 1; }
+  .carta .candado { position: absolute; right: 12px; top: 12px; width: 30px; height: 34px; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M8 15 V10 a7 7 0 0 1 14 0 V15' fill='none' stroke='%2314110F' stroke-width='3.4' stroke-linecap='round'/%3E%3Crect x='3' y='14' width='24' height='18' rx='4' fill='%23FFD400' stroke='%2314110F' stroke-width='3'/%3E%3Ccircle cx='15' cy='22' r='2.6' fill='%2314110F'/%3E%3C/svg%3E"); }
+  .carta .estado { align-self: flex-start; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; background: var(--papel); }
+  .carta.mal { background: var(--rosa); animation: sacude 0.45s ease both; }
+  .carta.mal .estado { background: var(--red); color: var(--blanco); }
+  .carta.bien { background: var(--menta); animation: pop 0.5s cubic-bezier(.34, 1.56, .64, 1) both; }
+  .carta.bien .estado { background: var(--grn); color: var(--blanco); }
+  @keyframes sacude { 0%, 100% { transform: none; } 20% { transform: translateX(-6px) rotate(-1deg); } 40% { transform: translateX(6px) rotate(1deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  .muestra { cursor: default; }
+  .muestra .hojita { position: relative; }
+  .muestra .sello { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-6deg); margin: 0; white-space: nowrap; background-color: var(--ink); color: var(--yel); font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px 8px 36px; border-radius: 10px; box-shadow: 3px 3px 0 var(--yel); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M8 15 V10 a7 7 0 0 1 14 0 V15' fill='none' stroke='%23FFD400' stroke-width='3.4' stroke-linecap='round'/%3E%3Crect x='3' y='14' width='24' height='18' rx='4' fill='%23FFD400'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 16px 18px; background-position: 12px center; }
+  .tapada { display: block; height: 16px; }
+  .tapada i { display: block; height: 100%; border-radius: 999px; background: var(--gry); }
   /* los 7 errores */
   .errores { display: grid; gap: 16px; }
   .error { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; background: var(--blanco); border: var(--borde); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); padding: 16px; }
@@ -124,16 +153,12 @@
 
   /* muestras */
   .galeria { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 16px 26px; margin: 0 -16px; scrollbar-width: thin; }
-  .muestra { flex: 0 0 min(72vw, 290px); scroll-snap-align: center; border: 0; padding: 0; background: none; cursor: zoom-in; text-align: left; }
+  .muestra { flex: 0 0 min(72vw, 290px); scroll-snap-align: center; border: 0; padding: 0; background: none; text-align: left; }
   .muestra .hojita { border: var(--borde); border-radius: 6px; overflow: hidden; box-shadow: 5px 5px 0 var(--ink); background: var(--blanco); transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1); }
   .muestra:hover .hojita { transform: translateY(-4px) rotate(-1deg); }
   .muestra span { display: block; margin-top: 12px; font-weight: 700; font-size: 17px; line-height: 1.25; }
   .muestra span b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #6a6259; }
   .pista { text-align: center; font-size: 15px; font-weight: 600; color: #4a443e; }
-  dialog.zoom { border: var(--borde); border-radius: 12px; padding: 0; max-width: min(94vw, 760px); max-height: 92vh; background: var(--blanco); box-shadow: 8px 8px 0 var(--ink); }
-  dialog.zoom::backdrop { background: rgba(20, 17, 15, 0.72); }
-  dialog.zoom img { width: 100%; height: auto; }
-  dialog.zoom .cerrar { position: sticky; top: 8px; float: right; margin: 8px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: var(--borde); background: var(--yel); font-family: 'Archivo Black', sans-serif; font-size: 22px; cursor: pointer; line-height: 1; }
 
   /* herramientas */
   .herramientas { display: grid; gap: 22px; }
@@ -209,6 +234,8 @@
     .hero .envoltura { grid-template-columns: 1.08fr 0.92fr; }
     .senales { grid-template-columns: 1fr 1fr; }
     .errores { grid-template-columns: 1fr 1fr; }
+    .cartas { grid-template-columns: repeat(4, 1fr); }
+    .carta:last-child { grid-column: auto; }
     .errores .error:last-child { grid-column: 1 / -1; max-width: 540px; justify-self: center; width: 100%; }
     .galeria { margin: 0; padding: 10px 4px 26px; }
     .herramientas, .autor { grid-template-columns: 1fr 1fr; }
@@ -240,18 +267,18 @@
     <div class="envoltura">
       <div>
         <span class="rotulo">Guía ilustrada · PDF de 12 páginas</span>
-        <h1>¿Entrenas y no cambias? Casi siempre es uno de estos <span class="resalta">7 errores</span>.</h1>
-        <p class="bajada">Tor te enseña a darte cuenta si cometes cada error y cómo arreglarlo. Trae una checklist para 4 semanas y un plan para tu primera semana, con una tarea por día.</p>
+        <h1>¿Entrenas y no cambias? Hay <span class="resalta">7 errores</span> que casi nadie te dice.</h1>
+        <p class="bajada">Haz el test de 30 segundos y descubre cuántos cometes tú. La guía te dice cuáles son, cómo darte cuenta y cómo arreglarlos, con un plan para tu primera semana.</p>
         <div class="oferta">
           <span class="lanzamiento">Precio de lanzamiento</span>
           <span class="precio"><span data-precio="errores">US$3,99</span><small>pago único</small></span>
         </div>
-        <a class="boton negro" id="cta-hero" data-producto="errores" data-sin-link="#comprar" href="#comprar">Quiero la guía</a>
+        <div class="botones"><a class="boton negro" id="cta-hero" data-producto="errores" data-sin-link="#comprar" href="#comprar">Quiero la guía</a><a class="boton blanco" href="#test">Hacer el test</a></div>
         <p class="confianza"><b>PDF al instante en tu correo</b> · Garantía de 7 días · Pago seguro con Hotmart</p>
       </div>
       <div class="vitrina" aria-hidden="true">
         <div class="disco"></div>
-        <div class="atras"><img src="img/errores/hoja-11.jpg" alt=""></div>
+        <div class="atras"><img src="img/errores/borrosa-11.jpg" alt=""></div>
         <div class="tapa"><img src="img/errores/portada.jpg" alt=""></div>
         <img class="tor" src="img/tor-senala.svg" alt="">
         <img class="marca-v" src="img/visto.svg" alt="">
@@ -275,62 +302,79 @@
       </div>
       <div class="senales">
         <p class="senal entra"><img src="img/tacha.svg" alt="">Llevas meses levantando los mismos pesos.</p>
-        <p class="senal entra"><img src="img/tacha.svg" alt="">Cambias de rutina cada semana y llegas al gimnasio sin saber qué hacer.</p>
-        <p class="senal entra"><img src="img/tacha.svg" alt="">Sientes el ejercicio en el cuello o la zona lumbar, no en el músculo.</p>
-        <p class="senal entra"><img src="img/tacha.svg" alt="">Haces cientos de abdominales y la panza no baja.</p>
-        <p class="senal entra"><img src="img/tacha.svg" alt="">No tienes idea de cuánta proteína comes.</p>
-        <p class="senal entra"><img src="img/tacha.svg" alt="">A las 4 semanas sientes que no pasa nada y te dan ganas de dejarlo.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Te miras al espejo y te ves igual que hace tres meses.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Sales de entrenar sin saber si lo hiciste bien.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Te esfuerzas de verdad, y la panza no baja.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Ves a otros avanzar más rápido haciendo menos.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">A las 4 semanas te dan ganas de dejarlo.</p>
       </div>
       <div class="remate entra">
         <img src="img/tor-triste.svg" alt="">
-        <p class="globo">Si te pasa alguna, no es falta de ganas. Es uno de los 7 errores, y <b>todos tienen arreglo</b>.</p>
+        <p class="globo">Si te pasa alguna, no es falta de ganas. Casi siempre es uno de los 7 errores, y <b>todos tienen arreglo</b>.</p>
       </div>
     </div>
   </section>
 
-  <!-- ===================== LO QUE APRENDES ===================== -->
-  <section>
+  <!-- ===================== EL TEST: LOS 7 ERRORES, BLOQUEADOS ===================== -->
+  <!-- La pagina no dice cuales son los errores ni como se arreglan (pedido del autor: "ya estas
+       dando las respuestas"): cada uno es una carta bloqueada con una pista, y el test marca cuales
+       comete el que lo responde. -->
+  <section id="test">
     <div class="envoltura">
       <div class="titulo-seccion entra">
-        <span class="rotulo">Lo que vas a aprender</span>
-        <h2 style="margin-top:14px">Los 7 errores y <span class="resalta">cómo arreglarlos</span></h2>
-        <p>Cada uno en una hoja, con dibujos de Tor y sin palabras raras.</p>
+        <span class="rotulo">El test de 30 segundos</span>
+        <h2 style="margin-top:14px">¿Cuántos de los 7 <span class="resalta">cometes tú?</span></h2>
+        <p>Siete preguntas de sí o no. Cada respuesta enciende uno de los errores. Qué son y cómo se arreglan, eso está en la guía.</p>
       </div>
-      <div class="errores">
-        <div class="error entra"><span class="n">1</span><div><h3>Entrenar sin un plan</h3><p><b>Aprendes:</b> cuántos días entrenar y por qué repetir los mismos ejercicios por lo menos 8 semanas.</p></div></div>
-        <div class="error entra"><span class="n">2</span><div><h3>No subir las cargas</h3><p><b>Aprendes:</b> la doble progresión, para saber cuándo sumar repeticiones y cuándo subir el peso.</p></div></div>
-        <div class="error entra"><span class="n">3</span><div><h3>Mala técnica y recorridos a medias</h3><p><b>Aprendes:</b> qué revisar cuando te grabas: bajar en 2 segundos, todo el recorrido y sin balanceo.</p></div></div>
-        <div class="error entra"><span class="n">4</span><div><h3>Comer poca proteína</h3><p><b>Aprendes:</b> tu cifra al día (1,6 a 2,2 g por kilo) y un día de ejemplo con sus porciones.</p></div></div>
-        <div class="error entra"><span class="n">5</span><div><h3>Dormir poco</h3><p><b>Aprendes:</b> por qué el músculo crece mientras te recuperas y 5 hábitos para dormir 7 horas o más.</p></div></div>
-        <div class="error entra"><span class="n">6</span><div><h3>Hacer abdominales para quemar la panza</h3><p><b>Aprendes:</b> por qué no se baja grasa de un solo lugar y qué hacer en cambio.</p></div></div>
-        <div class="error entra"><span class="n">7</span><div><h3>No medir tu progreso (y rendirte antes de tiempo)</h3><p><b>Aprendes:</b> qué anotar y medir, y cuánto esperar antes de juzgar un plan.</p></div></div>
+      <div class="test caja entra" id="test-caja" aria-live="polite">
+        <p class="test-n" id="test-n">Pregunta 1 de 7</p>
+        <p class="test-q" id="test-q"></p>
+        <div class="test-r" id="test-r">
+          <button class="boton blanco" type="button" data-r="si">Sí</button>
+          <button class="boton blanco" type="button" data-r="no">No</button>
+        </div>
+        <div class="test-fin" id="test-fin" hidden>
+          <p class="test-total" id="test-total"></p>
+          <p id="test-texto"></p>
+          <div class="botones">
+            <a class="boton negro" id="cta-test" data-producto="errores" data-sin-link="#comprar" href="#comprar"><span>Desbloquear los 7 · <span data-precio="errores">US$3,99</span></span></a>
+            <button class="boton blanco" type="button" id="test-otra">Hacerlo de nuevo</button>
+          </div>
+        </div>
+      </div>
+      <div class="cartas" id="cartas">
+        <div class="carta entra"><span class="n">#1</span><span class="candado" aria-hidden="true"></span><p>El que cometes antes de entrar a entrenar.</p><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#2</span><span class="candado" aria-hidden="true"></span><p>El que te deja meses con los mismos pesos.</p><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#3</span><span class="candado" aria-hidden="true"></span><p>El que hace que sientas el ejercicio donde no es.</p><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#4</span><span class="candado" aria-hidden="true"></span><p>No pasa entrenando: pasa en tu plato.</p><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#5</span><span class="candado" aria-hidden="true"></span><p>Lo cometes de noche, sin darte cuenta.</p><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#6</span><span class="candado" aria-hidden="true"></span><p>El más famoso. Casi todo el mundo lo hace.</p><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#7</span><span class="candado" aria-hidden="true"></span><p>El que hace que tantos lo dejen en el primer mes.</p><b class="estado">Bloqueado</b></div>
       </div>
       <p class="cada entra">En cada error: <span>por qué te frena</span><span>cómo darte cuenta</span><span>qué dice la ciencia</span><span>cómo arreglarlo</span></p>
     </div>
   </section>
 
   <!-- ===================== POR DENTRO ===================== -->
+  <!-- borrosa-XX.jpg: las hojas reales achicadas y vueltas a agrandar (se ve el diseno, no se lee nada);
+       se rehacen con ffmpeg -i hoja-XX.jpg -vf "scale=46:-2:flags=area,scale=760:-2:flags=bicubic,gblur=sigma=4" -->
   <section class="fondo-gris" id="por-dentro">
     <div class="envoltura">
       <div class="titulo-seccion entra">
         <span class="rotulo">Así es por dentro</span>
-        <h2 style="margin-top:14px">Míralo antes de <span class="resalta">comprarlo</span></h2>
-        <p>Son hojas reales de la guía. Tócalas para verlas grandes.</p>
+        <h2 style="margin-top:14px">Sin <span class="resalta">spoilers</span></h2>
+        <p>Son hojas reales de la guía, borrosas a propósito: lo que dicen lo descubres cuando la abras.</p>
       </div>
-      <div class="galeria" id="galeria">
-        <button class="muestra" type="button" data-grande="img/errores/hoja-02.jpg"><div class="hojita"><img src="img/errores/hoja-02.jpg" alt="Hoja 2: el índice de los 7 errores" loading="lazy"></div><span><b>Hoja 2</b>Los 7 errores: lee uno por día</span></button>
-        <button class="muestra" type="button" data-grande="img/errores/hoja-04.jpg"><div class="hojita"><img src="img/errores/hoja-04.jpg" alt="Hoja 4: el error 2, no subir las cargas, con la doble progresión" loading="lazy"></div><span><b>Hoja 4</b>Error 2: la doble progresión, paso a paso</span></button>
-        <button class="muestra" type="button" data-grande="img/errores/hoja-06.jpg"><div class="hojita"><img src="img/errores/hoja-06.jpg" alt="Hoja 6: el error 4, comer poca proteína, con un día de ejemplo" loading="lazy"></div><span><b>Hoja 6</b>Error 4: tu proteína, con un día de ejemplo</span></button>
-        <button class="muestra" type="button" data-grande="img/errores/hoja-10.jpg"><div class="hojita"><img src="img/errores/hoja-10.jpg" alt="Hoja 10: la checklist de los 7 arreglos para 4 semanas" loading="lazy"></div><span><b>Hoja 10</b>Tu checklist de 4 semanas</span></button>
-        <button class="muestra" type="button" data-grande="img/errores/hoja-11.jpg"><div class="hojita"><img src="img/errores/hoja-11.jpg" alt="Hoja 11: tu primera semana, una tarea por día" loading="lazy"></div><span><b>Hoja 11</b>Tu primera semana, día por día</span></button>
+      <div class="galeria">
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-02.jpg" alt="Hoja 2 de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div><span><b>Hoja 2</b>Los 7 errores: uno por día</span></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-04.jpg" alt="Hoja 4 de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div><span><b>Hoja 4</b>El error #2, paso a paso</span></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-06.jpg" alt="Hoja 6 de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div><span><b>Hoja 6</b>El error #4, con un día de ejemplo</span></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-10.jpg" alt="Hoja 10 de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div><span><b>Hoja 10</b>Tu checklist de 4 semanas</span></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-11.jpg" alt="Hoja 11 de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div><span><b>Hoja 11</b>Tu primera semana, día por día</span></div>
       </div>
       <p class="pista">Desliza para ver más hojas</p>
     </div>
   </section>
-  <dialog class="zoom" id="zoom" aria-label="Hoja de la guía en grande">
-    <button class="cerrar" type="button" id="zoom-cerrar" aria-label="Cerrar">&times;</button>
-    <img id="zoom-img" src="" alt="">
-  </dialog>
 
   <!-- ===================== HERRAMIENTAS ===================== -->
   <section>
@@ -344,26 +388,27 @@
           <h3>Tu primera semana sin errores</h3>
           <p style="margin-top:6px">Una sola tarea por día, ninguna te lleva más de 15 minutos fuera del entrenamiento.</p>
           <div class="semana">
-            <p class="dia"><b>Lunes</b>Elige tu plan y escribe qué haces cada día.</p>
-            <p class="dia"><b>Martes</b>Calcula tu proteína y repártela en tus comidas.</p>
-            <p class="dia"><b>Miércoles</b>Entrena y anota el peso y las repeticiones.</p>
-            <p class="dia"><b>Jueves</b>Pon una alarma para acostarte.</p>
-            <p class="dia"><b>Viernes</b>Grábate de perfil y revisa tu técnica.</p>
-            <p class="dia"><b>Sábado</b>Foto y medidas de inicio.</p>
-            <p class="dia"><b>Domingo</b>Descansa y marca tu checklist.</p>
+            <p class="dia"><b>Lunes</b><span class="tapada" aria-label="Tarea oculta"><i style="width:78%"></i></span></p>
+            <p class="dia"><b>Martes</b><span class="tapada" aria-label="Tarea oculta"><i style="width:64%"></i></span></p>
+            <p class="dia"><b>Miércoles</b><span class="tapada" aria-label="Tarea oculta"><i style="width:86%"></i></span></p>
+            <p class="dia"><b>Jueves</b><span class="tapada" aria-label="Tarea oculta"><i style="width:58%"></i></span></p>
+            <p class="dia"><b>Viernes</b><span class="tapada" aria-label="Tarea oculta"><i style="width:72%"></i></span></p>
+            <p class="dia"><b>Sábado</b><span class="tapada" aria-label="Tarea oculta"><i style="width:52%"></i></span></p>
+            <p class="dia"><b>Domingo</b><span class="tapada" aria-label="Tarea oculta"><i style="width:68%"></i></span></p>
           </div>
+          <p style="margin-top:12px;font-size:17px">Las siete tareas están en la hoja 11.</p>
         </div>
         <div class="caja entra">
           <h3>Tu checklist de 4 semanas</h3>
           <p style="margin-top:6px">Para imprimir o llenar en el celular. Si marcas los 7 arreglos cuatro semanas seguidas, quitaste los frenos más comunes.</p>
           <div class="casillas" aria-hidden="true">
             <span></span><span class="sem">S1</span><span class="sem">S2</span><span class="sem">S3</span><span class="sem">S4</span>
-            <span>Subí repeticiones o peso</span><i class="si"></i><i class="si"></i><i></i><i></i>
-            <span>Llegué a mi proteína</span><i class="si"></i><i></i><i></i><i></i>
-            <span>Dormí 7 horas o más</span><i class="si"></i><i class="si"></i><i></i><i></i>
-            <span>Anoté mis pesos</span><i class="si"></i><i class="si"></i><i></i><i></i>
+            <span>Arreglo #2</span><i class="si"></i><i class="si"></i><i></i><i></i>
+            <span>Arreglo #4</span><i class="si"></i><i></i><i></i><i></i>
+            <span>Arreglo #5</span><i class="si"></i><i class="si"></i><i></i><i></i>
+            <span>Arreglo #7</span><i class="si"></i><i class="si"></i><i></i><i></i>
           </div>
-          <p style="margin-top:14px;font-size:17px">Y dos cuadros para tus números: <b>tu proteína del día</b> y <b>tus medidas de inicio</b>.</p>
+          <p style="margin-top:14px;font-size:17px">Y dos cuadros para anotar <b>tus números de inicio</b>.</p>
         </div>
       </div>
     </div>
@@ -375,12 +420,12 @@
       <div class="titulo-seccion entra">
         <span class="rotulo">Con la ciencia detrás</span>
         <h2 style="margin-top:14px">Nada de opiniones: <span class="resalta">estudios</span></h2>
-        <p>Cada arreglo tiene su estudio, y la lista completa (10 estudios) está al final de la guía. Tres ejemplos:</p>
+        <p>Cada arreglo tiene su estudio, y la lista completa (10 estudios) está al final de la guía. Tres pistas:</p>
       </div>
       <div class="datos">
-        <div class="dato entra"><p class="cifra"><em>1,6 g</em></p><p>de proteína por kilo al día: a partir de ahí, comer más casi no suma músculo. La guía te dice cómo llegar.</p><small>Morton y cols., 2018 · análisis de 49 estudios</small></div>
-        <div class="dato entra"><p class="cifra"><em>−18 %</em></p><p>de fabricación de proteína muscular al día siguiente de una noche sin dormir.</p><small>Lamon y cols., 2021</small></div>
-        <div class="dato entra"><p class="cifra"><em>6 sem.</em></p><p>de abdominales no bajaron la grasa del abdomen frente a no hacerlos.</p><small>Vispute y cols., 2011</small></div>
+        <div class="dato entra"><p class="cifra"><em>−18 %</em></p><p>baja la fabricación de músculo al día siguiente de cometer el <b>error #5</b>.</p><small>Lamon y cols., 2021</small></div>
+        <div class="dato entra"><p class="cifra"><em>6 sem.</em></p><p>haciendo lo del <b>error #6</b>, y el resultado fue el mismo que no hacerlo.</p><small>Vispute y cols., 2011</small></div>
+        <div class="dato entra"><p class="cifra"><em>49</em></p><p>estudios juntos dan la cifra que evita el <b>error #4</b>. ¿Sabes cuál es la tuya?</p><small>Morton y cols., 2018</small></div>
       </div>
     </div>
   </section>
@@ -396,7 +441,7 @@
           <ul class="lista" style="margin-top:16px">
             <li><img src="img/visto.svg" alt="">PDF ilustrado de 12 páginas, para el celular o para imprimir</li>
             <li><img src="img/visto.svg" alt="">Los 7 errores: por qué te frenan, cómo darte cuenta y cómo arreglarlos</li>
-            <li><img src="img/visto.svg" alt="">Checklist de 4 semanas y cuadros para tu proteína y tus medidas</li>
+            <li><img src="img/visto.svg" alt="">Checklist de 4 semanas y cuadros para tus números</li>
             <li><img src="img/visto.svg" alt="">Plan para tu primera semana: una tarea por día</li>
             <li><img src="img/visto.svg" alt="">10 estudios citados, con la lista completa</li>
           </ul>
@@ -442,7 +487,7 @@
         <details class="entra"><summary>¿Es una suscripción?</summary><p>No. Es un pago único de <span data-precio="errores">US$3,99</span> y la guía es tuya.</p></details>
         <details class="entra"><summary>¿Por qué cuesta tan poco?</summary><p>Es el precio de lanzamiento. Quiero que conozcas cómo explica Tor con algo que puedas aplicar desde el primer día.</p></details>
         <details class="entra"><summary>¿Sirve si estoy empezando?</summary><p>Sí: así evitas estos errores desde el principio. Y si ya entrenas y no avanzas, es justo para ti.</p></details>
-        <details class="entra"><summary>¿Sirve si entreno en casa?</summary><p>Sí. Los 7 errores (el plan, subir las cargas, la técnica, la proteína, el sueño, los abdominales y medir tu progreso) valen entrenes donde entrenes. Algunos ejemplos usan ejercicios de gimnasio.</p></details>
+        <details class="entra"><summary>¿Sirve si entreno en casa?</summary><p>Sí. Los 7 errores valen entrenes donde entrenes; algunos ejemplos usan ejercicios de gimnasio.</p></details>
         <details class="entra"><summary>¿Y si después quiero un plan completo?</summary><p>Para eso está la <a href="index.html#p-rutinas">Rutina para principiantes</a>: 12 semanas, día por día. La guía te muestra qué te frena; la rutina te dice qué hacer cada día.</p></details>
         <details class="entra"><summary>¿Y si no me gusta?</summary><p>Tienes 7 días de garantía: pides el reembolso desde Hotmart y te devuelven todo.</p></details>
         <details class="entra"><summary>¿Esto reemplaza a un médico o nutricionista?</summary><p>No. Es una guía educativa. Si tienes una lesión, dolor o una enfermedad, consulta antes con un profesional de la salud.</p></details>
@@ -501,17 +546,47 @@
       new IntersectionObserver(function (es) { compra = es[0].isIntersecting; pon(); }, { threshold: 0.3 }).observe($('#comprar'));
     } else { vistos.forEach(function (el) { el.classList.add('visto'); }); }
 
-    // las hojas en grande
-    var zoom = $('#zoom'), img = $('#zoom-img');
-    $$('[data-grande]').forEach(function (b) {
+    // el test: cada respuesta enciende su carta (lo cometes / vas bien), sin decir cual es el error
+    var PREG = [
+      ['¿Llegas a entrenar sin saber exactamente qué vas a hacer ese día?', 'si'],
+      ['¿Llevas más de un mes levantando los mismos pesos?', 'si'],
+      ['¿Alguna vez te grabaste entrenando para revisar cómo lo haces?', 'no'],
+      ['¿Sabes cuántos gramos de proteína necesitas al día?', 'no'],
+      ['¿Duermes menos de 7 horas la mayoría de las noches?', 'si'],
+      ['¿Tienes un ejercicio favorito para "quemar" la zona que más te molesta?', 'si'],
+      ['¿Anotas tus pesos o tus medidas para saber si avanzas?', 'no']
+    ];
+    var cartas = $$('.carta'), paso = 0, mal = 0;
+    function pregunta() {
+      $('#test-n').textContent = 'Pregunta ' + (paso + 1) + ' de 7';
+      $('#test-q').textContent = PREG[paso][0];
+    }
+    function fin() {
+      $('#test-r').hidden = true; $('#test-q').hidden = true; $('#test-n').textContent = 'Tu resultado';
+      $('#test-fin').hidden = false;
+      $('#test-total').innerHTML = mal ? 'Cometes <b>' + mal + ' de 7</b>' : 'No cometes ninguno... <b>o eso crees</b>';
+      $('#test-texto').textContent = mal
+        ? 'La guía te dice qué son exactamente, cómo darte cuenta y cómo arreglarlos desde esta semana.'
+        : 'La guía te dice cómo comprobarlo de verdad, con una checklist de 4 semanas.';
+      TIENDA.evento('TestErrores', { cometes: mal });
+    }
+    $$('#test-r [data-r]').forEach(function (b) {
       b.addEventListener('click', function () {
-        img.src = b.getAttribute('data-grande'); img.alt = b.querySelector('img').alt;
-        if (zoom.showModal) zoom.showModal(); else window.open(img.src, '_blank');
-        TIENDA.evento('VerHoja', { hoja: b.getAttribute('data-grande') });
+        var falla = b.getAttribute('data-r') === PREG[paso][1], c = cartas[paso];
+        c.classList.remove('mal', 'bien'); void c.offsetWidth;
+        c.classList.add(falla ? 'mal' : 'bien');
+        c.querySelector('.estado').textContent = falla ? 'Lo cometes' : 'Vas bien';
+        if (falla) mal++;
+        paso++;
+        if (paso < PREG.length) pregunta(); else fin();
       });
     });
-    $('#zoom-cerrar').addEventListener('click', function () { zoom.close(); });
-    zoom.addEventListener('click', function (e) { if (e.target === zoom) zoom.close(); });
+    $('#test-otra').addEventListener('click', function () {
+      paso = 0; mal = 0;
+      cartas.forEach(function (c) { c.classList.remove('mal', 'bien'); c.querySelector('.estado').textContent = 'Bloqueado'; });
+      $('#test-fin').hidden = true; $('#test-r').hidden = false; $('#test-q').hidden = false; pregunta();
+    });
+    pregunta();
   })();
 </script>
 </body>

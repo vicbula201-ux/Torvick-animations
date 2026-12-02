@@ -1009,10 +1009,15 @@ páginas. Las muestras de `tienda/img/errores/` son hojas reales del PDF de vent
 cambia la guía, se regeneran con `node herramientas/ebook.js ebooks/7-errores.html
 --hojas <carpeta>` (y se achican a 760 px de ancho).
 
-**`7-errores.html`** (anuncios): un solo producto, sin menú; promesa, señales que el
-lector reconoce, los 7 errores con lo que aprende de cada uno, hojas reales en grande,
-la semana 1 y la checklist, tres datos con su estudio, la caja de compra (garantía de 7
-días), quién está detrás, preguntas y una barra de compra fija en el celular.
+**`7-errores.html`** (anuncios): un solo producto, sin menú y **sin spoilers** (pedido del autor,
+diciembre de 2026: "ya estás dando las respuestas"): la página no dice cuáles son los 7 errores ni
+cómo se arreglan. Promesa, señales que el lector reconoce (lo que siente, no la causa), **el test de
+30 segundos** (7 preguntas de sí o no; cada respuesta enciende su carta bloqueada, "#n" con una pista
+y LO COMETES / VAS BIEN, y al final "Cometes N de 7" con el botón de compra), las hojas reales
+**borrosas** (`img/errores/borrosa-XX.jpg`: se ve el diseño, no se lee nada) con el sello "Se
+desbloquea con la guía", la semana 1 y la checklist con las tareas tapadas, tres datos con su estudio
+que nombran el error solo por su número, la caja de compra (garantía de 7 días), quién está detrás,
+preguntas y una barra de compra fija en el celular.
 **`gracias-7-errores.html`** (la página de agradecimiento externa de Hotmart; con
 `?estado=pendiente` para PSE/Efecty): dónde llega la guía, el permiso para el
 seguimiento por correo (casilla obligatoria) y la rutina como paso siguiente.
