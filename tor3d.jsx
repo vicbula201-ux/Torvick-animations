@@ -54,7 +54,9 @@
   var TONOS = {
     amarillo: [YEL, 0xEBBE00], rojo: [RED, 0xB82A21], gris: [GRY, 0xB7AFA2], claro: [0xFFE680, 0xEBCB55],
     verde: [GRN, 0x0F7A50], blanco: [BLANCO, 0xF0ECE6], negro: [0x2B2623, INK],
-    caqui: [0xBCAD86, 0x9F9069]
+    caqui: [0xBCAD86, 0x9F9069],
+    // la piel del zombi (serie de zombis): el gris de la paleta con algo del verde
+    zombi: [0x81B599, 0x6C9A80]
   };
   function tono(c) { return TONOS[c] || (c === true || c === 1 ? TONOS.amarillo : null); }
 
@@ -268,8 +270,9 @@
     }
   };
   TIPOS.passa = TIPOS.tor;   // Passa (el Passa Trainer): el cuerpo de Tor, con su pelo, sus cejas y su ropa (sin barba)
+  TIPOS.zombi = TIPOS.tor;   // los zombis de la serie: el cuerpo de Tor con la piel verde, la camiseta rota y una cicatriz
   // la clase de figura (cada una con su lista en el motor)
-  function clase(q) { return q === 'novia' || q === 'passa' ? q : 'tor'; }
+  function clase(q) { return q === 'novia' || q === 'passa' || q === 'zombi' ? q : 'tor'; }
 
   /* ---------------- una figura (Tor o la novia) ---------------- */
   function crearFigura(quien) {
@@ -279,6 +282,7 @@
     var p = fig.p, raiz = fig.raiz, mats = fig.mats;
     mats.piel = toon(BLANCO, 0xF0ECE6);
     mats.cabeza = toon(BLANCO, 0xF0ECE6);
+    if (quien === 'zombi') { mats.piel = toon(TONOS.zombi[0], TONOS.zombi[1]); mats.cabeza = toon(TONOS.zombi[0], TONOS.zombi[1]); }
     mats.short = toon(GRY, 0xB7AFA2);
     mats.camiseta = toon(GRY, 0xB7AFA2);
     mats.pierna = quien === 'novia' ? mats.short : mats.piel;
@@ -377,6 +381,26 @@
     // la camiseta (solo si lleva ropa)
     var perfC = TOR.filter(function (q) { return q[0] >= 0.08 && q[0] <= 0.645; }).map(function (q) { return [q[0], q[1] + 0.016]; });
     p.camiseta = tubo(perfC, EZ + 0.02, mats.camiseta); p.camiseta.visible = false; raiz.add(p.camiseta);
+    if (quien === 'zombi') {
+      // la camiseta rota: agujeros en zigzag con la piel a la vista y el ruedo deshilachado
+      var fzC = function (x, y, lado) { var r = radioEn(TOR, y) + 0.016; return lado * (EZ + 0.02) * Math.sqrt(Math.max(r * r - x * x, 0.0001)); };
+      [[0.1, 0.3, 1, 0.055], [-0.12, 0.5, 1, 0.042], [0.06, 0.42, -1, 0.065], [-0.14, 0.19, 1, 0.036], [-0.1, 0.24, -1, 0.045]].forEach(function (q, i) {
+        var sh = new THREE.Shape(), pts = [];
+        for (var k = 0; k < 14; k++) { var a = k / 14 * Math.PI * 2, r = q[3] * (k % 2 ? 0.6 : 1) * (0.85 + 0.3 * azar(i * 31 + k)); pts.push([Math.cos(a) * r, Math.sin(a) * r * 1.25]); }
+        sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(function (p2) { sh.lineTo(p2[0], p2[1]); }); sh.lineTo(pts[0][0], pts[0][1]);
+        var hueco = new THREE.Group();
+        hueco.add(new THREE.Mesh(new THREE.ShapeGeometry(sh), mats.piel));
+        hueco.add(trazo(pts.concat([pts[0]]).map(function (p2) { return [p2[0], p2[1], 0.001]; }), 0.0042));
+        var z0 = fzC(q[0], q[1], q[2]);
+        hueco.position.set(q[0], q[1], z0 + q[2] * 0.005); hueco.lookAt(q[0] * 3, q[1], z0 * 3);
+        p.camiseta.add(hueco);
+      });
+      [0.2, 0.75, 1.3, 2.0, 2.6, 3.3, 3.9, 4.5, 5.2, 5.8].forEach(function (a, i) {
+        var r = radioEn(TOR, 0.09) + 0.016, h = 0.05 + 0.04 * azar(i + 50);
+        var d = conBorde(new THREE.ConeGeometry(0.03, h, 4), new THREE.ConeGeometry(0.03 + 0.012, h + 0.024, 4), mats.camiseta);
+        d.rotation.x = Math.PI; d.position.set(Math.cos(a) * r, 0.085 - h / 2, Math.sin(a) * r * (EZ + 0.02)); p.camiseta.add(d);
+      });
+    }
     // la novia: top deportivo amarillo
     if (quien === 'novia') {
       var perfT = TOR.filter(function (q) { return q[0] >= 0.36 && q[0] <= 0.6; }).map(function (q) { return [q[0], q[1] + 0.014]; });
@@ -447,6 +471,12 @@
         p.cabeza.add(trazo([[s * (ex2 + 0.03), 0.06, enCara(s * (ex2 + 0.03), 0.06)], [s * (ex2 - 0.024), 0.05, enCara(s * (ex2 - 0.024), 0.05)]], 0.011));
       });
     }
+    if (quien === 'zombi') {
+      // la cicatriz cosida en la frente
+      var cic = []; for (var ci = 0; ci <= 8; ci++) { var xc = -0.075 + 0.14 * ci / 8, yc = 0.1 + 0.012 * Math.sin(ci * 1.3); cic.push([xc, yc, enCara(xc, yc)]); }
+      p.cabeza.add(trazo(cic, 0.0055));
+      [-0.05, -0.02, 0.012, 0.042].forEach(function (xc) { var yc = 0.1 + 0.012 * Math.sin((xc + 0.075) / 0.14 * 8 * 1.3); p.cabeza.add(trazo([[xc - 0.004, yc + 0.016, enCara(xc - 0.004, yc + 0.016)], [xc + 0.004, yc - 0.016, enCara(xc + 0.004, yc - 0.016)]], 0.0045)); });
+    }
     // la barba del naufrago (f.barba 0..1: crece con los dias) y los audifonos (f.audifonos: true | 'uno')
     (function () {
       var pl = toon(0x2B2623, INK); pl.side = THREE.DoubleSide; p.matBarba = pl;
@@ -507,7 +537,7 @@
         p['pierna' + L].add(trazo(ro2, 0.0075));
       }
       p['pie' + L] = new THREE.Group();
-      var z = elipsoide(0.105, 0.056, 0.175, m.blanco); z.position.set(0, 0.012, 0.06); p['pie' + L].add(z);
+      var z = elipsoide(0.105, 0.056, 0.175, quien === 'zombi' ? m.gris : m.blanco); z.position.set(0, 0.012, 0.06); p['pie' + L].add(z);
       var suela = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.022, 0.33), m.tinta); suela.position.set(0, -0.036, 0.06); p['pie' + L].add(suela);
       raiz.add(p['pie' + L]);
       // cada mano con su mancuerna y su color (pesaColor { I, D }) y su tamano (pesaTam { I, D }: 1.4 pesada, 0.7 liviana)
@@ -567,6 +597,13 @@
       var h = new THREE.Mesh(new THREE.ShapeGeometry(sh), m.rojoPlano); var x = s * ex, y = ey;
       h.position.set(x, y, enCara(x, y) + 0.002); o.add(h);
     });
+    // los ojos del zombi: uno grande y otro chico, con la pupila chiquita y perdida
+    o = c.ojos.zombi = grupo(); [-1, 1].forEach(function (s, i) {
+      var b = new THREE.Group(), x = s * (ex + 0.006), y = ey + 0.004 + (i ? -0.004 : 0.004), r = i ? 0.027 : 0.035;
+      b.add(elipsoide(r, r * 1.05, 0.012, m.blanco, 0.006));
+      var pu = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), m.tinta); pu.scale.set(0.0075, 0.0075, 0.006); pu.position.set(s * 0.009, i ? -0.008 : 0.007, 0.012); b.add(pu);
+      b.position.set(x, y, enCara(x, y) - 0.008); o.add(b);
+    });
     o = c.boca.sonrisa = grupo(); linea(o, arco(-0.042, 0.042, my, 0.018));
     o = c.boca.triste = grupo(); linea(o, arco(-0.04, 0.04, my - 0.02, -0.018));
     o = c.boca.recta = grupo(); linea(o, [[-0.035, my - 0.008], [0.035, my - 0.008]]);
@@ -574,6 +611,11 @@
     o = c.boca.abierta = grupo(); punto(o, 0, my - 0.012, 0.036, 0.026);
     o = c.boca.o = grupo(); punto(o, 0, my - 0.01, 0.016, 0.02);
     o = c.boca.dientes = grupo(); punto(o, 0, my - 0.012, 0.04, 0.026); punto(o, 0, my - 0.002, 0.032, 0.008, m.blancoPlano);
+    // la boca del zombi: abierta y torcida, con dos dientes
+    o = c.boca.zombi = grupo(); (function () {
+      var bo = punto(o, 0.006, my - 0.016, 0.042, 0.022); bo.rotation.z = -0.14;
+      [[-0.016, my - 0.003], [0.016, my - 0.007]].forEach(function (q) { var d = punto(o, q[0], q[1], 0.0075, 0.009, m.blancoPlano); d.position.z += 0.003; });
+    })();
     // boca que habla: se abre con la voz (cara.abre 0..1); cerrada es la sonrisa de siempre
     o = c.boca.habla = grupo();
     var hb = punto(o, 0, my - 0.012, 0.036, 0.026), hl = punto(o, 0, my - 0.03, 0.018, 0.007, m.rojo);
@@ -626,7 +668,7 @@
         fantasma: [0.32, 0.2, 0.12].map(function (o) { return new THREE.MeshBasicMaterial({ color: 0x8A8278, transparent: true, opacity: o, depthWrite: false }); }),
         sombra: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false })
       },
-      figuras: { tor: [], novia: [], passa: [] }, objetos: {}
+      figuras: { tor: [], novia: [], passa: [], zombi: [] }, objetos: {}
     };
     MOTOR.mat.pelo.side = THREE.DoubleSide;
     return MOTOR;
@@ -869,7 +911,7 @@
     // musculos: amarillo (trabaja), rojo (error), gris o claro; apagados no se ven
     var mu = f.musc || {};
     if (legado && mu.dorsal == null) mu = { dorsal: mu.rojo ? 'rojo' : 'amarillo', romboides: mu.romboides ? 'claro' : 'gris', brillo: mu.brillo };
-    var ropa = f.ropa || (fig.quien === 'passa' ? { camiseta: 'negro', mangas: false, short: 'negro' } : {});
+    var ropa = f.ropa || (fig.quien === 'passa' ? { camiseta: 'negro', mangas: false, short: 'negro' } : fig.quien === 'zombi' ? { camiseta: 'gris', short: 'negro' } : {});
     Object.keys(fig.mus).forEach(function (n) {
       var g = fig.mus[n], t = tono(mu[n]);
       if (g.esPieza) {
@@ -897,7 +939,7 @@
     ['I', 'D'].forEach(function (L) { p['manga' + L].visible = !!ropa.camiseta && ropa.mangas !== false; });
     pintar(fig.mats.short, ropa.short || 'gris'); pintar(fig.mats.shortG, ropa.short || 'gris');
     // cara
-    var cara = f.cara || {}, c = fig.cara;
+    var cara = fig.quien === 'zombi' ? Object.assign({ ojos: 'zombi', boca: 'zombi' }, f.cara) : (f.cara || {}), c = fig.cara;
     var ojos = cara.ojos || 'normal';
     if ((cara.parpadeo || 0) > 0.45 && (ojos === 'normal' || ojos === 'grandes')) ojos = 'cerrados';
     Object.keys(c.ojos).forEach(function (k) { c.ojos[k].visible = k === ojos; });
@@ -907,7 +949,7 @@
     Object.keys(c.cejas).forEach(function (k) { c.cejas[k].visible = k === cara.cejas; });
     c.nariz.linea.visible = cara.nariz !== 'roja'; c.nariz.roja.visible = cara.nariz === 'roja';
     c.mejillas.visible = !!cara.mejillas;
-    if (cara.color) pintar(fig.mats.cabeza, cara.color.c, { v: cara.color.v == null ? 0.4 : cara.color.v }); else pintar(fig.mats.cabeza, 'blanco');
+    if (cara.color) pintar(fig.mats.cabeza, cara.color.c, { v: cara.color.v == null ? 0.4 : cara.color.v }); else pintar(fig.mats.cabeza, fig.quien === 'zombi' ? 'zombi' : 'blanco');
     var pz = (f.pose && f.pose.panza) || f.panza || 0;
     p.panza.visible = pz > 0.02;
     if (pz > 0.02) { p.panza.scale.set(0.7 + 0.7 * pz, 0.8 + 0.45 * pz, 0.3 + 1.5 * pz); }
@@ -1088,6 +1130,25 @@
   // (CINTA_SUELO en la caminadora). Los pies apoyados van hacia atras (la cinta los lleva) y vuelven por el
   // aire; los brazos van al reves que las piernas, con los codos doblados. cansancio 0..1: pasos mas cortos,
   // pies que casi no suben, el tronco que se cae adelante y los brazos que cuelgan.
+  // la caminata del zombi (fase: una vuelta = un paso de cada pierna), centrado en x, z y mirando a +z:
+  // los brazos estirados adelante, la cabeza caida a un lado y el cuerpo que se bambolea; ataque 0..1 lo
+  // inclina y estira los brazos; lado -1 cae la cabeza al otro lado
+  function zombi(fase, o) {
+    o = o || {};
+    var a = (fase || 0) * Math.PI * 2, X = o.x || 0, Z = o.z || 0, L = o.largo == null ? 0.15 : o.largo, at = clamp01(o.ataque || 0), lado = o.lado || 1;
+    var s = Math.sin(a), c = Math.cos(a);
+    return {
+      cadera: [X + 0.035 * s, 0.965 + 0.018 * Math.abs(c) - 0.04 * at, Z],
+      tronco: [9 + 12 * at, 7 * s, lado * (5 + 4 * s)],
+      cabeza: [-4 - 6 * at, -9 * s, lado * (20 + 5 * Math.sin(a * 0.5))],
+      manoI: [X - 0.22 + 0.03 * s, 1.43 + 0.05 * Math.sin(a + 1.3), Z + 0.74 + 0.05 * s + 0.1 * at],
+      manoD: [X + 0.22 + 0.03 * s, 1.39 + 0.05 * Math.sin(a + 2.6), Z + 0.72 - 0.05 * s + 0.1 * at],
+      codoI: [0.4, -1, 0], codoD: [0.4, -1, 0],
+      pieI: [X - 0.15, 0.115 + 0.07 * Math.max(0, s), Z + L * c],
+      pieD: [X + 0.15, 0.115 + 0.07 * Math.max(0, -s), Z - L * c],
+      rodillaI: [0.15, 0, 1], rodillaD: [0.15, 0, 1]
+    };
+  }
   function correr(fase, o) {
     o = o || {};
     var a = (fase || 0) * Math.PI * 2, X = o.x || 0, Z = o.z || 0, S = o.suelo == null ? 0 : o.suelo;
@@ -1576,6 +1637,125 @@
     var brasa = elipsoide(0.009, 0.009, 0.009, m.rojo, 0); brasa.position.x = 0.04; g.add(brasa);
   });
 
+  /* ---------------- la serie de zombis: autos abandonados, bidones, la estanteria que se cae, latas,
+     la ballesta y su virote, el muro y los cajones de salto ---------------- */
+  // la cabina de un auto: una caja con la tapa de arriba mas corta (kz) y mas angosta (kx)
+  function trapecioGeo(w, h, d, kz, kx) {
+    var geo = new global.THREE.BoxGeometry(w, h, d), pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) if (pos.getY(i) > 0) { pos.setZ(i, pos.getZ(i) * kz - d * (1 - kz) * 0.12); pos.setX(i, pos.getX(i) * kx); }
+    geo.computeVertexNormals(); return geo;
+  }
+  // un auto abandonado (mira a +z): color, ladea (la rueda pinchada), roto (el parabrisas con la grieta)
+  OBJ.auto = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group(), mat = toon(RED, 0xB82A21), L = 3.7, W = 1.66;
+    var chasis = cojin(W, 0.46, L, mat); chasis.position.y = 0.56; g.add(chasis);
+    var vidrio = tonoEsc(0x3B362F, 0x2B2623);
+    var cab = conBorde(trapecioGeo(W * 0.86, 0.48, 1.95, 0.66, 0.9), trapecioGeo(W * 0.86 + 2 * G, 0.48 + 2 * G, 1.95 + 2 * G, 0.66, 0.9), vidrio);
+    cab.position.set(0, 1.02, -0.25); g.add(cab);
+    var techo = cojin(W * 0.78, 0.07, 1.3, mat); techo.position.set(0, 1.28, -0.34); g.add(techo);
+    // los parantes entre los vidrios
+    [-1, 1].forEach(function (s) { var pa = caja(0.06, 0.5, 0.08, mat, 0.01); pa.position.set(s * W * 0.4, 1.02, -0.3); g.add(pa); });
+    [-1, 1].forEach(function (s) {
+      [-1, 1].forEach(function (e) {
+        var r = cilindro(0.32, 0.26, 28, m.oscuro); r.rotation.z = Math.PI / 2; r.position.set(s * (W / 2 - 0.1), 0.32, e * 1.18); g.add(r);
+        var t = cilindro(0.15, 0.27, 20, m.gris, 0); t.rotation.z = Math.PI / 2; t.position.copy(r.position); g.add(t);
+      });
+      var fa = elipsoide(0.13, 0.08, 0.04, m.amarillo, 0.012); fa.position.set(s * 0.56, 0.64, L / 2 + 0.005); g.add(fa);
+      var st = caja(0.26, 0.1, 0.04, m.rojo, 0.01); st.position.set(s * 0.6, 0.66, -L / 2 - 0.005); g.add(st);
+    });
+    [-1, 1].forEach(function (e) { var pc = caja(W + 0.04, 0.13, 0.12, m.gris, 0.014); pc.position.set(0, 0.38, e * (L / 2 + 0.02)); g.add(pc); });
+    // la grieta del parabrisas
+    var grieta = new THREE.Group(); g.add(grieta);
+    var c0 = [0.25, 0.5];
+    for (var k = 0; k < 6; k++) {
+      var a = k / 6 * Math.PI * 2 + 0.4, pts = [];
+      for (var j = 0; j <= 2; j++) { var r2 = j * (0.12 + 0.05 * azar(k * 4 + j)); var u = c0[0] + Math.cos(a) * r2, vv = clamp01(c0[1] + Math.sin(a) * r2 * 1.6); pts.push([u * W * 0.36, 1.02 - 0.24 + 0.48 * vv, -0.25 + 0.975 - 0.33 * vv + 0.03]); }
+      grieta.add(trazo(pts, 0.008, m.blancoPlano));
+    }
+    return { g: g, poner: function (o) {
+      ubicar(g, o); g.rotation.set((o.inclina || 0) * RAD, (o.giro || 0) * RAD, (o.ladea || 0) * RAD, 'YXZ');
+      pintar(mat, o.color || 'rojo'); grieta.visible = o.roto !== false;
+    } };
+  };
+  // un bidon de metal (p es su centro): color; inclina, ladea y giro para lanzarlo o tumbarlo
+  OBJ.bidon = chico(function (g, m, THREE) {
+    var mat = toon(RED, 0xB82A21);
+    g.add(cilindro(0.28, 0.86, 32, mat));
+    [-0.3, 0.3].forEach(function (y) { var r = new THREE.Mesh(new THREE.TorusGeometry(0.286, 0.016, 8, 40), m.tinta); r.rotation.x = Math.PI / 2; r.position.y = y; g.add(r); });
+    var tapa = new THREE.Mesh(new THREE.CircleGeometry(0.27, 32), tonoEsc(0x2B2623, INK)); tapa.rotation.x = -Math.PI / 2; tapa.position.y = 0.432; g.add(tapa);
+    var tapon = cilindro(0.04, 0.03, 12, m.gris, 0.006); tapon.position.set(0.15, 0.446, 0); g.add(tapon);
+    g.userData.act = function (o) { pintar(mat, o.color || 'rojo'); };
+  });
+  // la estanteria del super que se tumba: cae 0..1 (hacia +z, gira sobre el borde de adelante)
+  OBJ.estanteria = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group(), piv = new THREE.Group(), e = new THREE.Group();
+    piv.position.z = 0.56; e.position.z = -0.56; piv.add(e); g.add(piv);
+    decoEstante(e, m, 2.4, {}, [], 7);
+    return { g: g, poner: function (o) { ubicar(g, o); piv.rotation.x = Easing.easeInQuad(clamp01(o.cae || 0)) * 1.5; } };
+  };
+  // una lata de comida: tipo 'atun' (chata) o 'alta'; color de la etiqueta
+  OBJ.lata = chico(function (g, m, THREE) {
+    var mat = toon(RED, 0xB82A21), lata = new THREE.Group(); g.add(lata);
+    var alta = cilindro(0.045, 0.12, 24, m.gris, 0.008), etA = cilindro(0.047, 0.08, 24, mat, 0); lata.add(alta); lata.add(etA);
+    var chata = cilindro(0.065, 0.045, 28, m.gris, 0.008), etC = cilindro(0.067, 0.028, 28, mat, 0); lata.add(chata); lata.add(etC);
+    g.userData.act = function (o) { var at = o.tipo2 === 'alta'; alta.visible = etA.visible = at; chata.visible = etC.visible = !at; pintar(mat, o.color || 'rojo'); };
+  });
+  // la ballesta: de (la culata, en el hombro) a a (adelante); cargada con su virote
+  OBJ.ballesta = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group();
+    var culata = caja(0.06, 0.075, 0.66, madera(), 0.012); culata.position.z = 0.33; g.add(culata);
+    var riel = caja(0.03, 0.025, 0.46, m.oscuro, 0.008); riel.position.set(0, 0.05, 0.44); g.add(riel);
+    var gatillo = caja(0.02, 0.07, 0.03, m.oscuro, 0.006); gatillo.position.set(0, -0.07, 0.2); g.add(gatillo);
+    g.add(trazo([[-0.34, 0.05, 0.6], [-0.18, 0.05, 0.7], [0, 0.05, 0.74], [0.18, 0.05, 0.7], [0.34, 0.05, 0.6]], 0.018, m.oscuro));
+    g.add(trazo([[-0.34, 0.05, 0.6], [0, 0.055, 0.36], [0.34, 0.05, 0.6]], 0.006));
+    var vir = new THREE.Group(); g.add(vir);
+    var palo = cilindro(0.009, 0.42, 8, madera(), 0.005); palo.rotation.x = Math.PI / 2; palo.position.set(0, 0.075, 0.56); vir.add(palo);
+    var punta = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.06, 8), m.gris); punta.rotation.x = Math.PI / 2; punta.position.set(0, 0.075, 0.8); vir.add(punta);
+    return { g: g, poner: function (o) {
+      var a = vec(o.de), b = vec(o.a), fz = b.clone().sub(a).normalize(), fx = v(0, 1, 0).cross(fz);
+      if (fx.length() < 1e-3) fx = v(1, 0, 0); fx.normalize();
+      var fy = fz.clone().cross(fx);
+      g.position.copy(a); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fx, fy, fz)); g.scale.setScalar(o.s || 1);
+      vir.visible = o.cargada !== false;
+    } };
+  };
+  // el virote en vuelo: p (la punta) y dir
+  OBJ.virote = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group();
+    var palo = cilindro(0.011, 0.44, 8, madera(), 0.006); palo.position.y = -0.22; g.add(palo);
+    var punta = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.07, 8), m.gris); punta.position.y = 0.03; g.add(punta);
+    [0, 1].forEach(function (k) { var pl = caja(0.004, 0.08, 0.05, m.rojo, 0.006); pl.position.y = -0.4; pl.rotation.y = k * Math.PI / 2; g.add(pl); });
+    return { g: g, poner: function (o) { g.position.copy(vec(o.p)); g.quaternion.setFromUnitVectors(v(0, 1, 0), vec(o.dir, v(0, 0, 1)).normalize()); g.scale.setScalar(o.s || 1); } };
+  };
+  // un muro de bloques (ancho x alto, 0,3 de grueso), con las juntas marcadas
+  OBJ.muro = function () {
+    var THREE = global.THREE, g = new THREE.Group(), hecho = null;
+    return { g: g, poner: function (o) {
+      var w = o.ancho || 2.4, h = o.alto || 1.2, k = w + 'x' + h;
+      if (hecho !== k) {
+        while (g.children.length) g.remove(g.children[0]);
+        var cuerpo = new THREE.Group(); g.add(cuerpo);
+        var bl = caja(w, h, 0.3, tonoEsc(0xB7AFA2, 0x9C958A), 0.02); bl.position.y = h / 2; cuerpo.add(bl);
+        var tope = caja(w + 0.06, 0.06, 0.36, tonoEsc(0x9C958A, 0x857E73), 0.012); tope.position.y = h + 0.03; cuerpo.add(tope);
+        var junta = plana(0x857E73), filas = Math.max(2, Math.round(h / 0.22)), hf = h / filas;
+        [-1, 1].forEach(function (s) {
+          for (var f = 1; f < filas; f++) { var lh = plano(w, 0.022, junta, 0, f * hf, s * 0.151); if (s < 0) lh.rotation.y = Math.PI; cuerpo.add(lh); }
+          for (var f2 = 0; f2 < filas; f2++) for (var x = -w / 2 + (f2 % 2 ? 0.2 : 0.4); x < w / 2 - 0.05; x += 0.4) {
+            var lv = plano(0.022, hf, junta, x, f2 * hf + hf / 2, s * 0.151); if (s < 0) lv.rotation.y = Math.PI; cuerpo.add(lv);
+          }
+        });
+        hecho = k;
+      }
+      ubicar(g, o);
+    } };
+  };
+  // un cajon de salto (pliometrico), de madera
+  OBJ.cajon = chico(function (g, m) {
+    var c = caja(0.75, 0.6, 0.55, madera(), 0.016); c.position.y = 0.3; g.add(c);
+    var asa = caja(0.2, 0.05, 0.01, tonoEsc(0x8A6A4E, 0x6E5440), 0); asa.position.set(0, 0.42, 0.281); g.add(asa);
+    [-1, 1].forEach(function (s) { var f = caja(0.75, 0.035, 0.012, maderaOscura(), 0); f.position.set(0, 0.3 + s * 0.27, 0.28); g.add(f); });
+  });
+
   function objeto(o, i) {
     var clave = o.id || (o.tipo + '#' + i);
     var ob = MOTOR.objetos[clave];
@@ -1749,6 +1929,31 @@
     };
   }
 
+  // gimnasio abandonado (serie de zombis)
+  function decoTapiada(g, m, w) {
+    decoVentana(g, m, w, { vidrio: 0x2B2623 });
+    [[1.92, 0.22], [2.38, -0.16], [2.84, 0.1]].forEach(function (q, i) {
+      var t = caja(w * 0.74, 0.2, 0.05, madera(), 0.012); t.position.set(0, q[0], 0.14); t.rotation.z = q[1]; g.add(t);
+      [-1, 1].forEach(function (s) { var c = elipsoide(0.018, 0.018, 0.01, m.oscuro, 0); c.position.set(s * w * 0.3 * Math.cos(q[1]), q[0] + s * w * 0.3 * Math.sin(q[1]), 0.17); g.add(c); });
+    });
+  }
+  function decoNeonRoto(grande) {
+    return function (g, m, w, cfg, carteles) {
+      var cw = grande ? w * 0.74 : w * 0.56, ch = grande ? 1.05 : 0.8;
+      var pl = placaCartel(g, carteles, grande ? ['ENTRENA', 'CON TOR'] : ['TOR', 'GYM'], cw, ch, 0, grande ? 2.62 : 2.55, 0.06, { color: '#5E574E', claro: '#857D72' });
+      pl.rotation.z = grande ? -0.09 : 0.12;   // colgado de un solo clavo
+    };
+  }
+  function decoEspejoRoto(g, m, w) {
+    decoEspejo(g, m, w);
+    var c = [0.08 * w, 1.55];
+    for (var k = 0; k < 7; k++) {
+      var a = k / 7 * Math.PI * 2 + 0.3, pts = [[c[0], c[1], 0.075]];
+      for (var j = 1; j <= 3; j++) { var r = j * (0.14 + 0.06 * azar(k * 5 + j)); pts.push([c[0] + Math.cos(a + 0.25 * (azar(k + j * 9) - 0.5)) * r, c[1] + Math.sin(a + 0.25 * (azar(k * 3 + j) - 0.5)) * r * 1.2, 0.075]); }
+      g.add(trazo(pts, 0.009));
+    }
+  }
+
   /* --- supermercado --- */
   function producto(g, m, i, x, y, z) {
     var r = azar(i), cols = [m.amarillo, m.rojo, m.verde, m.blanco, m.rojo, m.amarillo, m.verde, m.gris];
@@ -1775,12 +1980,12 @@
       for (var k = 0; k < n; k++) producto(g, m, idx * 97 + f * 13 + k, (k - (n - 1) / 2) * ancho / n, y + 0.02, 0.32);
     });
   }
-  function decoNeveraSuper(g, m, w) {
+  function decoNeveraSuper(g, m, w, cfg) {
     var ancho = w * 0.86;
     var atras = caja(ancho, 2.2, 0.06, m.blanco); atras.position.set(0, 1.1, 0.03); g.add(atras);
     [-1, 1].forEach(function (s) { var la = caja(0.08, 2.2, 0.6, m.blanco); la.position.set(s * ancho / 2, 1.1, 0.3); g.add(la); });
     [0.06, 2.14].forEach(function (y) { var tb = caja(ancho, 0.12, 0.6, m.blanco); tb.position.set(0, y, 0.3); g.add(tb); });
-    g.add(plano(ancho - 0.1, 2.0, plana(0xFFF3A6), 0, 1.1, 0.07));
+    g.add(plano(ancho - 0.1, 2.0, plana(cfg && cfg.apagado ? 0x6E675C : 0xFFF3A6), 0, 1.1, 0.07));
     var vidrio = plano(ancho - 0.1, 1.95, luzMat(0xFFFFFF, 0.16), 0, 1.1, 0.6); g.add(vidrio);
     [0, 1].forEach(function (k) {
       var x = (k - 0.5) * ancho / 2;
@@ -1969,6 +2174,7 @@
 
   var DECO = {
     rack: decoRack, ventana: decoVentana, espejo: decoEspejo, discos: decoDiscos, neon: decoNeon(true), neon2: decoNeon(false),
+    tapiada: decoTapiada, neonRoto: decoNeonRoto(true), neonRoto2: decoNeonRoto(false), espejoRoto: decoEspejoRoto,
     estante: decoEstante, neveraSuper: decoNeveraSuper, frutas: decoFrutas,
     cartelSuper: decoCartelSuper(['OFERTAS', 'LACTEOS', 'PROTEINA', 'BEBIDAS', 'PASILLO 4', 'SNACKS']),
     cuadro: decoCuadro, repisa: decoRepisa, lampara: decoLampara, planta: decoPlanta, tele: decoTele, puerta: decoPuerta,
@@ -2009,8 +2215,19 @@
     var p1 = new THREE.Group(); palmera(p1, idx + 40, 0.8); p1.position.set(-0.6, 0.1, 0); g.add(p1);
     var p2 = new THREE.Group(); palmera(p2, idx + 41, 0.65); p2.position.set(0.9, 0.1, 0.3); p2.rotation.y = 2.5; g.add(p2);
   }
-  function cfgEscenario(tipo, noche) {
+  function cfgEscenario(tipo, noche, aband) {
     var m = MOTOR.mat;
+    // abandonado (serie de zombis): el gimnasio con las ventanas tapiadas, los neones apagados y el espejo roto;
+    // el super con las neveras apagadas
+    if (tipo === 'gym' && aband) return {
+      fondo: 0x14110F, pared: [0x483F37, 0x3B362F], zocalo: ESC_TONOS.zocalo, franja: m.gris, franjaY: 1.02, piso: texturaPiso(), luzA: 0.45,
+      deco: ['rack', 'tapiada', 'discos', 'neonRoto2', 'rack', 'tapiada', 'neonRoto', 'rack', 'espejoRoto', 'rack', 'tapiada', 'discos']
+    };
+    if (tipo === 'super' && aband) return {
+      fondo: 0xD8D1C4, pared: [0xE2DCD0, 0xCFC8BA], zocalo: [GRY, 0xB7AFA2], zocaloAlto: 0.12, franja: m.gris, franjaY: 3.25, apagado: true,
+      piso: texBaldosas('#D8D1C4', '#C2BAAC', 3, [ESC_R * 1.5, ESC_R * 1.5], 5), luz: 'rgba(255,255,255,', luzA: 0.5,
+      deco: ['estante', 'neveraSuper', 'cartelSuper', 'frutas', 'estante', 'cartelSuper', 'neveraSuper', 'estante', 'frutas', 'cartelSuper', 'estante', 'neveraSuper']
+    };
     if (tipo === 'super') return {
       fondo: 0xEFEAE0, pared: [0xF4F0E8, 0xE2DCD0], zocalo: [GRY, 0xB7AFA2], zocaloAlto: 0.12, franja: m.verde, franjaY: 3.25,
       piso: texBaldosas('#E8E2D6', '#D2CABD', 3, [ESC_R * 1.5, ESC_R * 1.5], 5), luz: 'rgba(255,255,255,', luzA: 0.9,
@@ -2045,18 +2262,18 @@
         ['islote', 140, 19], ['islote', 250, 22], ['islote', 20, 24]]
     };
     if (tipo === 'calle') return {
-      afuera: true, noche: noche, fondo: noche ? 0x1B1714 : 0xF3EEE4, cielo: !noche, radio: 7,
-      piso: texBaldosas(noche ? '#4A443D' : '#C9C3B8', noche ? '#3B362F' : '#B0A89B', 4, [6, 6], 6),
+      afuera: true, noche: noche, fondo: noche ? 0x1B1714 : 0xF3EEE4, cielo: !noche, radio: 15,
+      piso: texBaldosas(noche ? '#4A443D' : '#C9C3B8', noche ? '#3B362F' : '#B0A89B', 4, [13, 13], 6),
       fachadas: ['edificio', 'bar', 'edificio', 'tienda', 'edificio', 'edificio', 'tienda', 'edificio', 'bar', 'edificio', 'tienda', 'edificio'],
       items: [['farola', 150, 4.6], ['farola', 30, 4.6], ['farola', 270, 4.6], ['tachoParque', 205, 4.8], ['arbusto', 95, 5.0], ['arbusto', 330, 5.0]]
     };
     return { fondo: ESC_TONOS.fondo, pared: ESC_TONOS.pared, zocalo: ESC_TONOS.zocalo, franja: m.amarillo, franjaY: 1.02, piso: texturaPiso(), deco: ESC_DECO };
   }
-  function crearEscenario(tipo, noche) {
+  function crearEscenario(tipo, noche, aband) {
     var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group(), paneles = [], carteles = [];
     // adentro, el piso sigue mas alla de las paredes: con la camara lejos (afuera de la sala) se veia el fondo
     // oscuro abajo del cuadro; las baldosas mantienen su tamano
-    var cfg = cfgEscenario(tipo, noche), R = cfg.afuera ? cfg.radio : 16;
+    var cfg = cfgEscenario(tipo, noche, aband), R = cfg.afuera ? cfg.radio : 16;
     if (!cfg.afuera) cfg.piso.repeat.multiplyScalar(R / (ESC_R + 0.3));
     var piso = new THREE.Mesh(new THREE.CircleGeometry(R, 72), new THREE.MeshBasicMaterial({ map: cfg.piso }));
     piso.rotation.x = -Math.PI / 2; piso.position.y = -0.003; g.add(piso);
@@ -2137,8 +2354,8 @@
     var apagar = function () { Object.keys(M.escs).forEach(function (k) { M.escs[k].g.visible = false; }); };
     if (!e) { apagar(); M.R.setClearColor(0xffffff, 1); return; }
     var tipo = typeof e === 'string' ? e : (e.tipo || 'gym'), noche = !!(e && e.noche);
-    var key = tipo + (noche ? '-noche' : '');
-    if (!M.escs[key]) M.escs[key] = crearEscenario(tipo, noche);
+    var aband = !!(e && e.abandonado), key = tipo + (noche ? '-noche' : '') + (aband ? '-abandonado' : '');
+    if (!M.escs[key]) M.escs[key] = crearEscenario(tipo, noche, aband);
     apagar();
     var E = M.escs[key]; E.g.visible = true; M.R.setClearColor(E.fondo, 1);
     E.carteles.forEach(function (c) { c.refrescar(); });
@@ -2158,7 +2375,7 @@
     return [{ quien: 'tor', pose: vt.pose, musc: vt.musc, cara: vt.cara, ropa: vt.ropa, pesas: vt.pesas == null ? (legado ? 'neutro' : null) : vt.pesas, fantasmas: vt.fantasmas, legado: legado, T: vt.T }];
   }
   function posar(vt) {
-    var M = MOTOR, usadas = { tor: 0, novia: 0, passa: 0 }, Js = [];
+    var M = MOTOR, usadas = { tor: 0, novia: 0, passa: 0, zombi: 0 }, Js = [];
     var lista = figurasDe(vt);
     lista.forEach(function (f) {
       var q = clase(f.quien);
@@ -2168,7 +2385,7 @@
       if (f.T == null) f.T = vt.T;
       Js.push(posarFigura(fig, f, f.legado));
     });
-    ['tor', 'novia', 'passa'].forEach(function (q) { M.figuras[q].forEach(function (fig, i) { if (i >= usadas[q]) fig.raiz.visible = false; }); });
+    ['tor', 'novia', 'passa', 'zombi'].forEach(function (q) { M.figuras[q].forEach(function (fig, i) { if (i >= usadas[q]) fig.raiz.visible = false; }); });
     Object.keys(M.objetos).forEach(function (k) { M.objetos[k].usado = false; });
     (vt.objetos || []).forEach(function (o, i) { objeto(o, i); });
     Object.keys(M.objetos).forEach(function (k) { if (!M.objetos[k].usado) M.objetos[k].g.visible = false; });
@@ -2324,7 +2541,7 @@
 
   global.TOR3D = {
     Lienzo: Lienzo, vista: vista, proyectar: proyectar, tomaEn: tomaEn, esqueleto: esqueleto,
-    encuadrar: encuadrar, puntosVista: puntosVista, cajaEnPantalla: cajaEnPantalla, bici: bici, correr: correr, CINTA_SUELO: CINTA_SUELO,
+    encuadrar: encuadrar, puntosVista: puntosVista, cajaEnPantalla: cajaEnPantalla, bici: bici, correr: correr, zombi: zombi, CINTA_SUELO: CINTA_SUELO,
     v: v, lerpV: function (a, b, k) { return [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; }
   };
 })(window);

@@ -481,7 +481,18 @@
   /* ---------------- camara: un solo recorrido para todo el video ---------------- */
   // la camara pasa por las llaves con una curva continua (Hermite con las pendientes de las vecinas):
   // no frena en cada llave, solo al principio y al final (pedido del autor: "mas fluida")
+  // camara: llaves [[escena, fraccion], { az, el, dist, y, dx, dz }] o una funcion (T, b, llaves) -> camara
+  // (para seguir a alguien que se mueve, como la persecucion de los zombis; llaves(KEYS) interpola unas llaves)
   function camaraEn(keys, T, b) {
+    var base = typeof keys === 'function' ? keys(T, b, function (k) { return llaves(k, T, b); }) : llaves(keys, T, b);
+    // camara en mano: una deriva lenta que nunca para
+    var r = Object.assign({}, base);
+    r.az = (r.az || 0) + 1.4 * Math.sin(T * 0.62) + 0.5 * Math.sin(T * 1.7 + 1);
+    r.el = (r.el || 0) + 0.8 * Math.sin(T * 0.83 + 2);
+    r.dist = (r.dist || 5.5) * (1 + 0.012 * Math.sin(T * 0.5 + 0.4));
+    return r;
+  }
+  function llaves(keys, T, b) {
     var ks = keys.map(function (q) { return [b.de(q[0]), q[1]]; });
     var base, CAMPOS = ['az', 'el', 'dist', 'y', 'dx', 'dz', 'fov'];
     var val = function (i, n) {
@@ -516,12 +527,7 @@
         }
       }
     }
-    // camara en mano: una deriva lenta que nunca para
-    var r = Object.assign({}, base);
-    r.az = (r.az || 0) + 1.4 * Math.sin(T * 0.62) + 0.5 * Math.sin(T * 1.7 + 1);
-    r.el = (r.el || 0) + 0.8 * Math.sin(T * 0.83 + 2);
-    r.dist = (r.dist || 5.5) * (1 + 0.012 * Math.sin(T * 0.5 + 0.4));
-    return r;
+    return base;
   }
 
   /* ---------------- poses suaves: lo que cambia de golpe entre escenas se funde en ~0,25 s ----------------
@@ -663,7 +669,7 @@
   global.PS = {
     video: video, linea: linea, volumen: volumen, hablando: hablando, Subtitulos: Subtitulos,
     Tarjeta: Tarjeta, Etiqueta: Etiqueta, Estudio: Estudio, Barras: Barras, Encuesta: Encuesta, Grande: Grande, Toque: Toque,
-    depie: depie, mirarCamara: mirarCamara, senalar: senalar, camaraEn: camaraEn, ZONA: ZONA,
+    depie: depie, mirarCamara: mirarCamara, senalar: senalar, camaraEn: camaraEn, llaves: llaves, ZONA: ZONA,
     rep: rep, curl: curl, ejeCurl: ejeCurl, boca: boca, Reserva: Reserva, Rebobina: Rebobina,
     mezclar: mezclar, girar: girar, caminar: caminar, Paso: Paso, Pastilla: Pastilla, medir: medir, palabra: palabra
   };
