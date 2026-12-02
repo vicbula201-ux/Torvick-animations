@@ -1691,6 +1691,7 @@
     var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group(), piv = new THREE.Group(), e = new THREE.Group();
     piv.position.z = 0.56; e.position.z = -0.56; piv.add(e); g.add(piv);
     decoEstante(e, m, 2.4, {}, [], 7);
+    var tapa = caja(2.4 * 0.9 + 0.04, 0.05, 0.52, m.gris, 0.008); tapa.position.set(0, 2.105, 0.3); e.add(tapa);   // para pararse arriba
     return { g: g, poner: function (o) { ubicar(g, o); piv.rotation.x = Easing.easeInQuad(clamp01(o.cae || 0)) * 1.5; } };
   };
   // una lata de comida: tipo 'atun' (chata) o 'alta'; color de la etiqueta
@@ -2226,7 +2227,7 @@
     if (tipo === 'super' && aband) return {
       fondo: 0xD8D1C4, pared: [0xE2DCD0, 0xCFC8BA], zocalo: [GRY, 0xB7AFA2], zocaloAlto: 0.12, franja: m.gris, franjaY: 3.25, apagado: true,
       piso: texBaldosas('#D8D1C4', '#C2BAAC', 3, [ESC_R * 1.5, ESC_R * 1.5], 5), luz: 'rgba(255,255,255,', luzA: 0.5,
-      deco: ['estante', 'neveraSuper', 'cartelSuper', 'frutas', 'estante', 'cartelSuper', 'neveraSuper', 'estante', 'frutas', 'cartelSuper', 'estante', 'neveraSuper']
+      deco: ['estante', 'neveraSuper', 'cartelSuper', 'frutas', 'estante', 'cartelSuper', 'puerta', 'estante', 'frutas', 'cartelSuper', 'estante', 'neveraSuper']
     };
     if (tipo === 'super') return {
       fondo: 0xEFEAE0, pared: [0xF4F0E8, 0xE2DCD0], zocalo: [GRY, 0xB7AFA2], zocaloAlto: 0.12, franja: m.verde, franjaY: 3.25,

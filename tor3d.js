@@ -3277,6 +3277,9 @@
     piv.add(e);
     g.add(piv);
     decoEstante(e, m, 2.4, {}, [], 7);
+    var tapa = caja(2.4 * 0.9 + 0.04, 0.05, 0.52, m.gris, 0.008);
+    tapa.position.set(0, 2.105, 0.3);
+    e.add(tapa); // para pararse arriba
     return {
       g: g,
       poner: function (o) {
@@ -4416,7 +4419,7 @@
       piso: texBaldosas('#D8D1C4', '#C2BAAC', 3, [ESC_R * 1.5, ESC_R * 1.5], 5),
       luz: 'rgba(255,255,255,',
       luzA: 0.5,
-      deco: ['estante', 'neveraSuper', 'cartelSuper', 'frutas', 'estante', 'cartelSuper', 'neveraSuper', 'estante', 'frutas', 'cartelSuper', 'estante', 'neveraSuper']
+      deco: ['estante', 'neveraSuper', 'cartelSuper', 'frutas', 'estante', 'cartelSuper', 'puerta', 'estante', 'frutas', 'cartelSuper', 'estante', 'neveraSuper']
     };
     if (tipo === 'super') return {
       fondo: 0xEFEAE0,

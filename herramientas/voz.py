@@ -53,7 +53,8 @@ def norm(w):
 PRONUNCIA = {'Kentucky': 'Kentuqui', 'Passa': 'Pasa', 'BCAAs': 'be ce a a', 'BCAA': 'be ce a a',
              'muscle up': 'másel ap', 'L-sit': 'ele sit', 'Ironman': 'Áironman', 'B12': 'be doce', 'SOS': 'ese o ese',
              'Wilson': 'Uílson', 'Selkirk': 'Sélkirk', 'sprint': 'esprint', 'gym': 'yim',
-             'vitamina D': 'vitamina de'}
+             'vitamina D': 'vitamina de', 'sprints': 'esprints', 'scrollear': 'escrolear', 'VO2': 've o dos',
+             'likes': 'laiks', '50': 'cincuenta', 'ABRIR': 'abrir', 'HUIR': 'huir'}
 
 
 def pronunciar(texto):
