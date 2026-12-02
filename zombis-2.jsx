@@ -192,7 +192,7 @@
         if (se > 0) { t.manoI = E3.lerp3(t.manoI, mundo([-0.42, ALTO + 1.5, -0.32], 8, TA[0], TA[1]), se); t.codoI = [0.8, -0.3, -0.4]; cara.cejas = 'alzadas'; }
       }
     }
-    PS.mirarCamara(t, cam, mira);
+    if (cam) PS.mirarCamara(t, cam, mira);
     return { pose: t, cara: cara, musc: musc, bid: bid };
   }
 

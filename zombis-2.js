@@ -436,7 +436,7 @@
         }
       }
     }
-    PS.mirarCamara(t, cam, mira);
+    if (cam) PS.mirarCamara(t, cam, mira);
     return {
       pose: t,
       cara: cara,

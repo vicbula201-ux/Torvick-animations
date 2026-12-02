@@ -62,7 +62,9 @@ function fmtT(s) {
   const { chromium } = cargarPlaywright();
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  p.on('pageerror', e => console.log('error en la pagina:', e.message));
+  // si la pagina falla, React desmonta la escena y los cuadros salen vacios: se corta la grabacion
+  let errorPagina = null;
+  p.on('pageerror', e => { console.log('error en la pagina:', e.message); if (!errorPagina) errorPagina = e.message; });
   const vendor = process.env.TORVICK_VENDOR;
   if (vendor) {
     await p.route('**/*', r => {
@@ -141,6 +143,11 @@ function fmtT(s) {
       await p.evaluate((t) => window.REEL.seek(t), i / fps);
       await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
       const buf = await p.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 }, type: 'png' });
+      if (errorPagina) {
+        ff.stdin.end(); await new Promise(r => ff.on('close', r)); fs.rmSync(parcial, { force: true });
+        await b.close();
+        throw new Error('la pagina fallo cerca del cuadro ' + i + ' (' + (i / fps).toFixed(2) + ' s): ' + errorPagina);
+      }
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
       if (i % 300 === 0) console.log(id, 'cuadro', i, '/', n);
     }

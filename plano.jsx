@@ -319,7 +319,7 @@
   }
   // gira la cabeza para que mire a la camara (k 0..1); devuelve la pose cambiada
   function mirarCamara(p, cam, k) {
-    if (!k) return p;
+    if (!k || !cam) return p;
     var giro = (p.tronco || [0, 0, 0])[1] || 0;
     var yaw = clamp(((cam.az || 0) - giro + 540) % 360 - 180, -65, 65);
     var hy = 1.75, dist = cam.dist || 5, ch = (cam.y == null ? 0.95 : cam.y) + dist * Math.sin((cam.el || 0) * Math.PI / 180);
@@ -330,7 +330,7 @@
   }
   // senala a la camara con una mano (k 0..1): el brazo estirado hacia el que mira
   function senalar(p, cam, k, lado) {
-    if (!k) return p;
+    if (!k || !cam) return p;
     var s = lado || 1, L = s < 0 ? 'I' : 'D';
     var az = (cam.az || 0) * Math.PI / 180, x0 = (p.cadera || [0, 1, 0])[0];
     var objetivo = [x0 + s * 0.16 + Math.sin(az) * 0.62, 1.45, Math.cos(az) * 0.62];
