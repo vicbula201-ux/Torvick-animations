@@ -48,7 +48,7 @@ function fmtT(s) {
   const conMusica = args.includes('--con-musica');
   const conVoz = args.includes('--voz');
   const valor = (op) => { const i = args.indexOf(op); return i >= 0 ? args[i + 1] : null; };
-  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion'];
+  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look'];
   const tema = valor('--musica') ? path.resolve(valor('--musica')) : null;
   const pista = valor('--pista') ? path.resolve(valor('--pista')) : null;
   const soloGuion = valor('--solo-guion') ? path.resolve(valor('--solo-guion')) : null;
@@ -76,7 +76,8 @@ function fmtT(s) {
     });
   }
   const abrir = async (durs) => {
-    await p.goto('file://' + path.join(raiz, 'reels.html') + '#' + id + '/render' + (durs ? '/' + durs.join(',') : ''));
+    // --look vivo: la prueba del look vivo (luz, postproduccion y camara en rafagas; ver tor3d.jsx)
+    await p.goto('file://' + path.join(raiz, 'reels.html') + (valor('--look') ? '?look=' + encodeURIComponent(valor('--look')) : '') + '#' + id + '/render' + (durs ? '/' + durs.join(',') : ''));
     await p.waitForFunction(() => window.REEL && document.fonts && document.fonts.status === 'loaded', null, { timeout: 60000 });
     await p.evaluate(() => document.fonts.ready);
     await p.evaluate(() => window.REEL.setPlaying(false));

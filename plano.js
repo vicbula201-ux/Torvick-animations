@@ -1022,7 +1022,27 @@
     r.az = (r.az || 0) + 1.4 * Math.sin(T * 0.62) + 0.5 * Math.sin(T * 1.7 + 1);
     r.el = (r.el || 0) + 0.8 * Math.sin(T * 0.83 + 2);
     r.dist = (r.dist || 5.5) * (1 + 0.012 * Math.sin(T * 0.5 + 0.4));
+    if (TOR3D.lookVivo && TOR3D.lookVivo()) rafaga(r, T, b);
     return r;
+  }
+  // look vivo (prueba): en cada linea la camara da un tiron corto (arranca rapido y frena en ~9 cuadros:
+  // se corre de costado y se aleja un poco) y despues empuja lento hacia Tor el resto de la linea
+  function rafaga(r, T, b) {
+    var L = b.limites,
+      D = b.durs,
+      j = 0;
+    for (var i = 0; i < D.length; i++) if (T >= L[i]) j = i;
+    var u = clamp((T - L[j]) / D[j], 0, 1),
+      k = clamp((T - L[j]) / 0.3, 0, 1),
+      e = 1 - Math.pow(1 - k, 3);
+    var lado = function (q) {
+      return q % 2 ? -1 : 1;
+    };
+    var empuje = 1 - 0.035 * Easing.easeInOutSine(u);
+    r.dist *= j > 0 ? 0.965 + (empuje - 0.965) * e : empuje;
+    var off = j > 0 ? lado(j - 1) + (lado(j) - lado(j - 1)) * e : lado(0);
+    r.az += 1.6 * off;
+    r.el += 0.5 * off;
   }
   function llaves(keys, T, b) {
     var ks = keys.map(function (q) {

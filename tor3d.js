@@ -80,10 +80,20 @@
   }
   function modoAcabado() {
     var a = global.TOR3D_ACABADO;
-    return a === 'cel' ? 1 : a === 'arcilla' ? 2 : 0;
+    return lookVivo() ? 3 : a === 'cel' ? 1 : a === 'arcilla' ? 2 : 0;
+  }
+  // el look vivo (prueba, diciembre de 2026; pedido del autor: "colores vivos, mas fluido, sin perder el estilo de Tor"):
+  // window.TOR3D_LOOK = 'vivo' o reels.html?look=vivo
+  function lookVivo() {
+    return global.TOR3D_LOOK === 'vivo' || /[?&]look=vivo\b/.test(global.location && global.location.search || '');
   }
   // el sombreado de cada acabado (n en el espacio de la camara: z hacia la camara); sp = brillo del musculo
-  var SOMBREADO = 'uniform float modo; uniform float spec;' + 'vec3 sombrear(vec3 n, vec3 base, vec3 sombra, float sp){ float l = dot(n, luz);' + ' if (modo < 0.5) return mix(sombra, base, smoothstep(-0.22, -0.1, l));' + ' vec3 sm = sp > 0.0 ? mix(sombra, vec3(0.92, 0.55, 0.0), 0.45) : sombra * 0.9;' + ' float s = pow(max(dot(n, normalize(luz + vec3(0.0, 0.0, 1.0))), 0.0), 28.0);' + ' if (modo < 1.5) { vec3 c = mix(sm, base, smoothstep(0.0, 0.06, l)); return mix(c, vec3(1.0, 0.99, 0.9), step(0.5, s) * sp * 0.9); }' + ' float rim = 1.0 - max(n.z, 0.0); vec3 c = mix(sm, base, smoothstep(-0.5, 0.65, l)); c *= 1.0 - 0.1 * rim * rim;' + ' return c + vec3(1.0, 0.97, 0.85) * s * sp * 0.55; }';
+  var SOMBREADO = 'uniform float modo; uniform float spec; uniform float rimK;' + 'vec3 sombrear(vec3 n, vec3 base, vec3 sombra, float sp){ float l = dot(n, luz);' + ' if (modo < 0.5) return mix(sombra, base, smoothstep(-0.22, -0.1, l));' +
+  // vivo: los mismos dos tonos, con la luz principal calida, la sombra que se tine de violeta (el cielo
+  // la llena) y un filo de luz calida en el borde de la sombra (contraluz)
+  ' if (modo > 2.5) { float k = smoothstep(-0.22, -0.1, l); vec3 fr = sombra * vec3(0.86, 0.86, 1.0) + vec3(0.0, 0.0, 0.03);' + '  vec3 c = mix(fr, base * vec3(1.0, 1.0, 0.975), k);' +
+  // dos luces de contorno en los personajes: calida del lado de la luz, fria (violeta) del otro
+  '  float fres = smoothstep(0.55, 0.95, 1.0 - max(n.z, 0.0)) * rimK;' + '  c = mix(c, vec3(1.0, 0.84, 0.48), fres * smoothstep(0.05, 0.6, -n.x) * 0.55);' + '  c = mix(c, vec3(0.58, 0.62, 1.0), fres * smoothstep(0.05, 0.6, n.x) * 0.5);' + '  float s = pow(max(dot(n, normalize(luz + vec3(0.0, 0.0, 1.0))), 0.0), 30.0);' + '  return c + vec3(1.0, 0.98, 0.88) * step(0.5, s) * sp * 0.55; }' + ' vec3 sm = sp > 0.0 ? mix(sombra, vec3(0.92, 0.55, 0.0), 0.45) : sombra * 0.9;' + ' float s = pow(max(dot(n, normalize(luz + vec3(0.0, 0.0, 1.0))), 0.0), 28.0);' + ' if (modo < 1.5) { vec3 c = mix(sm, base, smoothstep(0.0, 0.06, l)); return mix(c, vec3(1.0, 0.99, 0.9), step(0.5, s) * sp * 0.9); }' + ' float rim = 1.0 - max(n.z, 0.0); vec3 c = mix(sm, base, smoothstep(-0.5, 0.65, l)); c *= 1.0 - 0.1 * rim * rim;' + ' return c + vec3(1.0, 0.97, 0.85) * s * sp * 0.55; }';
   function toon(base, sombra) {
     var THREE = global.THREE;
     return new THREE.ShaderMaterial({
@@ -108,6 +118,9 @@
         },
         spec: {
           value: 0
+        },
+        rimK: {
+          value: 1
         }
       },
       vertexShader: 'varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -151,6 +164,9 @@
         },
         spec: {
           value: 0
+        },
+        rimK: {
+          value: 1
         }
       },
       vertexShader: 'attribute float glu; varying vec3 vN; varying float vG; void main(){ vN = normalize(normalMatrix * normal); vG = glu; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -1233,7 +1249,167 @@
       objetos: {}
     };
     MOTOR.mat.pelo.side = THREE.DoubleSide;
+    if (lookVivo()) MOTOR.post = crearPost(R, ANCHO * SS, ALTO * SS);
     return MOTOR;
+  }
+
+  /* ---------------- el look vivo: postproduccion (prueba) ----------------
+     La escena se dibuja en una textura y despues pasa por tres pasos, como en un programa de edicion:
+     - desenfoque de lente (DOF): el fondo que queda lejos de Tor se desenfoca (mas en los primeros planos);
+       solo se mezclan pixeles del fondo, asi el contorno de Tor no se corre sobre la pared;
+     - resplandor (bloom): lo brillante y con color (neones, ventanas, el musculo encendido) suelta luz;
+       el blanco de Tor no (no tiene color);
+     - etalonado: un poco mas de saturacion y contraste, sombras frias y luces calidas, y la vineta
+       (solo con escenario: sobre el lienzo blanco no hay vineta). */
+  function crearPost(R, W, H) {
+    var THREE = global.THREE;
+    function rt(w, h, prof) {
+      var t = new THREE.WebGLRenderTarget(w, h, {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        depthBuffer: !!prof
+      });
+      if (prof) {
+        t.depthTexture = new THREE.DepthTexture(w, h);
+        t.depthTexture.type = THREE.UnsignedIntType;
+      }
+      return t;
+    }
+    var base = rt(W, H, true),
+      m1 = rt(W >> 1, H >> 1),
+      m2 = rt(W >> 1, H >> 1),
+      q1 = rt(W >> 2, H >> 2),
+      q2 = rt(W >> 2, H >> 2);
+    var escena = new THREE.Scene(),
+      cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    var quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+    quad.frustumCulled = false;
+    escena.add(quad);
+    var VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+    // profundidad lineal y cuanto desenfoque le toca a cada punto (0 en el plano de Tor, 1 en el fondo lejano)
+    var PROF = 'uniform sampler2D tProf; uniform float cerca; uniform float lejos; uniform float foco; uniform float dof;' + 'float lin(vec2 uv){ float d = texture2D(tProf, uv).x; return cerca * lejos / (lejos - d * (lejos - cerca)); }' + 'float coc(vec2 uv){ return clamp((lin(uv) - foco) / (foco * 0.8), 0.0, 1.0) * dof; }';
+    function mat(fs, u) {
+      return new THREE.ShaderMaterial({
+        uniforms: u,
+        vertexShader: VS,
+        fragmentShader: fs,
+        depthTest: false,
+        depthWrite: false
+      });
+    }
+    var uProf = function () {
+      return {
+        tProf: {
+          value: base.depthTexture
+        },
+        cerca: {
+          value: 0.05
+        },
+        lejos: {
+          value: 60
+        },
+        foco: {
+          value: 5
+        },
+        dof: {
+          value: 1
+        }
+      };
+    };
+    // desenfoque de lente separable (9 muestras): cada muestra pesa lo que le toca de desenfoque
+    var FS_DOF = 'uniform sampler2D tCol; uniform vec2 paso; varying vec2 vUv;' + PROF + 'void main(){ float w0 = 0.2; vec3 c = texture2D(tCol, vUv).rgb * w0; float w = w0;' + ' for (int i = 1; i <= 4; i++) { float g = exp(-float(i * i) / 8.0);' + '  vec2 o = paso * float(i) * 1.7; float a = g * coc(vUv + o); float b = g * coc(vUv - o);' + '  c += texture2D(tCol, vUv + o).rgb * a + texture2D(tCol, vUv - o).rgb * b; w += a + b; }' + ' gl_FragColor = vec4(c / w, 1.0); }';
+    var uDofH = Object.assign(uProf(), {
+      tCol: {
+        value: base.texture
+      },
+      paso: {
+        value: new THREE.Vector2(2 / W, 0)
+      }
+    });
+    var uDofV = Object.assign(uProf(), {
+      tCol: {
+        value: m1.texture
+      },
+      paso: {
+        value: new THREE.Vector2(0, 2 / H)
+      }
+    });
+    var mDofH = mat(FS_DOF, uDofH),
+      mDofV = mat(FS_DOF, uDofV);
+    // resplandor: lo brillante y saturado, y un desenfoque ancho
+    var FS_BRILLO = 'uniform sampler2D tCol; varying vec2 vUv;' + 'void main(){ vec3 c = texture2D(tCol, vUv).rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));' + ' float k = smoothstep(0.35, 0.75, mx - mn) * smoothstep(0.7, 0.98, mx); gl_FragColor = vec4(c * k, 1.0); }';
+    var FS_BLUR = 'uniform sampler2D tCol; uniform vec2 paso; varying vec2 vUv;' + 'void main(){ vec3 c = vec3(0.0); float w = 0.0;' + ' for (int i = -6; i <= 6; i++) { float g = exp(-float(i * i) / 18.0); c += texture2D(tCol, vUv + paso * float(i) * 1.6).rgb * g; w += g; }' + ' gl_FragColor = vec4(c / w, 1.0); }';
+    var mBrillo = mat(FS_BRILLO, {
+      tCol: {
+        value: base.texture
+      }
+    });
+    var mBlurH = mat(FS_BLUR, {
+      tCol: {
+        value: q1.texture
+      },
+      paso: {
+        value: new THREE.Vector2(4 / W, 0)
+      }
+    });
+    var mBlurV = mat(FS_BLUR, {
+      tCol: {
+        value: q2.texture
+      },
+      paso: {
+        value: new THREE.Vector2(0, 4 / H)
+      }
+    });
+    // la mezcla final y el etalonado
+    var FS_FIN = 'uniform sampler2D tCol; uniform sampler2D tDof; uniform sampler2D tBloom; uniform float bloom; uniform float vineta; varying vec2 vUv;' + PROF + 'void main(){ vec3 c = texture2D(tCol, vUv).rgb; float k = coc(vUv);' + ' c = mix(c, texture2D(tDof, vUv).rgb, smoothstep(0.0, 0.45, k));' + ' c += texture2D(tBloom, vUv).rgb * bloom;' + ' float L = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(L), c, 1.24);' + ' c = (c - 0.5) * 1.06 + 0.5;' + ' c *= mix(vec3(0.97, 0.98, 1.04), vec3(1.02, 1.0, 0.975), smoothstep(0.15, 0.85, L));' + ' vec2 d = (vUv - 0.5) * vec2(1.0, 1.15); c *= 1.0 - vineta * smoothstep(0.32, 0.78, length(d));' + ' gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }';
+    var uFin = Object.assign(uProf(), {
+      tCol: {
+        value: base.texture
+      },
+      tDof: {
+        value: m2.texture
+      },
+      tBloom: {
+        value: q1.texture
+      },
+      bloom: {
+        value: 0.55
+      },
+      vineta: {
+        value: 0
+      }
+    });
+    var mFin = mat(FS_FIN, uFin);
+    function paso(m, destino) {
+      quad.material = m;
+      R.setRenderTarget(destino);
+      R.render(escena, cam);
+    }
+    return {
+      // op: { foco (distancia de la camara a Tor), dof 0..1, vineta 0..1 }
+      render: function (sc, camara, op) {
+        var foco = op.foco || 5,
+          dof = op.dof == null ? 1 : op.dof;
+        [uDofH, uDofV, uFin].forEach(function (u) {
+          u.foco.value = foco;
+          u.dof.value = dof;
+          u.cerca.value = camara.near;
+          u.lejos.value = camara.far;
+        });
+        uFin.vineta.value = op.vineta || 0;
+        uFin.bloom.value = op.bloom == null ? 0.55 : op.bloom;
+        R.setRenderTarget(base);
+        R.render(sc, camara);
+        if (dof > 0) {
+          paso(mDofH, m1);
+          paso(mDofV, m2);
+        }
+        paso(mBrillo, q1);
+        paso(mBlurH, q2);
+        paso(mBlurV, q1);
+        paso(mFin, null);
+      }
+    };
   }
 
   /* ---------------- el esqueleto ---------------- */
@@ -3475,6 +3651,15 @@
     vidrio: 0xFFE07A,
     espejo: [0xD9D3C8, 0xC9C3B8]
   };
+  if (lookVivo()) {
+    // el gimnasio con mas color: paredes calidas, piso de goma con tono y el charco de luz mas dorado
+    ESC_TONOS.fondo = 0x1E1612;
+    ESC_TONOS.pared = [0x6B4C3B, 0x573C2F];
+    ESC_TONOS.zocalo = [0x2E211B, 0x231915];
+    ESC_TONOS.piso = '#3A2F2A';
+    ESC_TONOS.baldosa = '#2A211D';
+    ESC_TONOS.luz = 'rgba(255,212,130,';
+  }
   var ESC_DECO = ['rack', 'ventana', 'discos', 'neon2', 'rack', 'ventana', 'neon', 'rack', 'espejo', 'rack', 'ventana', 'discos'];
   // pseudoazar fijo (los estantes y las ventanas salen siempre iguales)
   function azar(i) {
@@ -3675,7 +3860,10 @@
   var TONOS_ESC = {}; // materiales de los escenarios (se crean una vez)
   function tonoEsc(a, b) {
     var k = a + '|' + b;
-    if (!TONOS_ESC[k]) TONOS_ESC[k] = toon(a, b);
+    if (!TONOS_ESC[k]) {
+      TONOS_ESC[k] = toon(a, b);
+      TONOS_ESC[k].uniforms.rimK.value = 0;
+    }
     return TONOS_ESC[k];
   }
   function plana(c) {
@@ -4788,6 +4976,7 @@
     cam.position.set(obj.x + dist * Math.sin(az) * Math.cos(el), obj.y + dist * Math.sin(el), obj.z + dist * Math.cos(az) * Math.cos(el));
     cam.up.set(0, 1, 0);
     cam.lookAt(obj);
+    MOTOR.foco = dist;
     if (c.giro) cam.rotateZ(c.giro * RAD);
     cam.updateMatrixWorld();
   }
@@ -4955,9 +5144,30 @@
     return Js;
   }
   function dibujar(canvas, vt) {
-    var M = motor();
-    preparar(vt);
-    M.R.render(M.escena, M.camara);
+    var M = motor(),
+      Js = preparar(vt);
+    if (M.post && vt.post !== false && !(global.TOR3D_POST || {}).apagado) {
+      // el desenfoque empieza detras de la figura mas lejana que la camara sigue (todo Tor queda nitido);
+      // mas desenfoque en los primeros planos; sin escenario, ni desenfoque ni vineta
+      var conEsc = !!vt.escenario,
+        fo = M.foco || 5,
+        lejos = 0,
+        cp = M.camara.position,
+        op = global.TOR3D_POST || {};
+      figurasDe(vt).forEach(function (f, i) {
+        if (f.oculto || f.encuadre === false || !Js[i]) return;
+        ['cabeza', 'cadera', 'manoI', 'manoD', 'codoI', 'codoD', 'tobilloI', 'tobilloD', 'rodillaI', 'rodillaD'].forEach(function (k) {
+          if (Js[i][k]) lejos = Math.max(lejos, Js[i][k].distanceTo(cp));
+        });
+      });
+      var dof = conEsc ? Math.min(Math.max((9 - fo) / 5, 0.45), 1) : 0;
+      M.post.render(M.escena, M.camara, {
+        foco: (lejos || fo) + 0.45,
+        dof: op.dof == null ? dof : op.dof,
+        bloom: op.bloom,
+        vineta: op.vineta == null ? conEsc ? 0.24 : 0 : op.vineta
+      });
+    } else M.R.render(M.escena, M.camara);
     var cx = canvas.getContext('2d');
     cx.imageSmoothingEnabled = true;
     cx.imageSmoothingQuality = 'high';
@@ -5038,6 +5248,7 @@
     Lienzo: Lienzo,
     vista: vista,
     proyectar: proyectar,
+    lookVivo: lookVivo,
     tomaEn: tomaEn,
     esqueleto: esqueleto,
     encuadrar: encuadrar,

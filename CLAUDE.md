@@ -109,6 +109,11 @@ zombis.jsx                       window.ZB: las piezas de la serie APOCALIPSIS F
 zombis-1.jsx, zombis-2.jsx,
 zombis-3.jsx                     sus 3 capítulos (la calle, el súper y el gimnasio abandonados); el 2 y
                                  el 3 en dos versiones (zombis-2b, zombis-3b) según lo que decidió el público
+plantilla.jsx                    window.PT: la plantilla de concepto de la fábrica (PT.concepto: un plano
+                                 secuencia entero a partir de una lista de líneas, sin escribir escenas)
+frecuencia.jsx                   el primer video hecho solo con datos (PT.concepto): ¿basta con una vez por semana?
+fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
+                                 ideas y catálogo de videos; ver "La fábrica de Tor")
 novato-avanzado.jsx,
 calistenia-gym.jsx               pantalla dividida: los dos Tors en paralelo
 gluteos.jsx                      con la novia de Tor (público femenino)
@@ -135,7 +140,9 @@ LARGOS.md         guía de estilo y flujo de los videos largos
 compilar.js       regenera los .js desde los .jsx
 prueba-piezas.html  verificación: motor + las 21 piezas + las piezas de B
 herramientas/     grabar.js (exporta MP4 con música y efectos; --voz dobla; --tiempos y
-                  --pista graban con una voz ya hecha), sincronizar.py (TU voz grabada:
+                  --pista graban con una voz ya hecha; --look vivo, la prueba del look vivo),
+                  fabrica.sh (la cadena de la fábrica: voz, video y copia para el panel),
+                  sincronizar.py (TU voz grabada:
                   elige tomas, corta y sincroniza), dialogo.py (dos voces grabadas por
                   separado en una colaboración), voz.py (la voz del plano secuencia:
                   clonada o la tuya, con subtitulos y boca), locutor.py
@@ -461,6 +468,27 @@ estudio: sombreado suave, bordes que se oscurecen y brillo de vinilo en el músc
 músculo encendido toma una sombra dorada más cálida en los dos nuevos. `ropa.short:
 'caqui'` es un color de prueba fuera de la paleta de cinco (propuesta para el autor).
 `tor-hoja.html?acabado=cel&short=caqui` arma la hoja de modelo para comparar.
+
+**Look vivo (prueba, diciembre de 2026;** pedido del autor: "colores vivos, más fluido, sin perder el estilo
+de Tor", a partir de la fábrica de YouTube de Adrián Sáenz y de un video de motion graphics): se enciende con
+`window.TOR3D_LOOK = 'vivo'`, `reels.html?look=vivo` o `node herramientas/grabar.js <id> ... --look vivo`; sin
+eso todo queda como siempre. Lo que cambia:
+
+- **Luz:** los mismos dos tonos de Tor, con la luz principal apenas cálida, la sombra que se tiñe de violeta
+  (el cielo la llena) y dos luces de contorno en los personajes (cálida del lado de la luz, violeta del
+  otro); los escenarios no llevan contorno de color (`rimK` 0). El gimnasio tiene paredes cálidas, piso de
+  goma con tono y el charco de luz más dorado.
+- **Postproducción** (`crearPost` en `tor3d.jsx`, three.js puro: la escena en una textura y tres pasos):
+  desenfoque de lente del fondo (empieza detrás de la figura más lejana que sigue la cámara, así todo Tor
+  queda nítido; más fuerte en los primeros planos; solo mezcla píxeles del fondo, el contorno no se corre),
+  resplandor de lo brillante con color (neones, ventanas, el músculo encendido; el blanco de Tor no) y
+  etalonado (más saturación y contraste, sombras frías y luces cálidas, viñeta solo con escenario).
+  `window.TOR3D_POST = { dof, bloom, vineta, apagado }` lo ajusta para probar; `vista.post: false` lo apaga.
+- **Cámara en ráfagas** (plano secuencia): en cada línea la cámara da un tirón corto (arranca rápido y frena en
+  ~9 cuadros: se corre de costado y se aleja un poco) y después empuja lento hacia Tor el resto de la línea.
+
+Es la excepción de "sin degradados" del look vivo (como el halo del estilo fluido): solo si el autor la aprueba
+pasa a ser el look por defecto.
 
 **Correcciones del autor al avatar 3D** (siguen valiendo para todo lo nuevo):
 
@@ -1015,6 +1043,36 @@ función `(g) => <g>…</g>`: `g` trae las articulaciones en coordenadas del
 viewBox, así las flechas, guías y mancuernas siguen al cuerpo. Músculos:
 `musc` amarillo (principal), `muscGris` gris (secundario), `muscRojo` rojo
 (error) en `B.Perfil` y `B.Frente`.
+
+## La fábrica de Tor — `fabrica/` y `PT.concepto`
+
+Pedido del autor (diciembre de 2026, a partir de la fábrica de YouTube de Adrián Sáenz): tener los videos
+en un solo lugar y que salgan en serie, sin VPS. Tres partes:
+
+- **El panel** (https://claude.ai/artifact/E6mM8M5Tp9wcV3crnReZuq, privado; fuente en `fabrica/panel.html`,
+  con las capacidades `db`, `assets` y `downloads`): arriba la cola de ideas ("¿Qué video hacemos?", con
+  formato y voz), la línea (cola → guion → voz → grabando → listo → publicado) y el catálogo de todos los
+  videos con su portada, el video, la nota (qué versión subir, voz clonada), el guion con tiempos, las
+  fuentes, "Descargar MP4" y "Ya lo publiqué". Los datos viven en la base del artifact: colección `ideas`
+  (`texto, formato, voz, estado: cola|proceso|hecha|descartada, creada, respuesta`) y colección `videos`
+  (doc id = id del reel; `titulo, formato, estado: listo|publicado, dur, voz: real|clonada|ninguna, fecha,
+  archivo, poster` (ids de assets), `guion, fuentes, nota, orden, idVideo, publicado`). Los videos del
+  panel son copias livianas (1080x1920, 30 fps, CRF 23 con tope de bitrate: menos de 20 MiB cada una; el
+  panel guarda 1 GiB en total).
+- **"Procesa la cola de la fábrica"** (lo que el autor escribe en el chat): leer `ideas` con estado `cola`
+  (ArtifactData `query`), pasar cada una a `proceso`, escribir el guion con su estudio (los datos siempre
+  verificados, como en todos los videos), armar el `.jsx` (con `PT.concepto` si es un video de concepto;
+  si no, a mano como siempre), `bash herramientas/fabrica.sh <id>` (voz clonada de borrador, grabación y
+  copia para el panel en `videos/panel/`), subir el `.mp4` y el `.jpg` al panel (`Artifact` con `url`,
+  `asset: true`, `file_paths`), escribir la ficha en `videos` (estado `listo`) y dejar la idea en `hecha`
+  con `respuesta` (el id del video). Una cosa a la vez: nunca dos voces o grabaciones juntas.
+- **`PT.concepto`** (`plantilla.jsx`): un plano secuencia de concepto es una lista de líneas `{ vo, gesto,
+  cara, musc, marca, plano, tarjeta }`; la cámara (una llave a mitad de cada línea, de un lado y del otro,
+  primer plano en el gancho y en el debate), las poses (`explica`, `duda`, `arriba`, `camara`, `flex`,
+  `pesa`, `cansado`, `brazos`), las tarjetas (`estudio`, `barras`, `grande`, `encuesta`, `paso`), las X y
+  vistos, el rótulo del gancho, el toque de la pantalla en el debate, los subtítulos y la boca salen solos.
+  `frecuencia.jsx` es la referencia (el archivo entero son los datos). Lo que la plantilla no hace (una
+  escena con objetos especiales, dos personajes) se escribe a mano con `PS.video`, como antes.
 
 ## Landing de la tienda — `tienda/`
 
