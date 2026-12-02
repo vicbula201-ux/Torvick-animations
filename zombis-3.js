@@ -1708,7 +1708,7 @@
           cuando: b.f(0, 0.86),
           hasta: b.f(1, 0.36),
           cap: "CAP\xCDTULO 3 \xB7 APUNTA",
-          y: 300
+          y: 380
         }));
         // la barra al piso
         var pb = pr([BANCO[0] + 0.2, 0.9, BANCO[1] + 0.75]);

@@ -1385,7 +1385,7 @@
           cuando: b.f(0, 0.9),
           hasta: b.f(1, 0.28),
           cap: "CAP\xCDTULO 2 \xB7 LEVANTA",
-          y: 300
+          y: 380
         }));
         // "asi te rompes la espalda"
         var pl = pr('m:lumbar', 1) || pr('cadera', 1);

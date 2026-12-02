@@ -345,8 +345,8 @@
     },
     encima: function (T, b, pr) {
       var r = [];
-      r.push(<ZB.Titulo key="ti" T={T} cuando={b.f(1, 0.08)} hasta={b.f(1, 0.9)} cap="CAPÍTULO 1 · CORRE" y={300} />);
-      r.push(<PS.Grande key="ke" T={T} cuando={b.f(1, 0.36)} hasta={b.f(1, 0.6)} text="¡KENTUCKY!" color="amarillo" x={540 + M.vibra(T, 30, 5)} y={640} px={120} />);
+      r.push(<ZB.Titulo key="ti" T={T} cuando={b.f(1, 0.08)} hasta={b.f(1, 0.9)} cap="CAPÍTULO 1 · CORRE" y={380} />);
+      r.push(<PS.Grande key="ke" T={T} cuando={b.f(1, 0.36)} hasta={b.f(1, 0.6)} text="¡KENTUCKY!" color="amarillo" x={540 + M.vibra(T, 30, 5)} y={800} px={120} />);
       r.push(<PS.Grande key="20" T={T} cuando={b.f(2, 0.08)} hasta={b.f(2, 0.85)} text="×20" color="rojo" x={540 + M.vibra(T, 24, 4)} y={560} px={190} />);
       // la base aerobica
       r.push(<PS.Tarjeta key="ba" T={T} cuando={b.f(3, 0.4)} hasta={b.f(4, 0.02)} y={280} w={800} h={250}>

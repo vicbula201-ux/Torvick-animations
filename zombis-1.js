@@ -810,7 +810,7 @@
         cuando: b.f(1, 0.08),
         hasta: b.f(1, 0.9),
         cap: "CAP\xCDTULO 1 \xB7 CORRE",
-        y: 300
+        y: 380
       }));
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "ke",
@@ -820,7 +820,7 @@
         text: "\xA1KENTUCKY!",
         color: "amarillo",
         x: 540 + M.vibra(T, 30, 5),
-        y: 640,
+        y: 800,
         px: 120
       }));
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {

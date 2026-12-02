@@ -544,7 +544,7 @@
       encima: function (T, b, pr) {
         var r = [], f = function (j) { return function (x) { return b.f(j, x); }; };
         r.push(<ZB.Anterior key="an" T={T} cuando={b.f(0, 0) - 0.6} hasta={b.f(0, 0.56)} lineas={lineas} y={280} />);
-        r.push(<ZB.Titulo key="ti" T={T} cuando={b.f(0, 0.9)} hasta={b.f(1, 0.28)} cap="CAPÍTULO 2 · LEVANTA" y={300} />);
+        r.push(<ZB.Titulo key="ti" T={T} cuando={b.f(0, 0.9)} hasta={b.f(1, 0.28)} cap="CAPÍTULO 2 · LEVANTA" y={380} />);
         // "asi te rompes la espalda"
         var pl = pr('m:lumbar', 1) || pr('cadera', 1);
         r.push(<A.Mal key="m1" T={T} cuando={b.f(1, 0.06)} hasta={b.f(1, 0.4)} x={pl[0] - 20} y={pl[1] - 70} s={0.45} />);

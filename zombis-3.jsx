@@ -681,7 +681,7 @@
       encima: function (T, b, pr, info) {
         var r = [];
         r.push(<ZB.Anterior key="an" T={T} cuando={b.f(0, 0) - 0.6} hasta={b.f(0, 0.5)} lineas={lineas} y={280} />);
-        r.push(<ZB.Titulo key="ti" T={T} cuando={b.f(0, 0.86)} hasta={b.f(1, 0.36)} cap="CAPÍTULO 3 · APUNTA" y={300} />);
+        r.push(<ZB.Titulo key="ti" T={T} cuando={b.f(0, 0.86)} hasta={b.f(1, 0.36)} cap="CAPÍTULO 3 · APUNTA" y={380} />);
         // la barra al piso
         var pb = pr([BANCO[0] + 0.2, 0.9, BANCO[1] + 0.75]);
         r.push(<PS.Grande key="cl" T={T} cuando={b.f(1, 0.7)} hasta={b.f(2, 0.05)} text="¡CLANG!" color="amarillo" x={pb[0]} y={pb[1] - 60} px={90} />);
