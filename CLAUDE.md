@@ -123,6 +123,7 @@ vape.jsx, chatarra.jsx           la fórmula del de la marihuana: tema tabú + T
 identidad.jsx/.html  foto de perfil y portadas de destacadas (PNG en identidad/)
 tor-hoja.jsx/.html   hoja de modelo de Tor 3D (frente, press inclinado 3/4, perfil con bíceps)
                      en 1920x1080, por acabado; node herramientas/tor-hoja.js -> identidad/
+                     (?quien=emmanuel o --quien emmanuel --salida <carpeta>: la del doctor)
 tienda/           la tienda de Entrena con Tor (HTML estático): index.html (la tienda),
                   7-errores.html (la página de los anuncios, con el contador del lanzamiento), gracias-7-errores.html
                   (después de pagar); links de pago, precios, lanzamiento, redes y píxeles en enlaces.js
@@ -674,6 +675,21 @@ palabra que suena. `PRONUNCIA` en `voz.py` dice cómo se pronuncia lo que se esc
 solo con su permiso**: el video de muestra es un borrador para que el creador vea la idea; se
 publica con su voz clonada solo si él lo aprueba (y marcado como hecho con IA), o se graba con
 las voces reales y se sincroniza.
+
+**El Dr. Emmanuel** (diciembre de 2026, propuesta de colaboración con un médico amigo de Víctor: lesiones
+deportivas y urgencias): `quien: 'emmanuel'` en las figuras de TOR3D es el cuerpo de Tor con pelo corto
+oscuro con volumen arriba y mechones en la frente, gafas de marco grueso, bigote fino y candado, y su ropa
+por defecto (como él pidió: **pijama médica negra, sin bata**): `ropa: { camiseta: 'negro', pijama: true,
+pantalon: 'negro' }` (la pijama con cuello en V, bolsillo y mangas cortas, y el pantalón largo; `pijama`
+y `pantalon` solo existen en él), el estetoscopio gris al cuello, el pin rojo de la cruz en el pecho y el
+reloj negro en la muñeca izquierda. `estetoscopio: false` y `gafas: false` en la figura los sacan. En 2D es
+`TOR.Emmanuel` (el Tor de frente con su pelo, gafas, pijama, pantalón y estetoscopio), listo para
+`colabora.Figura`. Su hoja de modelo: `tor-hoja.html?quien=emmanuel` (frente, 3/4 explicando, perfil, y
+con Tor agarrándose la rodilla). La propuesta (avatar + 8 ideas con su estudio + "El VAR del Doc", una
+sección fija: Tor se lesiona, el doctor congela y repite en cámara lenta el mecanismo, qué hacer y cómo
+prevenirlo) **no va a git** hasta que él apruebe (el repositorio es público), y lo mismo su arroba y su
+foto. Su voz, la real (graba sus líneas y se sincronizan como en `tor-passa.jsx`); clonada solo con su
+permiso y marcada como hecha con IA.
 
 **Las voces reales de una colaboración** (`tor-passa.jsx` ya va así, noviembre de 2026): cada uno
 graba sus líneas por separado y en cualquier orden (Edgar mandó además un audio releyendo una parte:

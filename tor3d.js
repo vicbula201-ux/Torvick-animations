@@ -8,7 +8,7 @@
 
    Uso:
      var vista = TOR3D.vista({
-       figuras: [{ quien: 'tor' | 'novia', pose, musc, cara, ropa, pesas }],   // pesas: 'neutro' | 'prono' | [x,y,z] | { I, D } (una por mano)
+       figuras: [{ quien: 'tor' | 'novia' | 'passa' | 'zombi' | 'emmanuel', pose, musc, cara, ropa, pesas }],   // pesas: 'neutro' | 'prono' | [x,y,z] | { I, D } (una por mano)
        objetos: [{ tipo: 'banco' | 'barra' | 'polea' | ..., ... }],
        camara: { az, el, dist, y, dx, dz, fov, giro }
      });
@@ -35,6 +35,9 @@
    'alzadas'; color { c: 'verde' | 'rojo' | 'amarillo', v }; mejillas; nariz
    'roja'; parpadeo 0..1.
    Ropa (ropa): { camiseta, mangas, short } con colores de la paleta (y 'caqui' para el short).
+   El Dr. Emmanuel (quien 'emmanuel', colaboracion) va por defecto con { camiseta: 'negro', pijama: true,
+   short: 'negro', pantalon: 'negro' }: la pijama medica de cuello en V, el pantalon largo, el estetoscopio
+   (estetoscopio: false lo saca), el pin rojo, las gafas (gafas: false las saca), el reloj, el bigote fino y el candado.
    Barba (barba 0..1: de barba de dias, gris, a la del naufrago, oscura y larga) y audifonos (audifonos:
    true | 'uno', cuando se quito uno), para cualquier figura.
    Acabado (window.TOR3D_ACABADO, antes de dibujar): 'plano' (el de siempre, dos tonos casi
@@ -461,9 +464,10 @@
   };
   TIPOS.passa = TIPOS.tor; // Passa (el Passa Trainer): el cuerpo de Tor, con su pelo, sus cejas y su ropa (sin barba)
   TIPOS.zombi = TIPOS.tor; // los zombis de la serie: el cuerpo de Tor con la piel verde, la camiseta rota y una cicatriz
+  TIPOS.emmanuel = TIPOS.tor; // el Dr. Emmanuel (colaboracion): el cuerpo de Tor con su pijama medica, gafas y estetoscopio
   // la clase de figura (cada una con su lista en el motor)
   function clase(q) {
-    return q === 'novia' || q === 'passa' || q === 'zombi' ? q : 'tor';
+    return q === 'novia' || q === 'passa' || q === 'zombi' || q === 'emmanuel' ? q : 'tor';
   }
 
   /* ---------------- una figura (Tor o la novia) ---------------- */
@@ -741,6 +745,7 @@
         entre(cord, v(s * 0.1, 0.7, fz(s * 0.1, 0.66) + 0.01), v(s * 0.014, 0.492, zm));
       });
     }
+    if (quien === 'emmanuel') medico(fig, quien);
     p.cuello = capsula(D.cuello, 0.12, mats.piel);
     raiz.add(p.cuello);
 
@@ -811,6 +816,7 @@
         p.cabeza.add(trazo([[s * (ex2 + 0.03), 0.06, enCara(s * (ex2 + 0.03), 0.06)], [s * (ex2 - 0.024), 0.05, enCara(s * (ex2 - 0.024), 0.05)]], 0.011));
       });
     }
+    if (quien === 'emmanuel') caraMedico(fig, enCara);
     if (quien === 'zombi') {
       // la cicatriz cosida en la frente
       var cic = [];
@@ -909,6 +915,17 @@
       raiz.add(p['manga' + L]);
       p['ante' + L] = miembro(D.ante, 0.39, mats.piel);
       raiz.add(p['ante' + L]);
+      if (quien === 'emmanuel' && L === 'D') {
+        // el reloj negro en la muneca (como en sus fotos): la correa y la pantalla del lado de afuera
+        var rw = radioMiembro(D.ante, 0.78),
+          yw = -0.195 + 0.39 * 0.78;
+        var correa = cilindro(rw + 0.006, 0.034, 24, m.oscuro, 0.007);
+        correa.position.y = yw;
+        p['ante' + L].add(correa);
+        var pant = caja(0.016, 0.05, 0.044, m.oscuro, 0.007);
+        pant.position.set(-(rw + 0.014), yw, 0);
+        p['ante' + L].add(pant);
+      }
       p['mano' + L] = elipsoide(D.mano, D.mano * 1.03, D.mano, quien === 'passa' ? m.oscuro : mats.piel);
       raiz.add(p['mano' + L]); // Passa: guantes
       p['muslo' + L] = miembro(D.muslo, 0.43, mats.pierna);
@@ -920,7 +937,7 @@
       var i1 = parche('isquios', rM * 0.72, 0.15, 0.045);
       i1.position.set(0, 0.07, -rM * 0.86);
       p['muslo' + L].add(i1);
-      if (D.pernera) {
+      if (D.pernera && quien !== 'emmanuel') {
         p['pernera' + L] = cilindro(D.pernera, 0.2, 32, mats.short);
         raiz.add(p['pernera' + L]);
       }
@@ -967,6 +984,281 @@
     p.sombra.position.y = 0.003;
     raiz.add(p.sombra);
     return fig;
+  }
+
+  /* el Dr. Emmanuel (colaboracion, diciembre de 2026; pidio "una pijama negra de medico", sin bata: "yo siempre
+     ando es asi"): la pijama de cuello en V con mangas cortas y bolsillo, el pantalon largo y suelto, el
+     estetoscopio alrededor del cuello (manguera gris, campana a un lado y olivas al otro) y el pin rojo con la
+     cruz. Todo cuelga de p.pijama, que se mueve con el tronco. */
+  var PIJAMA = [[-0.07, 0.31], [-0.03, 0.308], [0.03, 0.302], [0.1, 0.295], [0.18, 0.295], [0.26, 0.303], [0.34, 0.317], [0.42, 0.329], [0.48, 0.333], [0.55, 0.325], [0.6, 0.306], [0.64, 0.273], [0.67, 0.226], [0.695, 0.172], [0.712, 0.122]];
+  var EZP = 0.7;
+  function medico(fig) {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      p = fig.p,
+      mats = fig.mats;
+    p.pijama = tubo(PIJAMA, EZP, mats.camiseta);
+    p.pijama.visible = false;
+    fig.raiz.add(p.pijama);
+    // un punto sobre la pijama: angulo (grados; 90 = el frente, 0 = el costado de la mano D) y altura
+    var sobre = function (ang, y, off) {
+      var a = ang * RAD,
+        r = radioEn(PIJAMA, y);
+      return [Math.cos(a) * (r + off), y, Math.sin(a) * (r * EZP + off)];
+    };
+    var normal = function (ang, y) {
+      var a = ang * RAD,
+        r = radioEn(PIJAMA, y);
+      return v(Math.cos(a) / r, 0, Math.sin(a) / (r * EZP)).normalize();
+    };
+    var frente = function (x, y) {
+      var r = radioEn(PIJAMA, y);
+      return EZP * Math.sqrt(Math.max(r * r - x * x, 0.0001)) + 0.003;
+    };
+    var angDe = function (x, y) {
+      return Math.acos(Math.max(-1, Math.min(1, x / radioEn(PIJAMA, y)))) / RAD;
+    };
+    // el cuello en V: la piel a la vista, con su linea
+    var yA = 0.708,
+      yV = 0.525,
+      wA = 0.088,
+      filas = 10,
+      cols = 8,
+      pos = [],
+      idx = [];
+    for (var i = 0; i <= filas; i++) {
+      var y = yA - (yA - yV) * i / filas,
+        w = wA * (y - yV) / (yA - yV);
+      for (var j = 0; j <= cols; j++) {
+        var x = -w + 2 * w * j / cols;
+        pos.push(x, y, frente(x, y));
+      }
+    }
+    for (i = 0; i < filas; i++) for (j = 0; j < cols; j++) {
+      var a0 = i * (cols + 1) + j,
+        b0 = a0 + cols + 1;
+      idx.push(a0, b0, b0 + 1, a0, b0 + 1, a0 + 1);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    p.pijama.add(new THREE.Mesh(geo, mats.piel));
+    var lv = [];
+    for (i = 0; i <= 10; i++) {
+      var u = i / 10,
+        xv = -wA + 2 * wA * u,
+        yv = yV + (yA - yV) * Math.abs(1 - 2 * u);
+      lv.push([xv, yv, frente(xv, yv) + 0.002]);
+    }
+    p.pijama.add(trazo(lv, 0.0075));
+    // el bolsillo del pecho (del lado D) con su costura gris
+    var bol = [];
+    [[0.1, 0.4], [0.1, 0.3], [0.215, 0.3], [0.215, 0.4]].forEach(function (q, k, arr) {
+      if (!k) return;
+      var q0 = arr[k - 1];
+      for (var t = 0; t <= 4; t++) {
+        var xb = q0[0] + (q[0] - q0[0]) * t / 4,
+          yb = q0[1] + (q[1] - q0[1]) * t / 4;
+        bol.push([xb, yb, frente(xb, yb) + 0.002]);
+      }
+    });
+    p.pijama.add(trazo(bol, 0.0045, m.linea));
+    var bt = [];
+    for (var t2 = 0; t2 <= 6; t2++) {
+      var xt = 0.1 + 0.115 * t2 / 6;
+      bt.push([xt, 0.4, frente(xt, 0.4) + 0.003]);
+    }
+    p.pijama.add(trazo(bt, 0.0058, m.linea));
+    // el pin rojo con la cruz blanca (arriba del bolsillo)
+    var angPin = angDe(0.175, 0.47),
+      pin = new THREE.Group();
+    var pp = sobre(angPin, 0.47, 0.012);
+    pin.position.set(pp[0], pp[1], pp[2]);
+    pin.quaternion.setFromUnitVectors(v(0, 0, 1), normal(angPin, 0.47));
+    var disco = cilindro(0.03, 0.012, 28, m.rojo, 0.007);
+    disco.rotation.x = Math.PI / 2;
+    pin.add(disco);
+    [[0.034, 0.011], [0.011, 0.034]].forEach(function (d) {
+      var c = new THREE.Mesh(new THREE.PlaneGeometry(d[0], d[1]), m.blancoPlano);
+      c.position.z = 0.0075;
+      pin.add(c);
+    });
+    p.pijama.add(pin);
+    // el estetoscopio: la manguera rodea el cuello por detras y cuelga a los dos lados del pecho
+    var est = new THREE.Group();
+    p.estetoscopio = est;
+    p.pijama.add(est);
+    var manguera = function (pts, r, mat) {
+      var curva = new THREE.CatmullRomCurve3(pts.map(function (q) {
+        return new THREE.Vector3(q[0], q[1], q[2]);
+      }));
+      var n = Math.max(24, pts.length * 10);
+      return conBorde(new THREE.TubeGeometry(curva, n, r, 10, false), new THREE.TubeGeometry(curva, n, r + 0.0065, 10, false), mat);
+    };
+    var ruta = [[103, 0.405], [104, 0.45], [107, 0.51], [112, 0.57], [121, 0.63], [137, 0.675], [165, 0.698], [210, 0.704], [270, 0.706], [330, 0.704], [375, 0.698], [403, 0.675], [419, 0.63], [428, 0.57], [432, 0.51], [433, 0.485]];
+    est.add(manguera(ruta.map(function (q) {
+      return sobre(q[0], q[1], 0.017);
+    }), 0.0125, m.gris));
+    // la campana, en la punta del lado I
+    var cg = new THREE.Group(),
+      cp = sobre(103, 0.37, 0.026);
+    cg.position.set(cp[0], cp[1], cp[2]);
+    cg.quaternion.setFromUnitVectors(v(0, 1, 0), normal(103, 0.37));
+    cg.add(cilindro(0.043, 0.02, 32, m.blanco, 0.008));
+    var memb = cilindro(0.03, 0.006, 32, m.gris, 0);
+    memb.position.y = 0.012;
+    cg.add(memb);
+    est.add(cg);
+    // la Y y las olivas (los tubos de metal con las puntas negras), del lado D
+    var y0 = sobre(433, 0.485, 0.017),
+      yj = elipsoide(0.016, 0.02, 0.016, m.gris, 0.006);
+    yj.position.set(y0[0], y0[1], y0[2]);
+    est.add(yj);
+    [[[433, 0.485], [429, 0.44], [426, 0.405]], [[433, 0.485], [438, 0.44], [441, 0.408]]].forEach(function (tr) {
+      est.add(manguera(tr.map(function (q) {
+        return sobre(q[0], q[1], 0.019);
+      }), 0.0068, m.blanco));
+      var fin = sobre(tr[2][0], tr[2][1] - 0.012, 0.02),
+        oliva = elipsoide(0.012, 0.016, 0.012, m.oscuro, 0.006);
+      oliva.position.set(fin[0], fin[1], fin[2]);
+      est.add(oliva);
+    });
+    // el pantalon largo y suelto (sobre las piernas): muslo y canilla, con el ruedo encima de las zapatillas
+    mats.pantalon = toon(0x2B2623, INK);
+    ['I', 'D'].forEach(function (L) {
+      p['pantMuslo' + L] = miembro([[0, 0.148], [0.5, 0.133], [1, 0.119]], 0.43, mats.pantalon);
+      p['pantMuslo' + L].visible = false;
+      fig.raiz.add(p['pantMuslo' + L]);
+      var h = 0.4,
+        g = G * 0.8;
+      var c = conBorde(new THREE.CylinderGeometry(0.112, 0.109, h, 28), new THREE.CylinderGeometry(0.112 + g, 0.109 + g, h + g * 1.75, 28), mats.pantalon);
+      c.userData.largo = h;
+      c.visible = false;
+      p['pantPierna' + L] = c;
+      fig.raiz.add(c);
+    });
+  }
+  // la cabeza del doctor: pelo corto oscuro con algo de volumen arriba, patillas, cejas oscuras y las gafas
+  // negras de marco grueso (cuadradas)
+  function caraMedico(fig, enCara) {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      p = fig.p,
+      D = fig.D,
+      cx = D.cabeza[0],
+      cy = D.cabeza[1],
+      cz = D.cabeza[2],
+      ex = D.ojoX;
+    var pl = m.pelo;
+    var tapa = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.35), pl);
+    tapa.scale.set(cx + 0.017, cy + 0.026, cz + 0.017);
+    tapa.position.y = 0.006;
+    p.cabeza.add(tapa);
+    var atras = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, Math.PI * 0.98, Math.PI * 1.04, Math.PI * 0.2, Math.PI * 0.36), pl);
+    atras.scale.set(cx + 0.011, cy + 0.011, cz + 0.011);
+    p.cabeza.add(atras);
+    // el volumen de arriba, un poco ondulado y peinado hacia un lado
+    [[-0.078, 0.84, 0.28, 0.052, 0.04, 0.06, 0.4], [-0.03, 0.97, 0.36, 0.06, 0.048, 0.066, 0.15], [0.03, 0.99, 0.32, 0.058, 0.046, 0.062, -0.12], [0.082, 0.85, 0.2, 0.05, 0.038, 0.056, -0.42], [0.0, 0.93, -0.05, 0.075, 0.04, 0.07, 0]].forEach(function (q) {
+      var o = elipsoide(q[3], q[4], q[5], pl, 0.012);
+      o.position.set(q[0], cy * q[1], cz * q[2]);
+      o.rotation.set(-0.55, 0, q[6]);
+      p.cabeza.add(o);
+    });
+    // patillas cortas delante de las orejas
+    [-1, 1].forEach(function (s) {
+      var pa = elipsoide(0.012, 0.03, 0.02, pl, 0.008);
+      pa.position.set(s * (cx - 0.006), 0.035, 0.03);
+      p.cabeza.add(pa);
+    });
+    // cejas oscuras, rectas y gruesas (se esconden cuando la cara pide otras cejas)
+    var cejas = new THREE.Group();
+    p.cejasFijas = cejas;
+    p.cabeza.add(cejas);
+    [-1, 1].forEach(function (s) {
+      var pts = [];
+      for (var i = 0; i <= 4; i++) {
+        var u = i / 4,
+          x = s * (0.026 + 0.064 * u),
+          y = 0.061 + 0.006 * Math.sin(Math.PI * u) - 0.004 * u;
+        pts.push([x, y, enCara(x, y) + 0.002]);
+      }
+      cejas.add(trazo(pts, 0.0095));
+    });
+    // el bigote fino y el candado corto en la pera (como en sus fotos), oscuros como el pelo: parches pegados a la cara
+    var parche = function (y0, y1, ancho) {
+      var pos = [],
+        idx = [],
+        F = 6,
+        Cn = 10;
+      for (var i = 0; i <= F; i++) {
+        var u = i / F,
+          y = y0 + (y1 - y0) * u,
+          w = ancho(u);
+        for (var j = 0; j <= Cn; j++) {
+          var x = -w + 2 * w * j / Cn;
+          pos.push(x, y, enCara(x, y) + 0.0015);
+        }
+      }
+      for (i = 0; i < F; i++) for (j = 0; j < Cn; j++) {
+        var a0 = i * (Cn + 1) + j,
+          b0 = a0 + Cn + 1;
+        idx.push(a0, b0, b0 + 1, a0, b0 + 1, a0 + 1);
+      }
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setIndex(idx);
+      var me = new THREE.Mesh(geo, m.tinta);
+      p.cabeza.add(me);
+      return me;
+    };
+    p.bigoteDoc = parche(-0.056, -0.066, function (u) {
+      return 0.034 - 0.006 * u;
+    });
+    p.candado = parche(-0.109, -0.14, function (u) {
+      return 0.016 + 0.016 * Math.sin(Math.PI * Math.min(1, u * 1.15) * 0.5);
+    });
+    // mechones en el borde de la frente (que no se lea como gorro)
+    [[-0.07, 0.1, 0.5], [-0.028, 0.108, 0.35], [0.018, 0.106, 0.15], [0.062, 0.098, -0.2]].forEach(function (q) {
+      var me = elipsoide(0.034, 0.019, 0.022, pl, 0.01);
+      me.position.set(q[0], q[1], enCara(q[0], q[1]) - 0.004);
+      me.rotation.set(-0.35, 0, q[2]);
+      p.cabeza.add(me);
+    });
+    // las gafas: dos marcos cuadrados con las esquinas redondas, el puente y las patas hasta las orejas
+    var gafas = new THREE.Group();
+    p.gafas = gafas;
+    p.cabeza.add(gafas);
+    var zg = function (x) {
+      return 0.16 - 1.6 * x * x;
+    };
+    [-1, 1].forEach(function (s) {
+      var c0 = s * (ex + 0.006),
+        hw = 0.041,
+        hh = 0.03,
+        rr = 0.012,
+        pts = [];
+      var esq = [[hw - rr, hh - rr, 0], [-hw + rr, hh - rr, 0.5], [-hw + rr, -hh + rr, 1], [hw - rr, -hh + rr, 1.5]];
+      esq.forEach(function (e) {
+        for (var k = 0; k <= 4; k++) {
+          var a = (e[2] + k / 8) * Math.PI;
+          var x = c0 + e[0] + rr * Math.cos(a),
+            y = 0.01 + e[1] + rr * Math.sin(a);
+          pts.push([x, y, zg(x)]);
+        }
+      });
+      pts.push(pts[0]);
+      gafas.add(trazo(pts, 0.0092));
+      // la pata: del borde de afuera hasta la oreja
+      var xo = c0 + s * hw;
+      gafas.add(trazo([[xo, 0.03, zg(xo)], [s * 0.126, 0.028, 0.092], [s * 0.141, 0.022, 0.035], [s * 0.143, 0.012, -0.004]], 0.0072));
+    });
+    var pu = [];
+    for (var k = 0; k <= 6; k++) {
+      var xp = -0.012 + 0.024 * k / 6;
+      pu.push([xp, 0.022 + 0.004 * Math.sin(Math.PI * k / 6), zg(xp) + 0.002]);
+    }
+    gafas.add(trazo(pu, 0.0078));
   }
 
   // todas las caras posibles; en cada cuadro se prende la que pide la vista
@@ -1244,7 +1536,8 @@
         tor: [],
         novia: [],
         passa: [],
-        zombi: []
+        zombi: [],
+        emmanuel: []
       },
       objetos: {}
     };
@@ -1664,6 +1957,25 @@
     pesa.position.copy(J['mano' + L]);
     pesa.quaternion.setFromUnitVectors(v(0, 1, 0), eje);
   }
+
+  // la ropa de cada personaje cuando la vista no dice otra
+  var ROPA_DE = {
+    passa: {
+      camiseta: 'negro',
+      mangas: false,
+      short: 'negro'
+    },
+    zombi: {
+      camiseta: 'gris',
+      short: 'negro'
+    },
+    emmanuel: {
+      camiseta: 'negro',
+      pijama: true,
+      short: 'negro',
+      pantalon: 'negro'
+    }
+  };
   function posarFigura(fig, f, legado) {
     var THREE = global.THREE,
       p = fig.p,
@@ -1671,6 +1983,8 @@
       J = esqueleto(Object.assign({
         _pesas: !!f.pesas
       }, f.pose || {}), fig.quien);
+    var ropa = f.ropa || ROPA_DE[fig.quien] || {},
+      pij = !!(p.pijama && ropa.camiseta && ropa.pijama);
     fig.raiz.visible = !f.oculto;
     var X = J.X;
     conMarco(p.torso, J.cadera, X, J.d, J.fr);
@@ -1682,9 +1996,10 @@
       var s = i ? 1 : -1;
       p['delt' + L].position.copy(J['hombro' + L]).add(X.clone().multiplyScalar(s * 0.018)).sub(J.d.clone().multiplyScalar(0.004));
       p['delt' + L].quaternion.copy(p.torso.quaternion);
+      p['delt' + L].scale.setScalar(pij ? 1.17 : 1); // con la pijama, la manga es mas ancha arriba (y tapa el brazo)
       var anteDir = J['mano' + L].clone().sub(J['codo' + L]).normalize();
       entre(p['brazo' + L], J['hombro' + L], J['codo' + L], anteDir.clone().add(J.fr.clone().multiplyScalar(0.6)));
-      entre(p['manga' + L], J['hombro' + L].clone().lerp(J['codo' + L], -0.02), J['hombro' + L].clone().lerp(J['codo' + L], 0.4));
+      entre(p['manga' + L], J['hombro' + L].clone().lerp(J['codo' + L], pij ? -0.06 : -0.02), J['hombro' + L].clone().lerp(J['codo' + L], 0.4));
       entre(p['ante' + L], J['codo' + L], J['mano' + L], J.fr);
       p['mano' + L].position.copy(J['mano' + L]);
       var rodDir = J['rodilla' + L].clone().sub(J['caderaJ' + L]).normalize();
@@ -1693,6 +2008,11 @@
       entre(p['muslo' + L], J['caderaJ' + L], J['rodilla' + L], shin.clone().add(J.fr.clone().multiplyScalar(0.5)));
       if (p['pernera' + L]) entre(p['pernera' + L], J['caderaJ' + L].clone().lerp(J['rodilla' + L], -0.16), J['caderaJ' + L].clone().lerp(J['rodilla' + L], D.finPernera));
       entre(p['pierna' + L], J['rodilla' + L], J['tobillo' + L], rodDir.clone().add(J.fr.clone().multiplyScalar(0.5)));
+      if (p['pantMuslo' + L]) {
+        entre(p['pantMuslo' + L], J['caderaJ' + L], J['rodilla' + L], shin.clone().add(J.fr.clone().multiplyScalar(0.5)));
+        // la canilla del pantalon termina un poco arriba del tobillo (el ruedo cae sobre la zapatilla)
+        entre(p['pantPierna' + L], J['rodilla' + L], J['tobillo' + L].clone().add(J['rodilla' + L].clone().sub(J['tobillo' + L]).normalize().multiplyScalar(0.02)), rodDir.clone().add(J.fr.clone().multiplyScalar(0.5)));
+      }
       // el pie: plano en el piso, mirando hacia donde gira el cuerpo; pieAng inclina la punta
       var g = (J.giro || 0) * RAD,
         pa = (J['pieAng' + L] || 0) * RAD;
@@ -1742,14 +2062,6 @@
       romboides: mu.romboides ? 'claro' : 'gris',
       brillo: mu.brillo
     };
-    var ropa = f.ropa || (fig.quien === 'passa' ? {
-      camiseta: 'negro',
-      mangas: false,
-      short: 'negro'
-    } : fig.quien === 'zombi' ? {
-      camiseta: 'gris',
-      short: 'negro'
-    } : {});
     Object.keys(fig.mus).forEach(function (n) {
       var g = fig.mus[n],
         t = tono(mu[n]);
@@ -1780,8 +2092,18 @@
       g.mat.uniforms.brillo.value = mu[n] !== 'rojo' && mu[n] !== 'gris' ? mu.brillo || 0 : 0;
     });
     // ropa
-    p.camiseta.visible = !!ropa.camiseta;
+    p.camiseta.visible = !!ropa.camiseta && !pij;
     if (ropa.camiseta) pintar(fig.mats.camiseta, ropa.camiseta);
+    if (p.pijama) {
+      p.pijama.visible = pij;
+      p.estetoscopio.visible = f.estetoscopio !== false;
+      conMarco(p.pijama, J.cadera, X, J.d, J.fr);
+      if (ropa.pantalon) pintar(fig.mats.pantalon, ropa.pantalon);
+      ['I', 'D'].forEach(function (L) {
+        p['pantMuslo' + L].visible = p['pantPierna' + L].visible = !!ropa.pantalon;
+      });
+    }
+    if (p.gafas) p.gafas.visible = f.gafas !== false;
     ['I', 'D'].forEach(function (L) {
       p['manga' + L].visible = !!ropa.camiseta && ropa.mangas !== false;
     });
@@ -1809,6 +2131,7 @@
     Object.keys(c.cejas).forEach(function (k) {
       c.cejas[k].visible = k === cara.cejas;
     });
+    if (p.cejasFijas) p.cejasFijas.visible = !cara.cejas;
     c.nariz.linea.visible = cara.nariz !== 'roja';
     c.nariz.roja.visible = cara.nariz === 'roja';
     c.mejillas.visible = !!cara.mejillas;
@@ -4937,7 +5260,8 @@
         tor: 0,
         novia: 0,
         passa: 0,
-        zombi: 0
+        zombi: 0,
+        emmanuel: 0
       },
       Js = [];
     var lista = figurasDe(vt);
@@ -4949,7 +5273,7 @@
       if (f.T == null) f.T = vt.T;
       Js.push(posarFigura(fig, f, f.legado));
     });
-    ['tor', 'novia', 'passa', 'zombi'].forEach(function (q) {
+    ['tor', 'novia', 'passa', 'zombi', 'emmanuel'].forEach(function (q) {
       M.figuras[q].forEach(function (fig, i) {
         if (i >= usadas[q]) fig.raiz.visible = false;
       });

@@ -4,8 +4,11 @@
    animar: de frente (neutro), 3/4 en press inclinado y de perfil sacando
    biceps. Se dibuja con el mismo Tor 3D de los reels (TOR3D).
      tor-hoja.html?acabado=plano|cel|arcilla&short=gris|caqui
+     tor-hoja.html?quien=emmanuel   la hoja de un colaborador (el Dr. Emmanuel: de frente,
+                                    explicando, de perfil y con Tor)
    El acabado se elige antes de cargar tor3d.js (window.TOR3D_ACABADO).
    Exportar: node herramientas/tor-hoja.js  (deja los PNG en identidad/)
+             node herramientas/tor-hoja.js plano --quien emmanuel --salida <carpeta>
    ============================================================ */
 (function (global) {
   'use strict';
@@ -13,6 +16,7 @@
   var params = new URLSearchParams(location.search);
   var ACABADO = global.TOR3D_ACABADO || 'plano';
   var SHORT = params.get('short') || 'gris';
+  var QUIEN = params.get('quien') || 'tor';
   var NOMBRES = { plano: 'Plano (el de los reels)', cel: 'Cel: dibujo 2D pro', arcilla: 'Arcilla: 3D de estudio' };
   var ESC = 0.4;                         // cada lienzo 1080x1920 achicado a 432x768
   var ZONA = [190, 70, 890, 1860];       // donde entra el cuerpo (con aire a los lados para la sombra del piso)
@@ -37,7 +41,37 @@
     return p;
   }
   var ropa = { short: SHORT };
-  var PANELES = [
+  // el colaborador explicando: la mano D sube al frente, palma arriba
+  function poseExplica() {
+    var p = E3.poseFlex(0, { cabeza: [3, -8, 0], tronco: [0, 6, 0] });
+    lado(p, -1, [-0.36, 0.86, 0.06], [0.4, 0.1, -1]); lado(p, 1, [0.3, 1.2, 0.4], [0.6, -0.6, -0.3]);
+    return p;
+  }
+  // con Tor: Tor se agarra la rodilla (doblado, con las dos manos) y el doctor explica al lado
+  function poseRodilla() {
+    var p = { cadera: [-0.5, 0.93, -0.02], tronco: [28, 12, 0], cabeza: [-8, 6, 0], pieI: [-0.72, 0.115, -0.04], pieD: [-0.32, 0.115, 0.14], rodillaD: [0.1, 0, 1] };
+    lado(p, -1, [-0.42, 0.6, 0.3], [0.8, 0.2, -0.3]); lado(p, 1, [-0.24, 0.58, 0.3], [0.8, 0.2, -0.3]);
+    return p;
+  }
+  function poseExplicaJunto() {
+    var p = E3.poseFlex(0, { cadera: [0.4, 1.0, 0.05], pieI: [0.21, 0.115, 0.07], pieD: [0.59, 0.115, 0.07], cabeza: [2, -6, 0], tronco: [0, -10, 0] });
+    lado(p, -1, [0.12, 1.2, 0.42], [0.6, -0.6, -0.3]); lado(p, 1, [0.74, 0.86, 0.11], [0.4, 0.1, -1]);
+    return p;
+  }
+  var EMMANUEL = [
+    { titulo: 'Frente', sub: 'Pijama médica negra', camara: { az: 0, el: 3, dist: 5.4, y: 1.05 },
+      figura: { quien: 'emmanuel', pose: poseNeutra(), cara: { boca: 'sonrisa' } } },
+    { titulo: '3/4', sub: 'Explicando', camara: { az: 34, el: 6, dist: 5.4, y: 1.08 },
+      figura: { quien: 'emmanuel', pose: poseExplica(), cara: { boca: 'sonrisa' } } },
+    { titulo: 'Perfil', sub: 'Gafas, reloj y estetoscopio', camara: { az: 84, el: 4, dist: 5.4, y: 1.1 },
+      figura: { quien: 'emmanuel', pose: poseNeutra(), cara: { boca: 'sonrisa' } } },
+    { titulo: 'Con Tor', sub: '¿Qué le pasó a esa rodilla?', camara: { az: 10, el: 6, dist: 7, y: 1.0 },
+      figuras: [
+        { quien: 'tor', pose: poseRodilla(), cara: { ojos: 'llanto', boca: 'o', cejas: 'triste' } },
+        { quien: 'emmanuel', pose: poseExplicaJunto(), cara: { boca: 'sonrisa' } }
+      ], zona: [90, 400, 990, 1800], dolor: 'rodillaD' }
+  ];
+  var PANELES = QUIEN === 'emmanuel' ? EMMANUEL : [
     { titulo: 'Frente', sub: 'Neutro, de pie', camara: { az: 0, el: 3, dist: 5.4, y: 1.05 },
       figura: { quien: 'tor', pose: poseNeutra(), cara: { boca: 'sonrisa' }, ropa: ropa } },
     { titulo: '3/4', sub: 'Press inclinado con mancuernas', camara: { az: 42, el: 12, dist: 5.6, y: 1.0 },
@@ -49,7 +83,7 @@
       brillo: ['m:biceps:1'] }
   ];
   PANELES.forEach(function (pn) {
-    var vt = { figuras: [pn.figura], objetos: pn.objetos || [], camara: pn.camara };
+    var vt = { figuras: pn.figuras || [pn.figura], objetos: pn.objetos || [], camara: pn.camara };
     vt.camara = TOR3D.encuadrar(vt, pn.zona || ZONA, pn.camara);
     pn.vista = vt;
   });
@@ -64,6 +98,12 @@
             <TOR3D.Lienzo vista={vt} />
             <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
               {pn.brillo ? E3.brilla(1.35, pr, pn.brillo, 1, true, 95) : null}
+              {pn.dolor ? (function () {
+                // el dolor: un estallido rojo en la rodilla
+                var q = pr(pn.dolor), pts = [];
+                for (var i = 0; i < 16; i++) { var a = i / 16 * Math.PI * 2, r = i % 2 ? 26 : 58; pts.push((q[0] + 62 + Math.cos(a) * r).toFixed(1) + ',' + (q[1] - 40 + Math.sin(a) * r).toFixed(1)); }
+                return <polygon points={pts.join(' ')} fill="#E03A2F" stroke="#14110F" strokeWidth={9} strokeLinejoin="round" />;
+              })() : null}
             </svg>
           </div>
         </div>
@@ -71,18 +111,22 @@
       </figure>
     );
   }
-  var MUESTRAS = [['#14110F', 'Trazo'], ['#FFFFFF', 'Cuerpo'], ['#FFD400', 'Músculo que trabaja'], [SHORT === 'caqui' ? '#BCAD86' : '#C9C3B8', 'Short ' + SHORT], ['#E03A2F', 'Error']];
+  var MUESTRAS = QUIEN === 'emmanuel' ? [['#14110F', 'Trazo'], ['#FFFFFF', 'Piel'], ['#2B2623', 'Pijama negra'], ['#C9C3B8', 'Estetoscopio'], ['#E03A2F', 'Pin de la cruz']] : [['#14110F', 'Trazo'], ['#FFFFFF', 'Cuerpo'], ['#FFD400', 'Músculo que trabaja'], [SHORT === 'caqui' ? '#BCAD86' : '#C9C3B8', 'Short ' + SHORT], ['#E03A2F', 'Error']];
   function Hoja() {
     return (
       <div className="hoja">
         <header>
-          <div><h1>TOR</h1><p>Hoja de modelo · Entrena con Tor</p></div>
-          <div className="acabado"><span>Acabado</span><b>{NOMBRES[ACABADO] || ACABADO}</b></div>
+          {QUIEN === 'emmanuel'
+            ? <div><h1>DR. EMMANUEL</h1><p>Hoja de modelo · colaboración con Entrena con Tor</p></div>
+            : <div><h1>TOR</h1><p>Hoja de modelo · Entrena con Tor</p></div>}
+          <div className="acabado"><span>{QUIEN === 'emmanuel' ? 'Propuesta' : 'Acabado'}</span><b>{QUIEN === 'emmanuel' ? 'Sin bata, como siempre anda' : (NOMBRES[ACABADO] || ACABADO)}</b></div>
         </header>
         <div className="paneles">{PANELES.map(function (pn, i) { return <Panel key={i} pn={pn} />; })}</div>
         <footer>
           {MUESTRAS.map(function (m, i) { return <span key={i} className="muestra"><i style={{ background: m[0] }} />{m[1]}</span>; })}
-          <span className="nota">Cabeza calva de huevo, ojos de punto, sonrisa chica · contorno negro grueso · el músculo que trabaja en amarillo, con su brillo</span>
+          <span className="nota">{QUIEN === 'emmanuel'
+            ? 'El mismo trazo de Tor · pelo corto oscuro, gafas de marco grueso y barba corta · cuello en V, bolsillo y reloj en la muñeca izquierda'
+            : 'Cabeza calva de huevo, ojos de punto, sonrisa chica · contorno negro grueso · el músculo que trabaja en amarillo, con su brillo'}</span>
         </footer>
       </div>
     );
