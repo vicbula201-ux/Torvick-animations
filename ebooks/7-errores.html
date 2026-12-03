@@ -15,19 +15,27 @@
   document.documentElement.setAttribute('data-edicion', EDICION);
 </script>
 <!--
-  LOS 7 ERRORES QUE FRENAN TU PROGRESO EN EL GIMNASIO. 12 hojas A4 (13 en la edición regalo).
+  LOS 7 ERRORES QUE FRENAN TU PROGRESO EN EL GIMNASIO. 24 hojas A4 (25 en la edición regalo).
+  Pedido del autor (diciembre de 2026): una versión con más valor, no solo más hojas. Cada
+  error tiene dos hojas: la del error (por qué te frena, señales, arreglo, la ciencia) y la de
+  "manos a la obra" (una herramienta para aplicarlo: un plan, una tabla, un registro). Además:
+  el test del comienzo, las semanas 2 a 4, el registro para imprimir, el glosario y las dudas.
   Dos ediciones del mismo archivo:
-    venta  (la que se sube a Hotmart, US$3,99):  node herramientas/ebook.js ebooks/7-errores.html
-                                                 -> ebooks/pdf/7-errores.pdf
-    regalo (para los seguidores del comienzo):   node herramientas/ebook.js ebooks/7-errores.html --edicion regalo
-                                                 -> ebooks/pdf/7-errores-regalo.pdf
+    venta  (la que se sube a Hotmart):         node herramientas/ebook.js ebooks/7-errores.html
+                                               -> ebooks/pdf/7-errores.pdf
+    regalo (para los seguidores del comienzo): node herramientas/ebook.js ebooks/7-errores.html --edicion regalo
+                                               -> ebooks/pdf/7-errores-regalo.pdf
   Lo que es de una sola edición lleva la clase solo-venta o solo-regalo.
-  El botón "Quiero la rutina" (hoja 12) toma su link de tienda/enlaces.js: la tienda
-  publicada (ENLACES.sitio + #p-rutinas) o, si no hay sitio, el pago de la rutina
-  (ENLACES.checkout.rutinas); si falta todo, el perfil de Instagram. El exportador avisa.
-  Los precios de la hoja 12 también salen de ENLACES.precios.
+  La cabecera y el pie de cada hoja los pone el script del final (data-cab = el título de
+  arriba a la derecha); los números de página se cuentan solos y los data-ref del índice
+  ("pág. 4") salen de esa cuenta: se puede sumar o mover una hoja sin renumerar nada.
+  La hoja del cierre no muestra el precio de la rutina (pedido del autor): ofrece el descuento
+  de comprador (ENLACES.compradores en tienda/enlaces.js: el cupón de Hotmart, o pedirlo por
+  mensaje directo si todavía no hay cupón). El link "Conoce la rutina" sale de ENLACES.sitio.
+  Cada dato lleva su estudio en la hoja y la lista completa está en la hoja de los estudios.
 -->
 <style>
+  a.marca { text-decoration: none; }
   .error-cab { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; margin-top: 10px; }
   .error-cab h1 { margin: 6px 0 0; font-size: 34px; }
   .escena { border: 2.5px solid var(--ink); border-radius: 16px; background: var(--rosa); box-shadow: 4px 4px 0 var(--ink); display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding: 12px 10px 8px; height: 250px; position: relative; }
@@ -43,10 +51,12 @@
   .err .estudio { font-size: 13.6px; }
   .err .tor-dice .globo { font-size: 17px; }
   .arreglo { background: var(--menta); }
-  .indice-err { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
-  .indice-err li { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; border: 2.5px solid var(--ink); border-radius: 12px; padding: 6px 12px 6px 6px; box-shadow: 3px 3px 0 var(--ink); background: var(--blanco); font-weight: 700; font-size: 16px; }
+  .indice-err { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 7px; }
+  .indice-err li a { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; border: 2.5px solid var(--ink); border-radius: 12px; padding: 5px 12px 5px 6px; box-shadow: 3px 3px 0 var(--ink); background: var(--blanco); font-weight: 700; font-size: 16px; color: var(--ink); text-decoration: none; }
   .indice-err .n { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff; font-family: 'Archivo Black', sans-serif; display: flex; align-items: center; justify-content: center; }
-  .indice-err .p { font-family: 'Archivo Black', sans-serif; font-size: 13px; }
+  .indice-err .p, .indice-her .p { font-family: 'Archivo Black', sans-serif; font-size: 13px; white-space: nowrap; }
+  .indice-her { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; }
+  .indice-her li a { display: flex; justify-content: space-between; gap: 8px; align-items: center; border: 2px solid var(--ink); border-radius: 10px; padding: 5px 10px; background: var(--papel); font-weight: 700; font-size: 14.5px; color: var(--ink); text-decoration: none; }
   .dia7 { display: grid; grid-template-columns: 112px 1fr 56px; gap: 12px; align-items: center; border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); padding: 11px 12px; background: var(--blanco); font-size: 15.5px; }
   .dia7 .d { font-family: 'Archivo Black', sans-serif; font-size: 15px; text-transform: uppercase; background: var(--yel); border: 2px solid var(--ink); border-radius: 8px; text-align: center; padding: 4px 0; }
   .dia7 img { width: 46px; justify-self: end; }
@@ -62,29 +72,105 @@
   .redes span, .redes a { display: inline-flex; align-items: center; gap: 7px; border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px 3px 4px; font-weight: 700; font-size: 14px; background: #fff; color: var(--ink); text-decoration: none; }
   .redes img { width: 26px; height: 26px; }
   [data-edicion="venta"] .solo-regalo, [data-edicion="regalo"] .solo-venta { display: none !important; }
-  .portada .incluye { display: inline-flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  .portada .incluye { display: inline-flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; max-width: 560px; }
   .portada .incluye span { background: var(--blanco); border: 3px solid var(--ink); border-radius: 999px; padding: 5px 14px; font-weight: 700; font-size: 16px; box-shadow: 3px 3px 0 var(--ink); }
-  .portada .dedicatoria { margin-top: 30px; width: 290px; background: var(--blanco); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; font-size: 16px; line-height: 1.3; transform: rotate(-2deg); }
+  .portada .dedicatoria { margin-top: 26px; width: 290px; background: var(--blanco); border: 3px solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; font-size: 16px; line-height: 1.3; transform: rotate(-2deg); }
   .portada .dedicatoria b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
-  .precio-rutina { display: inline-block; font-family: 'Archivo Black', sans-serif; font-size: 18px; margin-left: 10px; vertical-align: middle; }
   .preguntas { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 12px; counter-reset: pr; }
   .preguntas li { border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); padding: 12px 14px 14px 60px; position: relative; background: var(--blanco); font-size: 17px; font-weight: 700; }
   .preguntas li::before { counter-increment: pr; content: counter(pr); position: absolute; left: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; background: var(--yel); border: 2.5px solid var(--ink); font-family: 'Archivo Black', sans-serif; display: flex; align-items: center; justify-content: center; }
   .preguntas li i { display: block; height: 26px; border-bottom: 2px dashed var(--gry); }
   .boton-pdf { display: inline-block; background: var(--ink); color: var(--yel); text-decoration: none; font-family: 'Archivo Black', sans-serif; font-size: 16px; padding: 8px 18px; border-radius: 10px; box-shadow: 3px 3px 0 var(--blanco), 3px 3px 0 2px var(--ink); }
+  .linea { display: inline-block; min-width: 64px; border-bottom: 2px solid var(--ink); height: 1.1em; vertical-align: -3px; }
+  .linea.larga { min-width: 150px; }
+
+  /* las hojas de "manos a la obra" */
+  .obra { font-size: 14.6px; }
+  .obra h1 { font-size: 33px; margin-bottom: 8px; }
+  .obra .bajada { font-size: 15.5px; }
+  .obra .caja { padding: 12px 15px; }
+  .obra .estudio { font-size: 12.8px; }
+  .obra-cab { display: flex; align-items: center; gap: 10px; }
+  .obra-cab .bola-n { width: 38px; height: 38px; border-radius: 50%; background: var(--red); color: #fff; border: 2.5px solid var(--ink); font-family: 'Archivo Black', sans-serif; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+  .paso-t { display: flex; align-items: center; gap: 9px; font-family: 'Archivo Black', sans-serif; font-size: 17px; line-height: 1.1; margin: 0 0 8px; }
+  .paso-t i { font-style: normal; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--yel); border: 2px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+  .tabla.compacta td { padding: 5px 9px; }
+  .tabla td.centro, .tabla th.centro { text-align: center; }
+  .tabla tr.subir td { background: var(--yel) !important; font-weight: 700; }
+  .sesion { border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--blanco); }
+  .sesion b.t { display: block; background: var(--ink); color: var(--yel); font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 0.06em; padding: 5px 10px; }
+  .sesion p { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; border-top: 1.5px solid var(--gry); font-size: 13.6px; }
+  .sesion p span:last-child { font-weight: 700; white-space: nowrap; }
+  /* el test */
+  .test-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .test-err { border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); padding: 10px 12px; background: var(--blanco); display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start; }
+  .test-err:last-child { grid-column: 1 / -1; }
+  .test-err .n { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff; border: 2px solid var(--ink); font-family: 'Archivo Black', sans-serif; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .test-err p { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 14.6px; font-weight: 600; line-height: 1.28; }
+  .test-err p + p { margin-top: 7px; }
+  .test-err .casilla { margin-top: 1px; }
+  /* repeticiones de sobra */
+  .rir { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .rir div { border: 2.5px solid var(--ink); border-radius: 12px; text-align: center; padding: 5px 4px 7px; background: var(--blanco); }
+  .rir b { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 24px; display: block; line-height: 1.15; }
+  .rir span { font-size: 11.6px; font-weight: 700; line-height: 1.15; display: block; }
+  .rir .zona { background: var(--yel); }
+  .rir .fallo { background: var(--rosa); }
+  .rir .facil { background: var(--papel); }
+  /* ejercicios con su clave */
+  .ej4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ej4 .ejercicio { grid-template-columns: 96px 1fr; }
+  .ej4 .ejercicio .fig { height: 100px; }
+  .ej4 .ejercicio .fig img { max-height: 92px; max-width: 88px; }
+  .ej4 .ejercicio h3 { font-size: 15px; }
+  .ej3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .ej3 > div { border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); background: var(--blanco); padding: 8px 10px 10px; }
+  .ej3 .fig { height: 92px; display: flex; align-items: center; justify-content: center; background: var(--papel); border-radius: 10px; margin-bottom: 6px; }
+  .ej3 .fig img { max-height: 84px; max-width: 100%; }
+  .ej3 h3 { font-size: 14.5px; margin: 0 0 3px; }
+  .ej3 p { font-size: 12.8px; line-height: 1.3; }
+  /* proteina por porcion */
+  .porciones { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; }
+  .porciones p { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; border: 2px solid var(--ink); border-radius: 12px; padding: 4px 10px 4px 4px; background: var(--blanco); font-size: 13.6px; font-weight: 600; line-height: 1.2; }
+  .porciones img { width: 38px; height: 38px; }
+  .porciones b { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 14px; white-space: nowrap; }
+  /* las semanas */
+  .semana-card { display: grid; grid-template-columns: 92px 1fr; gap: 14px; border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); padding: 12px 14px; background: var(--blanco); align-items: start; }
+  .semana-card .s { font-family: 'Archivo Black', sans-serif; background: var(--yel); border: 2.5px solid var(--ink); border-radius: 12px; text-align: center; padding: 6px 4px 8px; font-size: 12px; letter-spacing: 0.06em; line-height: 1.05; }
+  .semana-card .s b { display: block; font-weight: 400; font-size: 40px; }
+  .semana-card h3 { font-size: 18px; }
+  .semana-card ul.checks { margin-top: 6px; gap: 5px; font-size: 14.4px; }
+  .semana-card .meta { margin-top: 8px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  /* registro */
+  .registro th, .registro td { text-align: center; }
+  .registro th:first-child, .registro td:first-child { text-align: left; }
+  .registro td { height: 47px; font-size: 13px; }
+  .registro tr.ejemplo td { color: #6a6259; font-style: italic; height: 38px; }
+  /* glosario y dudas */
+  .glosario { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 18px; }
+  .glosario p { font-size: 13px; line-height: 1.3; }
+  .glosario b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13.5px; }
+  .dudas { display: grid; gap: 8px; }
+  .dudas p { font-size: 13.4px; line-height: 1.33; }
+  .dudas b { display: block; font-size: 15px; }
+  .estudios-lista { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4.5px; font-size: 11.8px; line-height: 1.32; }
+  .descuento { border: 3px dashed var(--ink); border-radius: 16px; padding: 14px 16px; background: var(--blanco); display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+  .descuento .sello { width: 108px; height: 108px; border-radius: 50%; background: var(--grn); color: #fff; border: 3px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Archivo Black', sans-serif; font-size: 11px; letter-spacing: 0.06em; text-align: center; line-height: 1.05; transform: rotate(-8deg); }
+  .descuento .sello b { font-weight: 400; font-size: 14px; margin: 2px 0; }
+  .descuento .codigo { display: inline-block; font-family: 'Archivo Black', sans-serif; background: var(--yel); border: 2px solid var(--ink); border-radius: 8px; padding: 1px 10px; letter-spacing: 0.08em; }
 </style>
 </head>
 <body>
 
-<!-- =============================== 1 · PORTADA =============================== -->
+<!-- =============================== PORTADA =============================== -->
 <section class="pagina portada">
   <div class="lomo"></div>
   <div class="dentro">
     <span class="tag solo-venta">GUÍA ILUSTRADA</span>
     <span class="tag solo-regalo">EDICIÓN DE AGRADECIMIENTO</span>
     <h1 style="font-size:60px">Los 7 <em>errores</em> que frenan tu progreso en el gimnasio</h1>
-    <p class="sub">Por qué entrenas y no cambias, y cómo arreglarlo desde mañana. Explicado fácil, con Tor y con los estudios detrás.</p>
-    <div class="incluye"><span>7 errores y su arreglo</span><span>Checklist de 4 semanas</span><span>Plan de 7 días</span></div>
+    <p class="sub">Por qué entrenas y no cambias, y cómo arreglarlo desde mañana. Explicado fácil, con Tor y con evidencia científica.</p>
+    <div class="incluye"><span>El test de 2 minutos</span><span>7 errores y su arreglo</span><span>Plan de 4 semanas</span><span>Registro para imprimir</span></div>
     <div class="dedicatoria solo-regalo"><b>Para ti</b>Gracias por estar desde el comienzo. Esta guía es mi regalo. —Torvick</div>
   </div>
   <img src="../tienda/img/comp-sin.svg" alt="" style="position:absolute;right:56px;bottom:120px;width:330px">
@@ -95,38 +181,72 @@
   </div>
 </section>
 
-<!-- =============================== 2 · ANTES DE EMPEZAR =============================== -->
-<section class="pagina">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Antes de empezar</span></div>
+<!-- =============================== ANTES DE EMPEZAR + INDICE =============================== -->
+<section class="pagina" id="p-indice" data-cab="Antes de empezar">
   <span class="rotulo">Antes de empezar</span>
   <h1>Si entrenas y no cambias, <span class="resalta">no es falta de ganas</span></h1>
   <div class="fila" style="align-items:center">
     <div style="flex:1.6">
-      <p class="bajada">Casi siempre es por alguno de estos 7 errores. Son muy comunes, nadie te los explica y todos tienen arreglo. Casi ninguno cuesta dinero: cuestan atención.</p>
-      <p class="mt10">En cada error vas a ver <b>por qué te frena</b>, <b>cómo darte cuenta</b> si lo estás cometiendo, <b>qué dice la ciencia</b> y <b>cómo arreglarlo</b>. Al final tienes una checklist y un plan para tu primera semana.</p>
+      <p class="bajada">Lo más probable es que estés cometiendo alguno de los 7 errores más comunes. Nadie te los explica y todos tienen arreglo. Casi ninguno cuesta dinero: cuestan atención.</p>
+      <p class="mt10">Cada error tiene <b>dos hojas</b>: en la primera, por qué te frena, cómo darte cuenta y qué dice la ciencia; en la segunda, <b>manos a la obra</b>, con una herramienta para arreglarlo. Empieza por el test.</p>
     </div>
-    <img src="img/eb-tor-feliz.svg" alt="" style="width:138px;flex:none">
+    <img src="img/eb-tor-feliz.svg" alt="" style="width:128px;flex:none">
   </div>
   <ul class="indice-err mt14">
-    <li><span class="n">1</span>Entrenar sin un plan<span class="p">pág. 3</span></li>
-    <li><span class="n">2</span>No subir las cargas<span class="p">pág. 4</span></li>
-    <li><span class="n">3</span>Mala técnica y recorridos a medias<span class="p">pág. 5</span></li>
-    <li><span class="n">4</span>Comer poca proteína<span class="p">pág. 6</span></li>
-    <li><span class="n">5</span>Dormir poco<span class="p">pág. 7</span></li>
-    <li><span class="n">6</span>Hacer abdominales para quemar la panza<span class="p">pág. 8</span></li>
-    <li><span class="n">7</span>No medir tu progreso (y rendirte antes de tiempo)<span class="p">pág. 9</span></li>
+    <li><a href="#e1"><span class="n">1</span>Entrenar sin un plan<span class="p">pág. <span data-ref="e1"></span></span></a></li>
+    <li><a href="#e2"><span class="n">2</span>No subir las cargas<span class="p">pág. <span data-ref="e2"></span></span></a></li>
+    <li><a href="#e3"><span class="n">3</span>Mala técnica y recorridos a medias<span class="p">pág. <span data-ref="e3"></span></span></a></li>
+    <li><a href="#e4"><span class="n">4</span>Comer poca proteína<span class="p">pág. <span data-ref="e4"></span></span></a></li>
+    <li><a href="#e5"><span class="n">5</span>Dormir poco<span class="p">pág. <span data-ref="e5"></span></span></a></li>
+    <li><a href="#e6"><span class="n">6</span>Hacer abdominales para quemar la barriga<span class="p">pág. <span data-ref="e6"></span></span></a></li>
+    <li><a href="#e7"><span class="n">7</span>No medir tu progreso (y rendirte antes de tiempo)<span class="p">pág. <span data-ref="e7"></span></span></a></li>
   </ul>
-  <div class="tor-dice mt14">
-    <img src="../tienda/img/tor-senala.svg" alt="">
-    <p class="globo">Lee <b>un error por día</b> y arregla ese. En una semana entrenas distinto.</p>
-  </div>
-  <div class="estudio"><span class="tag">IMPORTANTE</span>Esta guía es educativa. Si tienes una lesión, dolor o una enfermedad, consulta con un profesional de la salud antes de cambiar tu entrenamiento o tu alimentación.</div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">2</span></div>
+  <h3 class="mt14">Y tus herramientas</h3>
+  <ul class="indice-her">
+    <li><a href="#p-test">El test: ¿cuáles cometes?<span class="p">pág. <span data-ref="p-test"></span></span></a></li>
+    <li><a href="#p-semana1">Tu primera semana<span class="p">pág. <span data-ref="p-semana1"></span></span></a></li>
+    <li><a href="#p-semanas">Semanas 2 a 4<span class="p">pág. <span data-ref="p-semanas"></span></span></a></li>
+    <li><a href="#p-checklist">Tu checklist<span class="p">pág. <span data-ref="p-checklist"></span></span></a></li>
+    <li><a href="#p-registro">Tu registro de entrenamiento<span class="p">pág. <span data-ref="p-registro"></span></span></a></li>
+    <li><a href="#p-glosario">Glosario y dudas<span class="p">pág. <span data-ref="p-glosario"></span></span></a></li>
+  </ul>
+  <div class="estudio mt14"><span class="tag">IMPORTANTE</span>Esta guía es educativa. Si tienes una lesión, dolor o una enfermedad, consulta con un profesional de la salud antes de cambiar tu entrenamiento o tu alimentación.</div>
 </section>
 
-<!-- =============================== 3 · ERROR 1 =============================== -->
-<section class="pagina err">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Error 1</span></div>
+<!-- =============================== EL TEST =============================== -->
+<section class="pagina" id="p-test" data-cab="El test">
+  <span class="rotulo">El test de 2 minutos</span>
+  <h1>¿Cuáles de los 7 <span class="resalta">cometes tú?</span></h1>
+  <p class="bajada">Marca las frases que te describen. Sé sincero: nadie más lo va a ver. Cada número es uno de los 7 errores.</p>
+  <div class="test-grid mt14">
+    <div class="test-err"><span class="n">1</span><div><p><span class="casilla"></span>Cambio de rutina casi cada semana.</p><p><span class="casilla"></span>Llego a entrenar sin saber qué voy a hacer.</p></div></div>
+    <div class="test-err"><span class="n">2</span><div><p><span class="casilla"></span>Llevo más de un mes con los mismos pesos.</p><p><span class="casilla"></span>No anoto lo que levanto.</p></div></div>
+    <div class="test-err"><span class="n">3</span><div><p><span class="casilla"></span>Me balanceo o doy tirones para subir el peso.</p><p><span class="casilla"></span>Siento los ejercicios en el cuello o la zona lumbar.</p></div></div>
+    <div class="test-err"><span class="n">4</span><div><p><span class="casilla"></span>No sé cuánta proteína como al día.</p><p><span class="casilla"></span>Solo una comida del día tiene una buena porción de proteína.</p></div></div>
+    <div class="test-err"><span class="n">5</span><div><p><span class="casilla"></span>Duermo menos de 7 horas casi todas las noches.</p><p><span class="casilla"></span>Me quedo con el celular en la cama hasta tarde.</p></div></div>
+    <div class="test-err"><span class="n">6</span><div><p><span class="casilla"></span>Hago abdominales para bajar la barriga.</p><p><span class="casilla"></span>No sé cuánto como en un día normal.</p></div></div>
+    <div class="test-err"><span class="n">7</span><div><p><span class="casilla"></span>No tengo fotos ni medidas de cuando empecé.</p><p><span class="casilla"></span>Alguna vez dejé de entrenar porque "no veía cambios".</p></div></div>
+  </div>
+  <div class="caja amarilla mt20">
+    <h3>Cómo leer tu resultado</h3>
+    <ul class="checks">
+      <li>Cada número con <b>al menos una marca</b> es un error que cometes.</li>
+      <li>Empieza por el que tenga <b>dos marcas</b>. Si hay empate, por el número más bajo: los primeros son la base de los demás.</li>
+      <li>No intentes arreglar todo a la vez. Uno por semana es un buen ritmo.</li>
+    </ul>
+  </div>
+  <div class="caja mt14">
+    <p style="font-size:16px"><b>Mis errores:</b> <span class="linea"></span> <span class="linea"></span> <span class="linea"></span> &nbsp; <b>Empiezo por el error</b> <span class="linea"></span></p>
+    <p class="mt10" style="font-size:16px"><b>Fecha del test:</b> <span class="linea larga"></span> &nbsp; <b>Lo repito el:</b> <span class="linea larga"></span></p>
+  </div>
+  <div class="tor-dice mt14">
+    <img src="../tienda/img/tor-senala.svg" alt="">
+    <p class="globo">Vuelve a hacer el test en <b>4 semanas</b>. Si marcas menos, vas por buen camino.</p>
+  </div>
+</section>
+
+<!-- =============================== ERROR 1 =============================== -->
+<section class="pagina err" id="e1" data-cab="Error 1">
   <div class="error-cab"><span class="numero-grande">1</span><div><span class="rotulo rojo">Error 1</span><h1>Entrenar sin un plan</h1></div></div>
   <div class="col2 mt14">
     <div class="escena"><img src="../tienda/img/comp-sin.svg" alt=""><img class="x" src="../tienda/img/tacha.svg" alt=""></div>
@@ -157,12 +277,65 @@
     <img src="../tienda/img/tor-senala.svg" alt="">
     <p class="globo">Un plan normal que <b>sigues</b> le gana a un plan perfecto que cambias cada semana.</p>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">3</span></div>
 </section>
 
-<!-- =============================== 4 · ERROR 2 =============================== -->
-<section class="pagina err">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Error 2</span></div>
+<!-- =============================== ERROR 1 · MANOS A LA OBRA =============================== -->
+<section class="pagina obra" id="e1b" data-cab="Error 1 · Manos a la obra">
+  <div class="obra-cab"><span class="bola-n">1</span><span class="rotulo verde">Manos a la obra</span></div>
+  <h1>Arma tu plan en <span class="resalta">10 minutos</span></h1>
+  <div class="caja">
+    <p class="paso-t"><i>1</i>¿Cuántos días puedes de verdad?</p>
+    <table class="tabla compacta">
+      <tr><th>Días por semana</th><th>Cómo repartirlos</th><th class="centro">Cada músculo</th></tr>
+      <tr><td><b>2</b></td><td>Cuerpo completo A y cuerpo completo B</td><td class="centro">2 veces</td></tr>
+      <tr><td><b>3</b></td><td>Cuerpo completo: A, B, A (y la otra semana B, A, B)</td><td class="centro">3 veces</td></tr>
+      <tr><td><b>4</b></td><td>Torso, pierna, torso, pierna</td><td class="centro">2 veces</td></tr>
+      <tr><td><b>5</b></td><td>Torso, pierna, empuje, tirón, pierna</td><td class="centro">2 veces</td></tr>
+      <tr><td><b>6</b></td><td>Empuje, tirón, pierna, y lo repites</td><td class="centro">2 veces</td></tr>
+    </table>
+    <p class="chico mt6"><b>Elige los días que cumples en tu peor semana, no en la mejor.</b> Empuje = pecho, hombros y tríceps · Tirón = espalda y bíceps.</p>
+  </div>
+  <div class="caja mt14">
+    <p class="paso-t"><i>2</i>Elige tus ejercicios: un ejemplo de cuerpo completo</p>
+    <div class="col2">
+      <div class="sesion"><b class="t">DÍA A</b>
+        <p><span>Sentadilla o prensa</span><span>3 × 8-12</span></p>
+        <p><span>Press de banca con mancuernas</span><span>3 × 8-12</span></p>
+        <p><span>Remo con mancuerna</span><span>3 × 8-12</span></p>
+        <p><span>Elevaciones laterales</span><span>2 × 12-15</span></p>
+        <p><span>Plancha</span><span>2 × 30 s</span></p>
+      </div>
+      <div class="sesion"><b class="t">DÍA B</b>
+        <p><span>Peso muerto rumano</span><span>3 × 8-12</span></p>
+        <p><span>Jalón al pecho</span><span>3 × 8-12</span></p>
+        <p><span>Press militar con mancuernas</span><span>3 × 8-12</span></p>
+        <p><span>Zancadas</span><span>2 × 10 por pierna</span></p>
+        <p><span>Curl de bíceps y tríceps en polea</span><span>2 × 10-15</span></p>
+      </div>
+    </div>
+    <p class="chico mt6">3 × 8-12 = 3 series de 8 a 12 repeticiones. Una pierna, un empuje, un tirón y algo para el abdomen en cada día: así no se te olvida ningún músculo.</p>
+  </div>
+  <div class="col2 mt14">
+    <div class="caja">
+      <p class="paso-t"><i>3</i>¿Cuánto trabajo?</p>
+      <ul class="checks">
+        <li>Empieza con <b>6 a 10 series</b> por músculo a la semana y súbelas poco a poco.</li>
+        <li>Deja <b>1 a 3 repeticiones de sobra</b> en cada serie (pág. <span data-ref="e2b"></span>).</li>
+        <li>Descansa unos <b>2 minutos</b> en los ejercicios grandes: con descansos muy cortos haces menos repeticiones.</li>
+      </ul>
+    </div>
+    <div class="caja amarilla">
+      <p class="paso-t"><i>4</i>Escribe cuándo y dónde</p>
+      <p>No basta con "voy a entrenar". Escríbelo así:</p>
+      <p class="mt6" style="font-weight:700">"Lunes, miércoles y viernes a las 7 p. m., al salir del trabajo, voy directo al gimnasio."</p>
+      <p class="mt6">Mi plan: <span class="linea larga"></span></p>
+    </div>
+  </div>
+  <div class="estudio mt14"><span class="tag">LA CIENCIA</span>Hacer 10 o más series por músculo a la semana dio más crecimiento que hacer menos de 5 (Schoenfeld y cols., 2017), y descansar 3 minutos entre series dio más músculo y fuerza que descansar 1 (Schoenfeld y cols., 2016). Decir de antemano cuándo y dónde vas a hacer algo aumenta mucho las veces que lo cumples (Gollwitzer y Sheeran, 2006).</div>
+</section>
+
+<!-- =============================== ERROR 2 =============================== -->
+<section class="pagina err" id="e2" data-cab="Error 2">
   <div class="error-cab"><span class="numero-grande">2</span><div><span class="rotulo rojo">Error 2</span><h1>No subir las cargas</h1></div></div>
   <div class="col2 mt14">
     <div class="escena"><img src="../tienda/img/tor-triste.svg" alt=""><img src="../tienda/img/pesa.svg" alt="" style="max-height:90px;margin-bottom:8px"><img class="x" src="../tienda/img/tacha.svg" alt=""></div>
@@ -193,12 +366,61 @@
     <img src="../tienda/img/tor-senala.svg" alt="">
     <p class="globo">Una repetición más que la semana pasada <b>ya es progreso</b>.</p>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">4</span></div>
 </section>
 
-<!-- =============================== 5 · ERROR 3 =============================== -->
-<section class="pagina err">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Error 3</span></div>
+<!-- =============================== ERROR 2 · MANOS A LA OBRA =============================== -->
+<section class="pagina obra" id="e2b" data-cab="Error 2 · Manos a la obra">
+  <div class="obra-cab"><span class="bola-n">2</span><span class="rotulo verde">Manos a la obra</span></div>
+  <h1>La doble progresión, <span class="resalta">con números</span></h1>
+  <p class="bajada">Así se ven 5 semanas de un ejercicio. El rango es de 8 a 12 repeticiones y son 3 series.</p>
+  <table class="tabla mt10">
+    <tr><th>Semana</th><th class="centro">Peso</th><th class="centro">Serie 1</th><th class="centro">Serie 2</th><th class="centro">Serie 3</th><th>¿Qué hago?</th></tr>
+    <tr><td>1</td><td class="centro num">12 kg</td><td class="centro">10</td><td class="centro">9</td><td class="centro">8</td><td>Sigo con 12 kg</td></tr>
+    <tr><td>2</td><td class="centro num">12 kg</td><td class="centro">11</td><td class="centro">10</td><td class="centro">9</td><td>Sumé 3 repeticiones: sigo</td></tr>
+    <tr><td>3</td><td class="centro num">12 kg</td><td class="centro">12</td><td class="centro">11</td><td class="centro">10</td><td>Sigo</td></tr>
+    <tr class="subir"><td>4</td><td class="centro num">12 kg</td><td class="centro">12</td><td class="centro">12</td><td class="centro">12</td><td>¡12 en todas! Subo el peso</td></tr>
+    <tr><td>5</td><td class="centro num">14 kg</td><td class="centro">9</td><td class="centro">8</td><td class="centro">8</td><td>Vuelvo a sumar repeticiones</td></tr>
+  </table>
+  <div class="caja mt14">
+    <p class="paso-t"><i>?</i>¿Cuántas repeticiones te quedaban?</p>
+    <div class="rir">
+      <div class="fallo"><b>0</b><span>No podía ni una más (fallo)</span></div>
+      <div class="zona"><b>1</b><span>Una más, justo</span></div>
+      <div class="zona"><b>2</b><span>Dos más: exigente</span></div>
+      <div class="zona"><b>3</b><span>Tres más: firme</span></div>
+      <div class="facil"><b>4+</b><span>Cómodo: el peso es liviano</span></div>
+    </div>
+    <p class="mt6">Termina tus series en la <b>zona amarilla</b>. Si al final de la serie te quedaban 4 o más, ese peso ya te queda chico.</p>
+  </div>
+  <div class="col2 mt14">
+    <div class="caja">
+      <p class="paso-t"><i>+</i>¿Cuánto subo?</p>
+      <ul class="checks">
+        <li><b>Mancuernas:</b> 1 a 2 kg por mancuerna.</li>
+        <li><b>Barra:</b> 2,5 a 5 kg en total.</li>
+        <li><b>Máquina o polea:</b> el salto más chico.</li>
+        <li>Si el salto es muy grande, está bien quedar en 7: vuelves a sumar desde ahí.</li>
+      </ul>
+    </div>
+    <div class="caja rosa">
+      <p class="paso-t"><i>!</i>¿Te estancaste?</p>
+      <p>Si llevas <b>3 semanas</b> sin subir nada:</p>
+      <ul class="checks">
+        <li>Revisa tu sueño y tu proteína (errores 4 y 5).</li>
+        <li>Baja el peso un 10 % y vuelve a subir desde ahí.</li>
+        <li>Prueba un rango más alto (12 a 15) unas semanas.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="estudio mt14"><span class="tag">LA CIENCIA</span>Contar cuántas repeticiones te quedaban es una forma probada de medir el esfuerzo de una serie (Zourdos y cols., 2016). No hace falta llegar al fallo en cada serie: con 1 a 3 de sobra trabajas fuerte y llegas mejor a la siguiente.</div>
+  <div class="tor-dice mt14">
+    <img src="../tienda/img/tor-senala.svg" alt="">
+    <p class="globo">Si para subir el peso se rompe la técnica, <b>todavía no toca</b> subir.</p>
+  </div>
+</section>
+
+<!-- =============================== ERROR 3 =============================== -->
+<section class="pagina err" id="e3" data-cab="Error 3">
   <div class="error-cab"><span class="numero-grande">3</span><div><span class="rotulo rojo">Error 3</span><h1>Mala técnica y recorridos a medias</h1></div></div>
   <div class="col2 mt14">
     <div class="escena" style="background:#fff;justify-content:space-around">
@@ -234,12 +456,51 @@
       <div style="border:2px solid var(--ink);border-radius:10px;padding:4px;text-align:center"><img src="img/pml-bien.png" alt="" style="height:96px;margin:0 auto"><p class="chico" style="font-weight:700;color:var(--grn)">Hombros abajo</p></div>
     </div>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">5</span></div>
 </section>
 
-<!-- =============================== 6 · ERROR 4 =============================== -->
-<section class="pagina err">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Error 4</span></div>
+<!-- =============================== ERROR 3 · MANOS A LA OBRA =============================== -->
+<section class="pagina obra" id="e3b" data-cab="Error 3 · Manos a la obra">
+  <div class="obra-cab"><span class="bola-n">3</span><span class="rotulo verde">Manos a la obra</span></div>
+  <h1>Revisa tu técnica <span class="resalta">en 3 pasos</span></h1>
+  <div class="col2">
+    <div class="caja">
+      <ol class="numeros">
+        <li><b>Grábate de perfil</b>, con el celular a la altura de la cadera y todo el cuerpo en el cuadro. Una serie entera.</li>
+        <li><b>Mírala en cámara lenta</b> con las 5 preguntas de al lado.</li>
+        <li><b>Corrige una sola cosa</b> por semana. Si son varias, empieza por la espalda.</li>
+      </ol>
+    </div>
+    <div class="caja amarilla">
+      <h3>Las 5 preguntas</h3>
+      <ul class="checks">
+        <li>¿Bajo en unos 2 segundos, controlando?</li>
+        <li>¿Hago todo el recorrido que puedo sin dolor?</li>
+        <li>¿El cuerpo se queda quieto, sin balanceo ni rebote?</li>
+        <li>¿La espalda se mantiene neutra?</li>
+        <li>¿Siento el músculo que debería trabajar?</li>
+      </ul>
+    </div>
+  </div>
+  <h2 class="mt14">La clave de 4 ejercicios básicos</h2>
+  <div class="ej4">
+    <div class="ejercicio"><div class="fig"><img src="img/sentadilla-maquina.png" alt=""></div><div><h3>Sentadilla en máquina</h3><p class="clave">Pies un poco adelante. Las rodillas siguen la línea de los pies y bajas hasta donde la espalda sigue neutra.</p></div></div>
+    <div class="ejercicio"><div class="fig"><img src="img/press-militar.png" alt=""></div><div><h3>Press militar</h3><p class="clave">Abdomen firme y espalda apoyada. Sube sin arquear la zona lumbar y baja hasta la altura de las orejas.</p></div></div>
+    <div class="ejercicio"><div class="fig"><img src="img/remo-bajo.png" alt=""></div><div><h3>Remo en polea baja</h3><p class="clave">Pecho alto. Lleva los codos atrás pegados al cuerpo; el tronco no se va hacia atrás para ayudar.</p></div></div>
+    <div class="ejercicio"><div class="fig"><img src="img/hip-thrust.png" alt=""></div><div><h3>Hip thrust</h3><p class="clave">Mentón al pecho y canillas verticales arriba. Sube con el glúteo, sin arquear la espalda baja.</p></div></div>
+  </div>
+  <div class="caja mt14">
+    <p class="paso-t"><i>✓</i>Cuando no lo sientes en el músculo</p>
+    <p>Baja el peso, haz la bajada más lenta y <b>piensa en el músculo</b> que trabaja ("aprieta el glúteo", "lleva los codos atrás"). Si aun así lo sientes en el cuello o en la zona lumbar, cambia a una variante con apoyo (máquina o banco) y pide que alguien te mire.</p>
+  </div>
+  <div class="estudio mt14"><span class="tag">LA CIENCIA</span>No hace falta bajar súper lento: repeticiones de 0,5 a 8 segundos dieron un crecimiento parecido (Schoenfeld y cols., 2015); 2 segundos te dan control sin perder repeticiones. Pensar en el músculo que trabaja dio más crecimiento del bíceps que pensar solo en mover el peso, en 8 semanas de entrenamiento (Schoenfeld y cols., 2018).</div>
+  <div class="tor-dice mt14">
+    <img src="../tienda/img/tor-senala.svg" alt="">
+    <p class="globo">El peso que levantas con buena técnica es <b>tu peso de verdad</b>.</p>
+  </div>
+</section>
+
+<!-- =============================== ERROR 4 =============================== -->
+<section class="pagina err" id="e4" data-cab="Error 4">
   <div class="error-cab"><span class="numero-grande">4</span><div><span class="rotulo rojo">Error 4</span><h1>Comer poca proteína</h1></div></div>
   <div class="col2 mt14">
     <div class="escena" style="background:var(--menta);align-items:center">
@@ -279,12 +540,53 @@
     <tr><td><b>Total</b></td><td></td><td class="num si">≈ 113 g</td></tr>
   </table>
   <div class="estudio mt14"><span class="tag">LA CIENCIA</span>Un análisis de 49 estudios encontró que el músculo ganado con pesas deja de subir a partir de unos 1,6 g de proteína por kilo al día; los autores sugieren llegar hasta 2,2 g para ir a lo seguro (Morton y cols., 2018).</div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">6</span></div>
 </section>
 
-<!-- =============================== 7 · ERROR 5 =============================== -->
-<section class="pagina err">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Error 5</span></div>
+<!-- =============================== ERROR 4 · MANOS A LA OBRA =============================== -->
+<section class="pagina obra" id="e4b" data-cab="Error 4 · Manos a la obra">
+  <div class="obra-cab"><span class="bola-n">4</span><span class="rotulo verde">Manos a la obra</span></div>
+  <h1>Tu proteína, <span class="resalta">sin contar todo</span></h1>
+  <p class="bajada">No necesitas pesar cada comida. Aprende cuánto trae lo que comes seguido y arma cada comida alrededor de una fuente.</p>
+  <h3 class="mt14">Cuánta proteína trae cada porción (aprox.)</h3>
+  <div class="porciones">
+    <p><img src="../tienda/img/pollo.svg" alt="">Pollo cocido, 100 g (una palma)<b>31 g</b></p>
+    <p><img src="../tienda/img/comida-pescado.svg" alt="">Pescado o atún, 100 g<b>26 g</b></p>
+    <p><img src="../tienda/img/comida-carne.svg" alt="">Carne magra cocida, 100 g<b>26 g</b></p>
+    <p><img src="../tienda/img/huevo.svg" alt="">2 huevos<b>13 g</b></p>
+    <p><img src="../tienda/img/comida-leche.svg" alt="">Yogur griego, 170 g (un vaso)<b>17 g</b></p>
+    <p><img src="../tienda/img/comida-legumbres.svg" alt="">Lentejas o frijoles cocidos, 1 taza<b>18 g</b></p>
+    <p><img src="../tienda/img/comida-tofu.svg" alt="">Tofu, 100 g<b>15 g</b></p>
+    <p><img src="../tienda/img/bote.svg" alt="">Proteína en polvo, 1 medida<b>20-25 g</b></p>
+  </div>
+  <p class="chico mt6">Los valores cambian con la marca y la preparación: la proteína en polvo y los lácteos, mira su etiqueta. La leche trae unos 8 g por vaso; el pan, el arroz y el maní traen algo, pero no alcanzan como fuente principal.</p>
+  <div class="col2 mt14">
+    <div class="caja">
+      <p class="paso-t"><i>1</i>¿Cuánto en cada comida?</p>
+      <p>Unos <b>0,4 g por kilo</b> en cada una de 4 comidas. Con 70 kg: <b>unos 28 g</b> por comida, o sea, una porción de la lista (o dos chicas).</p>
+      <p class="mt6">Mi peso <span class="linea"></span> kg × 0,4 = <span class="linea"></span> g por comida</p>
+    </div>
+    <div class="caja amarilla">
+      <p class="paso-t"><i>2</i>Ideas que suman rápido</p>
+      <ul class="checks">
+        <li><b>Desayuno:</b> huevos revueltos con arepa o pan, o yogur griego con avena y fruta.</li>
+        <li><b>Merienda:</b> yogur, un vaso de leche o atún con galletas.</li>
+        <li><b>Cena:</b> la misma lógica del almuerzo, con otra fuente.</li>
+      </ul>
+    </div>
+  </div>
+  <table class="tabla compacta mt14">
+    <tr><th style="width:24%">Mi día de proteína</th><th>Qué comí</th><th class="centro" style="width:18%">Proteína</th></tr>
+    <tr><td>Desayuno</td><td></td><td class="centro">___ g</td></tr>
+    <tr><td>Almuerzo</td><td></td><td class="centro">___ g</td></tr>
+    <tr><td>Merienda</td><td></td><td class="centro">___ g</td></tr>
+    <tr><td>Cena</td><td></td><td class="centro">___ g</td></tr>
+    <tr><td><b>Total</b> (mi meta: ___ g)</td><td></td><td class="centro si">___ g</td></tr>
+  </table>
+  <div class="estudio mt14"><span class="tag">LA CIENCIA</span>Repartir la proteína en unos 0,4 g por kilo en por lo menos 4 comidas es una forma práctica de aprovecharla (Schoenfeld y Aragon, 2018). En otro estudio, 20 g cada 3 horas estimuló más la fabricación de músculo que 10 g cada hora y media o 40 g cada 6 horas (Areta y cols., 2013).</div>
+</section>
+
+<!-- =============================== ERROR 5 =============================== -->
+<section class="pagina err" id="e5" data-cab="Error 5">
   <div class="error-cab"><span class="numero-grande">5</span><div><span class="rotulo rojo">Error 5</span><h1>Dormir poco</h1></div></div>
   <div class="col2 mt14">
     <div class="escena" style="background:var(--papel)"><img src="img/eb-tor-dormido.svg" alt=""><img src="../tienda/img/luna.svg" alt="" style="position:absolute;left:18px;top:18px;width:70px"></div>
@@ -319,13 +621,64 @@
     <img src="../tienda/img/tor-senala.svg" alt="">
     <p class="globo">Dormir también es entrenar. Es la parte en la que <b>creces</b>.</p>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">7</span></div>
 </section>
 
-<!-- =============================== 8 · ERROR 6 =============================== -->
-<section class="pagina err">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Error 6</span></div>
-  <div class="error-cab"><span class="numero-grande">6</span><div><span class="rotulo rojo">Error 6</span><h1>Hacer abdominales para quemar la panza</h1></div></div>
+<!-- =============================== ERROR 5 · MANOS A LA OBRA =============================== -->
+<section class="pagina obra" id="e5b" data-cab="Error 5 · Manos a la obra">
+  <div class="obra-cab"><span class="bola-n">5</span><span class="rotulo verde">Manos a la obra</span></div>
+  <h1>Duerme mejor <span class="resalta">desde esta noche</span></h1>
+  <div class="col2">
+    <div class="caja">
+      <p class="paso-t"><i>1</i>Tu hora de acostarte</p>
+      <p>Cuenta <b>8 horas en la cama</b> hacia atrás desde que te levantas: casi nadie duerme todo el rato que está acostado.</p>
+      <table class="tabla compacta mt10">
+        <tr><th>Si te levantas a las</th><th class="centro">Acuéstate a las</th></tr>
+        <tr><td>5:00</td><td class="centro num">21:00</td></tr>
+        <tr><td>5:30</td><td class="centro num">21:30</td></tr>
+        <tr><td>6:00</td><td class="centro num">22:00</td></tr>
+        <tr><td>6:30</td><td class="centro num">22:30</td></tr>
+        <tr><td>7:00</td><td class="centro num">23:00</td></tr>
+      </table>
+      <p class="mt10">Me levanto a las: <span class="linea"></span></p>
+      <p class="mt6">Mi alarma para acostarme: <span class="linea"></span></p>
+    </div>
+    <div class="caja amarilla">
+      <p class="paso-t"><i>2</i>Tu última hora del día</p>
+      <ul class="checks">
+        <li>El último café, <b>6 horas antes</b> de dormir (si duermes a las 22:00, hasta las 16:00).</li>
+        <li>Luz baja y el celular fuera de la cama.</li>
+        <li>Cuarto oscuro, fresco y en silencio.</li>
+        <li>Cena normal, no un banquete justo antes de acostarte.</li>
+        <li>La misma hora todos los días, también el fin de semana.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="caja mt14">
+    <p class="paso-t"><i>3</i>Tu diario de sueño: 7 noches</p>
+    <table class="tabla compacta">
+      <tr><th>Noche</th><th class="centro">Me acosté</th><th class="centro">Me levanté</th><th class="centro">Horas</th><th class="centro">¿Cómo me sentí? (1 a 5)</th></tr>
+      <tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>6</td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>7</td><td></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+  <div class="col2 mt14">
+    <div class="estudio"><span class="tag">LA CIENCIA</span>Una dosis alta de café (400 mg, unas 3 a 4 tazas) tomada 6 horas antes de acostarse quitó más de una hora de sueño (Drake y cols., 2013).</div>
+    <div class="estudio"><span class="tag">LA CIENCIA</span>¿Entrenas de noche? No empeora el sueño, salvo un entrenamiento muy intenso que termina menos de una hora antes de dormir (Stutz y cols., 2019).</div>
+  </div>
+  <div class="tor-dice mt14">
+    <img src="../tienda/img/tor-senala.svg" alt="">
+    <p class="globo">¿Una mala noche? No pasa nada. Cuenta lo que duermes <b>la mayoría de las noches</b>.</p>
+  </div>
+</section>
+
+<!-- =============================== ERROR 6 =============================== -->
+<section class="pagina err" id="e6" data-cab="Error 6">
+  <div class="error-cab"><span class="numero-grande">6</span><div><span class="rotulo rojo">Error 6</span><h1>Hacer abdominales para quemar la barriga</h1></div></div>
   <div class="col2 mt14">
     <div class="escena"><img src="img/eb-tor-panza.svg" alt=""><img src="img/abdominal.png" alt="" style="max-height:90px;margin-bottom:6px"><img class="x" src="../tienda/img/tacha.svg" alt=""></div>
     <div>
@@ -355,12 +708,52 @@
     <img src="../tienda/img/tor-senala.svg" alt="">
     <p class="globo">Los abdominales se hacen en el gimnasio, pero se <b>marcan en la cocina</b>.</p>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">8</span></div>
 </section>
 
-<!-- =============================== 9 · ERROR 7 =============================== -->
-<section class="pagina err">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Error 7</span></div>
+<!-- =============================== ERROR 6 · MANOS A LA OBRA =============================== -->
+<section class="pagina obra" id="e6b" data-cab="Error 6 · Manos a la obra">
+  <div class="obra-cab"><span class="bola-n">6</span><span class="rotulo verde">Manos a la obra</span></div>
+  <h1>Bajar grasa <span class="resalta">sin perder músculo</span></h1>
+  <div class="col2">
+    <div class="caja">
+      <p class="paso-t"><i>1</i>Tu punto de partida</p>
+      <p>Si entrenas 3 a 5 días, tu mantenimiento ronda tu peso × 32. Réstale unas 400 kcal:</p>
+      <p class="mt10" style="font-size:15.5px"><span class="linea"></span> kg × 32 = <span class="linea"></span> kcal</p>
+      <p class="mt6" style="font-size:15.5px"><span class="linea"></span> kcal − 400 = <b><span class="linea"></span> kcal al día</b></p>
+      <p class="chico mt10">Es una estimación: el número real te lo dice tu balanza en 2 semanas (paso 3). La calculadora de la tienda te da un ejemplo de qué comer.</p>
+    </div>
+    <div class="caja amarilla">
+      <p class="paso-t"><i>2</i>El ritmo correcto</p>
+      <p>Baja entre el <b>0,5 y el 1 % de tu peso por semana</b>. Con 70 kg: de 0,35 a 0,7 kg por semana.</p>
+      <p class="mt6">Más rápido no es mejor: con un déficit grande pierdes más músculo, rindes peor y te cuesta más sostenerlo.</p>
+      <p class="mt6">Mi ritmo: <span class="linea"></span> a <span class="linea"></span> kg por semana</p>
+    </div>
+  </div>
+  <div class="caja mt14">
+    <p class="paso-t"><i>3</i><span>Ajusta cada 2 semanas (con el promedio de tu peso, pág. <span data-ref="e7b"></span>)</span></p>
+    <table class="tabla compacta">
+      <tr><th>Si tu promedio...</th><th>Haz esto</th></tr>
+      <tr><td>Baja entre 0,5 y 1 % por semana</td><td><b>Sigue igual.</b> Vas perfecto.</td></tr>
+      <tr><td>No baja</td><td>Resta 150 a 200 kcal al día, o suma unos 2.000 pasos al día.</td></tr>
+      <tr><td>Baja más de 1 % por semana</td><td>Suma 150 a 200 kcal: vas muy rápido.</td></tr>
+    </table>
+  </div>
+  <h2 class="mt14">Tu abdomen, bien entrenado</h2>
+  <div class="ej3">
+    <div><div class="fig"><img src="img/plancha.png" alt=""></div><h3>Plancha</h3><p>2 a 3 × 20 a 40 s. Cadera en línea con el cuerpo, sin hundirla.</p></div>
+    <div><div class="fig"><img src="img/abdominal.png" alt=""></div><h3>Abdominal corto</h3><p>2 a 3 × 10 a 15. Enrolla la espalda; las manos no tiran del cuello.</p></div>
+    <div><div class="fig"><img src="img/abdominal-polea.png" alt=""></div><h3>Abdominal en polea</h3><p>2 a 3 × 10 a 15. Lleva el pecho a la cadera; la cadera no se mueve.</p></div>
+  </div>
+  <p class="mt6">Al final del entrenamiento, 2 o 3 veces por semana. Con eso alcanza.</p>
+  <div class="estudio mt14"><span class="tag">LA CIENCIA</span>Para bajar grasa cuidando el músculo, se recomienda perder entre 0,5 y 1 % del peso por semana (Helms y cols., 2014). En atletas, el grupo que bajó despacio (0,7 % por semana) ganó más fuerza y algo de músculo; el que bajó rápido (1,4 %), no (Garthe y cols., 2011).</div>
+  <div class="tor-dice mt14">
+    <img src="../tienda/img/tor-senala.svg" alt="">
+    <p class="globo">Lento y constante: así bajas grasa <b>y te quedas con el músculo</b>.</p>
+  </div>
+</section>
+
+<!-- =============================== ERROR 7 =============================== -->
+<section class="pagina err" id="e7" data-cab="Error 7">
   <div class="error-cab"><span class="numero-grande">7</span><div><span class="rotulo rojo">Error 7</span><h1>No medir tu progreso (y rendirte antes de tiempo)</h1></div></div>
   <div class="col2 mt14">
     <div class="escena" style="background:var(--papel);align-items:center"><img src="../tienda/img/calendario.svg" alt="" style="max-height:150px"><img src="../tienda/img/barras.svg" alt="" style="max-height:150px"></div>
@@ -391,12 +784,131 @@
     <div class="estudio"><span class="tag">LA CIENCIA</span>En principiantes, el músculo ya crece de forma medible a las 3 o 4 semanas de entrenar (Seynnes y cols., 2007), aunque en el espejo se note más tarde.</div>
     <div class="estudio"><span class="tag">LA CIENCIA</span>Registrar lo que haces se asocia con mejores resultados: en los estudios de pérdida de peso, quienes se anotan más, logran más (Burke y cols., 2011).</div>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">9</span></div>
 </section>
 
-<!-- =============================== 10 · CHECKLIST =============================== -->
-<section class="pagina">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Tu checklist</span></div>
+<!-- =============================== ERROR 7 · MANOS A LA OBRA =============================== -->
+<section class="pagina obra" id="e7b" data-cab="Error 7 · Manos a la obra">
+  <div class="obra-cab"><span class="bola-n">7</span><span class="rotulo verde">Manos a la obra</span></div>
+  <h1>Tu tablero <span class="resalta">de progreso</span></h1>
+  <table class="tabla mt6">
+    <tr><th style="width:21%">Qué medir</th><th style="width:22%">Cada cuánto</th><th>Cómo</th></tr>
+    <tr><td><b>Lo que levantas</b></td><td>Cada sesión</td><td>Peso y repeticiones de cada serie, en tu registro (pág. <span data-ref="p-registro"></span>).</td></tr>
+    <tr><td><b>Tu peso</b></td><td>3 a 7 mañanas por semana</td><td>En ayunas, después de ir al baño. Mira el promedio de la semana.</td></tr>
+    <tr><td><b>Cintura</b></td><td>Cada 2 semanas</td><td>A la altura del ombligo, después de soltar el aire, sin apretar la cinta.</td></tr>
+    <tr><td><b>Brazo</b></td><td>Cada 4 semanas</td><td>En la parte más ancha, relajado, siempre el mismo brazo.</td></tr>
+    <tr><td><b>Fotos</b></td><td>Cada 4 semanas</td><td>Frente, perfil y espalda. Misma luz, ropa, hora y distancia.</td></tr>
+  </table>
+  <div class="caja mt14">
+    <p class="paso-t"><i>?</i>Por qué el promedio y no el número del día</p>
+    <table class="tabla compacta">
+      <tr><th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th><th>Promedio</th></tr>
+      <tr><td class="num">70,4</td><td class="num">70,9</td><td class="num">70,2</td><td class="num">71,1</td><td class="num">70,6</td><td class="num">70,3</td><td class="num">70,8</td><td class="num si">70,6</td></tr>
+    </table>
+    <p class="mt6">El jueves "subiste" casi un kilo, pero no es grasa: es agua, sal y la comida del día anterior. El número que cuenta es el promedio, y se compara semana contra semana.</p>
+  </div>
+  <div class="col2 mt14">
+    <div class="caja amarilla">
+      <h3>Mis promedios</h3>
+      <p class="mt6">Semana 1: <span class="linea"></span> kg &nbsp; Semana 2: <span class="linea"></span> kg</p>
+      <p class="mt10">Semana 3: <span class="linea"></span> kg &nbsp; Semana 4: <span class="linea"></span> kg</p>
+      <h3 class="mt14">Mi cintura</h3>
+      <p class="mt6">Inicio: <span class="linea"></span> cm &nbsp; Semana 2: <span class="linea"></span> cm</p>
+      <p class="mt10">Semana 4: <span class="linea"></span> cm</p>
+    </div>
+    <div class="caja menta">
+      <h3>Vas bien si...</h3>
+      <ul class="checks">
+        <li>Subes repeticiones o peso cada 1 o 2 semanas.</li>
+        <li>Tu cintura baja (si buscas bajar grasa) o tu brazo sube (si buscas músculo).</li>
+        <li>Tus fotos de la semana 4 ya no son iguales a las de la 1.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="estudio mt14"><span class="tag">LA CIENCIA</span>En un estudio con personas reales, un hábito nuevo tardó en promedio unos 66 días en volverse automático, y a algunas les tomó mucho más (Lally y cols., 2010). Si a las 4 semanas todavía te cuesta, es normal: sigue.</div>
+  <div class="tor-dice mt14">
+    <img src="../tienda/img/tor-senala.svg" alt="">
+    <p class="globo">Si la balanza no se mueve pero <b>subes repeticiones</b> y baja tu cintura, vas bien.</p>
+  </div>
+</section>
+
+<!-- =============================== PRIMERA SEMANA =============================== -->
+<section class="pagina" id="p-semana1" data-cab="Tu primera semana">
+  <span class="rotulo">Manos a la obra</span>
+  <h1>Tu primera semana <span class="resalta">sin errores</span></h1>
+  <p class="bajada">Una sola tarea por día. Ninguna te lleva más de 15 minutos fuera del entrenamiento.</p>
+  <div style="display:grid;gap:9px" class="mt14">
+    <div class="dia7"><span class="d">Lunes</span><p><b>Elige tu plan</b> y escribe qué días entrenas y qué haces cada día (pág. <span data-ref="e1b"></span>).</p><img src="../tienda/img/calendario.svg" alt=""></div>
+    <div class="dia7"><span class="d">Martes</span><p><b>Calcula tu proteína</b> (tu peso × 1,6) y decide qué proteína va en cada comida (pág. <span data-ref="e4b"></span>).</p><img src="../tienda/img/pollo.svg" alt=""></div>
+    <div class="dia7"><span class="d">Miércoles</span><p><b>Entrena y anota</b> el peso y las repeticiones de cada serie. Deja 2 o 3 repeticiones de sobra (pág. <span data-ref="p-registro"></span>).</p><img src="../tienda/img/barras.svg" alt=""></div>
+    <div class="dia7"><span class="d">Jueves</span><p><b>Pon tu alarma para acostarte</b> y deja el celular fuera de la cama (pág. <span data-ref="e5b"></span>).</p><img src="../tienda/img/luna.svg" alt=""></div>
+    <div class="dia7"><span class="d">Viernes</span><p><b>Grábate de perfil</b> una serie y revísala con las 5 preguntas (pág. <span data-ref="e3b"></span>).</p><img src="../tienda/img/visto.svg" alt=""></div>
+    <div class="dia7"><span class="d">Sábado</span><p><b>Foto y medidas de inicio</b>: cintura, brazo y peso. Guárdalas en una carpeta (pág. <span data-ref="e7b"></span>).</p><img src="../tienda/img/cerebro.svg" alt=""></div>
+    <div class="dia7"><span class="d">Domingo</span><p><b>Descansa</b> y marca tu checklist. Si ves abdominales en tu plan, que sean al final, no todo el plan (error 6).</p><img src="../tienda/img/corona.svg" alt=""></div>
+  </div>
+  <div class="caja amarilla mt20">
+    <div class="fila" style="align-items:center">
+      <img src="../tienda/img/tor-flex.svg" alt="" style="width:96px;flex:none">
+      <p style="font-size:16px"><b>Cuéntame cómo te fue.</b> Escríbeme en Instagram o TikTok, <b>@entrenacontor</b>, con la palabra <b>"SEMANA 1"</b> y dime cuál de los 7 errores te costó más.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =============================== SEMANAS 2 A 4 =============================== -->
+<section class="pagina" id="p-semanas" data-cab="Semanas 2 a 4">
+  <span class="rotulo">Tu plan de 4 semanas</span>
+  <h1>Semanas 2 a 4: <span class="resalta">un foco por semana</span></h1>
+  <p class="bajada">Sigues con el mismo plan de entrenamiento. Lo que cambia es en qué pones la atención cada semana.</p>
+  <div style="display:grid;gap:14px" class="mt14">
+    <div class="semana-card">
+      <div class="s">SEMANA<b>2</b></div>
+      <div>
+        <h3>Técnica y progresión</h3>
+        <ul class="checks">
+          <li>Repite exactamente los mismos ejercicios de la semana 1.</li>
+          <li>Sube una repetición o un poco de peso en al menos 3 ejercicios (pág. <span data-ref="e2b"></span>).</li>
+          <li>Grábate otra vez y corrige una sola cosa (pág. <span data-ref="e3b"></span>).</li>
+        </ul>
+        <p class="meta"><span class="casilla"></span>Lo logré: mejoré en ___ ejercicios</p>
+      </div>
+    </div>
+    <div class="semana-card">
+      <div class="s">SEMANA<b>3</b></div>
+      <div>
+        <h3>Comida y sueño</h3>
+        <ul class="checks">
+          <li>Llega a tu proteína al menos 5 de los 7 días (pág. <span data-ref="e4b"></span>).</li>
+          <li>Acuéstate a tu hora al menos 5 de las 7 noches y llena tu diario de sueño (pág. <span data-ref="e5b"></span>).</li>
+          <li>Sigue anotando tus pesos y repeticiones.</li>
+        </ul>
+        <p class="meta"><span class="casilla"></span>Lo logré: proteína ___ de 7 días · sueño ___ de 7 noches</p>
+      </div>
+    </div>
+    <div class="semana-card">
+      <div class="s">SEMANA<b>4</b></div>
+      <div>
+        <h3>Mide y decide</h3>
+        <ul class="checks">
+          <li>Fotos y medidas otra vez, iguales a las del inicio (pág. <span data-ref="e7b"></span>).</li>
+          <li>Compara tu registro de la semana 1 con el de la 4: ¿en cuántos ejercicios subiste?</li>
+          <li>Si buscas bajar grasa, ajusta con la tabla de la pág. <span data-ref="e6b"></span>.</li>
+          <li>Vuelve a hacer el test (pág. <span data-ref="p-test"></span>) y compara.</li>
+        </ul>
+        <p class="meta"><span class="casilla"></span>Lo logré: el test bajó de ___ a ___ errores</p>
+      </div>
+    </div>
+  </div>
+  <div class="caja menta mt20">
+    <h3>¿Y después de la semana 4?</h3>
+    <p>Sigue con el mismo plan hasta la semana 8 a 12, subiendo repeticiones y peso. Cambia solo lo que tus números te pidan: un ejercicio que te molesta, un estancamiento de 3 semanas o un ritmo de bajada que no es el correcto.</p>
+  </div>
+  <div class="tor-dice mt14">
+    <img src="../tienda/img/tor-senala.svg" alt="">
+    <p class="globo">La constancia de 12 semanas le gana a la motivación de <b>12 días</b>.</p>
+  </div>
+</section>
+
+<!-- =============================== CHECKLIST =============================== -->
+<section class="pagina" id="p-checklist" data-cab="Tu checklist">
   <span class="rotulo">Para imprimir</span>
   <h1>Tu checklist de los <span class="resalta">7 arreglos</span></h1>
   <p class="bajada">Marca cada semana los que cumpliste. Si marcas los 7 cuatro semanas seguidas, quitaste los frenos más comunes. Lo demás es constancia: el músculo se nota en meses.</p>
@@ -426,36 +938,104 @@
     <img src="../tienda/img/tor-senala.svg" alt="">
     <p class="globo">No tienes que arreglar los 7 hoy. Empieza por <b>uno</b> y súmale otro cada semana.</p>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">10</span></div>
 </section>
 
-<!-- =============================== 11 · PRIMERA SEMANA =============================== -->
-<section class="pagina">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Tu primera semana</span></div>
-  <span class="rotulo">Manos a la obra</span>
-  <h1>Tu primera semana <span class="resalta">sin errores</span></h1>
-  <p class="bajada">Una sola tarea por día. Ninguna te lleva más de 15 minutos fuera del entrenamiento.</p>
-  <div style="display:grid;gap:9px" class="mt14">
-    <div class="dia7"><span class="d">Lunes</span><p><b>Elige tu plan</b> y escribe qué días entrenas y qué haces cada día (error 1).</p><img src="../tienda/img/calendario.svg" alt=""></div>
-    <div class="dia7"><span class="d">Martes</span><p><b>Calcula tu proteína</b> (tu peso × 1,6) y decide qué proteína va en cada comida (error 4).</p><img src="../tienda/img/pollo.svg" alt=""></div>
-    <div class="dia7"><span class="d">Miércoles</span><p><b>Entrena y anota</b> el peso y las repeticiones de cada serie. Deja 2 o 3 repeticiones de sobra (errores 2 y 7).</p><img src="../tienda/img/barras.svg" alt=""></div>
-    <div class="dia7"><span class="d">Jueves</span><p><b>Pon tu alarma para acostarte</b> y deja el celular fuera de la cama (error 5).</p><img src="../tienda/img/luna.svg" alt=""></div>
-    <div class="dia7"><span class="d">Viernes</span><p><b>Grábate de perfil</b> una serie y revisa: ¿bajas lento?, ¿recorrido completo?, ¿sin balanceo? (error 3).</p><img src="../tienda/img/visto.svg" alt=""></div>
-    <div class="dia7"><span class="d">Sábado</span><p><b>Foto y medidas de inicio</b>: cintura, brazo y peso. Guárdalas en una carpeta (error 7).</p><img src="../tienda/img/cerebro.svg" alt=""></div>
-    <div class="dia7"><span class="d">Domingo</span><p><b>Descansa</b> y marca tu checklist. Si ves abdominales en tu plan, que sean al final, no todo el plan (error 6).</p><img src="../tienda/img/corona.svg" alt=""></div>
-  </div>
-  <div class="caja amarilla mt20">
-    <div class="fila" style="align-items:center">
-      <img src="../tienda/img/tor-flex.svg" alt="" style="width:96px;flex:none">
-      <p style="font-size:16px"><b>Cuéntame cómo te fue.</b> Escríbeme en Instagram o TikTok, <b>@entrenacontor</b>, con la palabra <b>"SEMANA 1"</b> y dime cuál de los 7 errores te costó más.</p>
+<!-- =============================== REGISTRO =============================== -->
+<section class="pagina" id="p-registro" data-cab="Tu registro">
+  <span class="rotulo">Para imprimir</span>
+  <h1>Tu registro <span class="resalta">de entrenamiento</span></h1>
+  <p class="bajada">Una fila por ejercicio. En cada semana anota el peso y las repeticiones de cada serie. Cuando llegues al tope del rango en todas, marca la flecha: la próxima semana subes el peso.</p>
+  <table class="tabla registro mt14">
+    <tr><th style="width:25%">Ejercicio</th><th style="width:11%">Rango</th><th>Semana 1</th><th>Semana 2</th><th>Semana 3</th><th>Semana 4</th></tr>
+    <tr class="ejemplo"><td>Press con mancuernas</td><td>3 × 8-12</td><td>12 kg · 10/9/8</td><td>12 kg · 11/10/9</td><td>12 kg · 12/11/10</td><td>12 kg · 12/12/12 ↑</td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <div class="fila mt14" style="align-items:center">
+    <div class="caja amarilla" style="flex:1.7">
+      <p><b>Cómo se llena:</b> "12 kg · 10/9/8" = 12 kilos, 10 repeticiones en la primera serie, 9 en la segunda y 8 en la tercera. La flecha ↑ dice que ya toca subir.</p>
     </div>
+    <p style="flex:1" class="chico">Imprime esta hoja las veces que necesites, o cópiala en las notas del celular.</p>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">11</span></div>
 </section>
 
-<!-- =============================== 12 · CIERRE =============================== -->
-<section class="pagina">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>¿Y ahora?</span></div>
+<!-- =============================== GLOSARIO Y DUDAS =============================== -->
+<section class="pagina" id="p-glosario" data-cab="Glosario y dudas">
+  <span class="rotulo">Para que no te pierdas</span>
+  <h1>Glosario y <span class="resalta">dudas comunes</span></h1>
+  <div class="glosario mt10">
+    <p><b>Serie</b>Un grupo de repeticiones seguidas, sin descansar. "3 series" = lo haces tres veces, con descanso entre medio.</p>
+    <p><b>Repetición</b>Una vez el movimiento completo: bajar y subir.</p>
+    <p><b>Rango</b>Las repeticiones que buscas en cada serie, por ejemplo de 8 a 12.</p>
+    <p><b>Repeticiones de sobra</b>Las que te quedaban al terminar la serie. Lo ideal: 1 a 3.</p>
+    <p><b>Fallo</b>Cuando no puedes hacer ni una repetición más con buena técnica.</p>
+    <p><b>Sobrecarga progresiva</b>Pedirle al cuerpo un poco más con el tiempo: más repeticiones o más peso.</p>
+    <p><b>Doble progresión</b>Primero sumas repeticiones; al llegar al tope del rango, subes el peso.</p>
+    <p><b>Recorrido completo</b>Todo el movimiento que tu cuerpo permite sin dolor, de punta a punta.</p>
+    <p><b>Mantenimiento</b>Las calorías con las que tu peso se queda igual.</p>
+    <p><b>Déficit / superávit</b>Comer menos (para bajar grasa) o más (para ganar peso) que tu mantenimiento.</p>
+    <p><b>Proteína por kilo</b>Los gramos de proteína al día por cada kilo que pesas: 1,6 a 2,2.</p>
+    <p><b>Cuerpo completo</b>Una sesión que trabaja piernas, empuje y tirón el mismo día.</p>
+  </div>
+  <h2 class="mt20">Lo que más me preguntan</h2>
+  <div class="dudas">
+    <p><b>¿En cuánto tiempo se nota?</b>La fuerza sube en las primeras semanas. El músculo ya crece de forma medible a las 3 o 4 semanas (pág. <span data-ref="e7"></span>), pero en el espejo se nota más entre los 2 y los 3 meses. Por eso se mide.</p>
+    <p><b>¿Necesito suplementos?</b>No para empezar. La proteína en polvo es comida práctica, no magia. Si quieres probar uno, la creatina monohidrato es el que más evidencia tiene (Kreider y cols., 2017).</p>
+    <p><b>¿Pesas o cardio?</b>Las pesas construyen y cuidan el músculo; el cardio cuida el corazón. Lo ideal es hacer las dos, y caminar todos los días suma.</p>
+    <p><b>¿Y si falto un día?</b>Sigue con la sesión que tocaba, sin hacer dos juntas. Lo que cuenta es lo que haces la mayoría de las semanas, no una semana perfecta.</p>
+    <p><b>¿Sirve si entreno en casa?</b>Sí. Los 7 errores valen entrenes donde entrenes; con mancuernas, bandas o tu peso se aplica la misma doble progresión.</p>
+  </div>
+  <div class="tor-dice mt20">
+    <img src="../tienda/img/tor-senala.svg" alt="">
+    <p class="globo">¿Tienes otra duda? Escríbeme a <b>@entrenacontor</b>: las mejores preguntas se vuelven video.</p>
+  </div>
+</section>
+
+<!-- =============================== ESTUDIOS =============================== -->
+<section class="pagina" id="p-estudios" data-cab="Los estudios">
+  <span class="rotulo">Evidencia científica</span>
+  <h1>Los estudios <span class="resalta">de esta guía</span></h1>
+  <p class="bajada">Cada dato de esta guía sale de uno de estos estudios. Los nombres van como aparecen en cada hoja: el primer autor y el año.</p>
+  <ol class="estudios-lista">
+    <li>American College of Sports Medicine (2009). Progression models in resistance training for healthy adults. <i>Med Sci Sports Exerc</i>, 41(3), 687–708.</li>
+    <li>Areta JL y cols. (2013). Timing and distribution of protein ingestion during prolonged recovery from resistance exercise alters myofibrillar protein synthesis. <i>J Physiol</i>, 591(9), 2319–2331.</li>
+    <li>Burke LE, Wang J, Sevick MA (2011). Self-monitoring in weight loss: a systematic review of the literature. <i>J Am Diet Assoc</i>, 111(1), 92–102.</li>
+    <li>Drake C, Roehrs T, Shambroom J, Roth T (2013). Caffeine effects on sleep taken 0, 3, or 6 hours before going to bed. <i>J Clin Sleep Med</i>, 9(11), 1195–1200.</li>
+    <li>Garthe I y cols. (2011). Effect of two different weight-loss rates on body composition and strength and power-related performance in elite athletes. <i>Int J Sport Nutr Exerc Metab</i>, 21(2), 97–104.</li>
+    <li>Gollwitzer PM, Sheeran P (2006). Implementation intentions and goal achievement: a meta-analysis of effects and processes. <i>Adv Exp Soc Psychol</i>, 38, 69–119.</li>
+    <li>Helms ER, Aragon AA, Fitschen PJ (2014). Evidence-based recommendations for natural bodybuilding contest preparation: nutrition and supplementation. <i>J Int Soc Sports Nutr</i>, 11, 20.</li>
+    <li>Kreider RB y cols. (2017). International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine. <i>J Int Soc Sports Nutr</i>, 14, 18.</li>
+    <li>Lally P, van Jaarsveld CHM, Potts HWW, Wardle J (2010). How are habits formed: modelling habit formation in the real world. <i>Eur J Soc Psychol</i>, 40(6), 998–1009.</li>
+    <li>Lamon S y cols. (2021). The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment. <i>Physiol Rep</i>, 9(1), e14660.</li>
+    <li>Morton RW y cols. (2018). A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength. <i>Br J Sports Med</i>, 52(6), 376–384.</li>
+    <li>Pallarés JG y cols. (2021). Effects of range of motion on resistance training adaptations: a systematic review and meta-analysis. <i>Scand J Med Sci Sports</i>, 31(10), 1866–1881.</li>
+    <li>Plotkin D y cols. (2022). Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. <i>PeerJ</i>, 10, e14142.</li>
+    <li>Schoenfeld BJ, Ogborn DI, Krieger JW (2015). Effect of repetition duration during resistance training on muscle hypertrophy: a systematic review and meta-analysis. <i>Sports Med</i>, 45(4), 577–585.</li>
+    <li>Schoenfeld BJ y cols. (2016). Longer interset rest periods enhance muscle strength and hypertrophy in resistance-trained men. <i>J Strength Cond Res</i>, 30(7), 1805–1812.</li>
+    <li>Schoenfeld BJ, Ogborn D, Krieger JW (2017). Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis. <i>J Sports Sci</i>, 35(11), 1073–1082.</li>
+    <li>Schoenfeld BJ, Aragon AA (2018). How much protein can the body use in a single meal for muscle-building? Implications for daily protein distribution. <i>J Int Soc Sports Nutr</i>, 15, 10.</li>
+    <li>Schoenfeld BJ y cols. (2018). Differential effects of attentional focus strategies during long-term resistance training. <i>Eur J Sport Sci</i>, 18(5), 705–712.</li>
+    <li>Schoenfeld BJ, Grgic J, Krieger J (2019). How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency. <i>J Sports Sci</i>, 37(11), 1286–1295.</li>
+    <li>Seynnes OR, de Boer M, Narici MV (2007). Early skeletal muscle hypertrophy and architectural changes in response to high-intensity resistance training. <i>J Appl Physiol</i>, 102(1), 368–373.</li>
+    <li>Stutz J, Eiholzer R, Spengler CM (2019). Effects of evening exercise on sleep in healthy participants: a systematic review and meta-analysis. <i>Sports Med</i>, 49(2), 269–287.</li>
+    <li>Vispute SS y cols. (2011). The effect of abdominal exercise on abdominal fat. <i>J Strength Cond Res</i>, 25(9), 2559–2564.</li>
+    <li>Watson NF y cols. (2015). Recommended amount of sleep for a healthy adult. <i>Sleep</i>, 38(6), 843–844.</li>
+    <li>Zourdos MC y cols. (2016). Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. <i>J Strength Cond Res</i>, 30(1), 267–275.</li>
+  </ol>
+</section>
+
+<!-- =============================== CIERRE =============================== -->
+<section class="pagina" id="p-cierre" data-cab="¿Y ahora?">
   <span class="rotulo">El siguiente paso</span>
   <h1>¿Quieres el plan <span class="resalta">día por día</span>?</h1>
   <div class="caja amarilla mt14">
@@ -466,13 +1046,20 @@
         <p>Esta guía te muestra qué te frena. La rutina te dice <b>qué hacer cada día</b>: los ejercicios, las series, las repeticiones y cuándo subir el peso.</p>
         <ul class="checks">
           <li>6, 5 o 3 días por semana (la de 3 es de cuerpo completo).</li>
-          <li>12 semanas en 3 fases, con la doble progresión de la página 4.</li>
+          <li>12 semanas en 3 fases, con la doble progresión de la pág. <span data-ref="e2b"></span>.</li>
           <li>Cada ejercicio dibujado con Tor, con su clave y tu registro para anotar.</li>
         </ul>
         <!-- el link sale de tienda/enlaces.js (ver la cabecera de este archivo) -->
-        <a class="boton-pdf mt10" id="link-rutina" href="https://www.instagram.com/entrenacontor/">Quiero la rutina →</a><span class="precio-rutina" id="precio-rutina">US$9,99</span>
-        <p class="chico mt6">Pago único y 7 días de garantía. También está en el link de mi perfil, @entrenacontor.</p>
+        <a class="boton-pdf mt10" id="link-rutina" href="https://www.instagram.com/entrenacontor/">Conoce la rutina →</a>
       </div>
+    </div>
+  </div>
+  <div class="descuento mt20">
+    <div class="sello">TU<b>DESCUENTO</b>ESPECIAL</div>
+    <div>
+      <h3 class="solo-venta">Por comprar esta guía, tu próxima compra tiene descuento</h3>
+      <h3 class="solo-regalo">Por tener esta guía, tu próxima compra tiene descuento</h3>
+      <p id="descuento-como">Escríbenos por mensaje directo a <b>@entrenacontor</b> con la palabra <span class="codigo">DESCUENTO</span><span class="solo-venta"> y el correo con el que compraste</span>, y te mandamos tu cupón para la rutina o para la próxima guía de Tor.</p>
     </div>
   </div>
   <div class="caja mt20">
@@ -483,31 +1070,16 @@
       <a href="https://www.youtube.com/@eltorvick"><img src="../tienda/img/red-youtube.svg" alt="">YouTube · @eltorvick</a>
     </div>
   </div>
-  <h3 class="mt20">Los estudios de esta guía</h3>
-  <ol class="chico" style="margin:4px 0 0;padding-left:18px;display:grid;gap:3px;font-size:11px;line-height:1.3">
-    <li>American College of Sports Medicine (2009). Progression models in resistance training for healthy adults. <i>Med Sci Sports Exerc</i>, 41(3), 687–708.</li>
-    <li>Burke LE, Wang J, Sevick MA (2011). Self-monitoring in weight loss: a systematic review of the literature. <i>J Am Diet Assoc</i>, 111(1), 92–102.</li>
-    <li>Lamon S y cols. (2021). The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment. <i>Physiol Rep</i>, 9(1), e14660.</li>
-    <li>Morton RW y cols. (2018). A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength. <i>Br J Sports Med</i>, 52(6), 376–384.</li>
-    <li>Pallarés JG y cols. (2021). Effects of range of motion on resistance training adaptations: a systematic review and meta-analysis. <i>Scand J Med Sci Sports</i>, 31(10), 1866–1881.</li>
-    <li>Plotkin D y cols. (2022). Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations. <i>PeerJ</i>, 10, e14142.</li>
-    <li>Schoenfeld BJ, Grgic J, Krieger J (2019). How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency. <i>J Sports Sci</i>, 37(11), 1286–1295.</li>
-    <li>Seynnes OR, de Boer M, Narici MV (2007). Early skeletal muscle hypertrophy and architectural changes in response to high-intensity resistance training. <i>J Appl Physiol</i>, 102(1), 368–373.</li>
-    <li>Vispute SS y cols. (2011). The effect of abdominal exercise on abdominal fat. <i>J Strength Cond Res</i>, 25(9), 2559–2564.</li>
-    <li>Watson NF y cols. (2015). Recommended amount of sleep for a healthy adult. <i>Sleep</i>, 38(6), 843–844.</li>
-  </ol>
-  <p class="chico gris-t mt10 solo-venta">© Torvick · Entrena con Tor. Esta guía es para tu uso personal: no la compartas ni la publiques. Si a un amigo le puede servir, recomiéndale @entrenacontor.</p>
-  <p class="chico gris-t mt10 solo-regalo">© Torvick · Entrena con Tor. Es un regalo para ti. Si a alguien le puede servir, pásale el link de mi perfil, @entrenacontor: así me ayudas a seguir haciendo esto.</p>
-  <div class="tor-dice" style="position:absolute;right:52px;bottom:72px;width:360px;grid-template-columns:96px 1fr">
+  <p class="chico gris-t mt20 solo-venta" style="max-width:60%">© Torvick · Entrena con Tor. Esta guía es para tu uso personal: no la compartas ni la publiques. Si a un amigo le puede servir, recomiéndale @entrenacontor.</p>
+  <p class="chico gris-t mt20 solo-regalo" style="max-width:60%">© Torvick · Entrena con Tor. Es un regalo para ti. Si a alguien le puede servir, pásale el link de mi perfil, @entrenacontor: así me ayudas a seguir haciendo esto.</p>
+  <div class="tor-dice" style="position:absolute;right:52px;bottom:72px;width:300px;grid-template-columns:96px 1fr">
     <img src="../tienda/img/tor-saludo-a.svg" alt="" style="width:96px">
     <p class="globo">¡Nos vemos en el <b>próximo video</b>!</p>
   </div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor</span><span class="num">12</span></div>
 </section>
 
-<!-- =============================== 13 · GRACIAS (solo la edición regalo) =============================== -->
-<section class="pagina solo-regalo">
-  <div class="cabeza"><span class="marca"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</span><span>Gracias</span></div>
+<!-- =============================== GRACIAS (solo la edición regalo) =============================== -->
+<section class="pagina solo-regalo" data-cab="Gracias">
   <span class="rotulo">De Torvick para ti</span>
   <h1>Gracias por estar <span class="resalta">desde el comienzo</span></h1>
   <div class="fila mt14" style="align-items:center;gap:22px">
@@ -528,18 +1100,39 @@
     </div>
   </div>
   <div class="estudio mt14"><span class="tag">TU PERMISO</span>Si quiero mostrar tu comentario en la página o en las redes, primero te voy a preguntar si estás de acuerdo y cómo quieres aparecer. Sin tu sí, no se publica nada.</div>
-  <div class="pie"><span>Los 7 errores · Entrena con Tor · Edición de agradecimiento</span><span class="num">13</span></div>
 </section>
 
 <script>
-  // el boton de la rutina (hoja 12): la tienda publicada o el pago de la rutina, con su origen
   (function () {
+    // cabecera y pie de cada hoja, con su numero (solo cuentan las hojas de esta edicion)
+    var hojas = Array.prototype.slice.call(document.querySelectorAll('.pagina')).filter(function (h) { return getComputedStyle(h).display !== 'none'; });
+    var num = {};
+    hojas.forEach(function (h, i) {
+      if (h.id) num[h.id] = i + 1;
+      if (h.classList.contains('portada')) return;
+      var cab = document.createElement('div'); cab.className = 'cabeza';
+      cab.innerHTML = '<a class="marca" href="#p-indice"><img src="../tienda/img/tor-perfil.png" alt="">Entrena con Tor</a><span></span>';
+      cab.lastChild.textContent = h.getAttribute('data-cab') || '';
+      h.insertBefore(cab, h.firstChild);
+      var pie = document.createElement('div'); pie.className = 'pie';
+      pie.innerHTML = '<span>Los 7 errores · Entrena con Tor' + (h.classList.contains('solo-regalo') ? ' · Edición de agradecimiento' : '') + '</span><span class="num">' + (i + 1) + '</span>';
+      h.appendChild(pie);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ref]'), function (el) { el.textContent = num[el.getAttribute('data-ref')] || '?'; });
+
+    // el boton de la rutina (hoja del cierre): la tienda publicada o el pago de la rutina, con su origen
     var E = window.ENLACES || {}, campana = EDICION === 'regalo' ? 'regalo' : '7errores';
     var a = document.getElementById('link-rutina'), url = '';
     if (E.sitio) url = E.sitio.replace(/\/?$/, '/') + '?utm_source=pdf&utm_medium=ebook&utm_campaign=' + campana + '#p-rutinas';
     else if (E.checkout && E.checkout.rutinas) url = E.checkout.rutinas + (E.checkout.rutinas.indexOf('?') >= 0 ? '&' : '?') + 'sck=pdf-' + campana;
     if (url) a.href = url;
-    if (E.precios && E.precios.rutinas) document.getElementById('precio-rutina').textContent = E.precios.rutinas;
+
+    // el descuento de comprador: con cupon de Hotmart, se dice el codigo; sin cupon, se pide por mensaje
+    var c = E.compradores || {};
+    if (c.cupon) {
+      document.getElementById('descuento-como').innerHTML = 'Usa el código <span class="codigo"></span> al pagar la rutina o la próxima guía de Tor.';
+      document.querySelector('#descuento-como .codigo').textContent = c.cupon;
+    }
   })();
 </script>
 </body>

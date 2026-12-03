@@ -16,7 +16,9 @@
     compra aprobada:            <sitio>/gracias-7-errores.html
     pago pendiente (PSE, Efecty...): <sitio>/gracias-7-errores.html?estado=pendiente
   Hace tres cosas: dice dónde llega la guía, pide permiso para escribirle por correo
-  (el seguimiento) y presenta la rutina como el paso siguiente (sin descuentos inventados).
+  (el seguimiento) y presenta la rutina como el paso siguiente, sin su precio (pedido del autor): con el
+  descuento de comprador, que se explica en la última hoja de la guía (el código del cupón va solo en el PDF:
+  esta página es pública).
 -->
 <style>
   :root { --ink: #14110F; --yel: #FFD400; --red: #E03A2F; --grn: #16A06A; --gry: #C9C3B8; --blanco: #ffffff; --papel: #F4F1EC; --menta: #DDF3EA; --borde: 3px solid var(--ink); --sombra: 6px 6px 0 var(--ink); }
@@ -88,6 +90,10 @@
   .comparar b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
   .precio { font-family: 'Archivo Black', sans-serif; font-size: 40px; line-height: 1; }
   .precio small { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 15px; margin-left: 6px; }
+  .descuento { margin-top: 18px; border: 3px dashed var(--ink); border-radius: 16px; padding: 14px 16px; background: var(--blanco); display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+  .descuento p { margin: 0; font-size: 17px; line-height: 1.35; }
+  .descuento .sello { width: 92px; height: 92px; border-radius: 50%; background: var(--grn); color: #fff; border: 3px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Archivo Black', sans-serif; font-size: 10px; letter-spacing: 0.06em; text-align: center; line-height: 1.05; transform: rotate(-8deg); }
+  .descuento .sello b { font-weight: 400; font-size: 12px; margin: 2px 0; }
   .compra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 16px; }
   .confianza { font-size: 16px; font-weight: 600; color: #4a443e; margin-top: 10px; }
   .redes-mini { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
@@ -121,7 +127,7 @@
         <ol class="pasos">
           <li><span><b>Revisa tu correo.</b> Hotmart te manda el acceso al correo con el que pagaste (mira también en promociones y en spam).</span></li>
           <li><span><b>Descarga el PDF</b> y guárdalo en tu celular, o imprímelo.</span></li>
-          <li><span><b>Empieza por la hoja 11:</b> tu primera semana, con una tarea por día. Hoy te toca el lunes.</span></li>
+          <li><span><b>Haz el test de la hoja 3</b> y empieza tu primera semana (hoja 18): una tarea por día. Hoy te toca el lunes.</span></li>
         </ol>
       </div>
       <img class="tor" src="img/tor-flex.svg" alt="">
@@ -177,9 +183,12 @@
             <li><img src="img/visto.svg" alt="">12 semanas en 3 fases, con la doble progresión ya aplicada</li>
             <li><img src="img/visto.svg" alt="">Tu registro para anotar, sesión por sesión</li>
           </ul>
+          <div class="descuento">
+            <div class="sello">TU<b>DESCUENTO</b>ESPECIAL</div>
+            <p><b>Por comprar la guía, tu próxima compra tiene descuento.</b> En la última hoja de la guía te decimos cómo usarlo. ¿Dudas? Escríbenos por mensaje directo a <a data-red="instagram" href="#">@entrenacontor</a>.</p>
+          </div>
           <div class="compra">
-            <span class="precio"><span data-precio="rutinas">US$9,99</span><small>pago único</small></span>
-            <a class="boton negro" data-producto="rutinas" data-sin-link="index.html#p-rutinas" href="index.html#p-rutinas">Quiero la rutina</a>
+            <a class="boton negro" href="index.html#p-rutinas">Conocer la rutina</a>
           </div>
           <p class="confianza">PDF ilustrado de 17 páginas · Garantía de 7 días · Necesitas un gimnasio (máquinas, poleas, mancuernas y barra)</p>
         </div>

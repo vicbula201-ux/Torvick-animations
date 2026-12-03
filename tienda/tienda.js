@@ -48,7 +48,18 @@
     UTM.forEach(function (k) { if (origen[k]) q.push(k + '=' + encodeURIComponent(origen[k])); });
     return base + (base.indexOf('?') >= 0 ? '&' : '?') + q.join('&');
   }
-  function precio(producto) { return (E.precios || {})[producto] || ''; }
+  // el precio de lanzamiento vale hasta su fecha; despues, el precio normal (enlaces.js)
+  function lanzamiento(producto) {
+    var l = (E.lanzamiento || {})[producto];
+    if (!l || !l.hasta) return null;
+    var fin = new Date(l.hasta).getTime();
+    return { fin: fin, despues: l.despues || '', activo: Date.now() < fin };
+  }
+  function precio(producto) {
+    var l = lanzamiento(producto);
+    if (l && !l.activo && l.despues) return l.despues;
+    return (E.precios || {})[producto] || '';
+  }
   function valor(producto) { var m = precio(producto).match(/(\d+)[.,](\d{2})/); return m ? +(m[1] + '.' + m[2]) : 0; }
 
   /* ---------- medición (solo si está configurada) ---------- */
@@ -108,9 +119,23 @@
       if (url) a.href = url; else a.style.display = 'none';
     });
     $$('[data-anio]', raiz).forEach(function (el) { el.textContent = new Date().getFullYear(); });
+    // el precio de lanzamiento (enlaces.js, lanzamiento): la misma fecha para todos. [data-lanza] se ve
+    // solo mientras dura (su valor es el producto; vacío = errores), [data-tras-lanza] solo después;
+    // [data-fin] dice el último día, [data-sigue] el primero sin lanzamiento y [data-despues] el precio normal
+    var lanz = function (el, at) { return lanzamiento(el.getAttribute(at) || 'errores'); };
+    $$('[data-lanza]', raiz).forEach(function (el) { var l = lanz(el, 'data-lanza'); if (!l || !l.activo) el.hidden = true; });
+    $$('[data-tras-lanza]', raiz).forEach(function (el) { var l = lanz(el, 'data-tras-lanza'); el.hidden = !!(l && l.activo); });
+    $$('[data-fin]', raiz).forEach(function (el) { var l = lanz(el, 'data-fin'); if (l) el.textContent = dia(l.fin); });
+    $$('[data-sigue]', raiz).forEach(function (el) { var l = lanz(el, 'data-sigue'); if (l) el.textContent = dia(l.fin + 1000); });
+    $$('[data-despues]', raiz).forEach(function (el) { var l = lanz(el, 'data-despues'); if (l && l.despues) el.textContent = l.despues; });
+  }
+  // una fecha como "31 de diciembre", en la hora de Colombia (la de la fecha de enlaces.js)
+  function dia(ms) {
+    try { return new Date(ms).toLocaleDateString('es', { day: 'numeric', month: 'long', timeZone: 'America/Bogota' }); }
+    catch (e) { return new Date(ms).toLocaleDateString('es', { day: 'numeric', month: 'long' }); }
   }
 
-  window.TIENDA = { urlPago: urlPago, precio: precio, valor: valor, evento: evento, conecta: conecta, ref: ref, origen: origen, canal: canal };
+  window.TIENDA = { urlPago: urlPago, precio: precio, lanzamiento: lanzamiento, valor: valor, evento: evento, conecta: conecta, ref: ref, origen: origen, canal: canal };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { conecta(document); });
   else conecta(document);
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Entrena con Tor · Guías de ejercicio y nutrición con ciencia</title>
-<meta name="description" content="Entrena con Tor: la guía de los 7 errores que frenan tu progreso (US$3,99) y la Rutina para principiantes de 12 semanas (US$9,99). Explicado fácil, con dibujos y con estudios. Pago único y garantía de 7 días.">
+<meta name="description" content="Entrena con Tor: biomecánica y entrenamiento explicados fácil, con dibujos y evidencia científica. Empieza por la guía de los 7 errores que frenan tu progreso y sigue con la Rutina para principiantes de 12 semanas. Pago único y garantía de 7 días.">
 <meta property="og:title" content="Entrena con Tor">
 <meta property="og:description" content="Lo que nadie te explica del ejercicio, Tor te lo explica fácil.">
 <meta property="og:image" content="img/tor-perfil.png">
@@ -21,7 +21,10 @@
   de referidos y la medicion (pixeles). tienda.js arma los botones de pago con el origen
   de la visita. Las otras paginas: 7-errores.html (la de los anuncios) y
   gracias-7-errores.html (despues de comprar la guia).
-  Los videos de la seccion "Asi explica Tor" estan en video/ (540x960, sin audio).
+  Los videos de la seccion "Asi explica Tor" estan en video/ (540x960, sin audio): <id>-3d.* (Tor 3D, los
+  que se ven primero) y <id>.* (Tor dibujado); salen de videos/<id>-3d-voz.mp4 y de los reels 2D.
+  La rutina no muestra su precio por ahora (pedido del autor): en su lugar, el descuento para quien
+  compró la guía (enlaces.js, compradores).
 -->
 <style>
   :root {
@@ -189,6 +192,8 @@
   .telefono::before { content: ''; position: absolute; top: 22px; left: 50%; width: 30%; height: 14px; transform: translateX(-50%); background: var(--ink); border-radius: 0 0 10px 10px; z-index: 2; }
   .telefono video { width: 100%; height: 100%; object-fit: cover; border-radius: 32px; background: var(--blanco); display: block; }
   .pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  #estilos .chip { font-size: 15px; padding-top: 5px; padding-bottom: 5px; }
+  #estilos + .pestanas { margin-top: 10px; }
 
   /* ---------- antes / despues ---------- */
   .comparar { display: grid; gap: 22px; }
@@ -254,6 +259,10 @@
   .destacado .lista li { font-size: 18px; }
   .equipo { background: var(--papel); border: 2px dashed var(--ink); border-radius: 12px; padding: 10px 14px; font-size: 17px; }
   .compra { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 4px; }
+  .descuento { border: 3px dashed var(--ink); border-radius: 16px; padding: 12px 14px; background: var(--blanco); display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; }
+  .descuento p { margin: 0; font-size: 17px; line-height: 1.35; }
+  .descuento .sello { width: 80px; height: 80px; border-radius: 50%; background: var(--grn); color: #fff; border: 3px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Archivo Black', sans-serif; font-size: 9px; letter-spacing: 0.06em; text-align: center; line-height: 1.05; transform: rotate(-8deg); }
+  .descuento .sello b { font-weight: 400; font-size: 10.5px; margin: 2px 0; }
   .compra .boton { flex: 1 1 200px; text-align: center; justify-content: center; }
   /* los dos pasos: la guia (1) lleva a la rutina (2) */
   .paso-n { display: inline-flex; align-items: center; gap: 8px; font-family: 'Archivo Black', sans-serif; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
@@ -386,6 +395,14 @@
   .porciones li.info { border-style: dashed; font-size: 16px; }
   .plato-vivo img.apagado { opacity: 0.3; }
   .nota-calcu { font-size: 14px; color: #5a534b; margin-top: 12px; }
+  .tiempos { margin: 10px 0 4px; }
+  .tiempos .chip { font-size: 15px; padding-top: 6px; padding-bottom: 6px; }
+  .tiempos .chip small { font-size: 12px; opacity: 0.75; margin-left: 4px; }
+  .dia-completo { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+  .dia-completo li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; border: 2px dashed var(--ink); border-radius: 12px; padding: 8px 10px; background: var(--blanco); font-size: 16px; line-height: 1.3; cursor: pointer; }
+  .dia-completo li b { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; padding-top: 2px; }
+  .dia-completo li b small { display: block; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0; text-transform: none; color: #5a534b; }
+  .dia-completo li.ahora { border-style: solid; background: var(--yel); box-shadow: 3px 3px 0 var(--ink); }
 
   /* ---------- quien esta detras ---------- */
   .autor { display: grid; gap: 26px; align-items: center; }
@@ -510,9 +527,9 @@
     </div>
     <div class="envoltura">
       <div class="hero-texto">
-        <span class="rotulo">Ciencia + dibujos simples</span>
+        <span class="rotulo">Biomecánica + ciencia, fácil</span>
         <h1>Lo que nadie te explica del ejercicio, <span class="resalta">Tor</span> te lo explica fácil.</h1>
-        <p class="bajada">Empieza por la guía de los 7 errores para saber qué te frena, y sigue con la rutina de 12 semanas: qué hacer cada día, cuántas series y cuándo subir el peso. Todo dibujado con Tor y basado en estudios, nada de opiniones.</p>
+        <p class="bajada">Empieza por la guía de los 7 errores para saber qué te frena, y sigue con la rutina de 12 semanas: qué hacer cada día, cuántas series y cuándo subir el peso. Todo dibujado con Tor y con evidencia científica, nada de opiniones.</p>
       </div>
 
       <div class="guia" id="guia" aria-live="polite">
@@ -551,8 +568,8 @@
 
   <div class="tira" aria-hidden="true">
     <div class="tira-pista">
-      <span>Rutina para principiantes</span><span>12 semanas</span><span>Técnica primero</span><span>3, 5 o 6 días</span><span>Basado en ciencia</span><span>Los 7 errores</span>
-      <span>Rutina para principiantes</span><span>12 semanas</span><span>Técnica primero</span><span>3, 5 o 6 días</span><span>Basado en ciencia</span><span>Los 7 errores</span>
+      <span>Rutina para principiantes</span><span>Biomecánica fácil</span><span>12 semanas</span><span>Técnica primero</span><span>Evidencia científica</span><span>Los 7 errores</span>
+      <span>Rutina para principiantes</span><span>Biomecánica fácil</span><span>12 semanas</span><span>Técnica primero</span><span>Evidencia científica</span><span>Los 7 errores</span>
     </div>
   </div>
 
@@ -561,8 +578,12 @@
     <div class="envoltura video-bloque">
       <div class="entra">
         <span class="rotulo">Así explica Tor</span>
-        <h2 style="margin-top:14px">Cada ejercicio, con su <span class="resalta">error</span> y su forma correcta</h2>
-        <p style="margin-top:14px;font-size:20px">Así son los videos de Tor y así está hecha la rutina: ves el error, entiendes por qué pasa y aprendes a corregirlo.</p>
+        <h2 style="margin-top:14px">La <span class="resalta">biomecánica</span> de cada ejercicio, explicada fácil</h2>
+        <p style="margin-top:14px;font-size:20px">Qué músculo trabaja, por qué aparece el error y cómo corregirlo: así son los videos de Tor, ahora también en 3D, y así está hecha la rutina.</p>
+        <div class="pestanas" id="estilos" role="group" aria-label="Elige cómo ver a Tor">
+          <button class="chip" type="button" aria-pressed="true" data-estilo="-3d">Tor 3D</button>
+          <button class="chip" type="button" aria-pressed="false" data-estilo="">Tor dibujado</button>
+        </div>
         <div class="pestanas" id="pestanas" role="tablist" aria-label="Elige un video">
           <button class="chip" type="button" role="tab" aria-pressed="true" data-video="press-militar">Press militar</button>
           <button class="chip" type="button" role="tab" aria-pressed="false" data-video="peso-muerto">Peso muerto</button>
@@ -571,9 +592,9 @@
       </div>
       <div class="entra">
         <div class="telefono">
-          <video id="video" poster="video/press-militar.jpg" muted loop playsinline preload="metadata" aria-label="Video de Tor explicando un ejercicio">
-            <source src="video/press-militar.mp4" type="video/mp4">
-            <source src="video/press-militar.webm" type="video/webm">
+          <video id="video" poster="video/press-militar-3d.jpg" muted loop playsinline preload="metadata" aria-label="Video de Tor explicando la biomecánica de un ejercicio">
+            <source src="video/press-militar-3d.mp4" type="video/mp4">
+            <source src="video/press-militar-3d.webm" type="video/webm">
           </video>
           <button class="play" type="button" id="play" aria-label="Reproducir el video" hidden></button>
         </div>
@@ -607,7 +628,7 @@
             <li><img src="img/visto.svg" alt="">Sabes qué músculo trabaja y cómo moverlo bien.</li>
             <li><img src="img/visto.svg" alt="">Sigues un plan y sabes cuándo sumar repeticiones o subir el peso.</li>
             <li><img src="img/visto.svg" alt="">Comes con números simples, sin dietas imposibles.</li>
-            <li><img src="img/visto.svg" alt="">Cada consejo tiene su estudio detrás.</li>
+            <li><img src="img/visto.svg" alt="">Cada consejo con evidencia científica detrás.</li>
           </ul>
         </div>
       </div>
@@ -628,24 +649,24 @@
         <div class="vitrina-doble">
           <span class="etiqueta">Empieza aquí</span>
           <div class="tapa-real"><img src="img/errores/portada.jpg" alt="Portada de la guía Los 7 errores que frenan tu progreso en el gimnasio"></div>
-          <a class="muestra" href="7-errores.html#por-dentro"><img src="img/errores/hoja-11.jpg" alt="Una página de la guía: tu primera semana, una tarea por día" loading="lazy"><span>Mira las hojas por dentro</span></a>
+          <a class="muestra" href="7-errores.html#test"><img src="img/errores/borrosa-03.jpg" alt="Una hoja de la guía, borrosa" loading="lazy"><span>Haz el test: ¿cuántos cometes?</span></a>
         </div>
         <div class="cuerpo">
-          <span class="paso-n"><b>1</b>Guía · PDF ilustrado de 12 páginas</span>
+          <span class="paso-n"><b>1</b>Guía · PDF ilustrado de 24 páginas</span>
           <h3>Los 7 errores que frenan tu progreso en el gimnasio</h3>
-          <p style="font-size:19px">Si entrenas y no cambias, casi siempre es uno de estos 7 errores. Tor te enseña a darte cuenta si los cometes y cómo arreglarlos desde mañana.</p>
+          <p style="font-size:19px">Si entrenas y no cambias, es muy probable que estés cometiendo alguno de los 7 errores más comunes. Tor te enseña a darte cuenta si los cometes y cómo arreglarlos desde mañana.</p>
           <ul class="lista">
-            <li><img src="img/visto.svg" alt="">Cada error: por qué te frena, cómo darte cuenta, qué dice la ciencia y cómo arreglarlo</li>
-            <li><img src="img/visto.svg" alt="">Checklist de 4 semanas para imprimir</li>
-            <li><img src="img/visto.svg" alt="">Tu primera semana: una tarea por día</li>
-            <li><img src="img/visto.svg" alt="">Sirve entrenes donde entrenes</li>
+            <li><img src="img/visto.svg" alt="">Cada error: por qué te frena, cómo darte cuenta, qué dice la evidencia científica y cómo arreglarlo</li>
+            <li><img src="img/visto.svg" alt="">Un test, una hoja práctica por error y un plan de 4 semanas</li>
+            <li><img src="img/visto.svg" alt="">Checklist y registro para imprimir</li>
+            <li><img src="img/visto.svg" alt=""><span>Y un <b>descuento especial</b> en tu próxima compra</span></li>
           </ul>
           <div class="compra">
             <span class="precio"><span data-precio="errores">US$3,99</span><small>pago único</small></span>
             <a class="boton negro" data-producto="errores" data-sin-link="7-errores.html" href="7-errores.html">La quiero</a>
-            <a class="boton blanco" href="7-errores.html">Ver por dentro</a>
+            <a class="boton blanco" href="7-errores.html#test">Hacer el test</a>
           </div>
-          <p class="confianza"><span class="lanza">Precio de lanzamiento</span> · Acceso inmediato · Garantía de 7 días</p>
+          <p class="confianza"><span data-lanza><span class="lanza">Precio de lanzamiento</span> hasta el <span data-fin>31 de diciembre</span> · </span>Acceso inmediato · Garantía de 7 días</p>
         </div>
       </article>
 
@@ -670,9 +691,13 @@
             <li><img src="img/visto.svg" alt="">Registro para anotar, glosario e índice que se toca en el celular</li>
           </ul>
           <p class="equipo"><b>Necesitas:</b> mancuernas, barra, poleas, prensa, máquina Smith y banco, lo que tiene cualquier gimnasio.</p>
+          <div class="descuento">
+            <div class="sello">TU<b>DESCUENTO</b>ESPECIAL</div>
+            <p><b>¿Compraste la guía de los 7 errores?</b> Tienes un descuento especial en la rutina. En la última hoja de la guía te decimos cómo usarlo.</p>
+          </div>
           <div class="compra">
-            <span class="precio"><span data-precio="rutinas">US$9,99</span><small>pago único</small></span>
             <a class="boton negro" data-producto="rutinas" data-sin-link="#p-rutinas" href="#p-rutinas">La quiero</a>
+            <a class="boton blanco" href="#p-errores">Empezar por la guía</a>
           </div>
           <p class="confianza">Pago único · Acceso inmediato · Garantía de 7 días</p>
         </div>
@@ -880,7 +905,7 @@
       <div class="titulo-seccion entra">
         <span class="rotulo">Calculadora de ejemplo</span>
         <h2 style="margin-top:14px">¿Cuánto y <span class="resalta">qué</span> comer?</h2>
-        <p>Mueve tu peso, elige tu objetivo y lo que te gusta: Tor te muestra un ejemplo de plato con tu proteína, tus carbohidratos y tu grasa saludable.</p>
+        <p>Mueve tu peso, elige tu objetivo y arma cada comida con lo que te gusta: el desayuno, el almuerzo, la cena y tus meriendas, cada una con sus opciones.</p>
       </div>
       <div class="calcu">
         <div class="caja entra">
@@ -898,11 +923,11 @@
             </div>
           </div>
           <div class="campo">
-            <span class="etiqueta-campo">Comidas al día</span>
-            <div class="segmento" id="comidas">
-              <button class="chip" type="button" data-valor="3" aria-pressed="false">3</button>
-              <button class="chip" type="button" data-valor="4" aria-pressed="true">4</button>
-              <button class="chip" type="button" data-valor="5" aria-pressed="false">5</button>
+            <span class="etiqueta-campo">Meriendas o snacks al día</span>
+            <div class="segmento" id="meriendas">
+              <button class="chip" type="button" data-valor="0" aria-pressed="false">Ninguna</button>
+              <button class="chip" type="button" data-valor="1" aria-pressed="true">1</button>
+              <button class="chip" type="button" data-valor="2" aria-pressed="false">2</button>
             </div>
           </div>
           <p style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:15px;margin-top:6px">Al día, más o menos</p>
@@ -916,7 +941,8 @@
         </div>
 
         <div class="caja entra">
-          <p style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:15px">Tu plato, en cada comida</p>
+          <p style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:15px">Arma cada comida</p>
+          <div class="segmento tiempos" id="tiempos" role="tablist" aria-label="Elige la comida"></div>
           <div class="plato-vivo" aria-hidden="true">
             <div class="base"></div>
             <img class="c1" id="pl-1" src="img/pollo.svg" alt="">
@@ -929,8 +955,10 @@
           <div class="grupo-comida"><p>Carbohidrato</p><div class="chips" id="g-c"></div></div>
           <div class="grupo-comida"><p>Grasa saludable</p><div class="chips" id="g-f"></div></div>
           <button class="boton blanco ancho" type="button" id="otra" style="margin-top:18px">Otra combinación</button>
-          <a class="boton ancho" style="margin-top:12px" href="#p-errores">Los 7 errores · <span data-precio="errores">US$3,99</span></a>
-          <p class="nota-calcu">Porciones aproximadas, en cocido salvo la avena. Si tienes una condición médica, consulta con un profesional.</p>
+          <p style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:15px;margin-top:22px">Tu día completo</p>
+          <ol class="dia-completo" id="dia"></ol>
+          <a class="boton ancho" style="margin-top:16px" href="#p-errores">Los 7 errores · <span data-precio="errores">US$3,99</span></a>
+          <p class="nota-calcu">Porciones aproximadas, en cocido salvo la avena. El reparto entre comidas es un ejemplo: lo que más importa es el total del día y repartir la proteína en 3 a 5 tomas. Si tienes una condición médica, consulta con un profesional.</p>
         </div>
       </div>
     </div>
@@ -947,7 +975,7 @@
         <span class="rotulo">Quién está detrás</span>
         <h2 style="margin-top:14px">Soy Torvick, y él es <span class="resalta">Tor</span></h2>
         <p style="margin-top:14px">Creé a Tor para explicar el entrenamiento como me hubiera gustado que me lo explicaran: simple, visual y con la ciencia detrás.</p>
-        <p>Cada video y cada guía pasan por los estudios antes de llegar a ti. Sin humo, sin promesas mágicas: lo que funciona y por qué.</p>
+        <p>Cada video y cada guía se apoyan en la evidencia científica antes de llegar a ti. Sin humo, sin promesas mágicas: lo que funciona y por qué.</p>
         <div class="redes-mini">
           <a data-red="instagram" href="#"><img src="img/red-instagram.svg" alt="">Instagram</a>
           <a data-red="tiktok" href="#"><img src="img/red-tiktok.svg" alt="">TikTok</a>
@@ -976,7 +1004,7 @@
         <h2 style="margin-top:14px">Antes de que decidas</h2>
       </div>
       <div class="faq">
-        <details class="entra"><summary>¿Qué diferencia hay entre la guía y la rutina?</summary><p>La guía de los 7 errores (<span data-precio="errores">US$3,99</span>) te muestra qué te está frenando y cómo arreglarlo, con una checklist y un plan para tu primera semana. La rutina (<span data-precio="rutinas">US$9,99</span>) te dice qué hacer cada día durante 12 semanas: ejercicios, series, repeticiones y cuándo subir el peso. Puedes empezar por la guía y seguir con la rutina, o ir directo a la rutina.</p></details>
+        <details class="entra"><summary>¿Qué diferencia hay entre la guía y la rutina?</summary><p>La guía de los 7 errores (<span data-precio="errores">US$3,99</span>) te muestra qué te está frenando y cómo arreglarlo, con un test, una hoja práctica por error y un plan de 4 semanas. La rutina te dice qué hacer cada día durante 12 semanas: ejercicios, series, repeticiones y cuándo subir el peso. Puedes empezar por la guía y seguir con la rutina (si compraste la guía, tienes un descuento especial en ella), o ir directo a la rutina.</p></details>
         <details class="entra"><summary>¿Cómo recibo lo que compro?</summary><p>Apenas pagas, Hotmart te manda el acceso a tu correo. Descargas el PDF y lo usas en el celular (en la rutina, el índice se toca para saltar a cada página), la tablet o el computador, o lo imprimes.</p></details>
         <details class="entra"><summary>¿Es un pago único o una suscripción?</summary><p>Pago único, en las dos. Lo que compras es tuyo, con las actualizaciones incluidas.</p></details>
         <details class="entra"><summary>¿Sirve si nunca entrené?</summary><p>Sí. Todo está explicado desde cero, con dibujos y un glosario de las palabras del gimnasio. Puedes empezar con la versión de 3 días, y las primeras semanas son suaves para que aprendas la técnica.</p></details>
@@ -996,7 +1024,7 @@
       <h2>Empieza hoy a entrenar con cabeza</h2>
       <p style="font-size:20px">Tu plan de 12 semanas, con cada ejercicio dibujado por Tor.</p>
       <a class="boton negro" data-producto="rutinas" data-sin-link="#p-rutinas" href="#p-rutinas">Quiero la rutina</a>
-      <p class="confianza"><b data-precio="rutinas">US$9,99</b> · Pago único · Garantía de 7 días · <a href="#p-errores">o empieza por los 7 errores (<span data-precio="errores">US$3,99</span>)</a></p>
+      <p class="confianza">Pago único · Garantía de 7 días · <a href="#p-errores">o empieza por los 7 errores (<span data-precio="errores">US$3,99</span>) y llévate un descuento para la rutina</a></p>
     </div>
   </section>
 </main>
@@ -1041,8 +1069,8 @@
   /* lo que Tor recomienda: nombre, a donde lleva y por que */
   var PRODUCTOS = {
     pack: { nombre: 'el Pack Todo Tor', sel: '#pack', precio: '$34.90', porque: 'Técnica, comida, rutina y plantilla en un solo pago: es lo más completo para empezar bien.' },
-    errores: { nombre: 'la guía de los 7 errores', sel: '#p-errores', precio: ENLACES.precios.errores, porque: 'Te muestra qué te está frenando y cómo arreglarlo, con una checklist y un plan para tu primera semana.' },
-    rutinas: { nombre: 'la Rutina para principiantes', sel: '#p-rutinas', precio: ENLACES.precios.rutinas, porque: 'Te dice qué hacer cada día, cuántas series y cuándo subir el peso, y puedes empezar con 3 días por semana.' },
+    errores: { nombre: 'la guía de los 7 errores', sel: '#p-errores', precio: TIENDA.precio('errores'), porque: 'Te muestra qué te está frenando y cómo arreglarlo, con un test, una hoja práctica por error y un plan de 4 semanas.' },
+    rutinas: { nombre: 'la Rutina para principiantes', sel: '#p-rutinas', precio: '', porque: 'Te dice qué hacer cada día, cuántas series y cuándo subir el peso, y puedes empezar con 3 días por semana.' },
     plantilla: { nombre: 'la Plantilla de plan de entrenamiento', sel: '#p-plantilla', precio: '$9.90', porque: 'Si ya entrenas, lo que te falta es medir: la plantilla te dice cuándo subir el peso para salir del estancamiento.' },
     nutricion: { nombre: 'Nutrición para principiantes', sel: '#p-nutricion', precio: '$12.90', porque: 'Para bajar grasa sin perder músculo, primero hay que saber cuánto comer.' },
     biomecanica: { nombre: 'Biomecánica de los ejercicios', sel: '#p-biomecanica', precio: '$14.90', porque: 'Cada ejercicio con su error y su forma correcta, para que lo sientas en el músculo que toca.' },
@@ -1155,7 +1183,7 @@
         tecnica: 'Cada ejercicio viene dibujado, con su clave para hacerlo bien, y las primeras 4 semanas son para aprender la técnica.'
       }[eleccion.obj];
       if (n === 'mucho') {
-        habla('Si ya entrenas y no avanzas, empieza por la <b>guía de los 7 errores</b> (' + ENLACES.precios.errores + '): casi siempre el freno es uno de esos.', [
+        habla('Si ya entrenas y no avanzas, es muy probable que estés cometiendo alguno de los 7 errores más comunes. Empieza por la <b>guía de los 7 errores</b> (' + TIENDA.precio('errores') + ').', [
           { t: 'Llévame', principal: true, f: function () { tour('errores'); } },
           { t: 'Ver la rutina', f: function () { tour('rutinas'); } },
           { t: 'Volver', f: saludo }
@@ -1163,7 +1191,7 @@
         return;
       }
       // la guia es el producto que se empuja (pedido del autor): primero ella, la rutina como paso 2
-      habla('Empieza por la <b>guía de los 7 errores</b> (' + ENLACES.precios.errores + '): en una tarde sabes qué evitar desde el primer día. ' +
+      habla('Empieza por la <b>guía de los 7 errores</b> (' + TIENDA.precio('errores') + '): en una tarde sabes qué evitar desde el primer día. ' +
         'Y cuando quieras un plan día por día, la Rutina para principiantes. ' + porque, [
         { t: 'Llévame a la guía', principal: true, f: function () { tour('errores'); } },
         { t: 'Ver la rutina', f: function () { tour('rutinas'); } },
@@ -1224,14 +1252,14 @@
         return [
           { el: base, texto: 'Esta es <b>la Rutina para principiantes</b>: tu plan de 12 semanas.' },
           { el: $('.muestra', base), texto: 'Así se ve por dentro: cada ejercicio dibujado, con sus series, su descanso y su clave. Tócala para verla grande.' },
-          { el: $('.lista', base), texto: 'Esto es lo que trae. Eliges <b>3, 5 o 6 días</b>, y todo tiene los estudios detrás.' },
-          { el: $('.precio', base), texto: 'Cuesta <b>' + p.precio + '</b>, en un solo pago, con <b>7 días de garantía</b>.' },
+          { el: $('.lista', base), texto: 'Esto es lo que trae. Eliges <b>3, 5 o 6 días</b>, y todo con evidencia científica detrás.' },
+          { el: $('.descuento', base), texto: 'Y si ya compraste la guía de los 7 errores, tienes un <b>descuento especial</b> en la rutina. Es un pago único, con <b>7 días de garantía</b>.' },
           { el: $('.boton', base), texto: 'Cuando quieras, la compras aquí y te llega al correo al instante. ¿Alguna duda? Mira las preguntas de abajo.', compra: k }
         ];
       }
       return [
         { el: base, texto: 'Esta es <b>' + p.nombre + '</b>. ' + p.porque },
-        { el: $('.lista', base), texto: 'Esto es lo que trae. Todo con dibujos de Tor y con los estudios detrás.' },
+        { el: $('.lista', base), texto: 'Esto es lo que trae. Todo con dibujos de Tor y con evidencia científica detrás.' },
         { el: $('.precio', base), texto: 'Cuesta <b>' + p.precio + '</b>, en un solo pago, con <b>7 días de garantía</b>.' },
         { el: $('.boton', base), texto: 'Cuando quieras, la compras aquí. ¿Te queda alguna duda? Mira las preguntas de abajo.', compra: k }
       ];
@@ -1333,65 +1361,104 @@
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) juega(); else video.pause(); }); }, { threshold: 0.4 }).observe(video);
     } else { play.hidden = false; }
-    $$('#pestanas .chip').forEach(function (b) {
-      b.addEventListener('click', function () {
-        $$('#pestanas .chip').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-        var id = b.getAttribute('data-video');
-        video.poster = 'video/' + id + '.jpg'; video.src = 'video/' + id + ext; juega();
+    // dos botoneras: el estilo (Tor 3D o dibujado) y el ejercicio
+    var vid = { id: 'press-militar', estilo: '-3d' };
+    function cambiaVideo() {
+      var f = 'video/' + vid.id + vid.estilo;
+      video.poster = f + '.jpg'; video.src = f + ext; juega();
+    }
+    [['#pestanas', 'data-video', 'id'], ['#estilos', 'data-estilo', 'estilo']].forEach(function (g) {
+      $$(g[0] + ' .chip').forEach(function (b) {
+        b.addEventListener('click', function () {
+          $$(g[0] + ' .chip').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+          vid[g[2]] = b.getAttribute(g[1]); cambiaVideo();
+        });
       });
     });
 
-    /* ---------- calculadora: calorias, macros y un plato con lo que te gusta ---------- */
-    // por 100 g (cocido salvo la avena). u: unidad para decirlo en piezas
-    var COMIDAS = {
-      p: [
-        { k: 'pollo', n: 'pollo', img: 'pollo.svg', P: 31, C: 0, F: 3.6, max: 260 },
-        { k: 'huevo', n: 'huevos', img: 'huevo.svg', P: 12.6, C: 0.7, F: 9.5, max: 200, u: [50, 'huevo', 'huevos'] },
-        { k: 'pescado', n: 'pescado o atún', img: 'comida-pescado.svg', P: 26, C: 0, F: 2, max: 260 },
-        { k: 'carne', n: 'carne magra', img: 'comida-carne.svg', P: 26, C: 0, F: 8, max: 240 },
-        { k: 'yogur', n: 'yogur griego', img: 'comida-leche.svg', P: 10, C: 3.6, F: 0.4, max: 350 },
-        { k: 'legumbres', n: 'lentejas o frijoles', img: 'comida-legumbres.svg', P: 9, C: 20, F: 0.4, max: 300 },
-        { k: 'tofu', n: 'tofu', img: 'comida-tofu.svg', P: 15, C: 3, F: 8, max: 300 }
-      ],
-      c: [
-        { k: 'arroz', n: 'arroz', img: 'arroz.svg', P: 2.7, C: 28, F: 0.3, max: 9999 },
-        { k: 'papa', n: 'papa', img: 'comida-papa.svg', P: 2, C: 20, F: 0.1, max: 700 },
-        { k: 'avena', n: 'avena (cruda)', img: 'comida-cereal.svg', P: 13, C: 66, F: 6.5, max: 130 },
-        { k: 'pan', n: 'pan integral', img: 'comida-pan.svg', P: 12.5, C: 42, F: 3.5, max: 150, u: [30, 'rebanada', 'rebanadas'] },
-        { k: 'platano', n: 'plátano', img: 'comida-banana.svg', P: 1.1, C: 23, F: 0.3, max: 360, u: [120, 'plátano', 'plátanos'] },
-        { k: 'fruta', n: 'fruta', img: 'comida-manzana.svg', P: 0.3, C: 14, F: 0.2, max: 540, u: [180, 'fruta mediana', 'frutas medianas'] }
-      ],
-      f: [
-        { k: 'aguacate', n: 'aguacate', img: 'comida-aguacate.svg', P: 2, C: 8.5, F: 14.7, max: 300, u: [140, 'aguacate', 'aguacates'], cuartos: true },
-        { k: 'aceite', n: 'aceite de oliva', img: 'comida-aceite.svg', P: 0, C: 0, F: 100, max: 40, u: [13.5, 'cucharada', 'cucharadas'], medias: true },
-        { k: 'frutos', n: 'maní o almendras', img: 'comida-frutosSecos.svg', P: 23, C: 20, F: 50, max: 60 },
-        { k: 'semillas', n: 'semillas de chía', img: 'comida-semillas.svg', P: 17, C: 42, F: 31, max: 50, u: [12, 'cucharada', 'cucharadas'], medias: true }
-      ]
+    /* ---------- calculadora: calorias y macros del dia, y cada comida con sus opciones ---------- */
+    // pedido del autor: no repetir la misma comida tres veces; desayuno, almuerzo, cena y meriendas,
+    // cada una con su menu. Por 100 g (cocido salvo la avena). u: unidad para decirlo en piezas
+    var ITEMS = {
+      pollo: { n: 'pollo', img: 'pollo.svg', P: 31, C: 0, F: 3.6, max: 260 },
+      huevo: { n: 'huevos', img: 'huevo.svg', P: 12.6, C: 0.7, F: 9.5, max: 200, u: [50, 'huevo', 'huevos'] },
+      pescado: { n: 'pescado o atún', img: 'comida-pescado.svg', P: 26, C: 0, F: 2, max: 260 },
+      carne: { n: 'carne magra', img: 'comida-carne.svg', P: 26, C: 0, F: 8, max: 240 },
+      yogur: { n: 'yogur griego', img: 'comida-leche.svg', P: 10, C: 3.6, F: 0.4, max: 350 },
+      legumbres: { n: 'lentejas o frijoles', img: 'comida-legumbres.svg', P: 9, C: 20, F: 0.4, max: 300 },
+      tofu: { n: 'tofu', img: 'comida-tofu.svg', P: 15, C: 3, F: 8, max: 300 },
+      arroz: { n: 'arroz', img: 'arroz.svg', P: 2.7, C: 28, F: 0.3, max: 450 },
+      papa: { n: 'papa', img: 'comida-papa.svg', P: 2, C: 20, F: 0.1, max: 500 },
+      avena: { n: 'avena (cruda)', img: 'comida-cereal.svg', P: 13, C: 66, F: 6.5, max: 130 },
+      pan: { n: 'pan integral', img: 'comida-pan.svg', P: 12.5, C: 42, F: 3.5, max: 150, u: [30, 'rebanada de pan', 'rebanadas de pan'] },
+      platano: { n: 'plátano', img: 'comida-banana.svg', P: 1.1, C: 23, F: 0.3, max: 360, u: [120, 'plátano', 'plátanos'] },
+      fruta: { n: 'fruta', img: 'comida-manzana.svg', P: 0.3, C: 14, F: 0.2, max: 540, u: [180, 'fruta mediana', 'frutas medianas'] },
+      aguacate: { n: 'aguacate', img: 'comida-aguacate.svg', P: 2, C: 8.5, F: 14.7, max: 300, u: [140, 'aguacate', 'aguacates'], cuartos: true },
+      aceite: { n: 'aceite de oliva', img: 'comida-aceite.svg', P: 0, C: 0, F: 100, max: 40, u: [13.5, 'cucharada de aceite', 'cucharadas de aceite'], medias: true },
+      frutos: { n: 'maní o almendras', img: 'comida-frutosSecos.svg', P: 23, C: 20, F: 50, max: 60 },
+      semillas: { n: 'semillas de chía', img: 'comida-semillas.svg', P: 17, C: 42, F: 31, max: 50, u: [12, 'cucharada de chía', 'cucharadas de chía'], medias: true }
     };
-    var calc = { peso: 70, obj: 'ganar', comidas: 4, p: 0, c: 0, f: 0 };
+    Object.keys(ITEMS).forEach(function (k) { ITEMS[k].k = k; });
+    // cada comida: su menu (p proteina, c carbohidrato, f grasa; el primero viene elegido) y con que se
+    // completa si una porcion se pasa de lo razonable (xp, xc)
+    var TIEMPOS = [
+      { k: 'desayuno', n: 'Desayuno', p: ['huevo', 'yogur', 'tofu'], c: ['avena', 'pan', 'fruta', 'platano'], f: ['aguacate', 'frutos', 'semillas'], xp: ['yogur', 'huevo'], xc: ['fruta', 'pan'] },
+      { k: 'almuerzo', n: 'Almuerzo', p: ['pollo', 'carne', 'pescado', 'legumbres', 'tofu'], c: ['arroz', 'papa'], f: ['aguacate', 'aceite'], xp: ['pollo', 'pescado'], xc: ['arroz', 'papa'] },
+      { k: 'cena', n: 'Cena', p: ['pescado', 'pollo', 'huevo', 'carne', 'tofu', 'legumbres'], c: ['papa', 'arroz', 'pan'], f: ['aceite', 'aguacate'], xp: ['pescado', 'pollo'], xc: ['arroz', 'papa'] },
+      { k: 'merienda', n: 'Merienda', p: ['yogur', 'huevo'], c: ['fruta', 'platano', 'pan', 'avena'], f: ['frutos', 'semillas'], xp: ['yogur', 'huevo'], xc: ['fruta', 'pan'] }
+    ];
+    // el reparto del dia segun las meriendas (con 2, cada merienda se lleva su parte)
+    var REPARTO = {
+      0: { desayuno: 0.30, almuerzo: 0.37, cena: 0.33 },
+      1: { desayuno: 0.25, almuerzo: 0.32, cena: 0.28, merienda: 0.15 },
+      2: { desayuno: 0.23, almuerzo: 0.29, cena: 0.24, merienda: 0.12 }
+    };
+    var calc = { peso: 70, obj: 'ganar', meriendas: 1, t: 'desayuno', sel: {} };
+    TIEMPOS.forEach(function (T) { calc.sel[T.k] = { p: 0, c: 0, f: 0 }; });
+    function tiempo(k) { return TIEMPOS.filter(function (T) { return T.k === k; })[0]; }
+    function activos() { return TIEMPOS.filter(function (T) { return REPARTO[calc.meriendas][T.k]; }); }
+    function nombreDe(T) { return T.n + (T.k === 'merienda' && calc.meriendas > 1 ? ' x' + calc.meriendas : ''); }
     var peso = $('#peso');
-    function grupoChips(id, lista, clave) {
-      var caja = $(id);
-      lista.forEach(function (it, i) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+
+    function marca(caja, i) { $$('.chip', caja).forEach(function (o, j) { o.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); }
+    function grupoChips(id, T, clave) {
+      var caja = $(id); caja.innerHTML = '';
+      T[clave].forEach(function (k, i) {
+        var it = ITEMS[k], b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', i === calc.sel[T.k][clave] ? 'true' : 'false');
         b.innerHTML = '<img src="img/' + it.img + '" alt="">' + it.n.replace(' (cruda)', '');
-        b.addEventListener('click', function () { calc[clave] = i; marca(caja, i); dibuja(true); });
+        b.addEventListener('click', function () { calc.sel[T.k][clave] = i; marca(caja, i); dibuja(true); });
         caja.appendChild(b);
       });
     }
-    function marca(caja, i) { $$('.chip', caja).forEach(function (o, j) { o.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); }
-    grupoChips('#g-p', COMIDAS.p, 'p'); grupoChips('#g-c', COMIDAS.c, 'c'); grupoChips('#g-f', COMIDAS.f, 'f');
+    function menus() { var T = tiempo(calc.t); grupoChips('#g-p', T, 'p'); grupoChips('#g-c', T, 'c'); grupoChips('#g-f', T, 'f'); }
+    function pestanas() {
+      var caja = $('#tiempos'); caja.innerHTML = '';
+      activos().forEach(function (T) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'chip'; b.setAttribute('role', 'tab');
+        b.setAttribute('aria-pressed', T.k === calc.t ? 'true' : 'false');
+        b.innerHTML = T.n + (T.k === 'merienda' && calc.meriendas > 1 ? '<small>x' + calc.meriendas + '</small>' : '');
+        b.addEventListener('click', function () { eligeTiempo(T.k); });
+        caja.appendChild(b);
+      });
+    }
+    function eligeTiempo(k) { calc.t = k; pestanas(); menus(); dibuja(true); }
     function segmento(id, clave, num) {
       var caja = $(id);
       $$('.chip', caja).forEach(function (b) {
         b.addEventListener('click', function () {
           $$('.chip', caja).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-          calc[clave] = num ? +b.getAttribute('data-valor') : b.getAttribute('data-valor'); dibuja(false);
+          calc[clave] = num ? +b.getAttribute('data-valor') : b.getAttribute('data-valor');
+          if (clave === 'meriendas') {
+            if (!REPARTO[calc.meriendas][calc.t]) calc.t = 'desayuno';
+            pestanas(); menus();
+          }
+          dibuja(false);
         });
       });
     }
-    segmento('#objetivo', 'obj'); segmento('#comidas', 'comidas', true);
+    segmento('#objetivo', 'obj'); segmento('#meriendas', 'meriendas', true);
 
     function metas() {
       var kg = calc.peso;
@@ -1404,10 +1471,11 @@
       m.kcal = m.P * 4 + m.C * 4 + m.F * 9;
       return m;
     }
-    // gramos de cada comida para llegar a la proteina, el carbohidrato y la grasa de una comida
-    function plato(m) {
-      var n = calc.comidas, Pm = m.P / n, Cm = m.C / n, Fm = m.F / n;
-      var p = COMIDAS.p[calc.p], c = COMIDAS.c[calc.c], f = COMIDAS.f[calc.f];
+    function otro(lista, k) { return lista[0] === k ? lista[1] : lista[0]; }
+    // gramos de cada alimento para llegar a la proteina, el carbohidrato y la grasa de esa comida
+    function plato(m, T) {
+      var fr = REPARTO[calc.meriendas][T.k], Pm = m.P * fr, Cm = m.C * fr, Fm = m.F * fr;
+      var s = calc.sel[T.k], p = ITEMS[T.p[s.p]], c = ITEMS[T.c[s.c]], f = ITEMS[T.f[s.f]];
       var gp = 0, gc = 0, gf = 0, extraP = 0, extraC = 0;
       for (var it = 0; it < 4; it++) {
         gp = Math.max(0, Pm - (c.P * gc + f.P * gf) / 100) * 100 / p.P;
@@ -1418,9 +1486,9 @@
         if (gf > f.max) gf = f.max;
       }
       var res = [{ it: p, g: gp }, { it: c, g: gc }, { it: f, g: gf }];
-      if (extraP >= 8) res.splice(1, 0, { it: COMIDAS.p[p.k === 'pollo' ? 2 : 0], g: extraP * 100 / (p.k === 'pollo' ? 26 : 31) });
-      if (extraC >= 10) res.push({ it: COMIDAS.c[0], g: extraC * 100 / 28 });
-      return res;
+      if (extraP >= 8) { var xp = ITEMS[otro(T.xp, p.k)]; res.splice(1, 0, { it: xp, g: extraP * 100 / xp.P }); }
+      if (extraC >= 10) { var xc = ITEMS[otro(T.xc, c.k)]; res.push({ it: xc, g: extraC * 100 / xc.C }); }
+      return { res: res, p: p, c: c, f: f, fuera: gf < 4 };
     }
     function porcion(x) {
       var it = x.it, g = x.g;
@@ -1437,6 +1505,11 @@
     function fraccion(q) {
       var e = Math.floor(q), r = q - e, s = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[r] || '';
       return (e ? e + (s ? ' ' : '') : '') + s;
+    }
+    function partes(pl) {
+      var out = [];
+      pl.res.forEach(function (x) { var t = porcion(x); if (t) out.push({ it: x.it, t: t }); });
+      return out;
     }
     var mostrado = { kcal: 0 };
     function cuenta(el, a, b) {
@@ -1455,45 +1528,58 @@
       $('#b-prot').style.width = (m.P * 4 / tot * 100 * 1.6).toFixed(1) + '%';
       $('#b-carb').style.width = (m.C * 4 / tot * 100 * 1.6).toFixed(1) + '%';
       $('#b-gras').style.width = (m.F * 9 / tot * 100 * 1.6).toFixed(1) + '%';
-      var pl = plato(m), lista = $('#porciones');
+
+      // la comida elegida: su plato y sus porciones
+      var T = tiempo(calc.t), pl = plato(m, T), lista = $('#porciones'), ps = partes(pl);
       lista.innerHTML = '';
-      var textos = [];
-      pl.forEach(function (x) {
-        var t = porcion(x); if (!t) return;
-        textos.push(t);
+      ps.forEach(function (x) {
         var li = document.createElement('li');
-        li.innerHTML = '<img src="img/' + x.it.img + '" alt="">' + '<span>' + t + '</span>';
+        li.innerHTML = '<img src="img/' + x.it.img + '" alt="">' + '<span>' + x.t + '</span>';
         lista.appendChild(li);
       });
-      var grasaFuera = pl.filter(function (x) { return x.it === COMIDAS.f[calc.f]; })[0].g < 4;
-      if (grasaFuera) {
+      if (pl.fuera) {
         var li2 = document.createElement('li'); li2.className = 'info';
-        li2.innerHTML = '<img src="img/' + COMIDAS.f[calc.f].img + '" alt=""><span>Sin ' + COMIDAS.f[calc.f].n + ' extra: la grasa ya viene en ' + COMIDAS.p[calc.p].n + '.</span>';
+        li2.innerHTML = '<img src="img/' + pl.f.img + '" alt=""><span>Sin ' + pl.f.n + ' extra: la grasa ya viene en ' + pl.p.n + '.</span>';
         lista.appendChild(li2);
       }
       var nombres = { ganar: 'ganar músculo', mantener: 'mantenerte', bajar: 'bajar grasa' };
-      $('#sugerencia').innerHTML = 'Con <b>' + calc.peso + ' kg</b> y para ' + nombres[calc.obj] + ', en cada una de tus ' + calc.comidas +
-        ' comidas puedes comer: ' + textos.join(' + ') + '.';
-      var imgs = [COMIDAS.p[calc.p], COMIDAS.c[calc.c], COMIDAS.f[calc.f]];
+      var cual = T.k === 'merienda' && calc.meriendas > 1 ? 'en cada una de tus ' + calc.meriendas + ' meriendas' : 'en tu ' + T.n.toLowerCase();
+      $('#sugerencia').innerHTML = 'Con <b>' + calc.peso + ' kg</b> y para ' + nombres[calc.obj] + ', ' + cual + ' puedes comer: ' +
+        ps.map(function (x) { return x.t; }).join(' + ') + '.';
+      var imgs = [pl.p, pl.c, pl.f];
       ['#pl-1', '#pl-2', '#pl-3'].forEach(function (s, i) {
         var el = $(s), nueva = 'img/' + imgs[i].img;
         if (el.getAttribute('src') !== nueva || salta) {
           el.setAttribute('src', nueva);
           el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta');
         }
-        el.classList.toggle('apagado', i === 2 && grasaFuera);
+        el.classList.toggle('apagado', i === 2 && pl.fuera);
+      });
+
+      // el dia completo: cada comida en una linea (se toca para armarla)
+      var ol = $('#dia'); ol.innerHTML = '';
+      activos().forEach(function (U) {
+        var li = document.createElement('li'), pct = Math.round(REPARTO[calc.meriendas][U.k] * 100);
+        li.className = U.k === calc.t ? 'ahora' : '';
+        li.tabIndex = 0; li.setAttribute('role', 'button');
+        li.innerHTML = '<b>' + nombreDe(U) + '<small>' + pct + ' % del día' + (U.k === 'merienda' && calc.meriendas > 1 ? ', cada una' : '') + '</small></b><span>' +
+          partes(plato(m, U)).map(function (x) { return x.t; }).join(' + ') + '</span>';
+        li.addEventListener('click', function () { eligeTiempo(U.k); });
+        li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); eligeTiempo(U.k); } });
+        ol.appendChild(li);
       });
     }
     peso.addEventListener('input', function () { calc.peso = +peso.value; $('#peso-valor').textContent = calc.peso; dibuja(false); });
     $('#otra').addEventListener('click', function () {
+      var T = tiempo(calc.t), s = calc.sel[T.k];
       ['p', 'c', 'f'].forEach(function (k) {
-        var n = COMIDAS[k].length, v = calc[k];
-        while (v === calc[k]) v = Math.floor(Math.random() * n);
-        calc[k] = v; marca($('#g-' + k), v);
+        var n = T[k].length, v = s[k];
+        if (n > 1) while (v === s[k]) v = Math.floor(Math.random() * n);
+        s[k] = v; marca($('#g-' + k), v);
       });
       dibuja(true);
     });
-    dibuja(false);
+    pestanas(); menus(); dibuja(false);
 
     /* ---------- referidos: crea tu link ---------- */
     function codigoDe(nombre) {
@@ -1508,7 +1594,7 @@
       if (!ENLACES.sitio && location.protocol === 'file:') link = 'https://tu-pagina.com/?ref=' + cod;
       $('#ref-codigo').textContent = cod.toUpperCase();
       $('#ref-link').textContent = link;
-      var msj = 'Mira cómo explica Tor el ejercicio, fácil y con estudios (la guía de los 7 errores y la rutina de 12 semanas): ' + link;
+      var msj = 'Mira cómo explica Tor el ejercicio, fácil y con evidencia científica (la guía de los 7 errores y la rutina de 12 semanas): ' + link;
       $('#ref-whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(msj);
       $('#ref-compartir').style.display = navigator.share ? '' : 'none';
       $('#ref-compartir').onclick = function () { navigator.share({ title: 'Entrena con Tor', text: msj, url: link }).catch(function () {}); };
