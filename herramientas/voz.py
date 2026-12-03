@@ -54,7 +54,8 @@ PRONUNCIA = {'Kentucky': 'Kentuqui', 'Passa': 'Pasa', 'BCAAs': 'be ce a a', 'BCA
              'muscle up': 'másel ap', 'L-sit': 'ele sit', 'Ironman': 'Áironman', 'B12': 'be doce', 'SOS': 'ese o ese',
              'Wilson': 'Uílson', 'Selkirk': 'Sélkirk', 'sprint': 'esprint', 'gym': 'yim',
              'vitamina D': 'vitamina de', 'sprints': 'esprints', 'scrollear': 'escrolear', 'VO2': 've o dos',
-             'likes': 'laiks', '50': 'cincuenta', 'ABRIR': 'abrir', 'HUIR': 'huir'}
+             'likes': 'laiks', '50': 'cincuenta', 'ABRIR': 'abrir', 'HUIR': 'huir',
+             'VAR': 'var', 'Emmanuel': 'Emanuel'}
 
 
 def pronunciar(texto):
@@ -262,15 +263,17 @@ def armar(g, lineas):
     n = len(g)
     for i, (e, y) in enumerate(zip(g, lineas)):
         largo = len(y) / SR
-        d = PAUSA_ANTES + largo + PAUSA_DESPUES
+        # antes: el silencio antes de la linea (un gancho que arranca con la accion y la voz llega despues)
+        pa = float(e.get('antes') or PAUSA_ANTES)
+        d = pa + largo + PAUSA_DESPUES
         if i == n - 1:
             d = max(d, MIN_CIERRE)
         elif (e.get('nombre') or '').lower().startswith('comenta'):
             d = max(d, MIN_ACCION)   # la escena de accion (comenta, comparte, guarda) necesita su tiempo
         d = round(d, 2)
-        hueco = np.zeros(int(PAUSA_ANTES * SR), dtype=np.float32)
+        hueco = np.zeros(int(pa * SR), dtype=np.float32)
         resto = np.zeros(max(0, int(d * SR) - len(hueco) - len(y)), dtype=np.float32)
-        inicios.append(sum(durs) + PAUSA_ANTES)
+        inicios.append(sum(durs) + pa)
         trozos += [hueco, y.astype(np.float32), resto]
         durs.append(d)
     return np.concatenate(trozos), durs, inicios

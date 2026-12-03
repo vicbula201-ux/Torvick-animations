@@ -1,0 +1,537 @@
+/* ============================================================
+   TOR x DR. EMMANUEL — ¿Te tronó la rodilla? (el ligamento cruzado anterior)
+   Colaboración con un médico (lesiones deportivas y urgencias). Plano secuencia
+   (PS) con dos personajes y dos voces, en la cancha del parque.
+
+   El gancho arranca con la acción: Tor viene con el balón, frena para driblar,
+   ¡pop!, y cae agarrándose la rodilla (la voz llega después: `antes`). El doctor
+   entra pidiendo el VAR: la jugada se rebobina y se repite en cámara lenta (el
+   pie clavado, la rodilla hacia adentro y el giro), con la cámara girando
+   alrededor de la jugada congelada. Después: el ligamento que se rompe, por qué
+   pasa sin que nadie te toque, cómo sospecharlo, qué hacer en ese momento y
+   cómo prevenirlo (Tor de la próxima temporada saltando y cayendo bien).
+
+   Evidencia (cada dato con su estudio):
+   - Koga H y col. Mechanisms for noncontact anterior cruciate ligament injuries:
+     knee joint kinematics in 10 injury situations from female team handball and
+     basketball. Am J Sports Med. 2010;38(11):2218-25 (valgo y rotación en ~40 ms).
+   - Boden BP, Dean GS, Feagin JA, Garrett WE. Mechanisms of anterior cruciate
+     ligament injury. Orthopedics. 2000;23(6):573-8 (100 rodillas: 72 % sin contacto).
+   - Cimino F, Volk BS, Setter D. Anterior cruciate ligament injury: diagnosis,
+     management, and prevention. Am Fam Physician. 2010;82(8):917-22 (el pop, la
+     hinchazón rápida y la rodilla que falla).
+   - Dubois B, Esculier JF. Soft-tissue injuries simply need PEACE and LOVE.
+     Br J Sports Med. 2020;54(2):72-3 (proteger, elevar, comprimir, educar).
+   - Webster KE, Hewett TE. Meta-analysis of meta-analyses of anterior cruciate
+     ligament injury reduction training programs. J Orthop Res. 2018;36(10):2696-708
+     (~50 % menos roturas).
+
+   Voces del borrador: la de Tor es la clonada de Víctor (referencia) y la del doctor
+   es una voz sintética genérica (no es la suya): solo para que vea la dinámica.
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var React = global.React;
+  var M = global.M, V = global.V, E3 = global.E3, PS = global.PS, P = global.P, TOR3D = global.TOR3D, A = global.REELS.ayudas;
+  var Easing = global.Easing, clamp = global.clamp;
+  var C = P.C, FUENTE = "'Barlow Semi Condensed', sans-serif";
+
+  var X0 = -0.2, Z0 = 0;                 // donde se tuerce la rodilla (y donde queda sentado)
+  var XD = 1.0, ZD = 0.3;                // donde se planta el doctor
+  var XC = -1.55, ZC = -0.35;            // Tor de la proxima temporada (el clon que salta)
+  var ZONA_GANCHO = [70, 450, 1010, 1330], ZONA_TARJETA = [70, 720, 1010, 1340];
+
+  var ESCENAS = [
+    { nombre: 'Gancho', habla: 'tor', dur: 3.4, antes: 1.25, vo: '¡Ay, mi rodilla! ¡Sonó un pop!' },
+    { nombre: 'VAR', habla: 'emmanuel', dur: 3.0, vo: '¡Quieto! Antes de pararte, revisemos el VAR.' },
+    { nombre: 'Cámara lenta', habla: 'emmanuel', dur: 4.3, vo: 'Mira: el pie se queda clavado, la rodilla se va hacia adentro y gira.' },
+    { nombre: 'El ligamento', habla: 'emmanuel', dur: 5.4, vo: 'Ahí se rompe el ligamento cruzado anterior, en unos cuarenta milisegundos: más rápido que un parpadeo.' },
+    { nombre: 'Nadie me tocó', habla: 'tor', dur: 1.9, vo: '¿Pero cómo, si nadie me tocó?' },
+    { nombre: 'Sin contacto', habla: 'emmanuel', dur: 3.9, vo: 'Justo por eso: siete de cada diez roturas pasan sin que nadie te toque.' },
+    { nombre: '¿Cómo sé?', habla: 'tor', dur: 1.7, vo: '¿Y cómo sé si me lo rompí?' },
+    { nombre: 'Las señales', habla: 'emmanuel', dur: 4.8, vo: 'Si sonó un pop, se hinchó en pocas horas y la rodilla se te va, sospecha del cruzado.' },
+    { nombre: '¿Qué hago?', habla: 'tor', dur: 1.5, vo: '¿Y qué hago ahora?' },
+    { nombre: 'Primeros pasos', habla: 'emmanuel', dur: 4.8, vo: 'No sigas jugando. Pierna arriba, un vendaje que comprima y que te revise un médico.' },
+    { nombre: '¿Se evita?', habla: 'tor', dur: 1.5, vo: '¿Y se puede evitar?' },
+    { nombre: 'Prevención', habla: 'emmanuel', dur: 5.2, vo: 'Sí: calentar con saltos, aterrizar suave y hacer fuerza de piernas baja estas roturas casi a la mitad.' },
+    { nombre: 'Debate', habla: 'tor', dur: 3.8, vo: '¿A ti ya te tronó la rodilla? Cuéntanos en los comentarios.' }
+  ];
+
+  /* ---------------- la jugada (u = segundos de la jugada real) ---------------- */
+  var U_PLANTA = 1.0, U_GIRO = 1.2, U_PISO = 2.1;
+  // corre hacia la camara con el balon (z de -1.7 a 0 en un segundo)
+  function corriendo(u) {
+    return TOR3D.correr(u * 2.4, { x: X0, z: Z0 - 1.7 + 1.7 * Math.min(u, 1), largo: 0.32, alto: 0.2 });
+  }
+  // el frenazo: el pie izquierdo clavado; k 0..1 la rodilla se va hacia adentro y el cuerpo gira
+  function planta(k) {
+    var kv = Easing.easeInOutSine(clamp(k, 0, 1));
+    return {
+      cadera: [X0 - 0.02 + 0.12 * kv, 0.93 - 0.11 * kv, Z0 + 0.08 + 0.05 * kv], tronco: [9 + 8 * kv, 34 * kv, 12 * kv], cabeza: [-6 + 10 * kv, 16 * kv, 6 * kv],
+      pieI: [X0 - 0.17, 0.115, Z0 + 0.36], pieD: [X0 + 0.18 + 0.2 * kv, 0.2 + 0.06 * kv, Z0 - 0.24 + 0.14 * kv],
+      rodillaI: E3.lerp3([0, 0, 1], [-1.15, -0.05, 0.4], kv), rodillaD: [0.1, 0, 1], pies: [0, 24],
+      manoI: [X0 - 0.46, 1.08 + 0.1 * kv, Z0 + 0.02], manoD: [X0 + 0.42 + 0.12 * kv, 1.18 + 0.08 * kv, Z0 + 0.28],
+      codoI: [0.6, -0.4, -0.4], codoD: [0.6, -0.4, -0.4]
+    };
+  }
+  // en el piso, agarrandose la rodilla izquierda (se mece del dolor)
+  function sentado(T, mece) {
+    var w = Math.sin(T * 2.6) * (mece == null ? 1 : mece);
+    return {
+      cadera: [X0 + 0.05, 0.16, Z0 + 0.02], tronco: [-4 + 6 * w, 14, 2 * w], cabeza: [12 + 4 * w, 8, 0], hombros: { sube: 0.25 },
+      pieI: [X0 - 0.15, 0.11, Z0 + 0.5], rodillaI: [0, 1, 0.35], pieD: [X0 + 0.34, 0.11, Z0 + 0.84], rodillaD: [0.3, 1, 0.1],
+      manoI: [X0 - 0.3, 0.44 + 0.02 * w, Z0 + 0.36], manoD: [X0 + 0.02, 0.48 + 0.02 * w, Z0 + 0.42], codoI: [0.7, 0, -0.5], codoD: [0.7, 0, -0.5]
+    };
+  }
+  function jugada(u, T) {
+    if (u < 0.9) return corriendo(u);
+    if (u < U_PLANTA) return PS.mezclar(corriendo(u), planta(0), Easing.easeInOutSine((u - 0.9) / 0.1));
+    if (u < U_GIRO) return planta((u - U_PLANTA) / (U_GIRO - U_PLANTA));
+    if (u < U_PISO) {
+      var k = (u - U_GIRO) / (U_PISO - U_GIRO), c = k < 0.75 ? Easing.easeInQuad(k / 0.75) * 0.97 : 0.97 + 0.03 * Math.sin(Math.PI * (k - 0.75) / 0.25 * 0.5);
+      return PS.mezclar(planta(1), sentado(T, 0), clamp(c, 0, 1));
+    }
+    return sentado(T, clamp((u - U_PISO) / 0.6, 0, 1));
+  }
+  // el balon: delante de los pies mientras corre; despues del frenazo sigue rodando solo
+  function balon(u) {
+    var r = 0.11;
+    if (u < U_PLANTA) {
+      var z = Z0 - 1.7 + 1.7 * u + 0.5 + 0.05 * Math.sin(u * 2.4 * Math.PI * 2);
+      return { p: [X0 + 0.04, r, z], giro: 0, inclina: (z / r) * 57.3 };
+    }
+    var d = 1.9 * (1 - Math.exp(-(u - U_PLANTA) * 1.3)), dir = [0.55, 0.84];
+    var z0 = Z0 + 0.5 + 0.05 * Math.sin(2.4 * Math.PI * 2);
+    return { p: [X0 + 0.04 + dir[0] * d, r, z0 + dir[1] * d], giro: 33, inclina: ((z0 + d) / r) * 57.3 };
+  }
+
+  /* ---------------- el tiempo de la jugada en el video (el VAR la rebobina y la repite lenta) ---------------- */
+  // escena 2: la camara lenta, con las palabras: clavado (~35 %), hacia adentro (~60 %), gira (~85 %)
+  var LENTA = [[0, 0.78], [0.12, 0.84], [0.36, 1.0], [0.72, 1.11], [0.9, U_GIRO], [1, U_GIRO]];
+  function lerpTabla(tab, x) {
+    if (x <= tab[0][0]) return tab[0][1];
+    for (var i = 1; i < tab.length; i++) if (x <= tab[i][0]) { var a = tab[i - 1], c = tab[i]; return a[1] + (c[1] - a[1]) * Easing.easeInOutSine((x - a[0]) / (c[0] - a[0])); }
+    return tab[tab.length - 1][1];
+  }
+  function tiempoJugada(T, b) {
+    if (T < b.f(1, 0.42)) return T;                                                  // en vivo
+    var enVivo = b.f(1, 0.42), rebobina = b.k(T, [1, 0.42], [1, 0.78], Easing.easeInOutCubic);
+    if (T < b.f(2, 0)) return enVivo + (0.78 - enVivo) * rebobina;                 // rebobina hasta antes del frenazo
+    if (T < b.f(4, 0)) return lerpTabla(LENTA, b.k(T, [2, 0.02], [2, 1]));           // camara lenta y congelada
+    var adelanta = b.k(T, [4, 0], [4, 0.22], Easing.easeInOutCubic);                 // vuelve al vivo
+    return T < b.f(4, 0.22) ? U_GIRO + (U_PISO + 0.6 - U_GIRO) * adelanta : U_PISO + 0.6 + (T - b.f(4, 0.22));
+  }
+  function enRepeticion(T, b) { return b.entre(T, [1, 0.42], [4, 0.22]); }
+
+  // la escena en que habla cada uno (para los gestos)
+  function habla(b, T, quien) {
+    for (var i = 0; i < ESCENAS.length; i++) if (ESCENAS[i].habla === quien && b.entre(T, [i, 0], [i, 1])) return b.k(T, [i, 0.03], [i, 0.28], Easing.easeInOutSine) * (1 - b.k(T, [i, 0.8], [i, 1], Easing.easeInOutSine));
+    return 0;
+  }
+
+  /* ---------------- piezas 2D ---------------- */
+  // la rodilla de frente: femur, tibia, los dos cruzados; el anterior (amarillo) se rompe con rompe 0..1
+  function Rodilla(props) {
+    var T = props.T, rompe = clamp(props.rompe, 0, 1), x = props.x, y = props.y, s = props.s || 1;
+    var sep = 26 * rompe, vib = rompe > 0 && rompe < 1 ? M.vibra(T, 40, 3) : 0;
+    var lig = rompe > 0 ? C.RED : C.YEL;
+    return (
+      <g transform={'translate(' + (x + vib) + ' ' + y + ') scale(' + s + ')'}>
+        {/* femur con sus dos condilos */}
+        <path d="M -52 -170 L -50 -70 Q -110 -60 -112 -12 Q -110 22 -70 24 Q -40 24 -24 6 L 24 6 Q 40 24 70 24 Q 110 22 112 -12 Q 110 -60 50 -70 L 52 -170 Z" fill="#ffffff" stroke={C.INK} strokeWidth={9} strokeLinejoin="round" />
+        {/* tibia */}
+        <path d="M -104 60 Q -106 44 -86 42 L 86 42 Q 106 44 104 60 L 96 84 Q 60 96 46 118 L 44 210 L -44 210 L -46 118 Q -60 96 -96 84 Z" fill="#ffffff" stroke={C.INK} strokeWidth={9} strokeLinejoin="round" />
+        {/* el cruzado posterior (gris, sano) */}
+        <path d="M -30 0 L 22 50" stroke={C.GRY} strokeWidth={16} strokeLinecap="round" />
+        {/* el cruzado anterior: entero, o en dos pedazos que se separan */}
+        {rompe <= 0 ? <path d="M 34 -2 L -20 50" stroke={C.INK} strokeWidth={24} strokeLinecap="round" /> : null}
+        {rompe <= 0 ? <path d="M 34 -2 L -20 50" stroke={lig} strokeWidth={14} strokeLinecap="round" /> : null}
+        {rompe > 0 ? <g>
+          <path d={'M 34 -2 L ' + (14 + sep * 0.2) + ' ' + (16 - sep * 0.5) + ' L 18 ' + (22 - sep * 0.5) + ' L ' + (8 + sep * 0.2) + ' ' + (22 - sep * 0.5)} stroke={C.INK} strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d={'M 34 -2 L ' + (14 + sep * 0.2) + ' ' + (16 - sep * 0.5) + ' L 18 ' + (22 - sep * 0.5) + ' L ' + (8 + sep * 0.2) + ' ' + (22 - sep * 0.5)} stroke={lig} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d={'M -20 50 L ' + (2 - sep * 0.2) + ' ' + (30 + sep * 0.5) + ' L -2 ' + (26 + sep * 0.5) + ' L ' + (8 - sep * 0.2) + ' ' + (24 + sep * 0.5)} stroke={C.INK} strokeWidth={22} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <path d={'M -20 50 L ' + (2 - sep * 0.2) + ' ' + (30 + sep * 0.5) + ' L -2 ' + (26 + sep * 0.5) + ' L ' + (8 - sep * 0.2) + ' ' + (24 + sep * 0.5)} stroke={lig} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </g> : null}
+        {/* el estallido de la rotura */}
+        {rompe > 0 && rompe < 1 ? <g opacity={1 - rompe} transform={'translate(8 24) scale(' + (0.6 + rompe) + ')'}>
+          {[0, 1, 2, 3, 4, 5, 6, 7].map(function (i) { var a = i * Math.PI / 4; return <path key={i} d={'M ' + (Math.cos(a) * 30) + ' ' + (Math.sin(a) * 30) + ' L ' + (Math.cos(a) * 58) + ' ' + (Math.sin(a) * 58)} stroke={C.RED} strokeWidth={8} strokeLinecap="round" />; })}
+        </g> : null}
+      </g>
+    );
+  }
+  // el cronometro de los 40 ms
+  function Crono(props) {
+    var T = props.T, ms = Math.round(clamp(props.p, 0, 1) * 40), x = props.x, y = props.y;
+    var a = clamp(props.p, 0, 1) * Math.PI * 2 * 0.4 - Math.PI / 2;
+    return (
+      <g transform={'translate(' + x + ' ' + (y + M.life(T, 2.6, 3)) + ')'}>
+        <rect x={-14} y={-118} width={28} height={22} rx={6} fill={C.INK} />
+        <circle cx={0} cy={0} r={92} fill="#ffffff" stroke={C.INK} strokeWidth={9} />
+        <path d={'M 0 0 L 0 -92 A 92 92 0 0 1 ' + (Math.cos(a) * 92).toFixed(1) + ' ' + (Math.sin(a) * 92).toFixed(1) + ' Z'} fill={C.YEL} opacity={props.p > 0 ? 1 : 0} />
+        <circle cx={0} cy={0} r={92} fill="none" stroke={C.INK} strokeWidth={9} />
+        <text x={0} y={22} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={60} fill={C.INK}>{ms}</text>
+        <text x={0} y={66} textAnchor="middle" fontFamily={FUENTE} fontWeight={800} fontSize={34} fill={C.INK}>MS</text>
+      </g>
+    );
+  }
+  // una persona chiquita (los 7 de cada 10)
+  function Persona(props) {
+    var col = props.on ? C.RED : C.GRY;
+    return (
+      <g transform={'translate(' + props.x + ' ' + props.y + ') scale(' + props.s + ')'}>
+        <circle cx={0} cy={-34} r={18} fill={col} stroke={C.INK} strokeWidth={6} />
+        <path d="M -26 30 Q -26 -8 0 -8 Q 26 -8 26 30 Z" fill={col} stroke={C.INK} strokeWidth={6} strokeLinejoin="round" />
+      </g>
+    );
+  }
+  // una fila con su icono: el pop, la hinchazon, la rodilla que se va
+  function Senal(props) {
+    var T = props.T, e = M.pop(T, props.cuando, 0.4);
+    if (e.opacity < 0.01) return null;
+    var ic = null;
+    if (props.tipo === 'pop') ic = <g>
+      <polygon points={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(function (i) { var a = i * Math.PI / 7, r = i % 2 ? 18 : 36; return (Math.cos(a) * r).toFixed(1) + ',' + (Math.sin(a) * r).toFixed(1); }).join(' ')} fill={C.RED} stroke={C.INK} strokeWidth={6} strokeLinejoin="round" /></g>;
+    if (props.tipo === 'hincha') { var hs = 1 + 0.18 * Math.max(0, Math.sin(T * 3)); ic = <ellipse cx={0} cy={0} rx={24 * hs} ry={28 * hs} fill={C.RED} stroke={C.INK} strokeWidth={6} />; }
+    if (props.tipo === 'falla') ic = <path d={'M -30 -34 L -6 -6 L -26 10 L 4 34'} transform={'rotate(' + (8 * Math.sin(T * 9)).toFixed(1) + ')'} fill="none" stroke={C.RED} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />;
+    return (
+      <g opacity={e.opacity} transform={'translate(' + props.x + ' ' + props.y + ')'}>
+        <g transform={'translate(46 0) scale(' + e.scale.toFixed(3) + ')'}>
+          <circle cx={0} cy={0} r={46} fill="#ffffff" stroke={C.INK} strokeWidth={6} />
+          {ic}
+        </g>
+        <text x={118} y={16} fontFamily={FUENTE} fontWeight={800} fontSize={48} fill={C.INK}>{props.text}</text>
+      </g>
+    );
+  }
+  // una fila con su visto o su X (lo que se hace y lo que no)
+  function Paso(props) {
+    var T = props.T, e = M.pop(T, props.cuando, 0.4);
+    if (e.opacity < 0.01) return null;
+    var bien = props.bien, col = bien ? C.GRN : C.RED;
+    A.sonido(bien ? 'tin' : 'error', props.cuando);
+    return (
+      <g opacity={e.opacity} transform={'translate(' + props.x + ' ' + props.y + ')'}>
+        <g transform={'translate(40 0) scale(' + e.scale.toFixed(3) + ')'}>
+          <circle cx={0} cy={0} r={38} fill={col} stroke={C.INK} strokeWidth={6} />
+          {bien ? <path d="M -17 1 L -5 14 L 19 -13" fill="none" stroke="#ffffff" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+            : <path d="M -14 -14 L 14 14 M 14 -14 L -14 14" stroke="#ffffff" strokeWidth={9} strokeLinecap="round" />}
+        </g>
+        <text x={104} y={17} fontFamily={FUENTE} fontWeight={800} fontSize={50} fill={bien ? C.INK : C.RED}
+          textDecoration={bien ? 'none' : 'line-through'}>{props.text}</text>
+      </g>
+    );
+  }
+  // el estudio al pie de una tarjeta (el dato siempre con su estudio, sin tapar a nadie)
+  function Fuente(props) {
+    var e = M.pop(props.T, props.cuando, 0.4);
+    if (e.opacity < 0.01) return null;
+    return (
+      <g opacity={e.opacity} transform={'translate(0 ' + props.y + ')'}>
+        <path d={'M 30 -28 L ' + (props.w - 30) + ' -28'} stroke={C.GRY} strokeWidth={4} strokeDasharray="2 12" strokeLinecap="round" />
+        <PS.Etiqueta x={30} y={22} text="ESTUDIO" px={24} />
+        <text x={164} y={30} fontFamily={FUENTE} fontWeight={800} fontSize={31} fill={C.INK}>{props.autor}
+          <tspan fontWeight={600} fill="#5a534b">{'  ·  ' + props.detalle}</tspan></text>
+      </g>
+    );
+  }
+  // el marco del VAR: esquinas, la pastilla y la franja de "REVISION"
+  function MarcoVAR(props) {
+    var T = props.T, k = props.k;
+    if (k <= 0.01) return null;
+    var g = 1 - k, L = 120, m = 46 + 40 * g, parp = Math.sin(T * 6) > 0 ? 1 : 0.35;
+    var esq = function (x, y, sx, sy, key) { return <path key={key} d={'M ' + x + ' ' + (y + sy * L) + ' L ' + x + ' ' + y + ' L ' + (x + sx * L) + ' ' + y} fill="none" stroke="#ffffff" strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" />; };
+    return (
+      <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }}>
+        <g opacity={k}>
+          <rect x={0} y={0} width={1080} height={1920} fill={C.INK} opacity={0.12} />
+          {esq(m, 250 + m, 1, 1, 'a')}{esq(1080 - m, 250 + m, -1, 1, 'b')}{esq(m, 1560 - m, 1, -1, 'c')}{esq(1080 - m, 1560 - m, -1, -1, 'd')}
+          <g transform={'translate(' + (1080 - m - 300) + ' ' + (1560 - m - 96) + ')'}>
+            <rect x={6} y={6} width={280} height={70} rx={35} fill={C.YEL} stroke={C.INK} strokeWidth={5} />
+            <rect x={0} y={0} width={280} height={70} rx={35} fill={C.INK} />
+            <circle cx={38} cy={35} r={13} fill={C.RED} opacity={parp} />
+            <text x={62} y={50} fontFamily="'Archivo Black', sans-serif" fontSize={40} fill="#ffffff">VAR</text>
+            <text x={164} y={47} fontFamily={FUENTE} fontWeight={800} fontSize={28} fill={C.YEL} letterSpacing={1}>{props.lenta ? 'x0,1' : 'REPLAY'}</text>
+          </g>
+        </g>
+      </svg>
+    );
+  }
+  // una flecha 2D gruesa de a hasta c (con su punta), para el pie clavado, la rodilla y el giro
+  function Flecha2(props) {
+    var a = props.a, c = props.c, p = clamp(props.p, 0, 1);
+    if (!a || !c || p <= 0) return null;
+    var x = a[0] + (c[0] - a[0]) * p, y = a[1] + (c[1] - a[1]) * p, ang = Math.atan2(c[1] - a[1], c[0] - a[0]);
+    var punta = function (w) { return 'M ' + (x + Math.cos(ang) * 8) + ' ' + (y + Math.sin(ang) * 8) + ' L ' + (x + Math.cos(ang + 2.5) * w) + ' ' + (y + Math.sin(ang + 2.5) * w) + ' L ' + (x + Math.cos(ang - 2.5) * w) + ' ' + (y + Math.sin(ang - 2.5) * w) + ' Z'; };
+    var col = props.color || C.RED;
+    return (
+      <g>
+        <path d={'M ' + a[0] + ' ' + a[1] + ' L ' + x + ' ' + y} stroke={C.INK} strokeWidth={26} strokeLinecap="round" />
+        <path d={'M ' + a[0] + ' ' + a[1] + ' L ' + x + ' ' + y} stroke={col} strokeWidth={14} strokeLinecap="round" />
+        <path d={punta(40)} fill={col} stroke={C.INK} strokeWidth={7} strokeLinejoin="round" />
+      </g>
+    );
+  }
+  // el estallido rojo en la rodilla (el pop)
+  function Estallido(props) {
+    var c = props.c, k = props.k;
+    if (!c || k <= 0) return null;
+    var pts = [], r0 = 26 + 50 * Easing.easeOutBack(clamp(k * 1.6, 0, 1));
+    for (var i = 0; i < 16; i++) { var a = i / 16 * Math.PI * 2, r = i % 2 ? r0 * 0.48 : r0; pts.push((c[0] + Math.cos(a) * r).toFixed(1) + ',' + (c[1] + Math.sin(a) * r).toFixed(1)); }
+    return <polygon points={pts.join(' ')} fill={C.RED} stroke={C.INK} strokeWidth={9} strokeLinejoin="round" opacity={clamp(1.4 - k, 0, 1)} />;
+  }
+
+  /* ---------------- el video ---------------- */
+  PS.video({
+    id: 'rodilla-doc', titulo: 'Tor x Dr. Emmanuel: ¿te tronó la rodilla? (colaboración)',
+    escenas: ESCENAS,
+    hablantes: { tor: { nombre: 'TOR', color: 'amarillo' }, emmanuel: { nombre: 'DR. EMMANUEL', color: 'verde' } },
+    claves: { pop: 'rojo', var: 'amarillo', clavado: 'rojo', adentro: 'rojo', gira: 'rojo', cruzado: 'amarillo', anterior: 'amarillo', milisegundos: 'amarillo',
+      parpadeo: 'amarillo', siete: 'rojo', toque: 'rojo', hincho: 'rojo', jugando: 'rojo', arriba: 'verde', comprima: 'verde', medico: 'verde',
+      saltos: 'verde', suave: 'verde', fuerza: 'verde', mitad: 'verde' },
+    camara: [
+      [[0, 0], { az: 30, el: 6, dist: 4.6, y: 1.0, dx: 0 }],
+      [[0, 0.45], { az: 22, el: 8, dist: 4.2, y: 0.95, dx: 0 }],
+      [[0, 0.95], { az: 16, el: 8, dist: 4.6, y: 0.9, dx: 0.2 }],
+      [[1, 0.4], { az: 8, el: 8, dist: 5.4, y: 1.0, dx: 0.35 }],
+      [[1, 0.9], { az: 0, el: 10, dist: 4.4, y: 0.85, dx: -0.1 }],
+      [[2, 0.5], { az: -26, el: 12, dist: 3.7, y: 0.72, dx: -0.1 }],
+      [[2, 1], { az: -48, el: 14, dist: 3.7, y: 0.7, dx: 0 }],
+      [[3, 0.6], { az: -66, el: 12, dist: 4.0, y: 0.75, dx: 0 }],
+      [[3, 1], { az: -36, el: 10, dist: 4.4, y: 0.85, dx: 0.1 }],
+      [[4, 0.5], { az: 14, el: 8, dist: 4.8, y: 0.9, dx: 0.3 }],
+      [[5, 0.9], { az: -10, el: 8, dist: 5.0, y: 0.95, dx: 0.3 }],
+      [[6, 0.8], { az: 12, el: 6, dist: 4.6, y: 0.85, dx: 0.1 }],
+      [[7, 0.9], { az: -14, el: 8, dist: 5.0, y: 0.95, dx: 0.3 }],
+      [[8, 0.8], { az: 16, el: 10, dist: 4.4, y: 0.8, dx: 0.1 }],
+      [[9, 0.9], { az: -8, el: 12, dist: 4.8, y: 0.85, dx: 0.25 }],
+      [[10, 0.8], { az: 10, el: 8, dist: 5.0, y: 0.9, dx: 0 }],
+      [[11, 0.5], { az: -4, el: 8, dist: 6.2, y: 1.0, dx: -0.2 }],
+      [[11, 1], { az: 6, el: 8, dist: 6.0, y: 1.0, dx: -0.1 }],
+      [[12, 1], { az: 0, el: 6, dist: 4.4, y: 0.95, dx: 0.2 }]
+    ],
+    golpes: [[0, 0.32], [3, 0.42]],
+    zona: function (T, b) { return T < b.f(2, 0.9) ? ZONA_GANCHO : ZONA_TARJETA; },
+    vista: function (T, b, cam, ex) {
+      var abreT = ex && ex.abreDe ? ex.abreDe('tor') : 0, abreD = ex && ex.abreDe ? ex.abreDe('emmanuel') : 0;
+      var u = tiempoJugada(T, b), rep = enRepeticion(T, b), figs = [], objs = [];
+      // ---- Tor: la jugada (en vivo, rebobinada o lenta) y despues en el piso
+      var t = jugada(u, T), caraT = PS.boca(abreT, 'triste'), musT = null, miraT = 0;
+      var dolor = u > U_PLANTA + 0.08;
+      if (u < U_PLANTA) caraT = { boca: 'sonrisa', cejas: 'alzadas' };
+      else if (dolor) { caraT = abreT > 0.05 ? { ojos: 'llanto', boca: 'habla', abre: abreT, cerrada: 'o', cejas: 'triste' } : { ojos: 'llanto', boca: 'o', cejas: 'triste' }; }
+      if (rep && u < U_GIRO + 0.01) caraT = { boca: u > U_PLANTA ? 'o' : 'sonrisa', ojos: u > U_PLANTA + 0.1 ? 'grandes' : undefined, cejas: u > U_PLANTA ? 'alzadas' : undefined };
+      if (u > U_PLANTA - 0.02 && u < U_PISO + 0.3) musT = { cuadriceps: 'rojo' };
+      if (!rep && T >= b.f(4, 0.22)) {
+        // en vivo otra vez: sentado; cuando habla mira a la camara, cuando habla el doctor lo mira a el
+        var h = habla(b, T, 'tor');
+        caraT = h > 0 || abreT > 0.05 ? { boca: 'habla', abre: abreT, cerrada: 'triste', cejas: 'alzadas' } : { boca: 'triste', cejas: 'triste' };
+        miraT = h > 0 ? 0.8 : 0;
+        if (!(h > 0)) t.cabeza = [6, -32, 0];
+        if (b.entre(T, [4, 0], [5, 0])) {
+          // "¿si nadie me toco?": suelta la rodilla y abre las manos
+          var ab = b.k(T, [4, 0.25], [4, 0.45], Easing.easeOutBack) * (1 - b.k(T, [4, 0.85], [5, 0.05]));
+          t.manoI = E3.lerp3(t.manoI, [X0 - 0.42, 0.78, Z0 + 0.3], ab); t.manoD = E3.lerp3(t.manoD, [X0 + 0.34, 0.8, Z0 + 0.34], ab);
+          t.codoI = [1, -0.2, -0.3]; t.codoD = [1, -0.2, -0.3]; t.hombros = { sube: 0.6 * ab };
+        }
+        if (T >= b.f(9, 0.2) && T < b.f(12, 0)) {
+          // pierna arriba (sobre el balon), apoyado en los codos
+          var pa = b.k(T, [9, 0.2], [9, 0.36], Easing.easeInOutSine);
+          var arriba = {
+            cadera: [X0 + 0.02, 0.15, Z0 - 0.02], tronco: [-34, 10, 0], cabeza: [26, 6, 0], hombros: { sube: 0.3 },
+            pieI: [X0 - 0.14, 0.3, Z0 + 0.86], rodillaI: [0, 1, 0.2], pieD: [X0 + 0.3, 0.11, Z0 + 0.72], rodillaD: [0.3, 1, 0.2],
+            manoI: [X0 - 0.3, 0.05, Z0 - 0.3], manoD: [X0 + 0.32, 0.05, Z0 - 0.28], codoI: [0.4, 0, -1], codoD: [0.4, 0, -1], _libre: true
+          };
+          t = PS.mezclar(t, arriba, pa);
+          if (h > 0) PS.mirarCamara(t, cam, 0.6);
+        }
+      }
+      if (b.entre(T, [12, 0], [13, 0])) {
+        // el debate: senala a la camara
+        PS.senalar(t, cam, b.k(T, [12, 0.1], [12, 0.3]) * (1 - b.k(T, [12, 0.7], [12, 0.9])), 1);
+      }
+      if (miraT) PS.mirarCamara(t, cam, miraT);
+      figs.push({ quien: 'tor', pose: t, musc: musT, cara: caraT });
+
+      // ---- el doctor: entra caminando, pide el VAR, explica junto a la jugada
+      var en = b.k(T, [1, 0.0], [1, 0.3]);
+      var d;
+      if (T < b.f(1, 0)) d = { oculto: true, pose: PS.depie(T, { x: 3, z: ZD }) };
+      else if (en < 1) d = { pose: PS.caminar(T, [2.1, -0.9], [XD, ZD], Easing.easeOutQuad(en)) };
+      else {
+        var p = PS.girar(PS.depie(T + 1.3, { gesto: habla(b, T, 'emmanuel'), lado: -1 }), -18, XD, ZD);
+        var miraD = habla(b, T, 'emmanuel') > 0 ? 0.85 : 0;
+        if (b.entre(T, [1, 0.3], [1, 0.64])) {
+          // el rectangulo de la tele con los dedos (la senal del VAR)
+          var q = b.k(T, [1, 0.32], [1, 0.62]), hx, hy;
+          if (q < 0.33) { hx = 0.06 + 0.3 * (q / 0.33); hy = 1.55; }
+          else if (q < 0.66) { hx = 0.36; hy = 1.55 - 0.36 * ((q - 0.33) / 0.33); }
+          else { hx = 0.36 - 0.3 * ((q - 0.66) / 0.34); hy = 1.19; }
+          var sube = b.k(T, [1, 0.28], [1, 0.33]) * (1 - b.k(T, [1, 0.62], [1, 0.7]));
+          p.manoI = E3.lerp3(p.manoI, [XD - hx, hy, ZD + 0.42], sube); p.manoD = E3.lerp3(p.manoD, [XD + hx, hy, ZD + 0.42], sube);
+          p.codoI = [0.7, -0.5, -0.2]; p.codoD = [0.7, -0.5, -0.2]; miraD = 1;
+        } else if (b.entre(T, [2, 0], [4, 0])) {
+          // senala la rodilla de la jugada
+          var se = b.k(T, [2, 0.05], [2, 0.2]) * (1 - b.k(T, [3, 0.85], [4, 0]));
+          p.manoI = E3.lerp3(p.manoI, [XD - 0.5, 1.22, ZD + 0.36], se); p.codoI = [0.3, -0.9, -0.2];
+          p.cabeza = [10 * se, -30 * se * (1 - b.k(T, [3, 0.1], [3, 0.3])), 0]; miraD = b.k(T, [3, 0.1], [3, 0.3]) * 0.9;
+        } else if (b.entre(T, [9, 0], [10, 0])) {
+          var se2 = b.k(T, [9, 0.3], [9, 0.45]) * (1 - b.k(T, [9, 0.85], [10, 0]));
+          p.manoI = E3.lerp3(p.manoI, [XD - 0.5, 1.0, ZD + 0.4], se2); p.codoI = [0.3, -0.9, -0.2];
+        } else if (b.entre(T, [12, 0], [13, 0])) {
+          // el debate: brazos cruzados, mirando a la camara
+          var cr = b.k(T, [12, 0.05], [12, 0.25]);
+          p.manoI = E3.lerp3(p.manoI, [XD + 0.14, 1.2, ZD + 0.26], cr); p.manoD = E3.lerp3(p.manoD, [XD - 0.16, 1.16, ZD + 0.28], cr);
+          p.codoI = [0.6, -0.4, -0.2]; p.codoD = [0.6, -0.4, -0.2]; miraD = 0.9;
+        }
+        if (habla(b, T, 'tor') > 0 && !b.entre(T, [12, 0], [13, 0])) { p.cabeza = [14, -40, 0]; miraD = 0; }
+        if (miraD) PS.mirarCamara(p, cam, miraD);
+        d = { pose: p };
+      }
+      d.quien = 'emmanuel'; d.cara = PS.boca(abreD, 'sonrisa');
+      if (b.entre(T, [1, 0], [1, 0.4])) d.cara.cejas = 'alzadas';
+      figs.push(d);
+
+      // ---- Tor de la proxima temporada: aparece y salta (caer suave, rodillas alineadas)
+      var cl = { quien: 'tor', oculto: !(T >= b.f(11, 0.1) && T < b.f(12, 0.05)), encuadre: T >= b.f(11, 0.1) && T < b.f(12, 0.05) ? true : false };
+      var ciclo = b.k(T, [11, 0.25], [11, 0.95]) * 2.2, w = ciclo - Math.floor(ciclo), alto = 0, agacha = 0;
+      if (ciclo > 0) { if (w < 0.3) agacha = Easing.easeInOutSine(w / 0.3); else if (w < 0.62) { agacha = 1 - Easing.easeOutQuad((w - 0.3) / 0.12); alto = Math.max(0, Math.sin(Math.PI * (w - 0.34) / 0.28)) * 0.28; } else agacha = Easing.easeOutQuad((w - 0.62) / 0.18) * (1 - Easing.easeInOutSine(clamp((w - 0.8) / 0.2, 0, 1))); }
+      agacha = clamp(agacha, 0, 1);
+      cl.pose = {
+        cadera: [XC, 1.0 - 0.36 * agacha + alto, ZC - 0.08 * agacha], tronco: [6 + 30 * agacha, 0, 0], cabeza: [-10 * agacha, 0, 0],
+        pieI: [XC - 0.2, 0.115 + alto, ZC + 0.02], pieD: [XC + 0.2, 0.115 + alto, ZC + 0.02], rodillaI: [0.2, 0, 1], rodillaD: [0.2, 0, 1],
+        manoI: [XC - 0.32, 0.95 - 0.1 * agacha + alto + 0.5 * (alto > 0 ? 1 : 0), ZC + 0.18 + 0.2 * agacha], manoD: [XC + 0.32, 0.95 - 0.1 * agacha + alto + 0.5 * (alto > 0 ? 1 : 0), ZC + 0.18 + 0.2 * agacha],
+        codoI: [0.3, -0.5, -0.6], codoD: [0.3, -0.5, -0.6]
+      };
+      cl.cara = { boca: 'sonrisa' }; cl.musc = { cuadriceps: true, gluteos: true, brillo: 0.4 };
+      cl.ropa = { camiseta: 'verde' };
+      figs.push(cl);
+
+      // ---- el balon (y el que va debajo del pie)
+      var bl = balon(Math.min(u, 4)), fuera = 1 - b.k(T, [9, 0.18], [9, 0.26]);
+      objs.push({ tipo: 'balon', p: bl.p, giro: bl.giro, inclina: bl.inclina, s: Math.max(0.001, fuera) });
+      var bajo = Easing.easeOutBack(b.k(T, [9, 0.22], [9, 0.34])) * (1 - b.k(T, [12, 0.05], [12, 0.2]));
+      if (bajo > 0.001) objs.push({ tipo: 'balon', p: [X0 - 0.14, 0.11, Z0 + 0.9], s: bajo });
+      // los conos del dribling
+      [[X0 + 0.5, Z0 - 0.9], [X0 - 0.6, Z0 - 0.5], [X0 + 0.9, Z0 + 1.1]].forEach(function (q) { objs.push({ tipo: 'cono', p: [q[0], 0, q[1]] }); });
+      return { figuras: figs, objetos: objs, escenario: 'cancha' };
+    },
+    lienzo: function (T, b, pr) {
+      var r = [], u = tiempoJugada(T, b);
+      // el pop: estalla en la rodilla en vivo (y en la camara lenta, cuando la rodilla se va hacia adentro)
+      if (b.entre(T, [0, 0.28], [0, 0.6])) r.push(<Estallido key="po" c={pr('rodillaI', 0)} k={b.k(T, [0, 0.29], [0, 0.55])} />);
+      if (b.entre(T, [2, 0.55], [4, 0])) {
+        // la rodilla en rojo: anillos que laten
+        var rk = pr('rodillaI', 0), vk = b.k(T, [2, 0.55], [2, 0.7]) * (1 - b.k(T, [3, 0.9], [4, 0]));
+        if (rk) [0, 1].forEach(function (i) { var w = (T * 1.4 + i * 0.5) % 1; r.push(<circle key={'an' + i} cx={rk[0]} cy={rk[1]} r={30 + 70 * w} fill="none" stroke={C.RED} strokeWidth={10 * (1 - w)} opacity={vk * (1 - w)} />); });
+      }
+      // las flechas de la camara lenta: el pie clavado, la rodilla hacia adentro, el giro
+      if (b.entre(T, [2, 0.28], [3, 0.2])) {
+        var pie = pr('tobilloI', 0), rod = pr('rodillaI', 0), cad = pr('cadera', 0), op = 1 - b.k(T, [3, 0.05], [3, 0.2]);
+        if (pie) r.push(<g key="pc" opacity={op}><circle cx={pie[0]} cy={pie[1] + 10} r={34 + 6 * Math.sin(T * 8)} fill="none" stroke={C.RED} strokeWidth={10} /><circle cx={pie[0]} cy={pie[1] + 10} r={34 + 6 * Math.sin(T * 8)} fill="none" stroke={C.INK} strokeWidth={3} /></g>);
+        if (rod && b.entre(T, [2, 0.5], [3, 0.2])) { var dirx = rod[0] < (cad ? cad[0] : rod[0]) ? 1 : -1; r.push(<g key="fr" opacity={op}><Flecha2 a={[rod[0] - dirx * 120, rod[1] - 20]} c={[rod[0] - dirx * 30, rod[1]]} p={b.k(T, [2, 0.52], [2, 0.66])} /></g>); }
+        if (cad && b.entre(T, [2, 0.78], [3, 0.2])) {
+          var gp = b.k(T, [2, 0.8], [2, 0.95]), R = 110, a0 = Math.PI * 0.15, a1 = a0 + Math.PI * 1.1 * gp;
+          var x1 = cad[0] + Math.cos(a1) * R, y1 = cad[1] + 40 + Math.sin(a1) * R * 0.35;
+          var arco = 'M ' + (cad[0] + Math.cos(a0) * R) + ' ' + (cad[1] + 40 + Math.sin(a0) * R * 0.35) + ' A ' + R + ' ' + (R * 0.35) + ' 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' + x1 + ' ' + y1;
+          r.push(<g key="gi" opacity={op}><path d={arco} fill="none" stroke={C.INK} strokeWidth={24} strokeLinecap="round" /><path d={arco} fill="none" stroke={C.RED} strokeWidth={12} strokeLinecap="round" /></g>);
+        }
+      }
+      // las piernas del Tor del futuro: rodillas alineadas (verde)
+      if (b.entre(T, [11, 0.3], [12, 0.05])) r.push(<g key="cl">{E3.brilla(T, function (q) { return pr(q, 2); }, ['rodillaI', 'rodillaD'], b.k(T, [11, 0.3], [11, 0.45]) * (1 - b.k(T, [11, 0.95], [12, 0.05])), false, 60)}</g>);
+      if (b.entre(T, [11, 0.08], [11, 0.4])) r.push(<V.Polvo key="pv" T={T} c={pr([XC, 0.4, ZC], 2)} cuando={b.f(11, 0.1)} n={26} fuerza={1.2} dura={1.0} />);
+      return <g>{r}</g>;
+    },
+    encima: function (T, b, pr) {
+      var r = [];
+      // el gancho: el rotulo desde el primer cuadro y el ¡POP!
+      var rot = 1 - b.k(T, [1, 0.3], [1, 0.42]);
+      if (rot > 0.01) r.push(<div key="r1" style={{ position: 'absolute', inset: 0, opacity: rot }}><E3.Rot T={T} text="¿TE *TRONÓ* LA RODILLA?" y={262} s={1.05} cuando={-0.5} tono="rojo" /></div>);
+      r.push(<PS.Grande key="pop" T={T} cuando={b.f(0, 0.3)} hasta={b.f(0, 0.72)} text="¡POP!" color="rojo" x={810 + M.vibra(T, 30, 7)} y={640} px={130} />);
+      A.sonido('golpe', b.f(0, 0.3));
+      // titulo de la colaboracion
+      var tit = b.k(T, [1, 0.8], [1, 0.86]) * (1 - b.k(T, [2, 0.32], [2, 0.42]));
+      if (tit > 0.01) r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text="TOR *×* DR. EMMANUEL" y={262} s={1.0} cuando={b.f(1, 0.8)} /></div>);
+      // la tarjeta de la rodilla: el cruzado anterior que se rompe, y los 40 ms
+      var rompe = b.k(T, [3, 0.4], [3, 0.55]);
+      if (b.entre(T, [3, 0.4], [3, 0.42])) A.sonido('golpe', b.f(3, 0.42));
+      r.push(<PS.Tarjeta key="ro" T={T} cuando={b.f(3, 0.02)} hasta={b.f(4, 0.05)} y={262} w={860} h={530} sombra="rojo">
+        <PS.Etiqueta x={30} y={58} text="LIGAMENTO CRUZADO ANTERIOR" fondo={C.YEL} color={C.INK} />
+        <Rodilla T={T} x={250} y={262} s={0.9} rompe={rompe} />
+        <Crono T={T} x={640} y={250} p={b.k(T, [3, 0.42], [3, 0.6])} />
+        <text x={640} y={404} textAnchor="middle" fontFamily={FUENTE} fontWeight={800} fontSize={34} fill={C.INK}>{b.k(T, [3, 0.66], [3, 0.7]) > 0.5 ? '< UN PARPADEO' : ''}</text>
+        <Fuente T={T} cuando={b.f(3, 0.7)} y={478} w={860} autor="Koga y col., 2010" detalle="10 roturas en video" />
+      </PS.Tarjeta>);
+      // 7 de cada 10, sin contacto
+      r.push(<PS.Tarjeta key="sc" T={T} cuando={b.f(5, 0.18)} hasta={b.f(6, 0.08)} y={262} w={860} h={450} sombra="rojo">
+        <PS.Etiqueta x={30} y={58} text="7 DE CADA 10: SIN CONTACTO" fondo={C.RED} color="#ffffff" />
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) {
+          var on = b.k(T, [5, 0.4 + i * 0.04], [5, 0.44 + i * 0.04]) > 0.5 && i < 7;
+          return <Persona key={i} x={110 + (i % 5) * 160} y={168 + Math.floor(i / 5) * 130} s={1.3} on={on} />;
+        })}
+        <Fuente T={T} cuando={b.f(5, 0.72)} y={398} w={860} autor="Boden y col., 2000" detalle="72 de 100, sin contacto" />
+      </PS.Tarjeta>);
+      // las senales
+      r.push(<PS.Tarjeta key="se" T={T} cuando={b.f(7, 0.04)} hasta={b.f(8, 0.1)} y={262} w={860} h={480} sombra="amarillo">
+        <PS.Etiqueta x={30} y={58} text="SOSPECHA DEL CRUZADO" fondo={C.YEL} color={C.INK} />
+        <Senal T={T} cuando={b.f(7, 0.1)} x={34} y={150} tipo="pop" text="SONÓ UN POP" />
+        <Senal T={T} cuando={b.f(7, 0.33)} x={34} y={262} tipo="hincha" text="SE HINCHA EN HORAS" />
+        <Senal T={T} cuando={b.f(7, 0.6)} x={34} y={374} tipo="falla" text="LA RODILLA SE TE VA" />
+        <Fuente T={T} cuando={b.f(7, 0.8)} y={428} w={860} autor="Cimino y col., 2010" detalle="cómo se diagnostica" />
+      </PS.Tarjeta>);
+      // lo que se hace en ese momento
+      r.push(<PS.Tarjeta key="pa" T={T} cuando={b.f(9, 0.03)} hasta={b.f(10, 0.08)} y={262} w={860} h={500} sombra="verde">
+        <Paso T={T} cuando={b.f(9, 0.06)} x={40} y={78} text="SEGUIR JUGANDO" bien={false} />
+        <Paso T={T} cuando={b.f(9, 0.3)} x={40} y={182} text="PIERNA ARRIBA" bien />
+        <Paso T={T} cuando={b.f(9, 0.48)} x={40} y={286} text="VENDAJE QUE COMPRIMA" bien />
+        <Paso T={T} cuando={b.f(9, 0.72)} x={40} y={390} text="QUE TE REVISE UN MÉDICO" bien />
+        <Fuente T={T} cuando={b.f(9, 0.86)} y={448} w={860} autor="Dubois y Esculier, 2020" detalle="tejidos blandos" />
+      </PS.Tarjeta>);
+      // la prevencion: -50 %
+      r.push(<PS.Tarjeta key="pr" T={T} cuando={b.f(11, 0.12)} hasta={b.f(12, 0.05)} y={262} w={860} h={390} sombra="verde">
+        <PS.Etiqueta x={30} y={58} text="PREVENCIÓN" fondo={C.GRN} color="#ffffff" />
+        {[['SALTOS', 0.2], ['ATERRIZAR SUAVE', 0.36], ['FUERZA DE PIERNAS', 0.52]].map(function (q, i) {
+          var e = M.pop(T, b.f(11, q[1]), 0.4);
+          return <g key={i} opacity={e.opacity} transform={'translate(40 ' + (128 + i * 72) + ')'}><circle cx={18} cy={-14} r={14} fill={C.GRN} stroke={C.INK} strokeWidth={5} /><text x={50} y={2} fontFamily={FUENTE} fontWeight={800} fontSize={46} fill={C.INK}>{q[0]}</text></g>;
+        })}
+        {(function () { var e = M.pop(T, b.f(11, 0.72), 0.5); return <g opacity={e.opacity} transform={'translate(680 190) scale(' + e.scale.toFixed(3) + ')'}><text x={0} y={30} textAnchor="middle" fontFamily="'Archivo Black', sans-serif" fontSize={110} fill={C.GRN} stroke={C.INK} strokeWidth={6} style={{ paintOrder: 'stroke' }}>-50%</text></g>; })()}
+        <Fuente T={T} cuando={b.f(11, 0.8)} y={338} w={860} autor="Webster y Hewett, 2018" detalle="metaanálisis" />
+      </PS.Tarjeta>);
+      // el nombre del Tor del futuro
+      if (b.entre(T, [11, 0.15], [12, 0.05])) {
+        var cab = pr('tobilloI', 2), e2 = A.junta(M.pop(T, b.f(11, 0.18), 0.4), A.sale(T, b.f(11, 0.96)));
+        if (cab && e2.opacity > 0.01) r.push(<svg key="ptx" width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
+          <g opacity={e2.opacity} transform={'translate(' + (cab[0] - 110) + ' ' + (cab[1] + 70) + ')'}><PS.Etiqueta x={0} y={0} text="PRÓXIMA TEMPORADA" fondo={C.GRN} color="#ffffff" px={28} /></g>
+        </svg>);
+      }
+      // el debate
+      r.push(<PS.Encuesta key="en" T={T} cuando={b.f(12, 0.3)} pregunta="¿YA TE TRONÓ LA RODILLA?" a={{ text: 'SÍ, ME PASÓ', color: 'rojo' }} b={{ text: 'TODAVÍA NO', color: 'verde' }} />);
+      return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
+    },
+    sobre: function (T, b, pr) {
+      var r = [];
+      // el VAR: rebobina, repite lento y vuelve al vivo
+      r.push(<PS.Rebobina key="rb" T={T} desde={b.f(1, 0.42)} hasta={b.f(1, 0.8)} />);
+      var vk = b.k(T, [1, 0.42], [1, 0.5]) * (1 - b.k(T, [4, 0.05], [4, 0.2]));
+      r.push(<MarcoVAR key="mv" T={T} k={vk} lenta={b.entre(T, [2, 0], [4, 0])} />);
+      // la presentacion del doctor (abajo, como en la tele)
+      var e = M.pop(T, b.f(1, 0.12), 0.45), sl = A.sale(T, b.f(2, 0.1));
+      var op = e.opacity * sl.opacity;
+      if (op > 0.01) r.push(
+        <svg key="np" width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+          <g opacity={op} transform={'translate(' + (60 + (1 - e.opacity) * -80) + ' 1170)'}>
+            <rect x={10} y={10} width={520} height={120} rx={18} fill={C.GRN} stroke={C.INK} strokeWidth={6} />
+            <rect x={0} y={0} width={520} height={120} rx={18} fill={C.INK} />
+            <text x={28} y={58} fontFamily="'Archivo Black', sans-serif" fontSize={46} fill="#ffffff">DR. EMMANUEL</text>
+            <text x={28} y={98} fontFamily={FUENTE} fontWeight={700} fontSize={32} fill={C.YEL}>médico · lesiones deportivas</text>
+          </g>
+        </svg>
+      );
+      return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
+    },
+    accion: { dur: 4.2, pregunta: '¿A QUIÉN SE LO MANDAS?', habla: 'emmanuel', vo: 'Y mándale este video a ese amigo que juega fútbol todos los domingos.' },
+    // colaboracion: el doctor en 2D en la accion y en el cierre (su arroba va cuando la apruebe)
+    colabora: { titulo: ['DR.', 'EMMANUEL'], arroba: '', redes: ['instagram', 'tiktok'], Figura: global.TOR && global.TOR.Emmanuel },
+    cierreVo: '¿Quieres ver más videos similares? Síguenos para más contenido.'
+  });
+})(window);

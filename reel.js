@@ -418,7 +418,8 @@
             nombre: e.nombre,
             dur: e.dur,
             vo: e.vo,
-            habla: e.habla
+            habla: e.habla,
+            antes: e.antes
           };
         })
       };

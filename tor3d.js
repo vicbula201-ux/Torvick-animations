@@ -3451,6 +3451,31 @@
       boca.visible = k > 0.75;
     };
   });
+  // el balon de futbol: blanco con los 12 pentagonos negros; p es el centro (en el piso, y = 0.11); rueda con inclina (sobre x) y giro
+  OBJ.balon = chico(function (g, m, THREE) {
+    var r = 0.11,
+      f = (1 + Math.sqrt(5)) / 2;
+    g.add(elipsoide(r, r, r, m.blanco, 0.01));
+    [[0, 1, f], [0, 1, -f], [0, -1, f], [0, -1, -f], [1, f, 0], [1, -f, 0], [-1, f, 0], [-1, -f, 0], [f, 0, 1], [f, 0, -1], [-f, 0, 1], [-f, 0, -1]].forEach(function (q) {
+      var n = v(q[0], q[1], q[2]).normalize(),
+        pent = new THREE.Mesh(new THREE.CircleGeometry(0.041, 5), m.tinta);
+      pent.position.copy(n.clone().multiplyScalar(r * 0.985));
+      pent.lookAt(n.clone().multiplyScalar(2 * r));
+      g.add(pent);
+    });
+  });
+  // el cono de entrenamiento (amarillo con su base)
+  OBJ.cono = chico(function (g, m, THREE) {
+    var c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.28, 24), m.amarillo);
+    c.position.y = 0.16;
+    g.add(c);
+    var b = caja(0.24, 0.025, 0.24, m.amarillo, 0.006);
+    b.position.y = 0.0125;
+    g.add(b);
+    var franja = cilindro(0.062, 0.035, 24, m.blanco, 0);
+    franja.position.y = 0.2;
+    g.add(franja);
+  });
   // tronco (para cargar al hombro): entre o.de y o.a
   OBJ.tronco = function () {
     var THREE = global.THREE,
@@ -3948,7 +3973,7 @@
 
   /* ---------------- escenarios (pedido del autor: "que no sea solo un fondo blanco"; y despues: "dependiendo del
      ejercicio y de lo que estemos hablando, en un escenario u otro, la gran mayoria en el gimnasio") ----------------
-     vt.escenario = 'gym' | 'parque' | 'super' | 'casa' | 'cocina' | 'calle' | 'isla', o { tipo, noche, luz: [x, z] }.
+     vt.escenario = 'gym' | 'parque' | 'cancha' | 'super' | 'casa' | 'cocina' | 'calle' | 'isla', o { tipo, noche, luz: [x, z] }.
        gym     el gimnasio de Tor: sala redonda de 12 paneles (radio 5,2), piso de goma en baldosas, charco de luz,
                paredes oscuras con la franja amarilla, racks de mancuernas, ventanas, espejos, discos y los neones
        parque  pasto, el piso de goma de la zona de calistenia debajo de Tor, arboles, arbustos, bancos, faroles,
@@ -4689,6 +4714,31 @@
       g.add(cono);
     }
   }
+  // el arco de la cancha (mini arco de futbol): palos blancos, la red gris detras
+  function decoArco(g, m) {
+    var a = 2.8,
+      h = 1.6,
+      fondo = 0.9;
+    [-1, 1].forEach(function (s) {
+      var palo = cilindro(0.05, h, 14, m.blanco);
+      palo.position.set(s * a / 2, h / 2, 0);
+      g.add(palo);
+      g.add(trazo([[s * a / 2, h, 0], [s * a / 2, 0.02, -fondo]], 0.014, m.gris));
+      g.add(trazo([[s * a / 2, 0.02, 0], [s * a / 2, 0.02, -fondo]], 0.014, m.gris));
+    });
+    var trav = cilindro(0.05, a + 0.1, 14, m.blanco);
+    trav.rotation.z = Math.PI / 2;
+    trav.position.set(0, h, 0);
+    g.add(trav);
+    for (var i = 1; i < 8; i++) {
+      var x = -a / 2 + a * i / 8;
+      g.add(trazo([[x, h, 0], [x, 0.02, -fondo]], 0.008, m.gris));
+    }
+    for (var k = 1; k < 5; k++) {
+      var t = k / 5;
+      g.add(trazo([[-a / 2, h * (1 - t), -fondo * t], [a / 2, h * (1 - t), -fondo * t]], 0.008, m.gris));
+    }
+  }
   function decoBarras(g, m) {
     // barra fija y paralelas de calistenia
     [-0.8, 0.8].forEach(function (x) {
@@ -4824,6 +4874,7 @@
     edificio: decoFachada('edificio'),
     bar: decoFachada('bar'),
     tienda: decoFachada('tienda'),
+    arco: decoArco,
     palmera: decoPalmera,
     roca: decoRoca,
     refugio: decoRefugio,
@@ -4985,6 +5036,16 @@
       },
       items: [['arbol', 160, 7.5], ['arbusto', 132, 5.6], ['barras', 105, 6.2], ['arbol', 75, 8.5], ['farola', 55, 5.5], ['arbusto', 30, 6.2], ['arbol', 8, 9], ['bancoParque', 335, 5.4], ['arbol', 305, 8], ['arbusto', 280, 5.8], ['tachoParque', 260, 5.2], ['arbol', 235, 7.2], ['farola', 212, 5.6], ['bancoParque', 190, 5.5], ['arbol', 185, 10.5], ['arbol', 125, 11], ['arbol', 250, 11.5], ['arbol', 40, 11], ['arbol', 320, 11]]
     };
+    if (tipo === 'cancha') return {
+      afuera: true,
+      noche: noche,
+      fondo: noche ? 0x1B1714 : 0xF6EFDC,
+      cielo: !noche,
+      radio: 26,
+      cal: true,
+      piso: texPasto(noche ? '#2F6B4C' : '#5CB487', noche ? '#296043' : '#52AB7D', [14, 14]),
+      items: [['arco', 180, 7.2], ['arco', 0, 7.2], ['arbol', 140, 10], ['arbol', 220, 10.5], ['farola', 112, 9], ['bancoParque', 250, 8.5], ['arbol', 70, 10.5], ['arbol', 290, 11], ['farola', 330, 9.5], ['arbusto', 160, 11.5], ['arbol', 125, 13], ['arbol', 250, 13.5], ['arbol', 40, 13], ['arbol', 320, 13]]
+    };
     if (tipo === 'isla') return {
       afuera: true,
       noche: noche,
@@ -5049,6 +5110,23 @@
       aro.rotation.x = -Math.PI / 2;
       aro.position.y = -0.001;
       g.add(aro);
+    }
+    if (cfg.cal) {
+      // la cancha: el circulo central y la linea de mitad, de cal
+      var blancoCal = plana(0xF7F4EC);
+      var circ = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.7, 72), blancoCal);
+      circ.rotation.x = -Math.PI / 2;
+      circ.position.y = -0.0012;
+      g.add(circ);
+      var med = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 2 * R * 0.9), blancoCal);
+      med.rotation.x = -Math.PI / 2;
+      med.rotation.z = Math.PI / 2;
+      med.position.y = -0.0011;
+      g.add(med);
+      var punto = new THREE.Mesh(new THREE.CircleGeometry(0.11, 24), blancoCal);
+      punto.rotation.x = -Math.PI / 2;
+      punto.position.y = -0.001;
+      g.add(punto);
     }
     if (cfg.arena) {
       // la isla: la arena y la espuma de la orilla
@@ -5155,7 +5233,7 @@
         });
       });
       // el horizonte: colinas (parque), nubes y sol o luna
-      if (tipo === 'parque') for (var k = 0; k < 9; k++) {
+      if (tipo === 'parque' || tipo === 'cancha') for (var k = 0; k < 9; k++) {
         var a = k * 40 * RAD,
           col = elipsoide(7 + 3 * azar(k), 2.4 + 1.4 * azar(k + 9), 4, tonoEsc(noche ? 0x245A3F : 0x8FCBA8, noche ? 0x1E4C35 : 0x7DBA97), 0);
         col.position.set(24 * Math.sin(a), -0.6, 24 * Math.cos(a));

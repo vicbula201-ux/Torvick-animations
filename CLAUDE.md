@@ -112,6 +112,8 @@ zombis-3.jsx                     sus 3 capítulos (la calle, el súper y el gimn
 plantilla.jsx                    window.PT: la plantilla de concepto de la fábrica (PT.concepto: un plano
                                  secuencia entero a partir de una lista de líneas, sin escribir escenas)
 frecuencia.jsx                   el primer video hecho solo con datos (PT.concepto): ¿basta con una vez por semana?
+rodilla-doc.jsx                  colaboración con el Dr. Emmanuel (borrador): ¿te tronó la rodilla? (el cruzado
+                                 anterior, el VAR con la repetición en cámara lenta; en la cancha)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
                                  ideas y catálogo de videos; ver "La fábrica de Tor")
 novato-avanzado.jsx,
@@ -690,6 +692,19 @@ sección fija: Tor se lesiona, el doctor congela y repite en cámara lenta el me
 prevenirlo) **no va a git** hasta que él apruebe (el repositorio es público), y lo mismo su arroba y su
 foto. Su voz, la real (graba sus líneas y se sincronizan como en `tor-passa.jsx`); clonada solo con su
 permiso y marcada como hecha con IA.
+
+**El primer video con él: `rodilla-doc.jsx`** (¿te tronó la rodilla?, el tema que eligió; diciembre de 2026). El gancho
+arranca con la acción y la voz llega después: una escena con `antes: 1.25` (segundos de silencio antes de su línea;
+`voz.py` lo respeta) deja ver a Tor con el balón entre conos, el frenazo y el ¡POP! antes del grito. El doctor entra
+pidiendo el VAR: la jugada se rebobina y se repite en cámara lenta (`tiempoJugada` pasa el tiempo del video a segundos de
+la jugada: en vivo, rebobinada, lenta por tramos con las palabras y de vuelta al vivo) mientras la cámara gira alrededor;
+después, ping-pong de preguntas de Tor y respuestas con su estudio (Koga 2010, Boden 2000, Cimino 2010, Dubois y
+Esculier 2020, Webster y Hewett 2018), con el estudio al pie de cada tarjeta para no tapar a los personajes. El borrador
+tiene la voz clonada de Víctor para Tor y **una voz sintética genérica para el doctor** (Supertonic, sid 7, como
+referencia de Chatterbox en `~/.torvick/voz/doctor-generica.wav`: no es la de nadie real); el final lleva la voz real del
+doctor. Su arroba queda vacía en `colabora` hasta que la apruebe. Piezas nuevas: el escenario `'cancha'` (el pasto del
+parque con el círculo central y la línea de cal, dos arcos y árboles) y los objetos `balon` (`p` es el centro, a 0,11 del
+piso; rueda con `inclina` y `giro`, `s` lo hace aparecer) y `cono`.
 
 **Las voces reales de una colaboración** (`tor-passa.jsx` ya va así, noviembre de 2026): cada uno
 graba sus líneas por separado y en cualquier orden (Edgar mandó además un audio releyendo una parte:

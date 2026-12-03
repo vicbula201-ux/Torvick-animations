@@ -1363,6 +1363,7 @@
           nombre: e.nombre,
           vo: e.vo,
           habla: e.habla,
+          antes: e.antes,
           dur: d,
           C: Plano,
           continua: true

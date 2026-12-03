@@ -672,7 +672,7 @@
     // las duraciones de la voz (si ya esta preparada) mandan sobre las del archivo
     var vz0 = voz(), escenas = def.escenas.map(function (e, i) {
       var d = vz0 && vz0.durs && vz0.durs.length >= def.escenas.length ? vz0.durs[i] : e.dur;
-      return { nombre: e.nombre, vo: e.vo, habla: e.habla, dur: d, C: Plano, continua: true };
+      return { nombre: e.nombre, vo: e.vo, habla: e.habla, antes: e.antes, dur: d, C: Plano, continua: true };
     });
     var accion = def.accion;
     if (accion && vz0 && vz0.durs && vz0.durs.length > def.escenas.length) accion = Object.assign({}, accion, { dur: vz0.durs[def.escenas.length] });
