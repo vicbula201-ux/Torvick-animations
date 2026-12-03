@@ -1144,11 +1144,12 @@ seguimiento por correo (casilla obligatoria) y la rutina como paso siguiente (si
 descuento de comprador).
 
 **Publicada en Netlify** (diciembre de 2026): el proyecto `entrenacontor` del equipo de Víctor sirve la
-carpeta `tienda/` tal cual en https://entrenacontor.netlify.app/ (`ENLACES.sitio`). Para volver a publicar,
+carpeta `tienda/` tal cual en **https://www.entrenacontor.com/** (`ENLACES.sitio`; el dominio ya está
+conectado y entrenacontor.com y entrenacontor.netlify.app llevan ahí). Para volver a publicar,
 se copia `tienda/` a una carpeta aparte con un `netlify.toml` (`publish = "."`) y se usa la operación
 deploy-site del conector de Netlify (el comando que da corre con `NODE_USE_ENV_PROXY=1` detrás del proxy).
-Las vistas previas que no son producción piden iniciar sesión en Netlify; la producción es pública. Si se
-compra un dominio, se conecta en Netlify y se cambia `sitio`.
+Las vistas previas que no son producción piden iniciar sesión en Netlify; la producción es pública. Si
+cambia el dominio, se cambia `sitio` y se vuelve a exportar el PDF (su link a la rutina sale de ahí).
 
 `tienda/index.html` es una página estática (sin React ni compilación) para el
 link de la bio. En la portada Tor saluda (cuadros `tor-saludo-a/b/c`), pregunta

@@ -32,7 +32,7 @@
      contar visitas sin cookies).
    ========================================================= */
 var ENLACES = {
-  sitio: 'https://entrenacontor.netlify.app/',
+  sitio: 'https://www.entrenacontor.com/',
   checkout: {
     errores: '',       // Los 7 errores (US$3,99 de lanzamiento, luego US$6,99)      https://pay.hotmart.com/XXXXXXXX
     rutinas: '',       // Rutina de 12 semanas          https://pay.hotmart.com/YYYYYYYY
