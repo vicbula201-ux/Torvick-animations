@@ -1063,7 +1063,8 @@ en un solo lugar y que salgan en serie, sin VPS. Tres partes:
   (ArtifactData `query`), pasar cada una a `proceso`, escribir el guion con su estudio (los datos siempre
   verificados, como en todos los videos), armar el `.jsx` (con `PT.concepto` si es un video de concepto;
   si no, a mano como siempre), `bash herramientas/fabrica.sh <id>` (voz clonada de borrador, grabación y
-  copia para el panel en `videos/panel/`), subir el `.mp4` y el `.jpg` al panel (`Artifact` con `url`,
+  copia para el panel en `videos/panel/`; si chatterbox y torch viven en un entorno aparte, `TORVICK_PY=<su
+  python>` antes de la orden), subir el `.mp4` y el `.jpg` al panel (`Artifact` con `url`,
   `asset: true`, `file_paths`), escribir la ficha en `videos` (estado `listo`) y dejar la idea en `hecha`
   con `respuesta` (el id del video). Una cosa a la vez: nunca dos voces o grabaciones juntas.
 - **`PT.concepto`** (`plantilla.jsx`): un plano secuencia de concepto es una lista de líneas `{ vo, gesto,

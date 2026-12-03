@@ -16,6 +16,8 @@
 # Despues Claude sube la copia y la portada al panel (Artifact, asset) y escribe la
 # ficha en la coleccion "videos" (ver "La fabrica de Tor" en CLAUDE.md).
 # Nunca correr dos de estas a la vez (la voz y la grabacion usan toda la maquina).
+# La voz necesita el Python que tiene chatterbox-tts y torch: si no es el python3 del
+# sistema (un entorno aparte), se indica con TORVICK_PY=/ruta/al/python.
 # ============================================================
 set -e
 cd "$(dirname "$0")/.."
@@ -35,7 +37,7 @@ node compilar.js "$id.jsx" > /dev/null
 
 # 1. la voz
 if [ $voz = 1 ]; then
-  python3 -B herramientas/voz.py "$id" --ref ~/.torvick/voz/ref.wav --tempo "$tempo"
+  "${TORVICK_PY:-python3}" -B herramientas/voz.py "$id" --ref ~/.torvick/voz/ref.wav --tempo "$tempo"
 fi
 [ -f "voces/$id.js" ] && [ -f "videos/$id-voz.wav" ] || { echo "falta la voz (voces/$id.js o videos/$id-voz.wav)"; exit 1; }
 
