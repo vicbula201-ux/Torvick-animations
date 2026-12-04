@@ -86,6 +86,9 @@ def main():
     piezas, t, limites, oidas = [], 0.05, [0.0], {}
     for k, (e, c) in enumerate(zip(guion, clips)):
         ultima = k == len(guion) - 1
+        # antes: segundos de silencio antes de la linea (la accion del gancho llega antes que la voz)
+        if e.get('antes') and c is not None and len(c):
+            t = limites[-1] + float(e['antes'])
         if c is not None and len(c):
             c = c * g[quien[k]]
             # fundido de 12 ms en las puntas: la toma arranca antes de la voz, asi que no se come nada,
