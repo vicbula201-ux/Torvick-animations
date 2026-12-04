@@ -455,12 +455,12 @@
       // la tarjeta de la rodilla: el cruzado anterior que se rompe, y los 40 ms
       var rompe = b.k(T, [3, 0.4], [3, 0.55]);
       if (b.entre(T, [3, 0.4], [3, 0.42])) A.sonido('golpe', b.f(3, 0.42));
-      r.push(<PS.Tarjeta key="ro" T={T} cuando={b.f(3, 0.02)} hasta={b.f(4, 0.05)} y={262} w={860} h={530} sombra="rojo">
+      r.push(<PS.Tarjeta key="ro" T={T} cuando={b.f(3, 0.02)} hasta={b.f(4, 0.05)} y={262} w={860} h={450} sombra="rojo">
         <PS.Etiqueta x={30} y={58} text="LIGAMENTO CRUZADO ANTERIOR" fondo={C.YEL} color={C.INK} />
-        <Rodilla T={T} x={250} y={262} s={0.9} rompe={rompe} />
-        <Crono T={T} x={640} y={250} p={b.k(T, [3, 0.42], [3, 0.6])} />
-        <text x={640} y={404} textAnchor="middle" fontFamily={FUENTE} fontWeight={800} fontSize={34} fill={C.INK}>{b.k(T, [3, 0.66], [3, 0.7]) > 0.5 ? '< UN PARPADEO' : ''}</text>
-        <Fuente T={T} cuando={b.f(3, 0.7)} y={478} w={860} autor="Koga y col., 2010" detalle="10 roturas en video" />
+        <Rodilla T={T} x={250} y={208} s={0.72} rompe={rompe} />
+        <Crono T={T} x={640} y={200} p={b.k(T, [3, 0.42], [3, 0.6])} />
+        <text x={640} y={340} textAnchor="middle" fontFamily={FUENTE} fontWeight={800} fontSize={34} fill={C.INK}>{b.k(T, [3, 0.66], [3, 0.7]) > 0.5 ? '< UN PARPADEO' : ''}</text>
+        <Fuente T={T} cuando={b.f(3, 0.7)} y={398} w={860} autor="Koga y col., 2010" detalle="10 roturas en video" />
       </PS.Tarjeta>);
       // 7 de cada 10, sin contacto
       r.push(<PS.Tarjeta key="sc" T={T} cuando={b.f(5, 0.18)} hasta={b.f(6, 0.08)} y={262} w={860} h={450} sombra="rojo">

@@ -1210,7 +1210,7 @@
         hasta: b.f(4, 0.05),
         y: 262,
         w: 860,
-        h: 530,
+        h: 450,
         sombra: "rojo"
       }, /*#__PURE__*/React.createElement(PS.Etiqueta, {
         x: 30,
@@ -1221,17 +1221,17 @@
       }), /*#__PURE__*/React.createElement(Rodilla, {
         T: T,
         x: 250,
-        y: 262,
-        s: 0.9,
+        y: 208,
+        s: 0.72,
         rompe: rompe
       }), /*#__PURE__*/React.createElement(Crono, {
         T: T,
         x: 640,
-        y: 250,
+        y: 200,
         p: b.k(T, [3, 0.42], [3, 0.6])
       }), /*#__PURE__*/React.createElement("text", {
         x: 640,
-        y: 404,
+        y: 340,
         textAnchor: "middle",
         fontFamily: FUENTE,
         fontWeight: 800,
@@ -1240,7 +1240,7 @@
       }, b.k(T, [3, 0.66], [3, 0.7]) > 0.5 ? '< UN PARPADEO' : ''), /*#__PURE__*/React.createElement(Fuente, {
         T: T,
         cuando: b.f(3, 0.7),
-        y: 478,
+        y: 398,
         w: 860,
         autor: "Koga y col., 2010",
         detalle: "10 roturas en video"
