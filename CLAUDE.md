@@ -679,7 +679,8 @@ publica con su voz clonada solo si él lo aprueba (y marcado como hecho con IA),
 las voces reales y se sincroniza.
 
 **El Dr. Emmanuel** (diciembre de 2026, propuesta de colaboración con un médico amigo de Víctor: lesiones
-deportivas y urgencias): `quien: 'emmanuel'` en las figuras de TOR3D es el cuerpo de Tor con pelo corto
+deportivas y urgencias; **es médico general**, nunca "médico de lesiones deportivas": en pantalla va "médico general"
+y "experiencia en trauma deportivo", como él pidió): `quien: 'emmanuel'` en las figuras de TOR3D es el cuerpo de Tor con pelo corto
 oscuro con volumen arriba y mechones en la frente, gafas de marco grueso, bigote fino y candado, y su ropa
 por defecto (como él pidió: **pijama médica negra, sin bata**): `ropa: { camiseta: 'negro', pijama: true,
 pantalon: 'negro' }` (la pijama con cuello en V, bolsillo y mangas cortas, y el pantalón largo; `pijama`

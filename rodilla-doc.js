@@ -1,7 +1,7 @@
 /* GENERADO por compilar.js desde rodilla-doc.jsx — no editar a mano. */
 /* ============================================================
    TOR x DR. EMMANUEL — ¿Te tronó la rodilla? (el ligamento cruzado anterior)
-   Colaboración con un médico (lesiones deportivas y urgencias). Plano secuencia
+   Colaboración con un médico general (experiencia en trauma deportivo y urgencias). Plano secuencia
    (PS) con dos personajes y dos voces, en la cancha del parque.
 
    El gancho arranca con la acción: Tor viene con el balón, frena para driblar,
@@ -1812,12 +1812,12 @@
         }
       }, /*#__PURE__*/React.createElement("g", {
         opacity: op,
-        transform: 'translate(' + (60 + (1 - e.opacity) * -80) + ' 1170)'
+        transform: 'translate(' + (60 + (1 - e.opacity) * -80) + ' 1125)'
       }, /*#__PURE__*/React.createElement("rect", {
         x: 10,
         y: 10,
-        width: 520,
-        height: 120,
+        width: 560,
+        height: 160,
         rx: 18,
         fill: C.GRN,
         stroke: C.INK,
@@ -1825,8 +1825,8 @@
       }), /*#__PURE__*/React.createElement("rect", {
         x: 0,
         y: 0,
-        width: 520,
-        height: 120,
+        width: 560,
+        height: 160,
         rx: 18,
         fill: C.INK
       }), /*#__PURE__*/React.createElement("text", {
@@ -1837,12 +1837,19 @@
         fill: "#ffffff"
       }, "DR. EMMANUEL"), /*#__PURE__*/React.createElement("text", {
         x: 28,
-        y: 98,
+        y: 100,
         fontFamily: FUENTE,
         fontWeight: 700,
         fontSize: 32,
         fill: C.YEL
-      }, "m\xE9dico \xB7 lesiones deportivas"))));
+      }, "m\xE9dico general"), /*#__PURE__*/React.createElement("text", {
+        x: 28,
+        y: 140,
+        fontFamily: FUENTE,
+        fontWeight: 700,
+        fontSize: 30,
+        fill: "#ffffff"
+      }, "experiencia en trauma deportivo"))));
       return /*#__PURE__*/React.createElement("div", {
         style: {
           position: 'absolute',

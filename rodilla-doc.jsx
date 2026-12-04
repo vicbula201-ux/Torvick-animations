@@ -1,6 +1,6 @@
 /* ============================================================
    TOR x DR. EMMANUEL — ¿Te tronó la rodilla? (el ligamento cruzado anterior)
-   Colaboración con un médico (lesiones deportivas y urgencias). Plano secuencia
+   Colaboración con un médico general (experiencia en trauma deportivo y urgencias). Plano secuencia
    (PS) con dos personajes y dos voces, en la cancha del parque.
 
    El gancho arranca con la acción: Tor viene con el balón, frena para driblar,
@@ -609,11 +609,12 @@
       var op = e.opacity * sl.opacity;
       if (op > 0.01) r.push(
         <svg key="np" width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
-          <g opacity={op} transform={'translate(' + (60 + (1 - e.opacity) * -80) + ' 1170)'}>
-            <rect x={10} y={10} width={520} height={120} rx={18} fill={C.GRN} stroke={C.INK} strokeWidth={6} />
-            <rect x={0} y={0} width={520} height={120} rx={18} fill={C.INK} />
+          <g opacity={op} transform={'translate(' + (60 + (1 - e.opacity) * -80) + ' 1125)'}>
+            <rect x={10} y={10} width={560} height={160} rx={18} fill={C.GRN} stroke={C.INK} strokeWidth={6} />
+            <rect x={0} y={0} width={560} height={160} rx={18} fill={C.INK} />
             <text x={28} y={58} fontFamily="'Archivo Black', sans-serif" fontSize={46} fill="#ffffff">DR. EMMANUEL</text>
-            <text x={28} y={98} fontFamily={FUENTE} fontWeight={700} fontSize={32} fill={C.YEL}>médico · lesiones deportivas</text>
+            <text x={28} y={100} fontFamily={FUENTE} fontWeight={700} fontSize={32} fill={C.YEL}>médico general</text>
+            <text x={28} y={140} fontFamily={FUENTE} fontWeight={700} fontSize={30} fill="#ffffff">experiencia en trauma deportivo</text>
           </g>
         </svg>
       );
