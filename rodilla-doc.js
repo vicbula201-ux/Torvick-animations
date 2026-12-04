@@ -454,7 +454,7 @@
     if (e.opacity < 0.01) return null;
     var bien = props.bien,
       col = bien ? C.GRN : C.RED;
-    A.sonido(bien ? 'tin' : 'error', props.cuando);
+    A.sonido(bien ? 'bien' : 'error', props.cuando);
     return /*#__PURE__*/React.createElement("g", {
       opacity: e.opacity,
       transform: 'translate(' + props.x + ' ' + props.y + ')'

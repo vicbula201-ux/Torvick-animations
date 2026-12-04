@@ -209,7 +209,7 @@
     var T = props.T, e = M.pop(T, props.cuando, 0.4);
     if (e.opacity < 0.01) return null;
     var bien = props.bien, col = bien ? C.GRN : C.RED;
-    A.sonido(bien ? 'tin' : 'error', props.cuando);
+    A.sonido(bien ? 'bien' : 'error', props.cuando);
     return (
       <g opacity={e.opacity} transform={'translate(' + props.x + ' ' + props.y + ')'}>
         <g transform={'translate(40 0) scale(' + e.scale.toFixed(3) + ')'}>
