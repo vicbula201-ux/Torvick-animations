@@ -698,11 +698,17 @@ arranca con la acción y la voz llega después: una escena con `antes: 1.25` (se
 `voz.py` lo respeta) deja ver a Tor con el balón entre conos, el frenazo y el ¡POP! antes del grito. El doctor entra
 pidiendo el VAR: la jugada se rebobina y se repite en cámara lenta (`tiempoJugada` pasa el tiempo del video a segundos de
 la jugada: en vivo, rebobinada, lenta por tramos con las palabras y de vuelta al vivo) mientras la cámara gira alrededor;
-después, ping-pong de preguntas de Tor y respuestas con su estudio (Koga 2010, Boden 2000, Cimino 2010, Dubois y
-Esculier 2020, Webster y Hewett 2018), con el estudio al pie de cada tarjeta para no tapar a los personajes. El borrador
-tiene la voz clonada de Víctor para Tor y **una voz sintética genérica para el doctor** (Supertonic, sid 7, como
-referencia de Chatterbox en `~/.torvick/voz/doctor-generica.wav`: no es la de nadie real); el final lleva la voz real del
-doctor. Su arroba queda vacía en `colabora` hasta que la apruebe. Piezas nuevas: el escenario `'cancha'` (el pasto del
+después, ping-pong de preguntas de Tor y respuestas con su estudio (Koga 2010, Boden 2000, Cimino 2010, Mayo Clinic,
+Webster y Hewett 2018, Maniar y col. 2022), con el estudio al pie de cada tarjeta para no tapar a los personajes. El
+borrador tuvo la voz clonada de Víctor y una voz sintética genérica para el doctor; **la versión final va con las voces
+reales de los dos** (diciembre de 2026: cada uno grabó sus líneas por separado y se juntaron con `sincronizar.py --solo`
+y `dialogo.py`, que también respeta `antes`). El doctor reescribió sus cuatro respuestas largas (más técnicas: el valgo
+con el fémur que gira, el pop con la rodilla que se hincha en 2 a 4 horas porque el ligamento sangra, salir de la cancha
+con hielo, pierna en alto, vendaje y resonancia, y la prevención con glúteos e isquios como "el freno natural"); el `vo`
+es lo que dijo cada uno, palabra por palabra, y las tarjetas acompañan cada frase (la sospecha del cruzado con su
+ALERTA ROJA, los primeros auxilios, la prevención; Tor intenta pararse y no puede, el hielo y el vendaje en la rodilla, el
+Tor de la próxima temporada salta y gira para mostrar los glúteos). Su arroba queda vacía en `colabora` hasta que la
+apruebe. Piezas nuevas: el escenario `'cancha'` (el pasto del
 parque con el círculo central y la línea de cal, dos arcos y árboles) y los objetos `balon` (`p` es el centro, a 0,11 del
 piso; rueda con `inclina` y `giro`, `s` lo hace aparecer) y `cono`.
 
