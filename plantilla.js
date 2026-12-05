@@ -31,6 +31,18 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
    con los mismos datos que PS.Estudio, PS.Barras, PS.Grande, PS.Encuesta y PS.Paso).
    La ultima linea con una pregunta es el debate: Tor senala a la camara y la toca.
    Los tiempos siguen siendo fracciones de cada linea (se estiran con la voz).
+
+   Ganchos (para lo que la plantilla no hace sola, sin escribir el PS.video entero):
+     linea.vista(T, u, r, c)   u = fraccion de la linea; r = { pose, pesas, pesaColor, musc, mira, cara,
+                               figuras: [], objetos: [] } (se cambia en el lugar); c = { b, j, cam, ex, abre }
+     linea.objetos             objetos 3D de esa linea (lista o funcion (T, u))
+     linea.encima(T, u, pr, b) / linea.lienzo(T, u, pr, b)   capas propias de esa linea (HTML encima / SVG)
+     linea.tarjeta = { tipo: 'propia', C: function (T, cuando, hasta) { ... } }
+     linea.antes, linea.habla  (como en PS: silencio antes de la voz, quien habla)
+     d.figura                  lo que se suma a la figura de Tor (quien, ropa, barba, panza...)
+     d.x, d.z, d.giro          Tor en otro lugar del escenario (r.absoluta = true en una linea: la pose ya es del mundo)
+     d.vista(T, b, cam, ex, r) despues de cada cuadro (figuras y objetos de todo el video)
+     d.encima / d.lienzo / d.sobre (T, b, pr), d.zona(T, b), d.golpes, d.voces, d.hablantes, d.ySub
    ============================================================ */
 (function (global) {
   'use strict';
@@ -252,17 +264,23 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       sub: t.sub,
       color: t.color
     }));
+    if (t.tipo === 'propia') return /*#__PURE__*/React.createElement(React.Fragment, {
+      key: key
+    }, t.C(T, cuando, hasta));
     return null;
   }
   function concepto(d) {
     var L = d.lineas,
       n = L.length;
     var escenas = L.map(function (l, j) {
-      return {
+      var e = {
         nombre: l.nombre || (j === 0 ? 'Gancho' : esDebate(l, j, n) ? 'Debate' : 'Línea ' + (j + 1)),
         vo: l.vo,
         dur: l.dur || Math.max(2.2, palabras(l.vo) / 2.9 + 0.5)
       };
+      if (l.antes) e.antes = l.antes;
+      if (l.habla) e.habla = l.habla;
+      return e;
     });
     var conTarjeta = function (T, b) {
       for (var j = 0; j < n; j++) if (L[j].tarjeta && b.entre(T, [j, 0.08], [j, 1])) return true;
@@ -278,10 +296,16 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       libre: d.libre || [[[0, 0], [0, 0.8]]],
       golpes: L.map(function (l, j) {
         return l.marca === 'x' ? [j, 0.36] : null;
-      }).filter(Boolean),
+      }).filter(Boolean).concat(d.golpes || []),
       zona: function (T, b) {
+        if (d.zona) {
+          var z = d.zona(T, b);
+          if (z) return z;
+        }
         return conTarjeta(T, b) ? ZONA_TARJETA : PS.ZONA;
       },
+      hablantes: d.hablantes,
+      ySub: d.ySub,
       vista: function (T, b, cam, ex) {
         var abre = ex ? ex.abre : 0,
           j = 0;
@@ -291,26 +315,45 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         var cara = Object.assign({}, CARAS[l.cara] || {});
         if (!cara.boca) Object.assign(cara, PS.boca(abre));
         if (l.gesto === 'cansado' && !l.cara) cara = Object.assign(cara, CARAS.cansado);
-        PS.mirarCamara(r.pose, cam, r.mira);
-        var fig = {
-          quien: 'tor',
+        r.cara = cara;
+        r.figuras = [];
+        r.objetos = [];
+        var u = b.en(T, j);
+        if (l.objetos) r.objetos = r.objetos.concat(typeof l.objetos === 'function' ? l.objetos(T, u) : l.objetos);
+        if (l.vista) l.vista(T, u, r, {
+          b: b,
+          j: j,
+          cam: cam,
+          ex: ex,
+          abre: abre
+        });
+        // d.x, d.z, d.giro: Tor en otro lugar (la pose se arma en el origen y se lleva ahi); r.absoluta no la mueve
+        if (!r.absoluta && (d.x || d.z || d.giro)) r.pose = PS.girar(r.pose, d.giro || 0, d.x || 0, d.z || 0);
+        if (r.mira) PS.mirarCamara(r.pose, cam, r.mira);
+        var fig = Object.assign({
+          quien: 'tor'
+        }, d.figura || {}, {
           pose: r.pose,
-          cara: cara,
+          cara: r.cara,
           musc: r.musc
-        };
+        });
         if (r.pesas) {
           fig.pesas = r.pesas;
-          fig.pesaColor = {
+          fig.pesaColor = r.pesaColor || {
             I: 'amarillo',
             D: 'amarillo'
           };
         }
         if (d.ropa) fig.ropa = d.ropa;
-        return {
-          figuras: [fig],
-          objetos: d.objetos || [],
+        if (r.fig) Object.assign(fig, r.fig);
+        var out = {
+          figuras: [fig].concat(r.figuras),
+          objetos: (d.objetos || []).concat(r.objetos),
           escenario: d.escenario || 'gym'
         };
+        if (r.encuadreExtra) out.encuadreExtra = r.encuadreExtra;
+        if (d.vista) d.vista(T, b, cam, ex, out, j, u);
+        return out;
       },
       lienzo: function (T, b, pr) {
         var r = [];
@@ -332,7 +375,13 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
               key: 'br' + j
             }, E3.brilla(T, pr, pts, b.k(T, [j, 0.05], [j, 0.3]), true, 70)));
           }
+          if (l.lienzo) r.push(/*#__PURE__*/React.createElement("g", {
+            key: 'lz' + j
+          }, l.lienzo(T, b.en(T, j), pr, b)));
         });
+        if (d.lienzo) r.push(/*#__PURE__*/React.createElement("g", {
+          key: "dlz"
+        }, d.lienzo(T, b, pr)));
         return /*#__PURE__*/React.createElement("g", null, r);
       },
       encima: function (T, b, pr) {
@@ -374,7 +423,13 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
             s: 0.6,
             borde: true
           }));
+          if (l.encima && b.entre(T, [j, 0], [j, 1])) r.push(/*#__PURE__*/React.createElement(React.Fragment, {
+            key: 'en' + j
+          }, l.encima(T, b.en(T, j), pr, b)));
         });
+        if (d.encima) r.push(/*#__PURE__*/React.createElement(React.Fragment, {
+          key: "den"
+        }, d.encima(T, b, pr)));
         return /*#__PURE__*/React.createElement("div", {
           style: {
             position: 'absolute',
@@ -383,6 +438,10 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         }, r);
       },
       sobre: function (T, b, pr) {
+        if (d.sobre) {
+          var so = d.sobre(T, b, pr);
+          if (so !== undefined) return so;
+        }
         var j = n - 1,
           l = L[j];
         if (!esDebate(l, j, n) || l.gesto) return null;

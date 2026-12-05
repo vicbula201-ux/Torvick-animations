@@ -29,6 +29,18 @@
    con los mismos datos que PS.Estudio, PS.Barras, PS.Grande, PS.Encuesta y PS.Paso).
    La ultima linea con una pregunta es el debate: Tor senala a la camara y la toca.
    Los tiempos siguen siendo fracciones de cada linea (se estiran con la voz).
+
+   Ganchos (para lo que la plantilla no hace sola, sin escribir el PS.video entero):
+     linea.vista(T, u, r, c)   u = fraccion de la linea; r = { pose, pesas, pesaColor, musc, mira, cara,
+                               figuras: [], objetos: [] } (se cambia en el lugar); c = { b, j, cam, ex, abre }
+     linea.objetos             objetos 3D de esa linea (lista o funcion (T, u))
+     linea.encima(T, u, pr, b) / linea.lienzo(T, u, pr, b)   capas propias de esa linea (HTML encima / SVG)
+     linea.tarjeta = { tipo: 'propia', C: function (T, cuando, hasta) { ... } }
+     linea.antes, linea.habla  (como en PS: silencio antes de la voz, quien habla)
+     d.figura                  lo que se suma a la figura de Tor (quien, ropa, barba, panza...)
+     d.x, d.z, d.giro          Tor en otro lugar del escenario (r.absoluta = true en una linea: la pose ya es del mundo)
+     d.vista(T, b, cam, ex, r) despues de cada cuadro (figuras y objetos de todo el video)
+     d.encima / d.lienzo / d.sobre (T, b, pr), d.zona(T, b), d.golpes, d.voces, d.hablantes, d.ySub
    ============================================================ */
 (function (global) {
   'use strict';
@@ -108,13 +120,17 @@
     if (t.tipo === 'grande') return <PS.Grande {...c} text={t.texto} color={t.color} y={t.y || 520} px={t.px} />;
     if (t.tipo === 'encuesta') return <PS.Encuesta {...c} pregunta={t.pregunta} a={t.a} b={t.b} />;
     if (t.tipo === 'paso') return <PS.Paso {...c} n={t.n} titulo={t.titulo} sub={t.sub} color={t.color} />;
+    if (t.tipo === 'propia') return <React.Fragment key={key}>{t.C(T, cuando, hasta)}</React.Fragment>;
     return null;
   }
 
   function concepto(d) {
     var L = d.lineas, n = L.length;
     var escenas = L.map(function (l, j) {
-      return { nombre: l.nombre || (j === 0 ? 'Gancho' : esDebate(l, j, n) ? 'Debate' : 'Línea ' + (j + 1)), vo: l.vo, dur: l.dur || Math.max(2.2, palabras(l.vo) / 2.9 + 0.5) };
+      var e = { nombre: l.nombre || (j === 0 ? 'Gancho' : esDebate(l, j, n) ? 'Debate' : 'Línea ' + (j + 1)), vo: l.vo, dur: l.dur || Math.max(2.2, palabras(l.vo) / 2.9 + 0.5) };
+      if (l.antes) e.antes = l.antes;
+      if (l.habla) e.habla = l.habla;
+      return e;
     });
     var conTarjeta = function (T, b) {
       for (var j = 0; j < n; j++) if (L[j].tarjeta && b.entre(T, [j, 0.08], [j, 1])) return true;
@@ -124,8 +140,9 @@
       id: d.id, titulo: d.titulo, voz: d.voz, escenas: escenas, claves: d.claves,
       camara: d.camara || camara(L),
       libre: d.libre || [[[0, 0], [0, 0.8]]],
-      golpes: L.map(function (l, j) { return l.marca === 'x' ? [j, 0.36] : null; }).filter(Boolean),
-      zona: function (T, b) { return conTarjeta(T, b) ? ZONA_TARJETA : PS.ZONA; },
+      golpes: L.map(function (l, j) { return l.marca === 'x' ? [j, 0.36] : null; }).filter(Boolean).concat(d.golpes || []),
+      zona: function (T, b) { if (d.zona) { var z = d.zona(T, b); if (z) return z; } return conTarjeta(T, b) ? ZONA_TARJETA : PS.ZONA; },
+      hablantes: d.hablantes, ySub: d.ySub,
       vista: function (T, b, cam, ex) {
         var abre = ex ? ex.abre : 0, j = 0;
         for (var i = 0; i < n; i++) if (T >= b.f(i, 0)) j = i;
@@ -133,11 +150,21 @@
         var cara = Object.assign({}, CARAS[l.cara] || {});
         if (!cara.boca) Object.assign(cara, PS.boca(abre));
         if ((l.gesto === 'cansado') && !l.cara) cara = Object.assign(cara, CARAS.cansado);
-        PS.mirarCamara(r.pose, cam, r.mira);
-        var fig = { quien: 'tor', pose: r.pose, cara: cara, musc: r.musc };
-        if (r.pesas) { fig.pesas = r.pesas; fig.pesaColor = { I: 'amarillo', D: 'amarillo' }; }
+        r.cara = cara; r.figuras = []; r.objetos = [];
+        var u = b.en(T, j);
+        if (l.objetos) r.objetos = r.objetos.concat(typeof l.objetos === 'function' ? l.objetos(T, u) : l.objetos);
+        if (l.vista) l.vista(T, u, r, { b: b, j: j, cam: cam, ex: ex, abre: abre });
+        // d.x, d.z, d.giro: Tor en otro lugar (la pose se arma en el origen y se lleva ahi); r.absoluta no la mueve
+        if (!r.absoluta && (d.x || d.z || d.giro)) r.pose = PS.girar(r.pose, d.giro || 0, d.x || 0, d.z || 0);
+        if (r.mira) PS.mirarCamara(r.pose, cam, r.mira);
+        var fig = Object.assign({ quien: 'tor' }, d.figura || {}, { pose: r.pose, cara: r.cara, musc: r.musc });
+        if (r.pesas) { fig.pesas = r.pesas; fig.pesaColor = r.pesaColor || { I: 'amarillo', D: 'amarillo' }; }
         if (d.ropa) fig.ropa = d.ropa;
-        return { figuras: [fig], objetos: d.objetos || [], escenario: d.escenario || 'gym' };
+        if (r.fig) Object.assign(fig, r.fig);
+        var out = { figuras: [fig].concat(r.figuras), objetos: (d.objetos || []).concat(r.objetos), escenario: d.escenario || 'gym' };
+        if (r.encuadreExtra) out.encuadreExtra = r.encuadreExtra;
+        if (d.vista) d.vista(T, b, cam, ex, out, j, u);
+        return out;
       },
       lienzo: function (T, b, pr) {
         var r = [];
@@ -150,7 +177,9 @@
             ms.forEach(function (m) { if (PARES[m]) pts.push('m:' + m + ':0', 'm:' + m + ':1'); else pts.push('m:' + m); });
             r.push(<g key={'br' + j}>{E3.brilla(T, pr, pts, b.k(T, [j, 0.05], [j, 0.3]), true, 70)}</g>);
           }
+          if (l.lienzo) r.push(<g key={'lz' + j}>{l.lienzo(T, b.en(T, j), pr, b)}</g>);
         });
+        if (d.lienzo) r.push(<g key="dlz">{d.lienzo(T, b, pr)}</g>);
         return <g>{r}</g>;
       },
       encima: function (T, b, pr) {
@@ -161,10 +190,13 @@
           if (l.tarjeta) r.push(tarjeta(l.tarjeta, 't' + j, T, b.f(j, 0.1), b.f(j, 0.985)));
           if (l.marca === 'x' && b.entre(T, [j, 0.3], [j, 1])) r.push(<A.Mal key={'x' + j} T={T} cuando={b.f(j, 0.36)} hasta={b.f(j, 0.97)} x={860} y={l.tarjeta ? 1180 : 900} s={0.55} />);
           if (l.marca === 'visto' && b.entre(T, [j, 0.3], [j, 1])) r.push(<A.Bien key={'v' + j} T={T} cuando={b.f(j, 0.36)} hasta={b.f(j, 0.97)} x={860} y={l.tarjeta ? 1180 : 900} s={0.6} borde={true} />);
+          if (l.encima && b.entre(T, [j, 0], [j, 1])) r.push(<React.Fragment key={'en' + j}>{l.encima(T, b.en(T, j), pr, b)}</React.Fragment>);
         });
+        if (d.encima) r.push(<React.Fragment key="den">{d.encima(T, b, pr)}</React.Fragment>);
         return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
       },
       sobre: function (T, b, pr) {
+        if (d.sobre) { var so = d.sobre(T, b, pr); if (so !== undefined) return so; }
         var j = n - 1, l = L[j];
         if (!esDebate(l, j, n) || l.gesto) return null;
         if (!b.entre(T, [j, 0.6], [j + 1, 0])) return null;

@@ -288,8 +288,18 @@
   TIPOS.passa = TIPOS.tor;   // Passa (el Passa Trainer): el cuerpo de Tor, con su pelo, sus cejas y su ropa (sin barba)
   TIPOS.zombi = TIPOS.tor;   // los zombis de la serie: el cuerpo de Tor con la piel verde, la camiseta rota y una cicatriz
   TIPOS.emmanuel = TIPOS.tor;   // el Dr. Emmanuel (colaboracion): el cuerpo de Tor con su pijama medica, gafas y estetoscopio
+  TIPOS.cobra = TIPOS.tor;   // la Cobra (caricatura, ¿y si deja el sofa?): pelo, barba corta, gafas transparentes y audifonos
+  // Tor flaco (¿que prefieres?): el mismo Tor sin musculo, hombros angostos y brazos y piernas finitos
+  TIPOS.flaco = Object.assign({}, TIPOS.tor, {
+    torso: [[0.0, 0.205], [0.1, 0.198], [0.2, 0.202], [0.3, 0.214], [0.4, 0.226], [0.48, 0.23], [0.55, 0.226], [0.6, 0.214], [0.64, 0.192], [0.675, 0.158], [0.705, 0.114], [0.722, 0.076]],
+    ez: 0.6, gluteo: { A: 0.012, d: 0.34, sa: 0.4, yc: -0.06, sup: 0.1, sdn: 0.075 },
+    brazo: [[0, 0.05], [0.45, 0.051], [1, 0.044]], ante: [[0, 0.047], [0.3, 0.049], [1, 0.04]],
+    muslo: [[0, 0.058], [0.1, 0.088], [0.55, 0.078], [1, 0.062]], pierna: [[0, 0.058], [0.3, 0.064], [1, 0.046]],
+    delt: 0.054, mano: 0.064, hx: 0.25, cx: 0.125, pernera: 0.132, cuello: 0.062
+  });
   // la clase de figura (cada una con su lista en el motor)
-  function clase(q) { return q === 'novia' || q === 'passa' || q === 'zombi' || q === 'emmanuel' ? q : 'tor'; }
+  var CLASES = ['tor', 'novia', 'passa', 'zombi', 'emmanuel', 'cobra', 'flaco'];
+  function clase(q) { return CLASES.indexOf(q) > 0 ? q : 'tor'; }
 
   /* ---------------- una figura (Tor o la novia) ---------------- */
   function crearFigura(quien) {
@@ -490,6 +500,7 @@
       });
     }
     if (quien === 'emmanuel') caraMedico(fig, enCara);
+    if (quien === 'cobra') caraCobra(fig, enCara);
     if (quien === 'zombi') {
       // la cicatriz cosida en la frente
       var cic = []; for (var ci = 0; ci <= 8; ci++) { var xc = -0.075 + 0.14 * ci / 8, yc = 0.1 + 0.012 * Math.sin(ci * 1.3); cic.push([xc, yc, enCara(xc, yc)]); }
@@ -709,6 +720,49 @@
     gafas.add(trazo(pu, 0.0078));
   }
 
+  // la cabeza de la Cobra (caricatura): pelo oscuro corto a los costados con volumen desordenado arriba,
+  // cejas oscuras y gafas de marco transparente (gris claro); la barba corta y los audifonos los pone posarFigura
+  // (barba 0.36 y audifonos por defecto; gafas: 'sol' les pone lentes oscuros, como en la foto de antes)
+  function caraCobra(fig, enCara) {
+    var THREE = global.THREE, m = MOTOR.mat, p = fig.p, D = fig.D, cx = D.cabeza[0], cy = D.cabeza[1], cz = D.cabeza[2], ex = D.ojoX;
+    var pl = m.pelo;
+    var tapa = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.36), pl);
+    tapa.scale.set(cx + 0.016, cy + 0.028, cz + 0.016); tapa.position.y = 0.006; p.cabeza.add(tapa);
+    var atras = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, Math.PI * 0.98, Math.PI * 1.04, Math.PI * 0.2, Math.PI * 0.38), pl);
+    atras.scale.set(cx + 0.011, cy + 0.011, cz + 0.011); p.cabeza.add(atras);
+    // el volumen de arriba, desordenado (mechones para todos lados)
+    [[-0.07, 0.88, 0.34, 0.05, 0.042, 0.058, 0.6], [-0.025, 1.0, 0.42, 0.058, 0.05, 0.062, 0.2], [0.032, 1.01, 0.38, 0.056, 0.05, 0.06, -0.3],
+      [0.08, 0.88, 0.26, 0.048, 0.04, 0.054, -0.6], [0.0, 0.97, 0.0, 0.08, 0.046, 0.074, 0], [-0.05, 0.92, -0.25, 0.06, 0.04, 0.06, 0.3], [0.05, 0.93, -0.22, 0.06, 0.04, 0.06, -0.3]].forEach(function (q) {
+      var o = elipsoide(q[3], q[4], q[5], pl, 0.012); o.position.set(q[0], cy * q[1], cz * q[2]); o.rotation.set(-0.5, 0, q[6]); p.cabeza.add(o);
+    });
+    [[-0.064, 0.106, 0.6], [-0.02, 0.114, 0.2], [0.026, 0.112, -0.25], [0.068, 0.1, -0.55]].forEach(function (q) {
+      var me = elipsoide(0.032, 0.02, 0.022, pl, 0.01); me.position.set(q[0], q[1], enCara(q[0], q[1]) - 0.004); me.rotation.set(-0.3, 0, q[2]); p.cabeza.add(me);
+    });
+    var cejas = new THREE.Group(); p.cejasFijas = cejas; p.cabeza.add(cejas);
+    [-1, 1].forEach(function (s) {
+      var pts = []; for (var i = 0; i <= 4; i++) { var u = i / 4, x = s * (0.026 + 0.062 * u), y = 0.063 + 0.008 * Math.sin(Math.PI * u) - 0.006 * u; pts.push([x, y, enCara(x, y) + 0.002]); }
+      cejas.add(trazo(pts, 0.0098));
+    });
+    // las gafas: marco grueso transparente (gris claro con el contorno fino) y, con gafas 'sol', los lentes oscuros
+    var gafas = new THREE.Group(); p.gafas = gafas; p.cabeza.add(gafas);
+    var sol = new THREE.Group(); p.lentesSol = sol; sol.visible = false; p.cabeza.add(sol);
+    var zg = function (x) { return 0.162 - 1.6 * x * x; };
+    [-1, 1].forEach(function (s) {
+      var c0 = s * (ex + 0.007), hw = 0.043, hh = 0.032, rr = 0.016, pts = [];
+      var esq = [[hw - rr, hh - rr, 0], [-hw + rr, hh - rr, 0.5], [-hw + rr, -hh + rr, 1], [hw - rr, -hh + rr, 1.5]];
+      esq.forEach(function (e) { for (var k = 0; k <= 4; k++) { var a = (e[2] + k / 8) * Math.PI; var x = c0 + e[0] + rr * Math.cos(a), y = 0.01 + e[1] + rr * Math.sin(a); pts.push([x, y, zg(x)]); } });
+      pts.push(pts[0]);
+      gafas.add(trazo(pts, 0.0118));
+      gafas.add(trazo(pts.map(function (q) { return [q[0], q[1], q[2] + 0.003]; }), 0.0072, m.linea));
+      var xo = c0 + s * hw;
+      gafas.add(trazo([[xo, 0.03, zg(xo)], [s * 0.128, 0.028, 0.092], [s * 0.142, 0.022, 0.035], [s * 0.144, 0.012, -0.004]], 0.0072, m.linea));
+      var sh = new THREE.Shape(); sh.moveTo(pts[0][0] - c0, pts[0][1] - 0.01); pts.slice(1).forEach(function (q) { sh.lineTo(q[0] - c0, q[1] - 0.01); });
+      var len = new THREE.Mesh(new THREE.ShapeGeometry(sh), m.oscuro); len.position.set(c0, 0.01, zg(c0) - 0.001); sol.add(len);
+    });
+    var pu = []; for (var k = 0; k <= 6; k++) { var xp = -0.012 + 0.024 * k / 6; pu.push([xp, 0.024 + 0.004 * Math.sin(Math.PI * k / 6), zg(xp) + 0.002]); }
+    gafas.add(trazo(pu, 0.0085));
+  }
+
   // todas las caras posibles; en cada cuadro se prende la que pide la vista
   function construirCara(fig, enCara) {
     var THREE = global.THREE, m = MOTOR.mat, D = fig.D, ex = D.ojoX, ey = 0.008, my = -0.083;
@@ -824,7 +878,7 @@
         fantasma: [0.32, 0.2, 0.12].map(function (o) { return new THREE.MeshBasicMaterial({ color: 0x8A8278, transparent: true, opacity: o, depthWrite: false }); }),
         sombra: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false })
       },
-      figuras: { tor: [], novia: [], passa: [], zombi: [], emmanuel: [] }, objetos: {}
+      figuras: { tor: [], novia: [], passa: [], zombi: [], emmanuel: [], cobra: [], flaco: [] }, objetos: {}
     };
     MOTOR.mat.pelo.side = THREE.DoubleSide;
     if (lookVivo()) MOTOR.post = crearPost(R, ANCHO * SS, ALTO * SS);
@@ -1089,7 +1143,8 @@
   // la ropa de cada personaje cuando la vista no dice otra
   var ROPA_DE = {
     passa: { camiseta: 'negro', mangas: false, short: 'negro' }, zombi: { camiseta: 'gris', short: 'negro' },
-    emmanuel: { camiseta: 'negro', pijama: true, short: 'negro', pantalon: 'negro' }
+    emmanuel: { camiseta: 'negro', pijama: true, short: 'negro', pantalon: 'negro' },
+    cobra: { camiseta: 'rojo', short: 'negro' }, flaco: { camiseta: 'gris', short: 'negro' }
   };
   function posarFigura(fig, f, legado) {
     var THREE = global.THREE, p = fig.p, D = fig.D, J = esqueleto(Object.assign({ _pesas: !!f.pesas }, f.pose || {}), fig.quien);
@@ -1188,6 +1243,7 @@
       ['I', 'D'].forEach(function (L) { p['pantMuslo' + L].visible = p['pantPierna' + L].visible = !!ropa.pantalon; });
     }
     if (p.gafas) p.gafas.visible = f.gafas !== false;
+    if (p.lentesSol) p.lentesSol.visible = f.gafas === 'sol';
     ['I', 'D'].forEach(function (L) { p['manga' + L].visible = !!ropa.camiseta && ropa.mangas !== false; });
     pintar(fig.mats.short, ropa.short || 'gris'); pintar(fig.mats.shortG, ropa.short || 'gris');
     // cara
@@ -1207,7 +1263,8 @@
     p.panza.visible = pz > 0.02;
     if (pz > 0.02) { p.panza.scale.set(0.7 + 0.7 * pz, 0.8 + 0.45 * pz, 0.3 + 1.5 * pz); }
     // barba y audifonos
-    var bb = clamp01(f.barba || 0);
+    var esCobra = fig.quien === 'cobra';
+    var bb = clamp01(f.barba != null ? f.barba : esCobra ? 0.36 : 0);
     p.barba.visible = bb > 0.01;
     if (bb > 0.01) {
       var bx = 0.003 + 0.024 * bb, hc = D.cabeza;
@@ -1221,9 +1278,10 @@
       p.barbaBulto.position.set(0, -hc[1] * 0.86 - 0.055 * kb, hc[2] * 0.42);
       p.bigote.forEach(function (b) { b.visible = bb > 0.15; b.scale.setScalar(0.7 + 0.4 * bb); });
     }
-    p.audifonos.visible = !!f.audifonos;
-    if (f.audifonos) {
-      var uno = f.audifonos === 'uno';
+    var auf = f.audifonos != null ? f.audifonos : esCobra;
+    p.audifonos.visible = !!auf;
+    if (auf) {
+      var uno = auf === 'uno';
       p.copas[0].position.set(-(D.cabeza[0] + 0.026) - (uno ? 0.045 : 0), uno ? -0.1 : -0.016, uno ? -0.05 : -0.012);
       p.copas[0].rotation.set(0, uno ? 0.5 : 0, Math.PI / 2);
     }
@@ -1657,8 +1715,88 @@
     var almohada = cojin(0.62, 0.14, 0.36, m.blanco); almohada.position.set(0, 0.6, -0.82); g.add(almohada);
     var manta = cojin(1.12, 0.12, 1, m.amarillo); g.add(manta);
     [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sz) { var pa = caja(0.08, 0.15, 0.08, m.oscuro, 0.01); pa.position.set(sx * 0.5, 0.075, sz * 1.0); g.add(pa); }); });
-    return { g: g, poner: function (o) { ubicar(g, o); var c = clamp01(o.manta == null ? 0.7 : o.manta), L = 2.1 * c; manta.scale.set(1, 1, Math.max(0.05, L)); manta.position.set(0, o.mantaY || 0.62, 1.05 - L / 2); manta.visible = c > 0.02; } };
+    // la carpa (amanecer "asi"): un bulto conico en la manta, a carpaZ del centro de la cama (carpa 0..1)
+    // perfil de sabana levantada: base ancha que sube suave y una cima redonda (no una punta)
+    var perfil = [], perfilB = [];
+    for (var q = 0; q <= 12; q++) { var t = q / 12, r = 0.2 * Math.pow(1 - t, 1.25) + 0.035 * Math.sin(Math.PI * t * 0.9); perfil.push(new THREE.Vector2(Math.max(0.002, r), t)); perfilB.push(new THREE.Vector2(Math.max(0.002, r) + G * 0.8, t + G * 0.4)); }
+    var carpa = conBorde(new THREE.LatheGeometry(perfil, 32), new THREE.LatheGeometry(perfilB, 32), m.amarillo);
+    g.add(carpa);
+    var punta = elipsoide(0.05, 0.022, 0.05, m.amarillo, 0.008); g.add(punta);
+    return { g: g, poner: function (o) {
+      ubicar(g, o); var c = clamp01(o.manta == null ? 0.7 : o.manta), L = 2.1 * c, my = o.mantaY || 0.62;
+      manta.scale.set(1, 1, Math.max(0.05, L)); manta.position.set(0, my, 1.05 - L / 2); manta.visible = c > 0.02;
+      var k = clamp01(o.carpa || 0), h = 0.2 * k;
+      carpa.visible = punta.visible = k > 0.02 && c > 0.02;
+      if (k > 0.02) { var z = o.carpaZ == null ? -0.42 : o.carpaZ; carpa.scale.set(0.7 + 0.3 * k, h, 0.7 + 0.3 * k); carpa.position.set(o.carpaX || 0, my + 0.04, z); punta.position.set(o.carpaX || 0, my + 0.04 + h - 0.012, z); }
+    } };
   };
+  // almohada suelta (la que tapa la carpa): p, giro, inclina, ladea
+  OBJ.almohada = chico(function (g, m) { g.add(cojin(0.56, 0.13, 0.36, m.blanco)); });
+  // mesa (escritorio del podcast, la mesa de la cocina): tablero de madera a la altura alto, con sus patas
+  OBJ.mesa = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group();
+    var tab = caja(1, 0.05, 1, madera(), 0.012); g.add(tab);
+    var patas = [0, 1, 2, 3].map(function () { var pa = caja(0.05, 1, 0.05, maderaOscura(), 0.01); g.add(pa); return pa; });
+    return { g: g, poner: function (o) {
+      ubicar(g, o); var an = o.ancho || 1.3, la = o.largo || 0.7, al = o.alto || 0.76;
+      tab.scale.set(an, 1, la); tab.position.y = al - 0.025;
+      patas.forEach(function (pa, i) { pa.scale.set(1, al - 0.05, 1); pa.position.set((i % 2 ? 1 : -1) * (an / 2 - 0.06), (al - 0.05) / 2, (i < 2 ? 1 : -1) * (la / 2 - 0.06)); });
+    } };
+  };
+  // silla: asiento a 0.47, cuatro patas y el respaldo (atras, del lado -z)
+  OBJ.silla = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group();
+    var asiento = cojin(0.46, 0.06, 0.44, m.oscuro); asiento.position.y = 0.47; g.add(asiento);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { var pa = caja(0.035, 0.45, 0.035, m.gris, 0.008); pa.position.set(q[0] * 0.19, 0.225, q[1] * 0.18); g.add(pa); });
+    var resp = cojin(0.46, 0.42, 0.06, m.oscuro); resp.position.set(0, 0.78, -0.21); g.add(resp);
+    return { g: g, poner: function (o) { ubicar(g, o); } };
+  };
+  // microfono de podcast con su brazo: la base atornillada a la mesa en p, el brazo sube y el micro mira hacia a
+  OBJ.microfono = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group();
+    var base = cilindro(0.05, 0.04, 20, m.oscuro, 0.008); g.add(base);
+    var b1 = cilindro(0.012, 1, 8, m.oscuro, 0.006); b1.userData.largo = 1; g.add(b1);
+    var b2 = cilindro(0.012, 1, 8, m.oscuro, 0.006); b2.userData.largo = 1; g.add(b2);
+    var codo = elipsoide(0.022, 0.022, 0.022, m.oscuro, 0.006); g.add(codo);
+    var micro = new THREE.Group(); g.add(micro);
+    var cuerpo = cilindro(0.042, 0.17, 24, m.oscuro, 0.008); micro.add(cuerpo);
+    var reja = elipsoide(0.046, 0.06, 0.046, m.negro || m.oscuro, 0.008); reja.position.y = 0.1; micro.add(reja);
+    return { g: g, poner: function (o) {
+      var p0 = vec(o.p), a = vec(o.a, p0.clone().add(v(0, 0.4, 0.3)));
+      base.position.copy(p0).add(v(0, 0.02, 0));
+      var c = vec(o.codo, p0.clone().add(v(0, 0.5, -0.05)));
+      entre(b1, p0, c); entre(b2, c, a); codo.position.copy(c);
+      micro.position.copy(a);
+      var dir = vec(o.mira, a.clone().add(v(0, 0, 1))).sub(a).normalize();
+      micro.quaternion.setFromUnitVectors(v(0, 1, 0), dir);
+    } };
+  };
+  // laptop abierta (la de la Cobra en el sofa): p, giro, inclina; abre 0..1
+  OBJ.laptop = chico(function (g, m, THREE) {
+    g.add(caja(0.34, 0.018, 0.24, m.oscuro, 0.008));
+    var bis = new THREE.Group(); bis.position.set(0, 0.01, -0.12); g.add(bis);
+    var tapa = caja(0.34, 0.24, 0.014, m.oscuro, 0.008); tapa.position.set(0, 0.12, 0); bis.add(tapa);
+    var pant = caja(0.3, 0.2, 0.003, m.amarillo, 0); pant.position.set(0, 0.12, 0.009); bis.add(pant);
+    g.userData.act = function (o) { bis.rotation.x = -1.75 * (o.abre == null ? 1 : clamp01(o.abre)); };
+  });
+  // el huevo: entero (cascara blanca, forma de huevo) o frito (la clara y la yema) con frito: true
+  OBJ.huevo = chico(function (g, m, THREE) {
+    var geo = new THREE.SphereGeometry(1, 32, 24), pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) { var y = pos.getY(i), k = 1 - 0.16 * y; pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * k); }
+    geo.computeVertexNormals();
+    var entero = conBorde(geo, geo, m.blanco, [0.03, 0.04, 0.03], [0.03 + G * 0.5, 0.04 + G * 0.5, 0.03 + G * 0.5]); g.add(entero);
+    var frito = new THREE.Group(); g.add(frito);
+    var sh = new THREE.Shape(); for (var j = 0; j <= 24; j++) { var an = j / 24 * Math.PI * 2, r = 0.09 * (1 + 0.12 * Math.sin(an * 3) + 0.06 * Math.cos(an * 5)); if (j) sh.lineTo(Math.cos(an) * r, Math.sin(an) * r); else sh.moveTo(Math.cos(an) * r, Math.sin(an) * r); }
+    var clara = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: false }), m.blanco); clara.rotation.x = -Math.PI / 2; frito.add(clara);
+    var borde = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: false }), MOTOR.mat.borde); borde.rotation.x = -Math.PI / 2; borde.scale.set(1.06, 1.06, 1); borde.position.y = -0.002; frito.add(borde);
+    var yema = elipsoide(0.034, 0.02, 0.034, m.amarillo, 0.006); yema.position.set(0.01, 0.012, -0.008); frito.add(yema);
+    g.userData.act = function (o) { entero.visible = !o.frito; frito.visible = !!o.frito; };
+  });
+  // la sarten (con su mango): p, giro
+  OBJ.sarten = chico(function (g, m) {
+    g.add(cilindro(0.15, 0.04, 32, m.oscuro, 0.008));
+    var mango = caja(0.26, 0.025, 0.04, m.oscuro, 0.008); mango.position.set(0.27, 0.01, 0); g.add(mango);
+  });
   // sofa: base, respaldo, brazos y almohadones
   OBJ.sofa = function () {
     var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group();
@@ -2672,7 +2810,8 @@
     return [{ quien: 'tor', pose: vt.pose, musc: vt.musc, cara: vt.cara, ropa: vt.ropa, pesas: vt.pesas == null ? (legado ? 'neutro' : null) : vt.pesas, fantasmas: vt.fantasmas, legado: legado, T: vt.T }];
   }
   function posar(vt) {
-    var M = MOTOR, usadas = { tor: 0, novia: 0, passa: 0, zombi: 0, emmanuel: 0 }, Js = [];
+    var M = MOTOR, usadas = {}, Js = [];
+    CLASES.forEach(function (q) { usadas[q] = 0; });
     var lista = figurasDe(vt);
     lista.forEach(function (f) {
       var q = clase(f.quien);
@@ -2682,7 +2821,7 @@
       if (f.T == null) f.T = vt.T;
       Js.push(posarFigura(fig, f, f.legado));
     });
-    ['tor', 'novia', 'passa', 'zombi', 'emmanuel'].forEach(function (q) { M.figuras[q].forEach(function (fig, i) { if (i >= usadas[q]) fig.raiz.visible = false; }); });
+    CLASES.forEach(function (q) { M.figuras[q].forEach(function (fig, i) { if (i >= usadas[q]) fig.raiz.visible = false; }); });
     Object.keys(M.objetos).forEach(function (k) { M.objetos[k].usado = false; });
     (vt.objetos || []).forEach(function (o, i) { objeto(o, i); });
     Object.keys(M.objetos).forEach(function (k) { if (!M.objetos[k].usado) M.objetos[k].g.visible = false; });
