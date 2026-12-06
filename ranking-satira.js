@@ -430,6 +430,40 @@
       };
     }
   }];
+
+  // la camara de la plantilla, pero mas alta: el neon ENTRENA CON TOR de la pared de atras queda arriba, detras
+  // del titulo, y no detras de la escalera ni de los numeros grandes
+  function camaraAlta() {
+    var P = global.PT.PLANOS,
+      n = LINEAS.length,
+      keys = [],
+      lados = [16, -14, 24, -20, 12, -24, 20, -12];
+    LINEAS.forEach(function (l, j) {
+      var deb = j === n - 1,
+        q = P[l.plano || (j === 0 || deb ? 'cerca' : j % 3 === 2 ? 'lejos' : 'medio')];
+      var az = j === 0 ? 10 : deb ? 4 : lados[j % lados.length],
+        el = q.el + 12;
+      if (j === 0) keys.push([[0, 0], {
+        az: az + 6,
+        el: el,
+        dist: q.dist,
+        y: q.y
+      }]);
+      keys.push([[j, 0.55], {
+        az: az,
+        el: el,
+        dist: q.dist,
+        y: q.y
+      }]);
+    });
+    keys.push([[n - 1, 1], {
+      az: 0,
+      el: P.cerca.el + 12,
+      dist: P.cerca.dist * 0.95,
+      y: P.cerca.y
+    }]);
+    return keys;
+  }
   global.PT.concepto({
     id: 'ranking-satira',
     titulo: 'Ranking sátira',
@@ -452,10 +486,12 @@
       comentarios: 'amarillo'
     },
     lineas: LINEAS,
+    camara: camaraAlta(),
     libre: [],
     zona: function () {
-      return [450, 400, 1060, 1330];
+      return [450, 505, 1060, 1345];
     },
+    // la cabeza queda debajo del numero grande
     encima: function (T, b) {
       var n = LINEAS.length - 1,
         fin = b.k(T, [n, 0.1], [n, 0.2]);
@@ -491,7 +527,7 @@
           text: '#' + pu,
           color: pu <= 3 ? 'amarillo' : 'gris',
           x: 760,
-          y: 500,
+          y: 468,
           px: 130
         }));
       });

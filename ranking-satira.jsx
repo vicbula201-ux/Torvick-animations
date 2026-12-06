@@ -178,14 +178,29 @@
       } }
   ];
 
+  // la camara de la plantilla, pero mas alta: el neon ENTRENA CON TOR de la pared de atras queda arriba, detras
+  // del titulo, y no detras de la escalera ni de los numeros grandes
+  function camaraAlta() {
+    var P = global.PT.PLANOS, n = LINEAS.length, keys = [], lados = [16, -14, 24, -20, 12, -24, 20, -12];
+    LINEAS.forEach(function (l, j) {
+      var deb = j === n - 1, q = P[l.plano || (j === 0 || deb ? 'cerca' : j % 3 === 2 ? 'lejos' : 'medio')];
+      var az = j === 0 ? 10 : deb ? 4 : lados[j % lados.length], el = q.el + 12;
+      if (j === 0) keys.push([[0, 0], { az: az + 6, el: el, dist: q.dist, y: q.y }]);
+      keys.push([[j, 0.55], { az: az, el: el, dist: q.dist, y: q.y }]);
+    });
+    keys.push([[n - 1, 1], { az: 0, el: P.cerca.el + 12, dist: P.cerca.dist * 0.95, y: P.cerca.y }]);
+    return keys;
+  }
+
   global.PT.concepto({
     id: 'ranking-satira', titulo: 'Ranking sátira',
     escenario: 'gym',
     figura: { gafas: 'sol', barba: 0.28, ropa: { camiseta: 'amarillo', mangas: false, short: 'negro' } },
     claves: { experto: 'amarillo', ciencia: 'amarillo', mentira: 'rojo', duerme: 'verde', calienta: 'verde', comentarios: 'amarillo' },
     lineas: LINEAS,
+    camara: camaraAlta(),
     libre: [],
-    zona: function () { return [450, 400, 1060, 1330]; },
+    zona: function () { return [450, 505, 1060, 1345]; },   // la cabeza queda debajo del numero grande
     encima: function (T, b) {
       var n = LINEAS.length - 1, fin = b.k(T, [n, 0.1], [n, 0.2]);
       var r = [<Escalera key="esc" T={T} b={b} fin={fin} />];
@@ -193,7 +208,7 @@
       if (tit > 0.01) r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text={'"EXPERTO" CALIFICA *HÁBITOS*'} y={262} s={0.95} cuando={b.f(0, 0.04)} tono="amarillo" /></div>);
       ORDEN.forEach(function (pu, i) {
         var j = i + 1;
-        if (b.entre(T, [j, 0.2], [j, 1])) r.push(<PS.Grande key={'n' + j} T={T} cuando={b.f(j, 0.22)} hasta={b.f(j, 0.62)} text={'#' + pu} color={pu <= 3 ? 'amarillo' : 'gris'} x={760} y={500} px={130} />);
+        if (b.entre(T, [j, 0.2], [j, 1])) r.push(<PS.Grande key={'n' + j} T={T} cuando={b.f(j, 0.22)} hasta={b.f(j, 0.62)} text={'#' + pu} color={pu <= 3 ? 'amarillo' : 'gris'} x={760} y={468} px={130} />);
       });
       if (b.entre(T, [n, 0.1], [n + 1, 0])) r.push(<Verdad key="ver" T={T} b={b} j={n} />);
       return r;
