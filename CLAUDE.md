@@ -114,6 +114,16 @@ plantilla.jsx                    window.PT: la plantilla de concepto de la fábr
 frecuencia.jsx                   el primer video hecho solo con datos (PT.concepto): ¿basta con una vez por semana?
 rodilla-doc.jsx                  colaboración con el Dr. Emmanuel (borrador): ¿te tronó la rodilla? (el cruzado
                                  anterior, el VAR con la repetición en cámara lenta; en la cancha)
+beso.jsx, que-prefieres.jsx,
+erecciones.jsx, espalda-polea.jsx,
+iceberg-gym.jsx, delicioso.jsx,
+tecnica-ejercicios.jsx,
+review-huevo.jsx, cobra-sofa.jsx,
+siete-tipos.jsx,
+ranking-satira.jsx               la tanda de las 12 ideas (diciembre de 2026, PT.concepto): ver "La tanda de
+                                 las 12 ideas" más abajo
+voy-pa-adentro.jsx               la parodia cantada: Tor entra al gimnasio al ritmo de una base de dembow ORIGINAL
+                                 (audio.dembow) con la letra a tiempo (herramientas/cancion.py)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
                                  ideas y catálogo de videos; ver "La fábrica de Tor")
 novato-avanzado.jsx,
@@ -148,7 +158,8 @@ herramientas/     grabar.js (exporta MP4 con música y efectos; --voz dobla; --t
                   sincronizar.py (TU voz grabada:
                   elige tomas, corta y sincroniza), dialogo.py (dos voces grabadas por
                   separado en una colaboración), voz.py (la voz del plano secuencia:
-                  clonada o la tuya, con subtitulos y boca), locutor.py
+                  clonada o la tuya, con subtitulos y boca), cancion.py (la voz de un
+                  video cantado: la letra a la semicorchea sobre la base de dembow), locutor.py
                   (la voz de Torvick: perfil y líneas), audio.py
                   (sintetiza la música y los efectos), imagenes.js (exporta
                   los PNG de identidad.html) y las de los largos: transcribir.py,
@@ -1081,6 +1092,72 @@ función `(g) => <g>…</g>`: `g` trae las articulaciones en coordenadas del
 viewBox, así las flechas, guías y mancuernas siguen al cuerpo. Músculos:
 `musc` amarillo (principal), `muscGris` gris (secundario), `muscRojo` rojo
 (error) en `B.Perfil` y `B.Frente`.
+
+## La tanda de las 12 ideas (diciembre de 2026)
+
+Pedido del autor: "ideas diferentes pero con potencial", cada una del largo que necesita (las de risa, cortas;
+las que explican, un poco más). Todas son plano secuencia armados con `PT.concepto` (los objetos y las figuras
+extra van en `d.vista`). Lo que hay que saber de cada una:
+
+- **`beso.jsx`**: Tor y su novia se besan de pie, abrazados; Tor mira al que llegó escroleando, le dice que no
+  hay nada que ver, que siga, y vuelve al beso (corazones; sin estudio).
+- **`que-prefieres.jsx`**: opción A (mamado sin entrenar, pero con el pene pequeño) u opción B (grande, pero
+  flaco para siempre: `quien: 'flaco'`). El tamaño se cuenta con un pepinillo y un pepino dibujados; el dato de
+  la media lleva su estudio (Veale y col., 2015). Pregunta final y "te leo en los comentarios".
+- **`erecciones.jsx`**: Tor acostado; la "carpa" en la manta (`cama` con `carpa` 0..1, `carpaX`, `carpaZ`), que
+  tapa con una `almohada` apenas se da cuenta. Nada explícito: ni forma ni movimiento (TikTok e Instagram lo
+  castigan aunque sea animado). La explicación con sus estudios: REM, locus coeruleus (Bancroft 2005, "la
+  explicación más aceptada") y la edad (Schiavi y Schreiner-Engel 1988). **Riesgo de plataforma:** avisarle al
+  autor antes de publicar.
+- **`espalda-polea.jsx`**: ¿se puede entrenar espalda solo con una polea? (Haugen y col. 2023: máquinas y pesas
+  libres dan la misma hipertrofia) y cinco ejercicios con una sola polea a distintas alturas.
+- **`iceberg-gym.jsx`**: el iceberg es un panel a la izquierda que baja de nivel con cada línea; Tor lo actúa a la
+  derecha (~1 min). Cada historia con su fuente y **sin nombres propios de personas**; la del fondo es una muerte
+  y se cuenta con respeto y con la lección.
+- **`delicioso.jsx`**: "ejercicios para el delicioso", cada uno con sus series en grande (`3x15`): Kegel (Dorey y
+  col. 2004/2005), cardio (Gerbild y col. 2018), puente y plancha (sin dato, la línea no promete nada). Con buen
+  gusto: el chiste es el título y la novia que aprueba al final.
+- **`tecnica-ejercicios.jsx`** (Tor rankea/explica ejercicios como un influencer): formato pódcast, Tor sentado
+  al micrófono (`mesa`, `silla`, `microfono`) da la clave de diez ejercicios, una columna de íconos que se va
+  llenando, y al final dos preguntas de una voz de entrevista fuera de cuadro (`habla: 'entrevista'`; en el
+  borrador, `--voces entrevista=~/.torvick/voz/doctor-generica.wav`), en blanco y negro con el marco de REC.
+- **`review-huevo.jsx`**: Tor reseña el huevo como un producto, una nota por categoría con su dato (USDA, Evenepoel
+  1998, Drouin-Chartier 2020); lo que es opinión de Tor se dice como opinión. Objetos `huevo` (`frito: true`) y
+  `sarten`.
+- **`cobra-sofa.jsx`**: ¿y si la Cobra dejara el sofá? Tor lo levanta y le recuerda cómo estaba en la Velada del
+  Año 4 (13 de julio de 2024); los pasos al día con su estudio (Paluch y col. 2022). **Caricatura con cariño de
+  una figura pública:** `quien: 'cobra'` (pelo, barba corta, gafas transparentes, audífonos; `laptop` y `sofa`),
+  no se burla de su cuerpo, **no habla** (su voz no se clona) y sus fotos de referencia no van a git.
+- **`siete-tipos.jsx`**: 7 tipos de personas en el gimnasio. Ocho estaciones en un círculo (radio 2,9), todas con
+  un Tor con su ropa y su manía, y la cámara en el medio que va de una a otra sin cortes (en el gancho da la vuelta
+  entera). El octavo tipo es el que está viendo el video entre series (cuarta pared). Sin estudios.
+- **`ranking-satira.jsx`**: Tor de "experto" con gafas de sol (`gafas: 'sol'`) califica hábitos del 1 al 10 en
+  desorden, con lógica de experto falso (lo absurdo arriba, el número 1 es no ir). **Regla de la sátira:** ninguna
+  razón se presenta como dato real ni lleva estudio, y al final Tor se saca las gafas y dice la verdad (duerme,
+  toma agua, calienta, entrena pierna). Se toma el concepto del chiste de la referencia, nunca su texto.
+- **`voy-pa-adentro.jsx`**: abajo, en "La canción".
+
+Piezas nuevas de TOR3D: `quien: 'flaco'` (Tor sin músculo) y `'cobra'`; `gafas: 'sol'` (Tor, el flaco y la
+Cobra); `toalla: true` (la toalla amarilla al cuello, pegada al torso, cae a los dos lados del pecho); los objetos
+`almohada`, `mesa`, `silla`, `microfono`, `laptop`, `huevo`, `sarten`, `shaker` (el batido, en la mano) y
+`parlante` (`pulso` 0..1: el cono salta con el bombo); y el escenario `{ tipo: 'gym', rojo: true }` (el gimnasio
+de noche con la luz roja de la entrada de una discoteca). `PT.concepto` acepta además `d.figura`, `d.x`/`d.z`/
+`d.giro`, `d.vista`, `d.encima`/`d.lienzo`/`d.sobre`, `d.hablantes`, `d.ySub` y `d.suave: false` (sin el fundido
+de poses: lo que sigue a las manos, como el shaker o la toalla, no se queda atrás).
+
+**La canción** (`voy-pa-adentro.jsx`, parodia del video viral de la entrada a la discoteca, pero entrando al
+gimnasio: "que no me paren, que hoy es pierna"). **No se copia ni la música ni la letra:** se toma el tempo y
+el género (dembow, 117,5 BPM); la base la sintetiza `audio.dembow(dur, bpm, semilla, partes)` (piano en fa
+sostenido menor, bombo en cada tiempo, la caja del dembow, hats y bajo 808; `partes` es una letra por compás:
+`i` intro, `f` completa, `p` solo piano, `o` se apaga, `x` silencio) y la letra es nuestra. Cada escena dura
+un número entero de compases (2,0426 s cada uno) y todo se mueve al pulso (la fase del compás desde T = 0).
+`herramientas/cancion.py <id>` arma la voz: clona cada línea (voz.py), corre cada palabra a la semicorchea más
+cercana (rubberband de ffmpeg: estira o encoge sin cambiar el tono), mezcla con la base (que baja un poco cuando
+suena la voz) y deja `voces/<id>.js` (karaoke y boca), `videos/<id>-voz.wav` (la mezcla),
+`videos/<id>-base.wav` (la base sola, para grabar encima) y `videos/<id>-solo-voz.wav`; `--grabar` graba el
+video. La voz clonada no canta, dice la letra a tiempo: **la versión para publicar es Víctor cantando encima de
+`<id>-base.wav`** (`cancion.py <id> --pista su-canto.wav --grabar` toma sus palabras para los subtítulos). Al
+subirla, el sonido es original (no se usa el audio de la canción viral).
 
 ## La fábrica de Tor — `fabrica/` y `PT.concepto`
 
