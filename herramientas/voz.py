@@ -269,7 +269,9 @@ def armar(g, lineas):
         pa = float(e.get('antes') or PAUSA_ANTES)
         d = pa + largo + PAUSA_DESPUES
         if not (e.get('vo') or '').strip():
-            d = max(d, float(e.get('dur') or 0))   # una escena sin voz (el beso) dura lo que dice su dur
+            # una escena sin voz (el beso) dura lo que dice su dur en el archivo (durArchivo: el dur de la pagina ya
+            # viene de voces/<id>.js, y la primera vez quedo en medio segundo)
+            d = max(d, float(e.get('durArchivo') or e.get('dur') or 0))
         if i == n - 1:
             d = max(d, MIN_CIERRE)
         elif (e.get('nombre') or '').lower().startswith('comenta'):

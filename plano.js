@@ -1368,6 +1368,7 @@
           habla: e.habla,
           antes: e.antes,
           dur: d,
+          durArchivo: e.dur,
           C: Plano,
           continua: true
         };

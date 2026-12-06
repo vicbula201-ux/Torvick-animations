@@ -417,6 +417,7 @@
           return {
             nombre: e.nombre,
             dur: e.dur,
+            durArchivo: e.durArchivo,
             vo: e.vo,
             habla: e.habla,
             antes: e.antes
