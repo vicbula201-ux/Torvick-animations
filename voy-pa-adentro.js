@@ -59,19 +59,17 @@
   function hacia(desde, hasta) {
     return Math.atan2(hasta[0] - desde[0], hasta[1] - desde[1]) * 180 / Math.PI;
   }
-  function arr(v3) {
-    return [v3.x, v3.y, v3.z];
-  }
 
   // donde esta cada uno (x, z)
-  var LLEGA = [-2.6, 0.35],
+  var LLEGA = [2.6, 0.45],
     CENTRO = [0, 0],
     ADENTRO = [0, -3.3];
-  var FAN = [0.58, 1.05],
+  var FAN = [-0.66, 1.05],
     NOVIA = [-0.74, -0.8],
     PATO = [0.8, -0.62],
     PATO2 = [1.3, -0.95],
-    PREG = [-0.92, 0.42];
+    PREG = [1.05, 0.2],
+    ENTRA = [2.6, 0.9];
   var A_FAN = hacia(FAN, CENTRO),
     A_NOVIA = hacia(NOVIA, CENTRO),
     A_PREG = hacia(PREG, CENTRO);
@@ -113,7 +111,7 @@
       mira = 0.9 * (1 - k);
     } else if (j === 2) {
       pon('I', [-0.26, 1.92, 0.22], [0.5, -0.9, 0.1], ventana(u, 0.02, 0.42)); // "traigo el shaker"
-      pon('D', [0.11, 1.33, 0.22], [0.4, -0.2, -0.8], ventana(u, 0.4, 0.66)); // "y la toalla"
+      pon('D', [0.12, 1.47, 0.3], [0.4, -0.2, -0.8], ventana(u, 0.4, 0.66)); // "y la toalla"
       k = ventana(u, 0.66, 1.2); // "la rutina ya esta abierta"
       pon('I', [-0.66, 1.42, 0.22], [0.4, -0.5, 0.2], k);
       pon('D', [0.66, 1.42, 0.22], [0.4, -0.5, 0.2], k);
@@ -123,7 +121,7 @@
       k = ventana(u, 0.7, 1.2); // "no me graben": la mano a la camara
       if (k > 0 && cam) {
         var az = (cam.az || 0) * Math.PI / 180;
-        pon('D', [0.12 + Math.sin(az) * 0.78, 1.56, Math.cos(az) * 0.78], [0.3, -1, 0], k);
+        pon('D', [0.03 + Math.sin(az) * 0.85, 1.6, Math.cos(az) * 0.85], [0.3, -1, 0], k);
         p.cabeza = [p.cabeza[0] + 6 * k, p.cabeza[1] - 24 * k, p.cabeza[2]];
         mira = 0.9 * (1 - k);
       }
@@ -134,10 +132,10 @@
       pon('I', [-0.2, 0.76 + 0.04 * dn, 0.22], [0.5, 0.1, -0.8], k);
       pon('D', [0.16, 1.8, 0.13], [0.5, -0.8, 0.1], ventana(u, 0.56, 1.2)); // "y los que saben, saben": la sien
     } else if (j === 5 || j === 7) {
-      k = ventana(u, 0.02, j === 5 ? 0.6 : 0.55); // lo miran y le preguntan: brazos cruzados
+      k = ventana(u, j === 5 ? 0.2 : 0.02, j === 5 ? 0.6 : 0.55); // le preguntan (el de la derecha): brazos cruzados
       pon('I', [0.14, 1.3, 0.25], [-0.5, -0.4, 0.6], k);
       pon('D', [-0.14, 1.26, 0.28], [-0.5, -0.4, 0.6], k);
-      p.cabeza = [p.cabeza[0] + 4 * k, p.cabeza[1] - 34 * k, p.cabeza[2]];
+      p.cabeza = [p.cabeza[0] + 4 * k, p.cabeza[1] + 34 * k, p.cabeza[2]];
       mira = 0.9 * (1 - k);
       var k2 = ventana(u, j === 5 ? 0.6 : 0.55, 1.2); // "despues" / "no, no, no": el dedo
       pon('D', [0.26 + 0.05 * Math.sin(2 * Math.PI * T / PULSO), 1.62, 0.32], [0.6, -0.7, -0.2], k2);
@@ -218,10 +216,10 @@
     };
     // el fan (de espaldas a la camara): el parlante en alto con la mano de adentro y el celular en la otra
     var pf = depie(1.3);
-    pf.manoD = L3([0.17, 1.32 + 0.015 * dn, 0.42], [0.12, 1.95, 0.3], festeja);
-    pf.codoD = [0.5, -0.6, -0.2];
-    pf.manoI = [-0.17, 1.24, 0.3];
-    pf.codoI = [0.6, -0.5, -0.3];
+    pf.manoI = L3([-0.2, 1.34 + 0.015 * dn, 0.5], [-0.12, 1.95, 0.3], festeja);
+    pf.codoI = [0.5, -0.6, -0.2];
+    pf.manoD = [0.17, 1.24, 0.3];
+    pf.codoD = [0.6, -0.5, -0.3];
     pf.cabeza = [pf.cabeza[0] - 6, pf.cabeza[1], pf.cabeza[2]];
     var wf = PS.girar(pf, A_FAN, FAN[0], FAN[1]);
     figs.push({
@@ -236,7 +234,7 @@
       },
       encuadre: false
     });
-    var parlante = [wf.manoD[0], wf.manoD[1] - 0.19, wf.manoD[2]];
+    var parlante = [wf.manoI[0], wf.manoI[1] - 0.19, wf.manoI[2]];
     objs.push({
       tipo: 'parlante',
       p: parlante,
@@ -245,7 +243,7 @@
     });
     objs.push({
       tipo: 'celular',
-      p: mundo([-0.17, 1.33, 0.34], A_FAN, FAN[0], FAN[1]),
+      p: mundo([0.17, 1.33, 0.34], A_FAN, FAN[0], FAN[1]),
       giro: A_FAN + 180,
       inclina: -12
     });
@@ -305,28 +303,36 @@
       encuadre: false
     });
     // el que pregunta ("bro, ¿me prestas la maquina?", "¿cual rutina haces?"): la mano abierta hacia Tor
-    var pide = j === 5 ? ventana(u, 0.04, 0.58) : j === 7 ? ventana(u, 0.04, 0.53) : 0;
-    var pq = depie(0.6);
-    pq.manoI = L3(pq.manoI, [-0.22, 1.24, 0.46], pide);
-    pq.codoI = L3(pq.codoI, [0.6, -0.6, -0.3], pide);
-    pq.cabeza = [pq.cabeza[0] + 6 * pide, pq.cabeza[1], pq.cabeza[2] - 10 * pide];
-    pq.manoD = L3(pq.manoD, [0.3, 1.95, 0.2], festeja);
-    pq.codoD = L3(pq.codoD, [0.5, -1, 0], festeja);
-    figs.push({
-      quien: 'flaco',
-      pose: PS.girar(pq, A_PREG, PREG[0], PREG[1]),
-      ropa: {
-        camiseta: 'amarillo',
-        short: 'gris'
-      },
-      cara: pide > 0.3 ? {
-        cejas: 'alzadas',
-        boca: 'o'
-      } : {
-        boca: festeja > 0.3 ? 'abierta' : 'sonrisa'
-      },
-      encuadre: false
-    });
+    // entra recien en el verso, desde la derecha
+    if (j >= 5) {
+      var pide = j === 5 ? ventana(u, 0.22, 0.58) : j === 7 ? ventana(u, 0.04, 0.53) : 0;
+      var pq = depie(0.6);
+      pq.manoD = L3(pq.manoD, [0.22, 1.24, 0.46], pide);
+      pq.codoD = L3(pq.codoD, [0.6, -0.6, -0.3], pide);
+      pq.cabeza = [pq.cabeza[0] + 6 * pide, pq.cabeza[1], pq.cabeza[2] + 10 * pide];
+      pq.manoI = L3(pq.manoI, [-0.3, 1.95, 0.2], festeja);
+      pq.codoI = L3(pq.codoI, [0.5, -1, 0], festeja);
+      var wq = PS.girar(pq, A_PREG, PREG[0], PREG[1]);
+      if (j === 5 && u < 0.24) {
+        var pc = PS.caminar(T, ENTRA, PREG, Easing.easeOutQuad(clamp(u / 0.2, 0, 1)));
+        wq = PS.mezclar(pc, wq, ee((u - 0.18) / 0.06));
+      }
+      figs.push({
+        quien: 'flaco',
+        pose: wq,
+        ropa: {
+          camiseta: 'amarillo',
+          short: 'gris'
+        },
+        cara: pide > 0.3 ? {
+          cejas: 'alzadas',
+          boca: 'o'
+        } : {
+          boca: festeja > 0.3 ? 'abierta' : 'sonrisa'
+        },
+        encuadre: false
+      });
+    }
     return {
       figuras: figs,
       objetos: objs,
@@ -430,115 +436,118 @@
       yo: 'amarillo'
     },
     camara: [[[0, 0], {
-      az: 30,
+      az: -30,
       el: 3,
       dist: 5.6,
       y: 1.12,
-      dx: -1.6
+      dx: 1.6
     }], [[0, 0.45], {
-      az: 18,
+      az: -18,
       el: 3,
       dist: 5.0,
       y: 1.15,
-      dx: -0.9
+      dx: 0.9
     }], [[0, 0.85], {
-      az: 8,
-      el: 4,
-      dist: 4.2,
-      y: 1.3,
-      dx: -0.1
-    }], [[1, 0.15], {
-      az: 6,
-      el: 4,
-      dist: 3.2,
-      y: 1.45,
-      dx: 0.05
-    }], [[1, 0.8], {
-      az: 16,
-      el: 4,
-      dist: 3.8,
-      y: 1.35,
-      dx: 0.3
-    }], [[2, 0.5], {
       az: -8,
       el: 4,
-      dist: 3.0,
-      y: 1.5,
+      dist: 4.6,
+      y: 1.3,
+      dx: 0.1
+    }], [[1, 0.15], {
+      az: -4,
+      el: 4,
+      dist: 4.4,
+      y: 1.55,
+      dx: 0.05
+    }], [[1, 0.8], {
+      az: 10,
+      el: 4,
+      dist: 7.3,
+      y: 1.3,
+      dx: 0.32
+    }], [[2, 0.5], {
+      az: -10,
+      el: 4,
+      dist: 4.3,
+      y: 1.58,
       dx: -0.05
     }], [[3, 0.4], {
-      az: 4,
-      el: 3,
-      dist: 2.8,
-      y: 1.55,
-      dx: 0
-    }], [[3, 0.88], {
       az: 2,
       el: 3,
-      dist: 2.4,
-      y: 1.56,
+      dist: 4.1,
+      y: 1.6,
+      dx: 0
+    }], [[3, 0.88], {
+      az: 0,
+      el: 3,
+      dist: 3.5,
+      y: 1.62,
       dx: 0.02
     }], [[4, 0.35], {
       az: -6,
       el: 6,
-      dist: 4.5,
-      y: 1.0,
+      dist: 6.3,
+      y: 1.05,
       dx: 0
     }], [[4, 0.85], {
       az: 0,
       el: 4,
-      dist: 3.0,
-      y: 1.55,
+      dist: 4.3,
+      y: 1.6,
       dx: 0
     }], [[5, 0.4], {
-      az: 24,
+      az: 18,
       el: 4,
-      dist: 3.9,
-      y: 1.35,
-      dx: -0.4
+      dist: 5.4,
+      y: 1.45,
+      dx: 0.35
     }], [[6, 0.5], {
-      az: -4,
+      az: 8,
       el: 6,
-      dist: 4.7,
+      dist: 4.9,
       y: 1.0,
       dx: 0
     }], [[7, 0.4], {
-      az: 26,
+      az: 18,
       el: 4,
-      dist: 3.9,
-      y: 1.35,
-      dx: -0.4
+      dist: 5.4,
+      y: 1.45,
+      dx: 0.35
     }], [[8, 0.3], {
       az: 4,
       el: 3,
-      dist: 2.7,
-      y: 1.6,
+      dist: 3.9,
+      y: 1.65,
       dx: 0
     }], [[8, 0.85], {
       az: -6,
       el: 4,
-      dist: 3.3,
-      y: 1.45,
+      dist: 4.7,
+      y: 1.5,
       dx: 0
     }], [[9, 0.25], {
       az: 0,
       el: 3,
-      dist: 2.7,
-      y: 1.58,
+      dist: 3.9,
+      y: 1.62,
       dx: 0
     }], [[9, 0.55], {
       az: 0,
       el: 5,
-      dist: 3.8,
-      y: 1.4,
+      dist: 5.0,
+      y: 1.45,
       dx: 0
     }], [[9, 1], {
       az: 6,
       el: 7,
-      dist: 5.6,
+      dist: 6.5,
       y: 1.3,
       dx: 0,
       dz: -1.0
     }]],
+    zona: function (T, b) {
+      return b.entre(T, [6, 0], [6, 1]) ? [70, 620, 1010, 1330] : null;
+    },
     libre: [[[1, 0.1], [5, 0.2]], [[7, 0.6], [9, 0.45]]],
     lineas: [{
       vo: '',
@@ -600,20 +609,13 @@
       } : null;
       fig.audifonos = j > 8 || j === 8 && u > 0.24;
       out.objetos = [];
-      // el shaker en la mano izquierda y la toalla al cuello
+      // el shaker en la mano izquierda (la toalla va al cuello: fig.toalla)
+      fig.toalla = true;
       var mI = fig.pose.manoI;
       out.objetos.push({
         tipo: 'shaker',
         p: [mI[0], mI[1] - 0.11, mI[2]],
         giro: (fig.pose.tronco || [0, 0, 0])[1]
-      });
-      var J = TOR3D.esqueleto(fig.pose, 'tor');
-      out.objetos.push({
-        tipo: 'toalla',
-        p: arr(J.cuello),
-        X: arr(J.X),
-        d: arr(J.d),
-        fr: arr(J.fr)
       });
       var g = gente(T, b, j, u);
       out.figuras = out.figuras.concat(g.figuras);

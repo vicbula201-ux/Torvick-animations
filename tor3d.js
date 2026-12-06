@@ -570,6 +570,33 @@
       ob.rotation.set(0, s * 0.9, 0);
       p.torso.add(ob);
     });
+    // la toalla al cuello (f.toalla): un rollo amarillo que rodea el cuello por detras, apoyado en el trapecio,
+    // y cae a los dos lados del pecho (como la manguera del estetoscopio, sobre la superficie del torso)
+    (function () {
+      var sobreT = function (ang, y, off) {
+        var a = ang * RAD,
+          r = radioEn(TOR, y);
+        return new THREE.Vector3(Math.cos(a) * (r + off), y, Math.sin(a) * (r * EZ + off));
+      };
+      var ruta = [[113, 0.34], [115, 0.44], [119, 0.54], [127, 0.62], [143, 0.675], [170, 0.7], [215, 0.71], [270, 0.712], [325, 0.71], [370, 0.7], [397, 0.675], [413, 0.62], [421, 0.54], [425, 0.44], [427, 0.34]];
+      var curva = new THREE.CatmullRomCurve3(ruta.map(function (q) {
+        return sobreT(q[0], q[1], 0.05);
+      }));
+      p.toalla = conBorde(new THREE.TubeGeometry(curva, 90, 0.034, 12, false), new THREE.TubeGeometry(curva, 90, 0.034 + G * 0.7, 12, false), m.amarillo);
+      [0, 1].forEach(function (k) {
+        // las puntas, cerradas y con su franja
+        var q = ruta[k ? ruta.length - 1 : 0],
+          c = sobreT(q[0], q[1], 0.05);
+        var tapa = elipsoide(0.034, 0.02, 0.034, m.amarillo, 0.006);
+        tapa.position.copy(c);
+        p.toalla.add(tapa);
+        var franja = cilindro(0.037, 0.016, 16, m.oscuro, 0.004);
+        franja.position.set(c.x, c.y + 0.045, c.z);
+        p.toalla.add(franja);
+      });
+      p.toalla.visible = false;
+      p.torso.add(p.toalla);
+    })();
     // la panza que crece (panza 0..1): un ovalo blanco al frente
     p.panza = elipsoide(0.2, 0.17, 0.12, mats.piel);
     p.panza.position.set(0, 0.2, surf(0, 0.2, 1) * 0.55);
@@ -2248,6 +2275,7 @@
       });
     }
     if (p.gafas) p.gafas.visible = p.gafasSolo ? f.gafas === 'sol' : f.gafas !== false;
+    if (p.toalla) p.toalla.visible = !!f.toalla;
     if (p.lentesSol) p.lentesSol.visible = f.gafas === 'sol';
     ['I', 'D'].forEach(function (L) {
       p['manga' + L].visible = !!ropa.camiseta && ropa.mangas !== false;
@@ -3625,41 +3653,6 @@
       tapon.position.z = 0.1 + 0.035 * k;
     };
   });
-  // la toalla al cuello: o.p = la base del cuello y o.X, o.d, o.fr = el marco del tronco (TOR3D.esqueleto)
-  OBJ.toalla = function () {
-    var THREE = global.THREE,
-      m = MOTOR.mat,
-      g = new THREE.Group(),
-      q = new THREE.Matrix4();
-    var col = m.amarillo;
-    var atras = caja(0.27, 0.05, 0.06, col, 0.008);
-    atras.position.set(0, 0.035, -0.085);
-    g.add(atras);
-    var lados = [-1, 1].map(function (s) {
-      var l = caja(0.075, 0.05, 0.19, col, 0.008);
-      l.position.set(0.125 * s, 0.03, 0.0);
-      g.add(l);
-      var cae = caja(0.075, 0.34, 0.03, col, 0.008);
-      cae.position.set(0.125 * s, -0.135, 0.115);
-      cae.rotation.x = -0.2;
-      g.add(cae);
-      var borde = caja(0.08, 0.03, 0.035, m.oscuro, 0.004);
-      borde.position.set(0.125 * s, -0.29, 0.148);
-      borde.rotation.x = -0.2;
-      g.add(borde);
-      return l;
-    });
-    return {
-      g: g,
-      poner: function (o) {
-        g.position.copy(vec(o.p));
-        q.makeBasis(vec(o.X || [1, 0, 0]), vec(o.d || [0, 1, 0]), vec(o.fr || [0, 0, 1]));
-        g.setRotationFromMatrix(q);
-        var k = o.s || 1;
-        g.scale.set(k, k, k);
-      }
-    };
-  };
   OBJ.vape = chico(function (g, m) {
     g.add(cilindro(0.018, 0.13, 16, m.oscuro, 0.008));
     var punta = cilindro(0.012, 0.03, 12, m.amarillo, 0.006);
