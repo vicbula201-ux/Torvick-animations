@@ -389,7 +389,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       encima: function (T, b, pr) {
         var r = [];
         var tit = 1 - b.k(T, [0, 0.88], [1, 0.08]);
-        if (d.rotulo && tit > 0.01) r.push(/*#__PURE__*/React.createElement("div", {
+        if (d.rotulo && tit > 0.01 && !global.CAPAS_FUERA) r.push(/*#__PURE__*/React.createElement("div", {
           key: "tit",
           style: {
             position: 'absolute',

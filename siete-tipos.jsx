@@ -204,11 +204,14 @@
 
   /* ---- las etiquetas de cada tipo (arriba) y su numero grande ---- */
   var NOMBRE = { 1: '1 · EL FOTÓGRAFO', 2: '2 · EL QUE DESCANSA', 3: '3 · EL QUE GRITA', 4: '4 · EL EXPERTO', 5: '5 · EL DE ENERO', 6: '6 · EL DEL CONCIERTO', 7: '7 · EL QUE SÍ ENTRENA', 8: 'BONUS · EL DE ENTRE SERIES' };
+  // window.CAPAS_FUERA: las etiquetas y los numeros grandes los dibuja otro (pruebas/remotion-7-tipos, pruebas/hyperframes-7-tipos)
   function Etiq(T, b, j, text) {
+    if (global.CAPAS_FUERA) return null;
     var op = 1 - b.k(T, [j, 0.93], [j, 1]);
     return <div key={'et' + j} style={{ position: 'absolute', inset: 0, opacity: op }}><E3.Rot T={T} text={text} y={262} s={0.92} cuando={b.f(j, 0.03)} tono="amarillo" /></div>;
   }
   function Grande(T, b, j, text, color, desde, hasta, px) {
+    if (global.CAPAS_FUERA) return null;
     return <PS.Grande key={'g' + j + text} T={T} cuando={b.f(j, desde)} hasta={b.f(j, hasta)} text={text} color={color} y={470} px={px || 116} />;
   }
   // las notas que salen de la cabeza del que canta

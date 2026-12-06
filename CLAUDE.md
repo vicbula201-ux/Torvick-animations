@@ -143,6 +143,8 @@ ebooks/           los e-books en A4 (HTML -> PDF): ebook.css, 7-errores.html (la
                   hojas, con su edición regalo), img/ (láminas de los reels); la rutina va
                   en ebooks/privado/ (fuera de git)
 face-pull.html    redirige a reels.html#face-pull
+pruebas/          "7 tipos" rehecho con Remotion y con HyperFrames, para comparar (ver "Pruebas con Remotion
+                  y HyperFrames"); no es parte de la app
 largo.html        videos largos de YouTube (16:9): el video con cortes + capas encima
 largo.jsx         window.LARGOS: cámara, texto detrás de la persona, escenas, textos, tarjetas, CTA, sonidos
 largo-iconos.jsx  LARGOS.I: íconos de línea de los largos (prueba-largos.html los muestra)
@@ -1379,6 +1381,35 @@ del plan. Lo esencial:
   recrea cada animación vieja, tapa los insertos (`fuente-tramos.json`,
   `p.mantener`) y esconde las placas viejas con primeros planos. Para videos
   nuevos no hace falta.
+
+## Pruebas con Remotion y HyperFrames — `pruebas/`
+
+Pedido del autor (diciembre de 2026): probar si Remotion o HyperFrames "pulen mejor la animación", con un solo video
+(`siete-tipos`), una versión con cada uno. Las dos usan **el mismo motor de Tor** (los `.js` compilados, copiados con
+`pruebas/preparar.sh`) para el 3D, la misma voz y los mismos tiempos; lo que cambia es lo que cada uno agrega:
+
+- **`pruebas/remotion-7-tipos/`** (Remotion 4, React 19): el motor corre dentro de la composición con `T = frame /
+  fps` y `<CameraMotionBlur>` promedia varias muestras entre cuadro y cuadro (desenfoque de movimiento de verdad sobre
+  el 3D). Las muestras van por cuadro (`capas/muestras-7-tipos.json`, medidas del movimiento del video original: 1 en
+  lo quieto, hasta 12 en el giro del gancho), porque cada muestra es un cuadro 3D entero. El rótulo, las etiquetas, los
+  números grandes y los subtítulos se rehicieron con `spring()` (`src/Capas.jsx`) y van fuera del desenfoque (texto
+  nítido). `bash render-trozos.sh` graba por tramos de 10 s (sigue donde quedó) y le pone la voz.
+- **`pruebas/hyperframes-7-tipos/`** (HyperFrames 0.10.15): `index.html` lo escribe `node armar.cjs` (no se edita a
+  mano). El plato 3D es el motor dibujado en el evento `hf-seek`, **una vez por cuadro** (`t = n / 60`): el desenfoque
+  de movimiento de HyperFrames (`data-motion-blur="on"`) vuelve a buscar varios instantes dentro de cada cuadro y, si
+  el 3D se redibujara en cada uno, la captura se pasaba de su tiempo. Ese desenfoque solo toca las capas HTML (no el
+  3D). Las capas son HTML con una línea de tiempo GSAP (entradas con cola larga, palabras que entran desenfocadas,
+  rebote en los números). `bash render.sh` graba a 60 cuadros. El verificador marca dos errores que no aplican:
+  `performance.now` y `requestAnimationFrame` existen en `motor.js` (el reloj de `Stage`) y en three.js, pero aquí no
+  se ejecutan.
+- **Lo que se tocó del motor** (sin cambiar nada de los videos): `window.CAPAS_FUERA` hace que `plano.jsx`
+  (subtítulos), `plantilla.jsx` (rótulo del gancho) y `siete-tipos.jsx` (etiquetas y números) no dibujen sus capas 2D,
+  y `window.TORVICK_FOTO` cambia la ruta de la foto del cierre (`marca.jsx`). Las dos pruebas aplican las duraciones
+  de `voces/siete-tipos.js` a las escenas (como `grabar.js --tiempos`): sin eso el cierre dura 3,5 s y no los 4,48 de
+  su línea.
+- Lo que no va a git (`pruebas/.gitignore`): las copias del motor, las fuentes, React/three/GSAP y el audio (se
+  regeneran con `preparar.sh`), y las salidas. Los videos quedan en `videos/siete-tipos-remotion.mp4` y
+  `videos/siete-tipos-hyperframes.mp4`. Remotion es gratis para personas y empresas de hasta 3 personas.
 
 ## Verificación
 

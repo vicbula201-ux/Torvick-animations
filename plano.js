@@ -167,7 +167,8 @@
   function Subtitulos(props) {
     var T = props.T,
       voz = props.voz;
-    if (!voz || !voz.palabras || !voz.palabras.length) return null;
+    // window.CAPAS_FUERA: los subtitulos los dibuja otro (las pruebas de pruebas/remotion-* y pruebas/hyperframes-*)
+    if (global.CAPAS_FUERA || !voz || !voz.palabras || !voz.palabras.length) return null;
     var lista = trozos(voz),
       q = null;
     for (var i = 0; i < lista.length; i++) if (T >= lista[i].t0 - 0.04 && T < lista[i].t1) {

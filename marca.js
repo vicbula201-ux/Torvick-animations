@@ -32,7 +32,8 @@
   var REDES = ['youtube', 'instagram', 'tiktok'];
   var TOR_NOMBRE = 'ENTRENA CON TOR';
   var TOR_REDES = ['instagram', 'tiktok'];
-  var FOTO = 'marca/torvick.jpg';
+  // window.TORVICK_FOTO cambia la ruta (las pruebas de pruebas/ sirven la foto desde otro lado)
+  var FOTO = global.TORVICK_FOTO || 'marca/torvick.jpg';
 
   // Archivo Black: ancho medio de una mayuscula ~0.78 em (el espacio ~0.3 em)
   function anchoNombre(fs, texto) {

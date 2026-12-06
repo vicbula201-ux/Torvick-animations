@@ -531,7 +531,9 @@
     7: '7 · EL QUE SÍ ENTRENA',
     8: 'BONUS · EL DE ENTRE SERIES'
   };
+  // window.CAPAS_FUERA: las etiquetas y los numeros grandes los dibuja otro (pruebas/remotion-7-tipos, pruebas/hyperframes-7-tipos)
   function Etiq(T, b, j, text) {
+    if (global.CAPAS_FUERA) return null;
     var op = 1 - b.k(T, [j, 0.93], [j, 1]);
     return /*#__PURE__*/React.createElement("div", {
       key: 'et' + j,
@@ -550,6 +552,7 @@
     }));
   }
   function Grande(T, b, j, text, color, desde, hasta, px) {
+    if (global.CAPAS_FUERA) return null;
     return /*#__PURE__*/React.createElement(PS.Grande, {
       key: 'g' + j + text,
       T: T,

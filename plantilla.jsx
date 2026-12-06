@@ -186,7 +186,7 @@
       encima: function (T, b, pr) {
         var r = [];
         var tit = 1 - b.k(T, [0, 0.88], [1, 0.08]);
-        if (d.rotulo && tit > 0.01) r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text={d.rotulo} y={262} s={1.15} cuando={b.f(0, 0.04)} tono={d.tonoRotulo || 'amarillo'} /></div>);
+        if (d.rotulo && tit > 0.01 && !global.CAPAS_FUERA) r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text={d.rotulo} y={262} s={1.15} cuando={b.f(0, 0.04)} tono={d.tonoRotulo || 'amarillo'} /></div>);
         L.forEach(function (l, j) {
           if (l.tarjeta) r.push(tarjeta(l.tarjeta, 't' + j, T, b.f(j, 0.1), b.f(j, 0.985)));
           if (l.marca === 'x' && b.entre(T, [j, 0.3], [j, 1])) r.push(<A.Mal key={'x' + j} T={T} cuando={b.f(j, 0.36)} hasta={b.f(j, 0.97)} x={860} y={l.tarjeta ? 1180 : 900} s={0.55} />);
