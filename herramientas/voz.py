@@ -61,8 +61,9 @@ PRONUNCIA = {'Kentucky': 'Kentuqui', 'Passa': 'Pasa', 'BCAAs': 'be ce a a', 'BCA
 def pronunciar(texto):
     for k, v in PRONUNCIA.items():
         texto = re.sub(r'\b%s\b' % re.escape(k), v, texto)
-    # los años en letras: la voz clonada leia "2024" como "dos mil cuatro" (la Cobra)
-    return re.sub(r'(?<![\d.,])\b(1[0-9]{3}|20[0-9]{2})\b(?![.,]?\d)', lambda m: en_letras(int(m.group(1))), texto)
+    # los numeros de 100 a 2099 en letras: la voz clonada leia "2024" como "dos mil cuatro" (la Cobra), "210" como
+    # "veinte diez" (el iceberg) y "160" como "diez sesenta" (delicioso); los de dos cifras los dice bien
+    return re.sub(r'(?<![\d.,])\b([1-9][0-9]{2}|1[0-9]{3}|20[0-9]{2})\b(?![.,]?\d)', lambda m: en_letras(int(m.group(1))), texto)
 
 
 def palabras_guion(vo):
