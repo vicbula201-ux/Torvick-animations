@@ -74,12 +74,14 @@
     escenario: 'gym',
     claves: { nada: 'rojo', escroleando: 'amarillo' },
     camara: [
-      [[0, 0], { az: 6, el: 3, dist: 4.1, y: 1.42, dx: 0 }],
-      [[0, 0.9], { az: 2, el: 3, dist: 3.8, y: 1.48, dx: 0 }],
-      [[1, 0.3], { az: -6, el: 4, dist: 3.4, y: 1.52, dx: -0.1 }],
-      [[2, 0.6], { az: -4, el: 4, dist: 3.5, y: 1.5, dx: -0.08 }],
-      [[3, 0.3], { az: 4, el: 3, dist: 4.0, y: 1.45, dx: 0 }],
-      [[3, 1], { az: 10, el: 4, dist: 5.0, y: 1.35, dx: 0 }]
+      // camara un poco alta: el neon ENTRENA CON TOR (justo detras, a 180 grados) queda arriba, detras del sello,
+      // y no detras de las cabezas ni del rotulo
+      [[0, 0], { az: 6, el: 14, dist: 4.1, y: 1.42, dx: 0 }],
+      [[0, 0.9], { az: 2, el: 14, dist: 3.8, y: 1.48, dx: 0 }],
+      [[1, 0.3], { az: -6, el: 15, dist: 3.4, y: 1.52, dx: -0.1 }],
+      [[2, 0.6], { az: -4, el: 15, dist: 3.5, y: 1.5, dx: -0.08 }],
+      [[3, 0.3], { az: 4, el: 14, dist: 4.0, y: 1.45, dx: 0 }],
+      [[3, 1], { az: 10, el: 15, dist: 5.0, y: 1.35, dx: 0 }]
     ],
     libre: [[[0, 0], [3, 1]]],
     lineas: [
