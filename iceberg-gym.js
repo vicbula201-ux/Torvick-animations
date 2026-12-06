@@ -475,39 +475,40 @@
       return [610, 420, 1050, 1400];
     },
     libre: [],
+    // la camara un poco alta: el neon ENTRENA CON TOR de la pared de atras queda arriba, detras del rotulo, y no detras de la cabeza
     camara: [[[0, 0], {
       az: -8,
-      el: 6,
+      el: 16,
       dist: 4.4,
       y: 1.15
     }], [[2, 0.5], {
       az: 8,
-      el: 6,
+      el: 16,
       dist: 4.6,
       y: 1.1
     }], [[3, 0.5], {
       az: 30,
-      el: 6,
+      el: 16,
       dist: 4.8,
       y: 1.1
     }], [[5, 0.5], {
       az: -10,
-      el: 8,
+      el: 18,
       dist: 4.4,
       y: 1.15
     }], [[7, 0.5], {
       az: 12,
-      el: 6,
+      el: 16,
       dist: 4.2,
       y: 1.2
     }], [[9, 0.5], {
       az: 0,
-      el: 4,
+      el: 14,
       dist: 4.0,
       y: 1.2
     }], [[10, 1], {
       az: -6,
-      el: 4,
+      el: 14,
       dist: 3.8,
       y: 1.25
     }]],
