@@ -266,6 +266,8 @@ def armar(g, lineas):
         # antes: el silencio antes de la linea (un gancho que arranca con la accion y la voz llega despues)
         pa = float(e.get('antes') or PAUSA_ANTES)
         d = pa + largo + PAUSA_DESPUES
+        if not (e.get('vo') or '').strip():
+            d = max(d, float(e.get('dur') or 0))   # una escena sin voz (el beso) dura lo que dice su dur
         if i == n - 1:
             d = max(d, MIN_CIERRE)
         elif (e.get('nombre') or '').lower().startswith('comenta'):
