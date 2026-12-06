@@ -218,8 +218,10 @@ def main():
     rms = np.sqrt(np.mean(base ** 2)) + 1e-9
     base *= 10 ** (a.nivel_base / 20) / rms
     voz_st = audio.normalizar_voz(np.stack([voz_pista, voz_pista], axis=1).astype(float))
-    k = audio.envolvente_voz(voz_st)[:len(base)]
-    mezcla = base * (1 - 0.38 * k)[:, None] + voz_st[:len(base)]
+    k = np.asarray(audio.envolvente_voz(voz_st)).reshape(-1)
+    n = min(len(base), len(voz_st), len(k))
+    base, voz_st, k = base[:n], voz_st[:n], k[:n]
+    mezcla = base * (1 - 0.38 * k)[:, None] + voz_st
     mezcla = audio.limitar(mezcla)
     pico = np.abs(mezcla).max()
     if pico > 0.89: mezcla *= 0.89 / pico

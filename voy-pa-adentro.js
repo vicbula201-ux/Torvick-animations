@@ -719,7 +719,7 @@
     accion: {
       dur: DOS,
       pregunta: '¿A QUIÉN SE LO MANDAS?',
-      vo: ''
+      vo: '¿A quién se lo mandas?'
     }
   });
 })(window);

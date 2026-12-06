@@ -318,6 +318,6 @@
     },
     sobre: function () { return null; },
     golpes: [[3, 0.74], [3, 0.82], [3, 0.9]],
-    accion: { dur: DOS, pregunta: '¿A QUIÉN SE LO MANDAS?', vo: '' }
+    accion: { dur: DOS, pregunta: '¿A QUIÉN SE LO MANDAS?', vo: '¿A quién se lo mandas?' }
   });
 })(window);
