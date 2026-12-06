@@ -737,7 +737,7 @@
     });
   };
   LINEAS[7].encima = function (T, u, pr, b) {
-    return [Etiq(T, b, 7, NOMBRE[7]), Grande(T, b, 7, '¿NOMBRE?', 'gris', 0.7, 0.98, 120)];
+    return [Etiq(T, b, 7, NOMBRE[7]), Grande(T, b, 7, '¿NOMBRE?', 'gris', 0.66, 0.9, 120)];
   };
   LINEAS[8].encima = function (T, u, pr, b) {
     return [Etiq(T, b, 8, NOMBRE[8]), Grande(T, b, 8, 'SÍ, TÚ', 'amarillo', 0.62, 0.98, 130)];
@@ -769,22 +769,25 @@
     })]);
   }
   var OFF = {
-    1: -8,
+    1: -14,
     2: 12,
     3: -10,
     4: 16,
     5: -6,
     6: 10,
     7: -8
-  };
+  }; // el fotografo y el que si entrena: el neon de la pared queda fuera del numero grande
   for (var j2 = 1; j2 <= 7; j2++) {
-    CAM.push([[j2, 0.1], llave(j2, {
+    var alto = j2 === 1 || j2 === 7 ? {
+      el: 17
+    } : {}; // el fotografo y el que si entrena: la camara mas alta deja el neon de la pared arriba del numero grande
+    CAM.push([[j2, 0.1], llave(j2, Object.assign({
       az: mira(j2) + OFF[j2]
-    })]);
-    CAM.push([[j2, 0.88], llave(j2, {
+    }, alto))]);
+    CAM.push([[j2, 0.88], llave(j2, Object.assign({
       az: mira(j2) + OFF[j2] * 0.4,
       dist: 4.3
-    })]);
+    }, alto))]);
   }
   CAM.push([[8, 0.12], llave(8, {
     az: mira(8) - 10,
@@ -825,7 +828,7 @@
     camara: CAM,
     libre: [[[0, 0], [1, 0.04]]],
     zona: function (T, b) {
-      return b.entre(T, [1, 0], [9, 0]) ? [70, 500, 1010, 1330] : null;
+      return b.entre(T, [1, 0], [9, 0]) ? [70, 500, 1010, 1330] : b.entre(T, [9, 0], [10, 0]) ? [70, 580, 1010, 1380] : null;
     },
     golpes: [[3, 0.3], [3, 0.55], [3, 0.8]],
     accion: {
