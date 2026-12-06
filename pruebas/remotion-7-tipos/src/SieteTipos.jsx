@@ -1,8 +1,8 @@
 // "7 tipos en el gimnasio" dentro de Remotion: el motor de Tor dibuja la escena 3D con T = frame / fps, Remotion
-// le pone desenfoque de movimiento de camara (CameraMotionBlur: promedia varias muestras entre cuadro y cuadro)
+// le pone desenfoque de movimiento (promedia varias muestras entre cuadro y cuadro, con Freeze: ver Promedio)
 // y las capas 2D se animan con spring() (Capas.jsx).
 import React, { useEffect, useMemo, useState } from 'react';
-import { AbsoluteFill, Html5Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Freeze, Html5Audio, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { CameraMotionBlur } from '@remotion/motion-blur';
 import { cargarMotor } from './motor';
 import { Capas } from './Capas';
@@ -41,7 +41,26 @@ function Escena({ def }) {
   );
 }
 
-export const SieteTipos = ({ muestras, obturador }) => {
+// El mismo desenfoque que CameraMotionBlur (mismas muestras, mismos instantes: Freeze en fracciones de cuadro), pero
+// promediado con mezcla normal: la muestra k (desde 0) va encima con opacidad 1 / (k + 1), y el resultado es la media
+// de todas. CameraMotionBlur suma capas con plus-lighter a opacidad 1 / N: cada capa se redondea a 8 bits por su
+// cuenta y en lo que no se mueve (el fondo, que es igual en todas las muestras) el error se suma N veces: salen
+// anillos de color en los degradados. Con la media progresiva, lo que es igual en todas las muestras queda exacto.
+function Promedio({ children, shutterAngle, samples }) {
+  const frame = useCurrentFrame();
+  const obt = shutterAngle / 360;
+  return (
+    <AbsoluteFill style={{ isolation: 'isolate', background: '#ffffff' }}>
+      {Array.from({ length: samples }, (_, k) => (
+        <AbsoluteFill key={k} style={{ opacity: 1 / (k + 1) }}>
+          <Freeze frame={Math.max(0, frame - obt * ((k + 1) / samples) + 1)}>{children}</Freeze>
+        </AbsoluteFill>
+      ))}
+    </AbsoluteFill>
+  );
+}
+
+export const SieteTipos = ({ muestras, obturador, metodo = 'promedio' }) => {
   const frame = useCurrentFrame();
   const [def, setDef] = useState(null);
   const [h] = useState(() => delayRender('cargando el motor de Tor', { timeoutInMilliseconds: 120000 }));
@@ -54,7 +73,10 @@ export const SieteTipos = ({ muestras, obturador }) => {
   const n = muestras === 'auto' ? mapa[Math.min(frame, mapa.length - 1)] : muestras;
   return (
     <AbsoluteFill style={{ background: '#ffffff' }}>
-      {n > 1 ? <CameraMotionBlur shutterAngle={obturador} samples={n}>{cuadro}</CameraMotionBlur> : cuadro}
+      {/* 'promedio': Promedio (arriba); 'camara': CameraMotionBlur de Remotion. HtmlInCanvasMotionBlur (suma en
+          flotante) se probo y sale en blanco sin GPU: el WebGL del motor pierde el contexto */}
+      {n > 1 && metodo === 'promedio' ? <Promedio shutterAngle={obturador} samples={n}>{cuadro}</Promedio>
+        : n > 1 ? <CameraMotionBlur shutterAngle={obturador} samples={n}>{cuadro}</CameraMotionBlur> : cuadro}
       {/* las capas 2D van fuera del desenfoque: el texto queda nitido (sus resortes ya son suaves) */}
       <Capas T={frame / FPS} capas={capas} />
       <Html5Audio src={staticFile('audio.wav')} />
