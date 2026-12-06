@@ -501,6 +501,7 @@
     }
     if (quien === 'emmanuel') caraMedico(fig, enCara);
     if (quien === 'cobra') caraCobra(fig, enCara);
+    else if (quien === 'tor' || quien === 'flaco') { gafasCobra(fig); p.gafasSolo = true; }
     if (quien === 'zombi') {
       // la cicatriz cosida en la frente
       var cic = []; for (var ci = 0; ci <= 8; ci++) { var xc = -0.075 + 0.14 * ci / 8, yc = 0.1 + 0.012 * Math.sin(ci * 1.3); cic.push([xc, yc, enCara(xc, yc)]); }
@@ -743,7 +744,13 @@
       var pts = []; for (var i = 0; i <= 4; i++) { var u = i / 4, x = s * (0.026 + 0.062 * u), y = 0.063 + 0.008 * Math.sin(Math.PI * u) - 0.006 * u; pts.push([x, y, enCara(x, y) + 0.002]); }
       cejas.add(trazo(pts, 0.0098));
     });
-    // las gafas: marco grueso transparente (gris claro con el contorno fino) y, con gafas 'sol', los lentes oscuros
+    gafasCobra(fig);
+  }
+  // las gafas de la Cobra: marco grueso transparente (gris claro con el contorno fino) y, con gafas 'sol', los lentes
+  // oscuros. Las demas figuras de Tor tambien las tienen, escondidas: gafas: 'sol' les pone las gafas de sol (el
+  // "experto" del ranking satira)
+  function gafasCobra(fig) {
+    var THREE = global.THREE, m = MOTOR.mat, p = fig.p, ex = fig.D.ojoX;
     var gafas = new THREE.Group(); p.gafas = gafas; p.cabeza.add(gafas);
     var sol = new THREE.Group(); p.lentesSol = sol; sol.visible = false; p.cabeza.add(sol);
     var zg = function (x) { return 0.162 - 1.6 * x * x; };
@@ -1242,7 +1249,7 @@
       if (ropa.pantalon) pintar(fig.mats.pantalon, ropa.pantalon);
       ['I', 'D'].forEach(function (L) { p['pantMuslo' + L].visible = p['pantPierna' + L].visible = !!ropa.pantalon; });
     }
-    if (p.gafas) p.gafas.visible = f.gafas !== false;
+    if (p.gafas) p.gafas.visible = p.gafasSolo ? f.gafas === 'sol' : f.gafas !== false;
     if (p.lentesSol) p.lentesSol.visible = f.gafas === 'sol';
     ['I', 'D'].forEach(function (L) { p['manga' + L].visible = !!ropa.camiseta && ropa.mangas !== false; });
     pintar(fig.mats.short, ropa.short || 'gris'); pintar(fig.mats.shortG, ropa.short || 'gris');
@@ -1851,6 +1858,45 @@
     var bola = elipsoide(0.08, 0.04, 0.08, m.amarillo, 0.01); bola.position.y = 0.07; g.add(bola);
     var cuch = cilindro(0.01, 0.16, 8, m.gris, 0.006); cuch.position.set(0.03, 0.1, 0); cuch.rotation.z = -0.5; g.add(cuch);
   });
+  // el shaker de la proteina (el batido): vaso gris con la banda amarilla y la tapa negra con su pico
+  OBJ.shaker = chico(function (g, m) {
+    var cuerpo = cilindro(0.045, 0.16, 24, m.blanco, 0.008); cuerpo.position.y = 0.08; g.add(cuerpo);
+    var banda = cilindro(0.047, 0.05, 24, m.amarillo, 0); banda.position.y = 0.075; g.add(banda);
+    var tapa = cilindro(0.049, 0.035, 24, m.oscuro, 0.008); tapa.position.y = 0.175; g.add(tapa);
+    var pico = cilindro(0.012, 0.03, 12, m.oscuro, 0.006); pico.position.set(0.02, 0.205, 0); g.add(pico);
+  });
+  // el parlante portatil (el del fan que pone la base, "voy pa' adentro"): tambor negro con la cara hacia +z,
+  // el aro amarillo y el cono que salta con el bombo (o.pulso 0..1) y su asa arriba
+  OBJ.parlante = chico(function (g, m, THREE) {
+    var cuerpo = cilindro(0.13, 0.13, 32, m.oscuro, 0.01); cuerpo.rotation.x = Math.PI / 2; g.add(cuerpo);
+    var aro = cilindro(0.108, 0.012, 32, m.amarillo, 0); aro.rotation.x = Math.PI / 2; aro.position.z = 0.066; g.add(aro);
+    var cara = cilindro(0.094, 0.012, 32, m.oscuro, 0); cara.rotation.x = Math.PI / 2; cara.position.z = 0.07; g.add(cara);
+    var cono = elipsoide(0.055, 0.055, 0.03, m.gris, 0.006); cono.position.z = 0.074; g.add(cono);
+    var tapon = elipsoide(0.02, 0.02, 0.012, m.amarillo, 0); tapon.position.z = 0.1; g.add(tapon);
+    [-0.07, 0.07].forEach(function (x) { var pata = caja(0.025, 0.07, 0.025, m.oscuro, 0.006); pata.position.set(x, 0.15, 0); g.add(pata); });
+    var asa = caja(0.17, 0.025, 0.035, m.oscuro, 0.006); asa.position.set(0, 0.185, 0); g.add(asa);
+    g.userData.act = function (o) {
+      var k = clamp01(o.pulso || 0);
+      cono.scale.set(1 + 0.12 * k, 1 + 0.12 * k, 1 + 1.4 * k); tapon.position.z = 0.1 + 0.035 * k;
+    };
+  });
+  // la toalla al cuello: o.p = la base del cuello y o.X, o.d, o.fr = el marco del tronco (TOR3D.esqueleto)
+  OBJ.toalla = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group(), q = new THREE.Matrix4();
+    var col = m.amarillo;
+    var atras = caja(0.27, 0.05, 0.06, col, 0.008); atras.position.set(0, 0.035, -0.085); g.add(atras);
+    var lados = [-1, 1].map(function (s) {
+      var l = caja(0.075, 0.05, 0.19, col, 0.008); l.position.set(0.125 * s, 0.03, 0.0); g.add(l);
+      var cae = caja(0.075, 0.34, 0.03, col, 0.008); cae.position.set(0.125 * s, -0.135, 0.115); cae.rotation.x = -0.2; g.add(cae);
+      var borde = caja(0.08, 0.03, 0.035, m.oscuro, 0.004); borde.position.set(0.125 * s, -0.29, 0.148); borde.rotation.x = -0.2; g.add(borde);
+      return l;
+    });
+    return { g: g, poner: function (o) {
+      g.position.copy(vec(o.p));
+      q.makeBasis(vec(o.X || [1, 0, 0]), vec(o.d || [0, 1, 0]), vec(o.fr || [0, 0, 1])); g.setRotationFromMatrix(q);
+      var k = o.s || 1; g.scale.set(k, k, k);
+    } };
+  };
   OBJ.vape = chico(function (g, m) {
     g.add(cilindro(0.018, 0.13, 16, m.oscuro, 0.008));
     var punta = cilindro(0.012, 0.03, 12, m.amarillo, 0.006); punta.position.y = 0.075; g.add(punta);
@@ -2638,8 +2684,13 @@
     var p1 = new THREE.Group(); palmera(p1, idx + 40, 0.8); p1.position.set(-0.6, 0.1, 0); g.add(p1);
     var p2 = new THREE.Group(); palmera(p2, idx + 41, 0.65); p2.position.set(0.9, 0.1, 0.3); p2.rotation.y = 2.5; g.add(p2);
   }
-  function cfgEscenario(tipo, noche, aband) {
+  function cfgEscenario(tipo, noche, aband, rojo) {
     var m = MOTOR.mat;
+    // rojo ("voy pa' adentro"): el gimnasio de noche con la luz roja de la entrada de una discoteca
+    if (tipo === 'gym' && rojo) return {
+      fondo: 0x1A0F0D, pared: [0x7A2A22, 0x5E201B], zocalo: [0x2B1714, 0x21110F], franja: m.amarillo, franjaY: 1.02,
+      piso: texBaldosas('#3A2522', '#2A1A18', 4, [ESC_R, ESC_R]), luz: 'rgba(255,120,95,', luzA: 0.85, vidrio: 0xFF8A70, deco: ESC_DECO
+    };
     // abandonado (serie de zombis): el gimnasio con las ventanas tapiadas, los neones apagados y el espejo roto;
     // el super con las neveras apagadas
     if (tipo === 'gym' && aband) return {
@@ -2698,11 +2749,11 @@
     };
     return { fondo: ESC_TONOS.fondo, pared: ESC_TONOS.pared, zocalo: ESC_TONOS.zocalo, franja: m.amarillo, franjaY: 1.02, piso: texturaPiso(), deco: ESC_DECO };
   }
-  function crearEscenario(tipo, noche, aband) {
+  function crearEscenario(tipo, noche, aband, rojo) {
     var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group(), paneles = [], carteles = [];
     // adentro, el piso sigue mas alla de las paredes: con la camara lejos (afuera de la sala) se veia el fondo
     // oscuro abajo del cuadro; las baldosas mantienen su tamano
-    var cfg = cfgEscenario(tipo, noche, aband), R = cfg.afuera ? cfg.radio : 16;
+    var cfg = cfgEscenario(tipo, noche, aband, rojo), R = cfg.afuera ? cfg.radio : 16;
     if (!cfg.afuera) cfg.piso.repeat.multiplyScalar(R / (ESC_R + 0.3));
     var piso = new THREE.Mesh(new THREE.CircleGeometry(R, 72), new THREE.MeshBasicMaterial({ map: cfg.piso }));
     piso.rotation.x = -Math.PI / 2; piso.position.y = -0.003; g.add(piso);
@@ -2789,8 +2840,8 @@
     var apagar = function () { Object.keys(M.escs).forEach(function (k) { M.escs[k].g.visible = false; }); };
     if (!e) { apagar(); M.R.setClearColor(0xffffff, 1); return; }
     var tipo = typeof e === 'string' ? e : (e.tipo || 'gym'), noche = !!(e && e.noche);
-    var aband = !!(e && e.abandonado), key = tipo + (noche ? '-noche' : '') + (aband ? '-abandonado' : '');
-    if (!M.escs[key]) M.escs[key] = crearEscenario(tipo, noche, aband);
+    var aband = !!(e && e.abandonado), rojo = !!(e && e.rojo), key = tipo + (noche ? '-noche' : '') + (aband ? '-abandonado' : '') + (rojo ? '-rojo' : '');
+    if (!M.escs[key]) M.escs[key] = crearEscenario(tipo, noche, aband, rojo);
     apagar();
     var E = M.escs[key]; E.g.visible = true; M.R.setClearColor(E.fondo, 1);
     E.carteles.forEach(function (c) { c.refrescar(); });

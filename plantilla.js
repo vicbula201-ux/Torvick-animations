@@ -43,6 +43,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
      d.x, d.z, d.giro          Tor en otro lugar del escenario (r.absoluta = true en una linea: la pose ya es del mundo)
      d.vista(T, b, cam, ex, r) despues de cada cuadro (figuras y objetos de todo el video)
      d.encima / d.lienzo / d.sobre (T, b, pr), d.zona(T, b), d.golpes, d.voces, d.hablantes, d.ySub
+     d.suave = false           sin el fundido de poses de PS (objetos que siguen a las manos, como un shaker o una toalla)
    ============================================================ */
 (function (global) {
   'use strict';
@@ -306,6 +307,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       },
       hablantes: d.hablantes,
       ySub: d.ySub,
+      suave: d.suave,
       vista: function (T, b, cam, ex) {
         var abre = ex ? ex.abre : 0,
           j = 0;

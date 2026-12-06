@@ -195,6 +195,110 @@ def musica(dur, bpm=118, semilla=3):
     return buf
 
 
+# ---------------------------------------------------------------- dembow (la base de "voy pa' adentro")
+
+def piano(f, dur=0.9, vel=1.0, rng=None):
+    """piano sintetizado: parciales un poco inarmonicos que se apagan (los agudos antes) y el golpe del martillo"""
+    n = seg(dur)
+    t = np.arange(n) / SR
+    x = np.zeros(n)
+    for k in range(1, 10):
+        fk = k * f * np.sqrt(1 + 0.00035 * k * k)
+        if fk > SR / 2.4:
+            break
+        amp = (1.0 if k % 2 else 0.75) / k ** 1.25
+        x += amp * np.sin(2 * np.pi * fk * t + 0.3 * k) * np.exp(-t / (0.6 / k ** 0.6))
+    if rng is not None:
+        m = min(n, seg(0.012))
+        x[:m] += pasabajos(rng.standard_normal(m) * np.exp(-np.arange(m) / (0.003 * SR)), 2500) * 0.4
+    a, r = seg(0.002), seg(0.03)
+    x[:a] *= np.linspace(0, 1, a)
+    x[-r:] *= np.linspace(1, 0, r)
+    return x * 0.22 * vel
+
+
+def caja_dembow(rng):
+    """el golpe del dembow: un tono corto que cae y ruido brillante"""
+    n = seg(0.16)
+    t = np.arange(n) / SR
+    tono = np.sin(2 * np.pi * np.cumsum(185 + 70 * np.exp(-t / 0.01)) / SR) * np.exp(-t / 0.045)
+    ruido = pasaaltos(pasabajos(rng.standard_normal(n), 8000), 1200) * np.exp(-t / 0.055)
+    x = 0.55 * tono + 0.6 * ruido
+    return x / (np.abs(x).max() + 1e-9) * 0.6
+
+
+def bajo808(f, dur):
+    n = seg(dur)
+    t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.5 * np.exp(-t / 0.03))) / SR) * env_adsr(n, a=0.003, d=0.15, s=0.7, r=0.04)
+    return np.tanh(1.8 * x) * 0.6
+
+
+def dembow(dur, bpm=117.5, semilla=7, partes=None):
+    """base original de reggaeton (dembow) en Fa# menor: bombo en cada pulso, el golpe en 3-6 de cada medio compas,
+    charles en corcheas, bajo y un riff de piano. partes = una letra por compas: 'i' intro (piano y charles),
+    'f' completa, 'p' solo piano (el corte), 'o' final (se va apagando), 'x' silencio. Sin samples ajenos."""
+    rng = np.random.default_rng(semilla)
+    buf = np.zeros((seg(dur) + SR, 2))
+    pulso = 60.0 / bpm
+    s16 = pulso / 4
+    compas = 4 * pulso
+    ncomp = int(np.ceil(dur / compas))
+    partes = (partes or 'f' * ncomp).ljust(ncomp, 'f')
+    acordes = [[54, 57, 61], [50, 54, 57], [52, 56, 59], [49, 52, 56]]
+    raices = [42, 38, 40, 37]
+    riff = [[(0, 69), (3, 73), (6, 76), (10, 73), (12, 69)],
+            [(0, 69), (3, 74), (6, 78), (10, 74), (12, 69)],
+            [(0, 68), (3, 71), (6, 76), (10, 71), (12, 68)],
+            [(0, 68), (3, 73), (6, 76), (10, 80), (12, 76), (14, 73)]]
+    k_bombo, k_caja = bombo(rng), caja_dembow(rng)
+    hh, hh_ab = charles(rng), charles(rng, True)
+    ducker = np.ones(buf.shape[0])
+    for c in range(ncomp):
+        t0, ps = c * compas, partes[c]
+        if ps == 'x':
+            continue
+        q = c % 4
+        apaga = 1.0
+        if ps == 'o':   # el final: cada compas mas bajo
+            j = c - partes.index('o')
+            apaga = max(0.15, 1 - 0.35 * j)
+        # piano: el acorde grave largo y el riff arriba
+        for m in acordes[q]:
+            poner(buf, piano(nota(m - 12), compas * 0.95, 0.55, rng), t0, 0.5 * apaga, pan=-0.15)
+        for sl, m in riff[q]:
+            poner(buf, piano(nota(m), 0.55, 0.9 + 0.1 * (sl == 0), rng), t0 + sl * s16, 0.75 * apaga, pan=0.15)
+        if ps == 'p':
+            continue
+        lleno = ps == 'f'
+        for b in range(4):
+            tb = t0 + b * pulso
+            if lleno or (ps == 'o' and b == 0):
+                poner(buf, k_bombo, tb, 0.95 * apaga)
+                i = seg(tb)
+                mm = seg(0.16)
+                ducker[i:i + mm] = np.minimum(ducker[i:i + mm], 0.55 + 0.45 * np.linspace(0, 1, len(ducker[i:i + mm])))
+            poner(buf, hh, tb, (0.3 if lleno else 0.22) * apaga, pan=-0.3)
+            abierto = b == 3 and c % 2 == 1
+            poner(buf, hh_ab if abierto else hh, tb + 2 * s16, (0.5 if lleno else 0.32) * apaga, pan=0.3)
+            if lleno and q == 3 and b == 3:   # redoble de charles al final de cada 4 compases
+                for r in (1, 3):
+                    poner(buf, hh, tb + r * s16, 0.28, pan=0.1)
+        if lleno or ps == 'o':
+            for sl in (3, 6, 11, 14):
+                poner(buf, k_caja, t0 + sl * s16, 0.8 * apaga, pan=0.05)
+        if lleno:
+            r = nota(raices[q] - 12)
+            for sl, largo in ((0, 5), (6, 2), (8, 5), (14, 2)):
+                poner(buf, bajo808(r, largo * s16 * 0.95), t0 + sl * s16, 0.75)
+    buf[:, 0] *= ducker
+    buf[:, 1] *= ducker
+    buf = buf[:seg(dur)]
+    fo = seg(0.6)
+    buf[-fo:] *= np.linspace(1, 0, fo)[:, None]
+    return buf
+
+
 # ---------------------------------------------------------------- efectos
 
 def fx_error():
