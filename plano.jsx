@@ -210,11 +210,14 @@
   // el estudio que respalda el dato: "ESTUDIO" + autores, año y lo que encontro
   function Estudio(props) {
     var w = props.w || 760, h = props.h || 250;
+    // si el autor o el detalle no caben, la letra se achica (nunca se corta en el borde de la tarjeta)
+    var fa = Math.min(62, 62 * (w - 60) / Math.max(1, medir(props.autor || '', 62)));
+    var fd = Math.min(38, 38 * (w - 60) / Math.max(1, medir(props.detalle || '', 38) * 0.94));
     return (
       <Tarjeta T={props.T} cuando={props.cuando} hasta={props.hasta} x={props.x} y={props.y == null ? 270 : props.y} w={w} h={h} sombra={props.sombra || 'amarillo'}>
         <Etiqueta x={30} y={58} text={props.etiqueta || 'ESTUDIO'} />
-        <text x={30} y={140} fontFamily={FUENTE} fontWeight={800} fontSize={62} fill={C.INK}>{props.autor}</text>
-        <text x={30} y={204} fontFamily={FUENTE} fontWeight={600} fontSize={38} fill="#5a534b">{props.detalle}</text>
+        <text x={30} y={140} fontFamily={FUENTE} fontWeight={800} fontSize={fa} fill={C.INK}>{props.autor}</text>
+        <text x={30} y={204} fontFamily={FUENTE} fontWeight={600} fontSize={fd} fill="#5a534b">{props.detalle}</text>
       </Tarjeta>
     );
   }

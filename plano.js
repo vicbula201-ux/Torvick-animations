@@ -384,6 +384,9 @@
   function Estudio(props) {
     var w = props.w || 760,
       h = props.h || 250;
+    // si el autor o el detalle no caben, la letra se achica (nunca se corta en el borde de la tarjeta)
+    var fa = Math.min(62, 62 * (w - 60) / Math.max(1, medir(props.autor || '', 62)));
+    var fd = Math.min(38, 38 * (w - 60) / Math.max(1, medir(props.detalle || '', 38) * 0.94));
     return /*#__PURE__*/React.createElement(Tarjeta, {
       T: props.T,
       cuando: props.cuando,
@@ -402,14 +405,14 @@
       y: 140,
       fontFamily: FUENTE,
       fontWeight: 800,
-      fontSize: 62,
+      fontSize: fa,
       fill: C.INK
     }, props.autor), /*#__PURE__*/React.createElement("text", {
       x: 30,
       y: 204,
       fontFamily: FUENTE,
       fontWeight: 600,
-      fontSize: 38,
+      fontSize: fd,
       fill: "#5a534b"
     }, props.detalle));
   }
