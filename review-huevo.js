@@ -186,7 +186,7 @@
   }
   var SARTEN_MESA = [0.36, SOBRE + 0.02, 0.6];
   var LINEAS = [{
-    vo: 'Hoy reviso: el huevo.',
+    vo: 'Hoy le hago la reseña al huevo.',
     gesto: 'explica',
     nombre: 'Gancho',
     vista: function (T, u, r) {

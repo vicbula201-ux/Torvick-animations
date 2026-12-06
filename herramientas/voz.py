@@ -55,7 +55,7 @@ PRONUNCIA = {'Kentucky': 'Kentuqui', 'Passa': 'Pasa', 'BCAAs': 'be ce a a', 'BCA
              'Wilson': 'Uílson', 'Selkirk': 'Sélkirk', 'sprint': 'esprint', 'gym': 'yim',
              'vitamina D': 'vitamina de', 'sprints': 'esprints', 'scrollear': 'escrolear', 'VO2': 've o dos',
              'likes': 'laiks', '50': 'cincuenta', 'ABRIR': 'abrir', 'HUIR': 'huir',
-             'VAR': 'var', 'Emmanuel': 'Emanuel'}
+             'VAR': 'var', 'Emmanuel': 'Emanuel', 'pullover': 'púlover', 'Pullover': 'Púlover', 'Kegel': 'Kéguel'}
 
 
 def pronunciar(texto):
