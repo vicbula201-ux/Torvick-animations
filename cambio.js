@@ -572,6 +572,11 @@
     bl.ws.forEach(function (w, i) {
       if (T >= w.ini - 0.03) activo = i;
     });
+    // subs.sinCaja = [[ini, fin], ...]: ahi la palabra que suena va en amarillo, sin la caja (las preguntas
+    // del entrevistador; las respuestas llevan la caja)
+    var sinCaja = (o.sinCaja || []).some(function (r) {
+      return bl.ini >= r[0] - 0.05 && bl.ini < r[1];
+    });
     var fs = o.tam;
     var ancho = medir(bl.ws.map(function (w) {
       return w.txt;
@@ -635,7 +640,7 @@
           fontSize: fs,
           lineHeight: 1.12
         }
-      }, act ? /*#__PURE__*/React.createElement("span", {
+      }, act && !sinCaja ? /*#__PURE__*/React.createElement("span", {
         style: {
           position: 'absolute',
           left: 0,
@@ -653,8 +658,8 @@
           position: 'relative',
           letterSpacing: '-0.025em',
           // la letra pasa a negro cuando la caja amarilla ya esta (sobre la barra negra no se perderia)
-          color: act && pp * 3 >= 0.5 ? NEGRO : esMarcada(w.txt, def) ? AMARILLO : BLANCO,
-          textShadow: act || fijo ? 'none' : SOMBRA_TX,
+          color: sinCaja ? act ? AMARILLO : BLANCO : act && pp * 3 >= 0.5 ? NEGRO : esMarcada(w.txt, def) ? AMARILLO : BLANCO,
+          textShadow: act && !sinCaja || fijo ? 'none' : SOMBRA_TX,
           whiteSpace: 'pre'
         }
       }, w.txt));
@@ -674,6 +679,9 @@
     var bn = 0,
       oscuro = 0,
       desenf = 0;
+    // mira: donde queda el foco en pantalla (0..1); sin mira, el foco se queda donde esta
+    var mx = null,
+      my = null;
     def.camaras.forEach(function (b) {
       if (T < b.ini - 0.001) return;
       var mov = b.mov || 'golpe';
@@ -688,14 +696,31 @@
       z = lerp(z, bz, k);
       fx = lerp(fx, bf[0], k);
       fy = lerp(fy, bf[1], k);
+      if (b.mira) {
+        mx = lerp(mx == null ? fx : mx, b.mira[0], k);
+        my = lerp(my == null ? fy : my, b.mira[1], k);
+      } else if (mx != null) {
+        mx = lerp(mx, fx, k);
+        my = lerp(my, fy, k);
+      }
       if (b.bn) bn = Math.max(bn, clamp(k, 0, 1));
       if (b.oscuro) oscuro = Math.max(oscuro, b.oscuro * clamp(k, 0, 1));
       if (b.desenfoque) desenf = Math.max(desenf, b.desenfoque * clamp(k, 0, 1));
     });
+    z = Math.max(1, z);
+    // corrimiento para llevar el foco a la mira, sin que se vea fuera del cuadro (en fracciones del cuadro)
+    var tx = 0,
+      ty = 0;
+    if (mx != null) {
+      tx = clamp(mx - fx, -(1 - fx) * (z - 1), fx * (z - 1));
+      ty = clamp(my - fy, -(1 - fy) * (z - 1), fy * (z - 1));
+    }
     return {
-      z: Math.max(1, z),
+      z: z,
       fx: fx,
       fy: fy,
+      tx: tx,
+      ty: ty,
       bn: bn,
       oscuro: oscuro,
       desenf: desenf
@@ -799,7 +824,7 @@
         top: 0,
         width: R.w,
         height: R.h,
-        transform: 'translate(' + ex.dx.toFixed(2) + 'px,' + ex.dy.toFixed(2) + 'px) scale(' + st.z.toFixed(4) + ')',
+        transform: 'translate(' + (ex.dx + (st.tx || 0) * R.w).toFixed(2) + 'px,' + (ex.dy + (st.ty || 0) * R.h).toFixed(2) + 'px) scale(' + st.z.toFixed(4) + ')',
         transformOrigin: (st.fx * 100).toFixed(2) + '% ' + (st.fy * 100).toFixed(2) + '%',
         filter: props.filtro
       }
@@ -4268,6 +4293,8 @@
         cue('pop', d.iniFirma + 0.12 + i * 0.07, 0.3);
       });
     }
+    // sonidos: false en el registro (las entrevistas minimalistas): sin efectos
+    if (crudo.sonidos === false) d.cues = [];
     d.cues.sort(function (a, b) {
       return a.t - b.t;
     });

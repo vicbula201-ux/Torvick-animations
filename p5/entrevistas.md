@@ -278,3 +278,13 @@ firma. Para las entrevistas faltaría:
 Los retos están en `retos.md`, las divagaciones en `divagaciones.md` y lo común
 a los cuatro tipos en `resumen.md`, con la lista de piezas que hay que sumarle
 al motor del P4.
+
+## La primera: Marco Visbal en el parque (diciembre de 2026)
+
+`cambios/marcos/` (corte y plan; los videos, fuera de git). Lo que pidió el autor para
+las entrevistas: **minimalista**, sin sonidos (`sonidos: false`) ni emojis, con los
+subtítulos y los colores de siempre; **juego de cámaras** con cortes secos (el plano de
+los dos, el primer plano de quien habla centrado con `mira`); **tomas del entrevistado**
+(de su Instagram) encima de su voz; **énfasis en su mensaje final** en grande y las
+redes al cierre (con el último cuadro quieto). Las preguntas del autor van sin la caja
+amarilla (`subs.sinCaja`); las respuestas, con la caja.

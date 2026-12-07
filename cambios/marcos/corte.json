@@ -1,0 +1,27 @@
+{
+  "salida": "cambios/marcos/media/fuente.mp4",
+  "transcripcion": "cambios/marcos/transcripcion.json",
+  "tomas": {
+    "E": { "video": "cambios/marcos/media/drive/entrevista.mov", "transcripcion": "cambios/marcos/media/t/transcripcion.json" }
+  },
+  "encuadre": [1620, 2880, 345, 240],
+  "piezas": [
+    ["E", 1.52, 8.56],
+    ["E", 8.98, 27.60],
+    ["E", 27.92, 31.90],
+    ["E", 33.52, 38.90],
+    ["E", 39.66, 45.60],
+    ["E", 45.88, 52.30],
+    ["E", 53.06, 56.30],
+    ["E", 56.74, 72.90],
+    ["E", 73.38, 74.90]
+  ],
+  "cola": 1.5,
+  "congelar": 2.0,
+  "corregir": { "Marcos": "Marco", "Bispal": "Visbal", "rombeo": "rumbeo", "Energicio": "ejercicio" },
+  "hdr": "auto",
+  "apoyo": [
+    { "video": "cambios/marcos/media/drive/v-1ecee001.mp4", "desde": 3.0, "frase": "igual siempre", "hasta": "cansa", "despues": 0.2 },
+    { "video": "cambios/marcos/media/drive/v-6af5718e.mp4", "desde": 12.0, "frase": "si te gusta", "hasta": "trotar", "buscar_desde": 50 }
+  ]
+}
