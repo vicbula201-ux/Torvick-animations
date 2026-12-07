@@ -21,5 +21,5 @@ for ((a = 0; a < TOTAL; a += 600)); do
   echo "file '$(basename "$f")'" >> out/trozos/lista.txt
 done
 ffmpeg -y -loglevel error -f concat -safe 0 -i out/trozos/lista.txt -i public/audio.wav \
-  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "$SALIDA"
+  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k "$SALIDA"
 echo "listo: $SALIDA $(date +%H:%M:%S)"
