@@ -18,6 +18,7 @@ corte.json:
     "piezas": [ ["1", 15.86, 19.22], ["1", 19.54, 20.58], ... ],   # en orden; segundos de la toma
                                             # ["1", 19.54, 20.58, {"respiro": 0.8}]: deja 0,8 s mas despues
                                             # de la ultima palabra (para leer una tabla; va con toma de apoyo)
+                                            # {"natural": true}: de ini a fin tal cual (una reaccion)
     "cola": 3.2,                            # segundos de imagen despues de la ultima pieza (para la firma)
     "congelar": 1.6,                        # o el ultimo cuadro quieto esos segundos (si despues de la ultima
                                             # frase el autor se mueve o apaga la camara)
@@ -148,6 +149,10 @@ def cortar(cfg, salida):
     for pz in cfg['piezas']:
         toma, ini, fin = pz[0], pz[1], pz[2]
         extra = pz[3] if len(pz) > 3 and isinstance(pz[3], dict) else {}
+        if extra.get('natural'):
+            # tal cual (una reaccion, un momento sin guion): de ini a fin, sin recortar pausas ni el final
+            tramos.append((str(toma), ini, fin))
+            continue
         t = tomas[str(toma)]
         pal = t['palabras']
         antes = [w['fin'] for w in pal if w['fin'] <= ini + 0.01]

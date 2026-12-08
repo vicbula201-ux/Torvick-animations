@@ -1,21 +1,19 @@
 /* Mini vlog · la sorpresa del aniversario (P5). Minimalista: sin sonidos ni emojis, subtitulos con los
-   colores de siempre y poco texto. Corte: cambios/sorpresa/corte.json (montar.py: cinco tomas en orden,
-   la del auto como transicion y el ultimo cuadro quieto para las redes). */
+   colores de siempre y poco texto. Corte: cambios/sorpresa/corte.json (montar.py: las tomas en orden,
+   la del auto como transicion y la reaccion al final, con sus momentos tal cual). Sin las redes al final. */
 (function (global) {
   var C = global.CAMBIOS, p = C.plan;
   var id = 'sorpresa';
   var t = C.buscador(id);
-  var ella = t('qué', t('espero que bien'));
 
   C.registrar({
     id: id, titulo: 'Mini vlog · Sorpresa de aniversario', video: 'cambios/' + id + '/media/fuente.mp4',
     lectura: 2, sonidos: false,
-    firma: { estilo: 'grande', ini: t.fin('gracias', ella) + 0.1 },
+    // este video termina con la reaccion, sin las redes (pedido del autor, solo para este)
+    firma: false,
     subs: {
       y: 1240,
-      marcadas: ['sorpresa', 'aniversario', 'discusión', 'regalo', 'flores', 'nervioso'],
-      // lo que dice ella al recibir las flores: sin la caja
-      sinCaja: [[ella - 0.2, t.dur + 1]]
+      marcadas: ['sorpresa', 'aniversario', 'discusión', 'regalo', 'flores', 'nervioso', 'rosas', 'instantánea']
     },
     plan: [
       p.etiqueta(0.1, 3.6, 'Sorpresa de aniversario', { estilo: 'blanco', minus: true, letra: 'texto', tam: 54, pos: [540, 330] }),

@@ -2,24 +2,144 @@
   "salida": "cambios/sorpresa/media/fuente.mp4",
   "transcripcion": "cambios/sorpresa/transcripcion.json",
   "tomas": {
-    "1": { "video": "cambios/sorpresa/media/drive/0371.mov", "transcripcion": "cambios/sorpresa/media/t0371/transcripcion.json" },
-    "2": { "video": "cambios/sorpresa/media/drive/0372.mov", "transcripcion": "cambios/sorpresa/media/t0372/transcripcion.json", "ganancia": -14 },
-    "3": { "video": "cambios/sorpresa/media/drive/0373.mov", "transcripcion": "cambios/sorpresa/media/t0373/transcripcion.json" },
-    "4": { "video": "cambios/sorpresa/media/drive/0374.mov", "transcripcion": "cambios/sorpresa/media/t0374/transcripcion.json", "ganancia": 8 },
-    "5": { "video": "cambios/sorpresa/media/drive/0375.mov", "transcripcion": "cambios/sorpresa/media/t0375/transcripcion.json" }
+    "1": {
+      "video": "cambios/sorpresa/media/drive/0371.mov",
+      "transcripcion": "cambios/sorpresa/media/t0371/transcripcion.json"
+    },
+    "2": {
+      "video": "cambios/sorpresa/media/drive/0372.mov",
+      "transcripcion": "cambios/sorpresa/media/t0372/transcripcion.json",
+      "ganancia": -14
+    },
+    "3": {
+      "video": "cambios/sorpresa/media/drive/0373.mov",
+      "transcripcion": "cambios/sorpresa/media/t0373/transcripcion.json"
+    },
+    "4": {
+      "video": "cambios/sorpresa/media/drive/0374.mov",
+      "transcripcion": "cambios/sorpresa/media/t0374/transcripcion.json",
+      "ganancia": 8
+    },
+    "5": {
+      "video": "cambios/sorpresa/media/drive/0375.mov",
+      "transcripcion": "cambios/sorpresa/media/t0375/transcripcion.json"
+    },
+    "6": {
+      "video": "cambios/sorpresa/media/drive/0377.mov",
+      "transcripcion": "cambios/sorpresa/media/t0377/transcripcion.json",
+      "ganancia": 6
+    }
   },
   "piezas": [
-    ["1", 0.32, 12.10],
-    ["1", 12.20, 17.20],
-    ["1", 26.94, 32.90],
-    ["1", 33.94, 38.70],
-    ["2", 1.00, 3.40],
-    ["3", 0.24, 11.20],
-    ["3", 29.84, 38.90],
-    ["4", 0.00, 12.10],
-    ["5", 4.00, 13.00]
+    [
+      "1",
+      0.32,
+      12.1
+    ],
+    [
+      "1",
+      12.2,
+      17.2
+    ],
+    [
+      "1",
+      26.94,
+      32.9
+    ],
+    [
+      "1",
+      33.94,
+      38.7
+    ],
+    [
+      "2",
+      1.0,
+      3.4
+    ],
+    [
+      "3",
+      0.24,
+      11.2
+    ],
+    [
+      "3",
+      29.84,
+      38.9
+    ],
+    [
+      "4",
+      0.0,
+      12.1
+    ],
+    [
+      "5",
+      3.0,
+      7.0,
+      {
+        "natural": true
+      }
+    ],
+    [
+      "6",
+      0.0,
+      11.0,
+      {
+        "natural": true
+      }
+    ],
+    [
+      "6",
+      16.5,
+      22.5,
+      {
+        "natural": true
+      }
+    ],
+    [
+      "6",
+      24.0,
+      28.0,
+      {
+        "natural": true
+      }
+    ],
+    [
+      "6",
+      36.5,
+      40.5,
+      {
+        "natural": true
+      }
+    ],
+    [
+      "6",
+      50.0,
+      56.5,
+      {
+        "natural": true
+      }
+    ],
+    [
+      "6",
+      61.5,
+      69.0,
+      {
+        "natural": true
+      }
+    ],
+    [
+      "6",
+      82.5,
+      88.5,
+      {
+        "natural": true
+      }
+    ]
   ],
-  "congelar": 2.6,
-  "corregir": {},
+  "corregir": {
+    "olas": "rosas",
+    "morchis": "Morchis",
+    "Victor": "Víctor"
+  },
   "hdr": "auto"
 }
