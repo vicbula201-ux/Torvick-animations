@@ -1,0 +1,836 @@
+{
+ "dur": 67.067,
+ "palabras": [
+  {
+   "p": "a",
+   "ini": 0.12,
+   "fin": 0.28
+  },
+  {
+   "p": "comprarle",
+   "ini": 0.28,
+   "fin": 1.0
+  },
+  {
+   "p": "de",
+   "ini": 1.0,
+   "fin": 1.24
+  },
+  {
+   "p": "sorpresa",
+   "ini": 1.24,
+   "fin": 2.04
+  },
+  {
+   "p": "una",
+   "ini": 2.28,
+   "fin": 2.6
+  },
+  {
+   "p": "cámara",
+   "ini": 2.6,
+   "fin": 3.16
+  },
+  {
+   "p": "retro",
+   "ini": 3.16,
+   "fin": 3.64
+  },
+  {
+   "p": "de",
+   "ini": 3.9,
+   "fin": 4.06
+  },
+  {
+   "p": "esas",
+   "ini": 4.06,
+   "fin": 4.38
+  },
+  {
+   "p": "instantáneas",
+   "ini": 4.38,
+   "fin": 5.34
+  },
+  {
+   "p": "a",
+   "ini": 5.66,
+   "fin": 5.9
+  },
+  {
+   "p": "mi",
+   "ini": 5.9,
+   "fin": 6.06
+  },
+  {
+   "p": "novia",
+   "ini": 6.06,
+   "fin": 6.54
+  },
+  {
+   "p": "por",
+   "ini": 6.62,
+   "fin": 6.78
+  },
+  {
+   "p": "nuestro",
+   "ini": 6.94,
+   "fin": 7.26
+  },
+  {
+   "p": "aniversario",
+   "ini": 7.26,
+   "fin": 7.98
+  },
+  {
+   "p": "de",
+   "ini": 8.06,
+   "fin": 8.3
+  },
+  {
+   "p": "un",
+   "ini": 8.3,
+   "fin": 8.62
+  },
+  {
+   "p": "año.",
+   "ini": 8.62,
+   "fin": 9.26
+  },
+  {
+   "p": "yo",
+   "ini": 9.453,
+   "fin": 9.613
+  },
+  {
+   "p": "creo",
+   "ini": 9.693,
+   "fin": 10.013
+  },
+  {
+   "p": "que",
+   "ini": 10.013,
+   "fin": 10.173
+  },
+  {
+   "p": "ella",
+   "ini": 10.173,
+   "fin": 10.413
+  },
+  {
+   "p": "no",
+   "ini": 10.413,
+   "fin": 10.573
+  },
+  {
+   "p": "sospecha",
+   "ini": 10.573,
+   "fin": 11.133
+  },
+  {
+   "p": "nada.",
+   "ini": 11.133,
+   "fin": 11.453
+  },
+  {
+   "p": "el",
+   "ini": 11.7,
+   "fin": 11.94
+  },
+  {
+   "p": "tema",
+   "ini": 11.94,
+   "fin": 12.26
+  },
+  {
+   "p": "es",
+   "ini": 12.34,
+   "fin": 12.58
+  },
+  {
+   "p": "que,",
+   "ini": 12.58,
+   "fin": 13.22
+  },
+  {
+   "p": "claro,",
+   "ini": 13.22,
+   "fin": 13.94
+  },
+  {
+   "p": "ahorita",
+   "ini": 13.94,
+   "fin": 14.42
+  },
+  {
+   "p": "acabamos",
+   "ini": 14.42,
+   "fin": 14.9
+  },
+  {
+   "p": "de",
+   "ini": 14.9,
+   "fin": 15.06
+  },
+  {
+   "p": "tener",
+   "ini": 15.06,
+   "fin": 15.38
+  },
+  {
+   "p": "una",
+   "ini": 15.38,
+   "fin": 15.54
+  },
+  {
+   "p": "pequeña",
+   "ini": 15.54,
+   "fin": 16.02
+  },
+  {
+   "p": "discusión",
+   "ini": 16.02,
+   "fin": 16.667
+  },
+  {
+   "p": "mi",
+   "ini": 16.773,
+   "fin": 16.933
+  },
+  {
+   "p": "mamá",
+   "ini": 16.933,
+   "fin": 17.333
+  },
+  {
+   "p": "viene",
+   "ini": 17.333,
+   "fin": 17.653
+  },
+  {
+   "p": "ahorita",
+   "ini": 17.653,
+   "fin": 18.053
+  },
+  {
+   "p": "y",
+   "ini": 18.333,
+   "fin": 18.573
+  },
+  {
+   "p": "mi",
+   "ini": 18.573,
+   "fin": 18.733
+  },
+  {
+   "p": "papá",
+   "ini": 18.733,
+   "fin": 19.053
+  },
+  {
+   "p": "va",
+   "ini": 19.133,
+   "fin": 19.293
+  },
+  {
+   "p": "a",
+   "ini": 19.293,
+   "fin": 19.373
+  },
+  {
+   "p": "buscar",
+   "ini": 19.373,
+   "fin": 19.933
+  },
+  {
+   "p": "a",
+   "ini": 20.173,
+   "fin": 20.413
+  },
+  {
+   "p": "mi",
+   "ini": 20.413,
+   "fin": 20.573
+  },
+  {
+   "p": "mamá",
+   "ini": 20.573,
+   "fin": 21.053
+  },
+  {
+   "p": "en",
+   "ini": 21.053,
+   "fin": 21.133
+  },
+  {
+   "p": "el",
+   "ini": 21.38,
+   "fin": 21.62
+  },
+  {
+   "p": "aeropuerto",
+   "ini": 21.62,
+   "fin": 22.233
+  },
+  {
+   "p": "le",
+   "ini": 22.34,
+   "fin": 22.42
+  },
+  {
+   "p": "dije",
+   "ini": 22.42,
+   "fin": 22.66
+  },
+  {
+   "p": "que",
+   "ini": 22.66,
+   "fin": 22.74
+  },
+  {
+   "p": "iba",
+   "ini": 22.74,
+   "fin": 22.9
+  },
+  {
+   "p": "a",
+   "ini": 22.9,
+   "fin": 22.98
+  },
+  {
+   "p": "acompañar",
+   "ini": 22.98,
+   "fin": 23.38
+  },
+  {
+   "p": "a",
+   "ini": 23.38,
+   "fin": 23.46
+  },
+  {
+   "p": "mi",
+   "ini": 23.46,
+   "fin": 23.54
+  },
+  {
+   "p": "papá",
+   "ini": 23.54,
+   "fin": 23.7
+  },
+  {
+   "p": "a",
+   "ini": 23.78,
+   "fin": 23.86
+  },
+  {
+   "p": "buscar",
+   "ini": 23.86,
+   "fin": 24.1
+  },
+  {
+   "p": "a",
+   "ini": 24.1,
+   "fin": 24.18
+  },
+  {
+   "p": "mi",
+   "ini": 24.18,
+   "fin": 24.26
+  },
+  {
+   "p": "mamá",
+   "ini": 24.26,
+   "fin": 24.58
+  },
+  {
+   "p": "así",
+   "ini": 24.66,
+   "fin": 24.9
+  },
+  {
+   "p": "que",
+   "ini": 24.9,
+   "fin": 25.14
+  },
+  {
+   "p": "creo",
+   "ini": 25.14,
+   "fin": 25.46
+  },
+  {
+   "p": "que",
+   "ini": 25.46,
+   "fin": 25.62
+  },
+  {
+   "p": "ha",
+   "ini": 25.62,
+   "fin": 25.78
+  },
+  {
+   "p": "encajado",
+   "ini": 25.78,
+   "fin": 26.26
+  },
+  {
+   "p": "a",
+   "ini": 26.26,
+   "fin": 26.34
+  },
+  {
+   "p": "la",
+   "ini": 26.34,
+   "fin": 26.5
+  },
+  {
+   "p": "perfección",
+   "ini": 26.5,
+   "fin": 27.14
+  },
+  {
+   "p": "se",
+   "ini": 30.007,
+   "fin": 30.167
+  },
+  {
+   "p": "me",
+   "ini": 30.167,
+   "fin": 30.407
+  },
+  {
+   "p": "olvidó",
+   "ini": 30.407,
+   "fin": 30.887
+  },
+  {
+   "p": "completamente",
+   "ini": 30.887,
+   "fin": 31.367
+  },
+  {
+   "p": "de",
+   "ini": 31.367,
+   "fin": 31.527
+  },
+  {
+   "p": "grabar",
+   "ini": 31.527,
+   "fin": 32.087
+  },
+  {
+   "p": "soy",
+   "ini": 32.087,
+   "fin": 32.327
+  },
+  {
+   "p": "un",
+   "ini": 32.327,
+   "fin": 32.487
+  },
+  {
+   "p": "imbécil",
+   "ini": 32.487,
+   "fin": 33.127
+  },
+  {
+   "p": "pero",
+   "ini": 33.127,
+   "fin": 33.287
+  },
+  {
+   "p": "bueno",
+   "ini": 33.287,
+   "fin": 33.527
+  },
+  {
+   "p": "aquí",
+   "ini": 33.527,
+   "fin": 33.767
+  },
+  {
+   "p": "estoy",
+   "ini": 33.927,
+   "fin": 34.167
+  },
+  {
+   "p": "comprando",
+   "ini": 34.167,
+   "fin": 34.567
+  },
+  {
+   "p": "las",
+   "ini": 34.567,
+   "fin": 34.727
+  },
+  {
+   "p": "flores",
+   "ini": 34.727,
+   "fin": 35.287
+  },
+  {
+   "p": "y",
+   "ini": 35.607,
+   "fin": 35.927
+  },
+  {
+   "p": "ya",
+   "ini": 35.927,
+   "fin": 36.247
+  },
+  {
+   "p": "tengo",
+   "ini": 36.247,
+   "fin": 36.647
+  },
+  {
+   "p": "el",
+   "ini": 36.647,
+   "fin": 36.887
+  },
+  {
+   "p": "regalo",
+   "ini": 36.887,
+   "fin": 37.527
+  },
+  {
+   "p": "ya",
+   "ini": 37.687,
+   "fin": 37.847
+  },
+  {
+   "p": "los",
+   "ini": 38.007,
+   "fin": 38.167
+  },
+  {
+   "p": "tengo",
+   "ini": 38.167,
+   "fin": 38.567
+  },
+  {
+   "p": "aquí",
+   "ini": 38.567,
+   "fin": 38.887
+  },
+  {
+   "p": "está",
+   "ini": 39.207,
+   "fin": 39.367
+  },
+  {
+   "p": "ya",
+   "ini": 39.593,
+   "fin": 39.833
+  },
+  {
+   "p": "todo",
+   "ini": 39.993,
+   "fin": 40.233
+  },
+  {
+   "p": "envuelto",
+   "ini": 40.233,
+   "fin": 40.767
+  },
+  {
+   "p": "espero",
+   "ini": 40.873,
+   "fin": 41.513
+  },
+  {
+   "p": "que",
+   "ini": 41.513,
+   "fin": 41.673
+  },
+  {
+   "p": "me",
+   "ini": 41.887,
+   "fin": 42.047
+  },
+  {
+   "p": "perdone,",
+   "ini": 42.047,
+   "fin": 42.607
+  },
+  {
+   "p": "que",
+   "ini": 42.833,
+   "fin": 42.993
+  },
+  {
+   "p": "le",
+   "ini": 42.993,
+   "fin": 43.073
+  },
+  {
+   "p": "guste",
+   "ini": 43.073,
+   "fin": 43.313
+  },
+  {
+   "p": "el",
+   "ini": 43.393,
+   "fin": 43.473
+  },
+  {
+   "p": "regalo",
+   "ini": 43.473,
+   "fin": 43.873
+  },
+  {
+   "p": "y",
+   "ini": 43.873,
+   "fin": 43.953
+  },
+  {
+   "p": "que",
+   "ini": 43.953,
+   "fin": 44.113
+  },
+  {
+   "p": "sea",
+   "ini": 44.333,
+   "fin": 44.653
+  },
+  {
+   "p": "también",
+   "ini": 44.653,
+   "fin": 44.893
+  },
+  {
+   "p": "un",
+   "ini": 44.893,
+   "fin": 44.973
+  },
+  {
+   "p": "feliz",
+   "ini": 45.053,
+   "fin": 45.373
+  },
+  {
+   "p": "aniversario.",
+   "ini": 45.373,
+   "fin": 45.853
+  },
+  {
+   "p": "vamos",
+   "ini": 45.853,
+   "fin": 46.013
+  },
+  {
+   "p": "a",
+   "ini": 46.013,
+   "fin": 46.093
+  },
+  {
+   "p": "ver",
+   "ini": 46.173,
+   "fin": 46.333
+  },
+  {
+   "p": "su",
+   "ini": 46.333,
+   "fin": 46.413
+  },
+  {
+   "p": "reacción.",
+   "ini": 46.573,
+   "fin": 47.1
+  },
+  {
+   "p": "vamos",
+   "ini": 47.1,
+   "fin": 47.74
+  },
+  {
+   "p": "llegando",
+   "ini": 47.98,
+   "fin": 48.86
+  },
+  {
+   "p": "a",
+   "ini": 49.073,
+   "fin": 49.393
+  },
+  {
+   "p": "nuestro",
+   "ini": 49.393,
+   "fin": 49.713
+  },
+  {
+   "p": "destino",
+   "ini": 49.713,
+   "fin": 50.833
+  },
+  {
+   "p": "ya",
+   "ini": 50.833,
+   "fin": 51.153
+  },
+  {
+   "p": "tenemos",
+   "ini": 51.233,
+   "fin": 51.713
+  },
+  {
+   "p": "todo",
+   "ini": 51.713,
+   "fin": 52.433
+  },
+  {
+   "p": "y",
+   "ini": 52.667,
+   "fin": 52.827
+  },
+  {
+   "p": "estoy",
+   "ini": 53.04,
+   "fin": 53.36
+  },
+  {
+   "p": "un",
+   "ini": 53.44,
+   "fin": 53.52
+  },
+  {
+   "p": "poquito",
+   "ini": 53.52,
+   "fin": 53.84
+  },
+  {
+   "p": "nervioso",
+   "ini": 53.84,
+   "fin": 54.867
+  },
+  {
+   "p": "a",
+   "ini": 54.973,
+   "fin": 55.133
+  },
+  {
+   "p": "ver",
+   "ini": 55.133,
+   "fin": 55.293
+  },
+  {
+   "p": "cómo",
+   "ini": 55.373,
+   "fin": 55.693
+  },
+  {
+   "p": "reacciona",
+   "ini": 55.693,
+   "fin": 56.573
+  },
+  {
+   "p": "espero",
+   "ini": 56.813,
+   "fin": 57.133
+  },
+  {
+   "p": "que",
+   "ini": 57.133,
+   "fin": 57.293
+  },
+  {
+   "p": "bien",
+   "ini": 57.293,
+   "fin": 57.767
+  },
+  {
+   "p": "¿qué?",
+   "ini": 62.313,
+   "fin": 63.333
+  },
+  {
+   "p": "gracias.",
+   "ini": 63.445,
+   "fin": 64.467
+  }
+ ],
+ "frases": [
+  {
+   "ini": 0.12,
+   "fin": 9.26,
+   "texto": "a comprarle de sorpresa una cámara retro de esas instantáneas a mi novia por nuestro aniversario de un año."
+  },
+  {
+   "ini": 9.453,
+   "fin": 11.453,
+   "texto": "yo creo que ella no sospecha nada."
+  },
+  {
+   "ini": 11.7,
+   "fin": 27.14,
+   "texto": "el tema es que, claro, ahorita acabamos de tener una pequeña discusión mi mamá viene ahorita y mi papá va a buscar a mi mamá en el aeropuerto le dije que iba a acompañar a mi papá a buscar a mi mamá así que creo que ha encajado a la perfección"
+  },
+  {
+   "ini": 30.007,
+   "fin": 45.853,
+   "texto": "se me olvidó completamente de grabar soy un imbécil pero bueno aquí estoy comprando las flores y ya tengo el regalo ya los tengo aquí está ya todo envuelto espero que me perdone, que le guste el regalo y que sea también un feliz aniversario."
+  },
+  {
+   "ini": 45.853,
+   "fin": 47.1,
+   "texto": "vamos a ver su reacción."
+  },
+  {
+   "ini": 47.1,
+   "fin": 57.767,
+   "texto": "vamos llegando a nuestro destino ya tenemos todo y estoy un poquito nervioso a ver cómo reacciona espero que bien"
+  },
+  {
+   "ini": 62.313,
+   "fin": 63.333,
+   "texto": "¿qué?"
+  },
+  {
+   "ini": 63.445,
+   "fin": 64.467,
+   "texto": "gracias."
+  }
+ ],
+ "cortes_piezas": [
+  9.367,
+  11.567,
+  16.667,
+  21.267,
+  22.233,
+  27.233,
+  29.9,
+  39.5,
+  40.767,
+  41.8,
+  42.733,
+  44.233,
+  47.1,
+  48.967,
+  52.567,
+  52.933,
+  54.867,
+  57.767,
+  62.167,
+  63.333
+ ],
+ "cortes": [
+  9.367,
+  11.567,
+  16.667,
+  21.267,
+  22.233,
+  27.233,
+  29.9,
+  39.5,
+  40.767,
+  41.8,
+  42.733,
+  44.233,
+  47.1,
+  48.967,
+  52.567,
+  52.933,
+  54.867,
+  57.767,
+  62.167,
+  63.333
+ ]
+}

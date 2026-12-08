@@ -13,7 +13,8 @@ corte.json:
       "1": { "video": ".../toma1.mp4", "transcripcion": ".../t1/transcripcion.json" },
       "2": { "video": ".../toma2.mp4", "transcripcion": ".../t2/transcripcion.json" }
     },
-    "encuadre": [600, 1067, 332, 623],      # recorte [ancho, alto, x, y] de la toma; sale en 1080x1920
+    "encuadre": [600, 1067, 332, 623],      # recorte [ancho, alto, x, y] de las tomas; sale en 1080x1920
+                                            # (cada toma puede llevar el suyo; sin ninguno, la toma entera)
     "piezas": [ ["1", 15.86, 19.22], ["1", 19.54, 20.58], ... ],   # en orden; segundos de la toma
                                             # ["1", 19.54, 20.58, {"respiro": 0.8}]: deja 0,8 s mas despues
                                             # de la ultima palabra (para leer una tabla; va con toma de apoyo)
@@ -127,11 +128,20 @@ def cortar(cfg, salida):
         v, umbral = voz(db)
         tr = json.load(open(tm['transcripcion']))
         hablado = db[v]
-        tomas[k] = {'video': tm['video'], 'db': db, 'voz': v, 'umbral': umbral,
+        tomas[k] = {'video': tm['video'], 'db': db, 'voz': v, 'umbral': umbral, 'encuadre': tm.get('encuadre'),
                     'palabras': tr['palabras'], 'nivel': float(np.median(hablado)) if len(hablado) else -30.0}
-    ref = max(t['nivel'] for t in tomas.values())
-    for t in tomas.values():
-        t['ganancia'] = ref - t['nivel']
+    # el volumen de referencia sale de las tomas con voz (una toma sin palabras, como el auto andando, mide su
+    # ruido y no cuenta); nada sube mas de 15 dB, y tomas.<n>.ganancia lo fija a mano
+    con_voz = [t for t in tomas.values() if t['palabras']]
+    ref = max(t['nivel'] for t in (con_voz or tomas.values()))
+    for k, t in tomas.items():
+        fijo = cfg['tomas'][k].get('ganancia')
+        if fijo is not None:
+            t['ganancia'] = float(fijo)
+        elif t['palabras']:
+            t['ganancia'] = min(15.0, ref - t['nivel'])
+        else:
+            t['ganancia'] = 0.0
 
     # ---- cada pieza: colchon, final por nivel, silencios internos ----
     tramos = []   # (toma, a, b) ya en segundos de la toma
@@ -213,7 +223,10 @@ def cortar(cfg, salida):
 
     # ---- video: pieza por pieza (poca memoria) y despues se unen ----
     nombres = sorted(tomas)
-    w, h, x0, y0 = cfg.get('encuadre', [1080, 1920, 0, 0])
+    # el encuadre de cada toma (tomas.<n>.encuadre), o el general; sin ninguno, la toma entera
+    def recorte(toma):
+        e = tomas[toma].get('encuadre') or cfg.get('encuadre')
+        return ('crop=%d:%d:%d:%d,' % tuple(e)) if e else ''
     tmp = salida + '.piezas'
     hdr = any(color(t['video'], cfg) for t in tomas.values())
     os.makedirs(tmp, exist_ok=True)
@@ -224,7 +237,7 @@ def cortar(cfg, salida):
         cuadros = int(round(d * FPS))
         g = tomas[toma]['ganancia']
         f = os.path.join(tmp, '%04d.mkv' % i)
-        vf = color(tomas[toma]['video'], cfg) + 'fps=%d,crop=%d:%d:%d:%d,scale=1080:1920:flags=lanczos,setsar=1' % (FPS, w, h, x0, y0)
+        vf = color(tomas[toma]['video'], cfg) + 'fps=%d,' % FPS + recorte(toma) + 'scale=1080:1920:flags=lanczos,setsar=1'
         quieto = congelar if i == len(piezas) - 1 else 0
         if quieto:
             # el ultimo cuadro de la ultima pieza se queda quieto (la voz, en silencio)
