@@ -51,6 +51,9 @@ function fuentesLargos() {
 }
 
 async function traerBabel() {
+  // copia local (TORVICK_VENDOR o ~/.torvick/vendor) si el CDN no responde
+  const local = path.join(process.env.TORVICK_VENDOR || path.join(os.homedir(), '.torvick', 'vendor'), 'babel.min.js');
+  if (fs.existsSync(local)) return require(local);
   const cache = path.join(os.tmpdir(), 'babel-standalone-7.26.4.js');
   if (!fs.existsSync(cache)) {
     process.stdout.write('bajando Babel standalone… ');

@@ -1,0 +1,83 @@
+{
+  "salida": "cambios/limitando/media/fuente.mp4",
+  "transcripcion": "cambios/limitando/transcripcion.json",
+  "tomas": {
+    "A": {
+      "video": "cambios/limitando/media/drive/0428.mov",
+      "transcripcion": "cambios/limitando/media/t0428/transcripcion.json",
+      "encuadre": [
+        1963,
+        3490,
+        99,
+        350
+      ]
+    },
+    "B": {
+      "video": "cambios/limitando/media/drive/0429.mov",
+      "transcripcion": "cambios/limitando/media/t0429/transcripcion.json",
+      "encuadre": [
+        1963,
+        3490,
+        197,
+        350
+      ]
+    }
+  },
+  "piezas": [
+    [
+      "A",
+      17.58,
+      46.6
+    ],
+    [
+      "A",
+      47.74,
+      71.9
+    ],
+    [
+      "A",
+      71.98,
+      101.9
+    ],
+    [
+      "A",
+      102.86,
+      127.0
+    ],
+    [
+      "A",
+      128.22,
+      164.95
+    ],
+    [
+      "A",
+      168.24,
+      171.4
+    ],
+    [
+      "B",
+      9.38,
+      32.6
+    ],
+    [
+      "B",
+      34.92,
+      46.2
+    ],
+    [
+      "B",
+      48.82,
+      70.9
+    ]
+  ],
+  "congelar": 3.0,
+  "corregir": {
+    "Thor": "Tor",
+    "entrenar": "Entrena",
+    "comenzó": "comencé",
+    "mediamente": "medianamente",
+    "vivo": "vilo",
+    "Instagram": "Instagram"
+  },
+  "hdr": "auto"
+}
