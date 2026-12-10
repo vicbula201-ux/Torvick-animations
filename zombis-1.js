@@ -4,17 +4,29 @@
    Plano secuencia con Tor y Passa en una plaza con autos abandonados. Gancho:
    un zombi golpea la pantalla desde adentro (cuarta pared) y Tor lo saca de un
    empujon. Llega Passa ("el Passa los aplasta"), aparece la horda y corren: una
-   vuelta a la plaza con la camara que los sigue. Tor explica la base aerobica
-   (correr suave, a un ritmo en el que puedas hablar) y los sprints (un zombi
-   rapido), el estudio de los intervalos y como entrenarlo. Passa se queda sin
+   vuelta a la plaza con la camara que los sigue. Version 2 (diciembre de 2026,
+   correcciones de Edgar): un ida y vuelta entre los dos, con Passa que explica
+   la parte tecnica (el ritmo suave, las mitocondrias y los capilares, el 4 x 4 y
+   la semana) y Tor que la ancla (la base aerobica, el estudio) y lo molesta
+   ("¿y por que te ahogas?" "¡porque solo entreno pecho!"). Passa se queda sin
    aire frente a un muro; Tor ya lo salto. El publico decide: si el video pasa de
    50 likes, Tor vuelve por el.
-   Evidencia: Helgerud J, Hoydal K, Wang E y col. Aerobic high-intensity
-   intervals improve VO2max more than moderate training. Med Sci Sports Exerc.
-   2007;39(4):665-671 (4 x 4 min al 90-95 % de la FC max: +7,2 % de VO2max; correr
-   suave y continuo no lo cambio de forma significativa). La base aerobica a un
-   ritmo en el que se puede hablar es la prueba del habla (talk test) de las guias
-   de intensidad moderada.
+   Evidencia:
+   - Helgerud J, Hoydal K, Wang E y col. Aerobic high-intensity intervals improve
+     VO2max more than moderate training. Med Sci Sports Exerc. 2007;39(4):665-671
+     (4 x 4 min al 90-95 % de la FC max con 3 min de trote al 70 %, 3 veces por
+     semana durante 8 semanas: +7,2 % de VO2max; correr suave y continuo, con el
+     mismo trabajo total, no lo cambio de forma significativa).
+   - Holloszy JO, Coyle EF. Adaptations of skeletal muscle to endurance exercise
+     and their metabolic consequences. J Appl Physiol. 1984;56(4):831-838 (mas
+     mitocondrias: el musculo usa mas grasa, produce menos lactato y aguanta mas).
+   - Andersen P, Henriksson J. Capillary supply of the quadriceps femoris muscle
+     of man: adaptive response to exercise. J Physiol. 1977;270(3):677-690 (+20 %
+     de capilares con entrenamiento de resistencia).
+   - La base aerobica a un ritmo en el que se puede hablar es la prueba del habla
+     (talk test) de las guias de intensidad moderada.
+   La voz: la graban Victor y Edgar por separado (sincronizar.py --solo y
+   dialogo.py, como tor-passa.jsx); voces/zombis-1.js se arma con esa grabacion.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -50,34 +62,54 @@
     dur: 2.2,
     vo: 'Son veinte, Passa. ¡Corre!'
   }, {
+    nombre: 'Aguanta',
+    habla: 'passa',
+    dur: 4.4,
+    vo: '¡Suave, compadre! El zombi es lento, pero no se cansa: aquí gana el que aguanta.'
+  }, {
     nombre: 'Base aeróbica',
     habla: 'tor',
-    dur: 6.6,
-    vo: 'Los lentos te alcanzan por cansancio. Para eso sirve la base aeróbica: correr suave, a un ritmo en el que puedas hablar.'
+    dur: 4.0,
+    vo: 'Eso es la base aeróbica: correr a un ritmo en el que puedas hablar.'
+  }, {
+    nombre: 'Mitocondrias',
+    habla: 'passa',
+    dur: 5.0,
+    vo: 'Y ese trote suave te da más mitocondrias y más capilares: tu músculo usa mejor el oxígeno.'
+  }, {
+    nombre: 'Te ahogas',
+    habla: 'tor',
+    dur: 2.0,
+    vo: 'Sabes mucho... ¿y por qué te ahogas?'
   }, {
     nombre: 'Solo pecho',
     habla: 'passa',
     dur: 2.2,
-    vo: '¡Yo... solo... entreno pecho!'
+    vo: '¡Porque yo... solo... entreno pecho!'
   }, {
     nombre: 'Uno rápido',
     habla: 'tor',
-    dur: 3.2,
-    vo: 'Y si te persigue uno rápido, te salvan los sprints.'
+    dur: 1.8,
+    vo: '¡Uno rápido! ¡Sprint!'
   }, {
     nombre: 'Intervalos',
-    habla: 'tor',
-    dur: 5.4,
-    vo: 'Correr a intervalos, cuatro series de cuatro minutos, mejoró el VO2 máximo más que correr suave.'
+    habla: 'passa',
+    dur: 5.6,
+    vo: '¿Viste? Por eso entrena intervalos: cuatro series de cuatro minutos casi a tope, con tres de trote entre una y otra.'
   }, {
-    nombre: 'Entrénalo',
+    nombre: 'El estudio',
     habla: 'tor',
-    dur: 3.8,
-    vo: 'Entrénalo así: dos días suaves y uno de intervalos por semana.'
+    dur: 4.4,
+    vo: 'En ocho semanas, eso subió el VO2 máximo un 7%: más que trotar suave.'
+  }, {
+    nombre: 'Tu semana',
+    habla: 'passa',
+    dur: 3.0,
+    vo: 'Tu semana: dos días suaves y uno de intervalos.'
   }, {
     nombre: 'Sin aire',
     habla: 'passa',
-    dur: 2.2,
+    dur: 2.0,
     vo: '¡Tor! ¡Me quedé sin aire!'
   }, {
     nombre: 'Tú decides',
@@ -118,8 +150,8 @@
     var t0 = b.f(2, 0.62);
     if (T < t0) return 0;
     var v = 2.0 * Easing.easeInOutSine(clamp((T - t0) / 0.7, 0, 1));
-    v += 1.6 * b.k(T, [5, 0.45], [5, 0.62]) * (1 - b.k(T, [6, 0.2], [6, 0.45]));
-    return v * (1 - b.k(T, [8, 0.0], [8, 0.3], Easing.easeInQuad));
+    v += 1.6 * b.k(T, [8, 0.45], [8, 0.62]) * (1 - b.k(T, [9, 0.4], [9, 0.9]));
+    return v * (1 - b.k(T, [12, 0], [12, 0.3], Easing.easeInQuad));
   }
   var CACHE = {};
   function recorrido(T, b) {
@@ -148,11 +180,11 @@
   }
   // cuanto va Passa detras de Tor (m)
   function retraso(T, b) {
-    var l = 0.75 * b.k(T, [2, 0.62], [3, 0.15]);
-    l += 1.5 * b.k(T, [4, 0.0], [4, 0.6]); // "solo entreno pecho": se cansa
-    l -= 0.9 * b.k(T, [5, 0.5], [5, 0.75]); // el susto del zombi rapido: sprinta
-    l += 0.5 * b.k(T, [7, 0.2], [7, 0.9]);
-    l -= 0.45 * b.k(T, [8, 0.0], [8, 0.4]);
+    var l = 0.75 * b.k(T, [2, 0.62], [3, 0.45]);
+    l += 1.5 * b.k(T, [6, 0], [7, 0.2]); // "solo entreno pecho": se cansa
+    l -= 0.9 * b.k(T, [8, 0.5], [8, 0.75]); // el susto del zombi rapido: sprinta
+    l += 0.5 * b.k(T, [11, 0.2], [11, 0.9]);
+    l -= 0.45 * b.k(T, [12, 0], [12, 0.4]);
     return l;
   }
   // el estado de la persecucion en T
@@ -160,7 +192,7 @@
     var sFin = recorrido(b.total, b),
       sMuro = sFin + 0.5;
     var sT = recorrido(T, b),
-      sP = Math.min(sT - retraso(T, b), sMuro - 1.65 + 1.15 * b.k(T, [9, 0.02], [9, 0.22], Easing.easeInOutSine));
+      sP = Math.min(sT - retraso(T, b), sMuro - 1.65 + 1.15 * b.k(T, [13, 0.02], [13, 0.22], Easing.easeInOutSine));
     // la horda: antes de correr camina hacia Tor por la recta; despues va detras de Passa a una distancia que cambia
     var tr = b.f(2, 0.62),
       t0 = b.f(0, 0.55);
@@ -172,15 +204,15 @@
       var sP0 = Math.min(recorrido(tr, b) - retraso(tr, b), sMuro - 1.65),
         g0 = sP0 - antes(tr);
       var brecha = function (t) {
-        return g0 + 0.9 * b.k(t, [3, 0.0], [3, 0.8]) - 2.3 * b.k(t, [4, 0.0], [4, 0.9]) + 1.7 * b.k(t, [5, 0.5], [6, 0.5]);
+        return g0 + 0.9 * b.k(t, [3, 0], [5, 0.4]) - 2.3 * b.k(t, [6, 0], [7, 0.8]) + 1.7 * b.k(t, [8, 0.5], [10, 0]);
       };
       var g = brecha(T);
-      if (T >= b.f(8, 0)) g = brecha(b.f(8, 0)) + (1.35 - brecha(b.f(8, 0))) * b.k(T, [8, 0], [9, 1], Easing.easeInOutSine);
+      if (T >= b.f(12, 0)) g = brecha(b.f(12, 0)) + (1.35 - brecha(b.f(12, 0))) * b.k(T, [12, 0], [13, 1], Easing.easeInOutSine);
       sH = sP - g;
     }
     // el zombi rapido (escenas 5 a 7)
-    var gF = 5.0 - 3.9 * b.k(T, [5, 0.0], [5, 0.5], Easing.easeOutCubic) + 1.8 * b.k(T, [5, 0.55], [6, 0.3]) + 0.4 * Math.sin(T * 1.7);
-    var cae = b.k(T, [7, 0.48], [7, 0.6], Easing.easeInQuad);
+    var gF = 5.0 - 3.9 * b.k(T, [8, 0], [8, 0.5], Easing.easeOutCubic) + 1.8 * b.k(T, [8, 0.55], [9, 0.6]) + 0.4 * Math.sin(T * 1.7);
+    var cae = b.k(T, [11, 0.48], [11, 0.6], Easing.easeInQuad);
     var sF = cae > 0 ? sP - gF + 0.5 * cae : sP - gF;
     return {
       sT: sT,
@@ -266,7 +298,7 @@
   }
   function camara(T, b, llaves) {
     var ini = llaves(LLAVES);
-    var kT = b.k(T, [2, 0.55], [3, 0.25], Easing.easeInOutSine);
+    var kT = b.k(T, [2, 0.55], [3, 0.4], Easing.easeInOutSine);
     if (kT <= 0) return ini;
     var X = estado(T, b),
       ct = camino(X.sT, 0.3),
@@ -303,8 +335,8 @@
       dx: mu.x * 0.55 + cp.x * 0.45,
       dz: mu.z * 0.55 + cp.z * 0.45
     };
-    var fin = mezclaCam(lado, frente, b.k(T, [8, 0.75], [9, 0.3], Easing.easeInOutSine));
-    sig = mezclaCam(sig, fin, b.k(T, [7, 0.85], [8, 0.45], Easing.easeInOutSine));
+    var fin = mezclaCam(lado, frente, b.k(T, [12, 0.75], [13, 0.3], Easing.easeInOutSine));
+    sig = mezclaCam(sig, fin, b.k(T, [11, 0.85], [12, 0.45], Easing.easeInOutSine));
     return mezclaCam(ini, sig, kT);
   }
   function vista(T, b, cam, ex) {
@@ -362,7 +394,7 @@
       caraT.cejas = cr > 0.5 ? 'enojo' : null;
     } else if (T < b.f(2, 0.62)) {
       // "son veinte": senala la horda, detras
-      var sn = b.k(T, [2, 0.0], [2, 0.15], Easing.easeOutBack);
+      var sn = b.k(T, [2, 0], [2, 0.15], Easing.easeOutBack);
       t.manoD = E3.lerp3(t.manoD, [TOR0[0] + 0.35, 1.5, TOR0[1] - 0.55], sn);
       t.codoD = [0.6, -0.4, 0.4];
       t.tronco = [2, -22 * sn, 0];
@@ -371,17 +403,17 @@
     }
     if (corriendo > 0) {
       var ct = corre(X.sT, 0.3, {
-        largo: 0.27 + 0.08 * b.k(T, [5, 0.45], [5, 0.62]) * (1 - b.k(T, [6, 0.2], [6, 0.45]))
+        largo: 0.27 + 0.08 * b.k(T, [8, 0.45], [8, 0.62]) * (1 - b.k(T, [9, 0.4], [9, 0.9]))
       });
       t = PS.mezclar(t, ct, corriendo);
       miraT = 0.35;
-      if (b.entre(T, [5, 0.0], [5, 0.5])) {
+      if (b.entre(T, [8, 0], [8, 0.5])) {
         caraT.ojos = 'grandes';
         caraT.cejas = 'alzadas';
       }
     }
     // el muro: salta y se sube (escena 8), despues habla desde arriba
-    var su = b.k(T, [8, 0.3], [8, 0.72]);
+    var su = b.k(T, [12, 0.3], [12, 0.72]);
     if (su > 0) {
       var ar = Math.sin(Math.PI * su),
         base = camino(X.sMuro - 0.45, 0),
@@ -405,7 +437,7 @@
         rodillaI: [0.1, 0, 1],
         rodillaD: [0.1, 0, 1]
       };
-      t = PS.mezclar(t, up, b.k(T, [8, 0.28], [8, 0.36]));
+      t = PS.mezclar(t, up, b.k(T, [12, 0.28], [12, 0.36]));
       if (su >= 1) {
         // arriba del muro, de pie, mirando a la camara
         t = PS.depie(T, {
@@ -419,13 +451,13 @@
           t[n] = [t[n][0], t[n][1] + alto, t[n][2]];
         });
         // "vuelvo por el": senala a Passa abajo; "si no...": se encoge de hombros
-        var sp = b.k(T, [9, 0.42], [9, 0.5]) * (1 - b.k(T, [9, 0.62], [9, 0.7]));
+        var sp = b.k(T, [13, 0.42], [13, 0.5]) * (1 - b.k(T, [13, 0.62], [13, 0.7]));
         if (sp > 0) {
           var cp = camino(X.sP, -0.35);
           t.manoI = E3.lerp3(t.manoI, [mu.x + (cp.x - mu.x) * 0.3, alto + 1.25, mu.z + (cp.z - mu.z) * 0.3], sp);
           t.codoI = [0.3, -1, 0];
         }
-        var hm = b.k(T, [9, 0.74], [9, 0.84], Easing.easeOutBack);
+        var hm = b.k(T, [13, 0.74], [13, 0.84], Easing.easeOutBack);
         if (hm > 0) {
           t.hombros = {
             sube: 0.7 * hm
@@ -434,7 +466,7 @@
           t.codoD = [1, -0.5, -0.2];
         }
         miraT = sp > 0.5 ? 0.2 : 1;
-        if (T < b.f(9, 0)) {
+        if (T < b.f(13, 0)) {
           caraT.cejas = 'alzadas';
         }
       }
@@ -486,7 +518,7 @@
       }
       caraP.cejas = 'alzadas';
     }
-    if (b.entre(T, [2, 0.0], [2, 0.62])) {
+    if (b.entre(T, [2, 0], [2, 0.62])) {
       // ve la horda: los ojos grandes
       caraP = {
         ojos: 'grandes',
@@ -500,7 +532,7 @@
       pa.manoD = [xp0 + 0.36, 1.0 - tiem, zp0 + 0.15];
     }
     if (corriendo > 0) {
-      var cans = 0.85 * b.k(T, [4, 0.0], [4, 0.5]) * (1 - 0.6 * b.k(T, [5, 0.5], [5, 0.75])) + 0.3 * b.k(T, [7, 0.2], [7, 0.9]);
+      var cans = 0.85 * b.k(T, [6, 0], [7, 0]) * (1 - 0.6 * b.k(T, [8, 0.5], [8, 0.75])) + 0.3 * b.k(T, [11, 0.2], [11, 0.9]);
       pa = PS.mezclar(pa, corre(X.sP, -0.35, {
         fase: 0.5,
         cansancio: cans
@@ -513,7 +545,7 @@
         cerrada: 'abierta',
         cejas: 'triste'
       };
-      if (b.entre(T, [5, 0.0], [5, 0.6])) {
+      if (b.entre(T, [8, 0], [8, 0.6])) {
         caraP = {
           ojos: 'grandes',
           boca: 'o',
@@ -521,10 +553,10 @@
         };
       }
     }
-    if (T >= b.f(8, 0.1)) {
+    if (T >= b.f(12, 0.1)) {
       // sin aire: las manos en las rodillas, mirando arriba a Tor
       var cp2 = camino(X.sP, -0.35),
-        apo = b.k(T, [8, 0.1], [8, 0.3], Easing.easeInOutSine),
+        apo = b.k(T, [12, 0.1], [12, 0.3], Easing.easeInOutSine),
         resp = 0.03 * Math.sin(T * 9);
       var sinAire = {
         cadera: [0, 0.9 + resp * 0.5, -0.12],
@@ -549,7 +581,7 @@
         cejas: 'triste'
       };
       miraP = 0;
-      var tp = b.k(T, [9, 0.12], [9, 0.3], Easing.easeInOutSine);
+      var tp = b.k(T, [13, 0.12], [13, 0.3], Easing.easeInOutSine);
       if (tp > 0) {
         // contra el muro: las manos arriba, intenta subir y no puede
         var bob = 0.07 * Math.max(0, Math.sin(T * 7.5)),
@@ -574,7 +606,7 @@
           cejas: 'alzadas'
         };
       }
-      if (T >= b.f(9, 0.55)) {
+      if (T >= b.f(13, 0.55)) {
         caraP = {
           ojos: 'grandes',
           boca: 'o',
@@ -617,7 +649,7 @@
     });
 
     // ---------------- el zombi rapido
-    var vf = b.entre(T, [5, 0.0], [7, 0.72]);
+    var vf = b.entre(T, [8, 0], [11, 0.72]);
     var cf = camino(X.sF, -0.05),
       zf;
     if (X.cae > 0) {
@@ -659,7 +691,7 @@
     // ---------------- la horda
     HORDA.forEach(function (q, i) {
       var c = camino(X.sH - q[0], q[1]),
-        atq = T > b.f(8, 0) ? 0.3 + 0.5 * b.k(T, [9, 0.3], [9, 1]) : 0.15;
+        atq = T > b.f(12, 0) ? 0.3 + 0.5 * b.k(T, [13, 0.3], [13, 1]) : 0.15;
       var zp = ZB.zombi(c.x, c.z, c.ang, T * 0.85 + i * 0.37, {
         ataque: atq,
         lado: i % 2 ? -1 : 1
@@ -706,7 +738,7 @@
       giro: 70,
       color: 'gris'
     });
-    if (T >= b.f(7, 0)) objs.push({
+    if (T >= b.f(11, 0)) objs.push({
       tipo: 'muro',
       id: 'muro',
       p: [mu.x, 0, mu.z],
@@ -738,18 +770,22 @@
       zombis: 'verde',
       kentucky: 'amarillo',
       corre: 'rojo',
-      'aeróbica': 'amarillo',
+      aguanta: 'verde',
+      aerobica: 'amarillo',
       hablar: 'verde',
-      sprints: 'rojo',
+      mitocondrias: 'verde',
+      capilares: 'verde',
+      pecho: 'rojo',
+      sprint: 'rojo',
       intervalos: 'amarillo',
-      'máximo': 'verde',
+      maximo: 'verde',
       suaves: 'amarillo',
       aire: 'rojo',
       likes: 'rojo'
     },
     camara: camara,
     libre: [[[0, 0], [0, 0.42]]],
-    golpes: [[0, 0.08], [0, 0.2], [0, 0.4], [5, 0.05]],
+    golpes: [[0, 0.08], [0, 0.2], [0, 0.4], [8, 0.05]],
     zona: function (T, b) {
       return T < b.f(2, 0.6) ? [70, 560, 1010, 1330] : ZONA_TARJETA;
     },
@@ -775,7 +811,7 @@
         c: pr('cabeza', 2)
       }));
       // el zombi rapido: lineas de velocidad; se cae y se deshace
-      if (b.entre(T, [5, 0.0], [6, 0.4])) {
+      if (b.entre(T, [8, 0], [9, 0.8])) {
         var zf = pr('cadera', 3),
           pp = pr('cadera', 1);
         r.push(/*#__PURE__*/React.createElement(V.Lineas, {
@@ -787,14 +823,14 @@
           largo: 200
         }));
       }
-      if (b.entre(T, [7, 0.55], [8, 0.4])) r.push(/*#__PURE__*/React.createElement(ZB.Deshace, {
+      if (b.entre(T, [11, 0.55], [12, 0.4])) r.push(/*#__PURE__*/React.createElement(ZB.Deshace, {
         key: "d1",
         T: T,
-        cuando: b.f(7, 0.66),
+        cuando: b.f(11, 0.66),
         c: pr('cadera', 3)
       }));
       // el sudor de Passa
-      if (b.entre(T, [4, 0.1], [5, 0.4]) || T >= b.f(8, 0.1)) r.push(/*#__PURE__*/React.createElement(V.Gotas, {
+      if (b.entre(T, [6, 0.2], [8, 0.4]) || T >= b.f(12, 0.1)) r.push(/*#__PURE__*/React.createElement(V.Gotas, {
         key: "go",
         T: T,
         c: pr('cabeza', 1),
@@ -834,12 +870,24 @@
         y: 560,
         px: 190
       }));
+      // el que aguanta
+      r.push(/*#__PURE__*/React.createElement(PS.Grande, {
+        key: "ag",
+        T: T,
+        cuando: b.f(3, 0.62),
+        hasta: b.f(4, 0.04),
+        text: "\xA1AGUANTA!",
+        color: "verde",
+        x: 540 + M.vibra(T, 20, 3),
+        y: 560,
+        px: 130
+      }));
       // la base aerobica
       r.push(/*#__PURE__*/React.createElement(PS.Tarjeta, {
         key: "ba",
         T: T,
-        cuando: b.f(3, 0.4),
-        hasta: b.f(4, 0.02),
+        cuando: b.f(4, 0.1),
+        hasta: b.f(5, 0.04),
         y: 280,
         w: 800,
         h: 250
@@ -864,59 +912,175 @@
         fontSize: 48,
         fill: C.GRN
       }, "A UN RITMO EN EL QUE HABLAS")));
-      if (b.entre(T, [3, 0.75], [4, 0.02])) r.push(/*#__PURE__*/React.createElement(A.Bien, {
+      if (b.entre(T, [4, 0.55], [5, 0.04])) r.push(/*#__PURE__*/React.createElement(A.Bien, {
         key: "bab",
         T: T,
-        cuando: b.f(3, 0.78),
-        hasta: b.f(4, 0.0),
+        cuando: b.f(4, 0.62),
+        hasta: b.f(5, 0.02),
         x: 860,
         y: 300,
         s: 0.55
       }));
+      // lo que te da el trote suave (Passa)
+      var kc = b.k(T, [5, 0.42], [5, 0.52], Easing.easeOutBack);
+      r.push(/*#__PURE__*/React.createElement(PS.Tarjeta, {
+        key: "mi",
+        T: T,
+        cuando: b.f(5, 0.12),
+        hasta: b.f(6, 0.04),
+        y: 280,
+        w: 820,
+        h: 300,
+        sombra: "verde"
+      }, /*#__PURE__*/React.createElement(PS.Etiqueta, {
+        x: 30,
+        y: 58,
+        text: "EL TROTE SUAVE TE DA",
+        fondo: C.YEL,
+        color: C.INK
+      }), /*#__PURE__*/React.createElement("text", {
+        x: 30,
+        y: 140,
+        fontFamily: FUENTE,
+        fontWeight: 800,
+        fontSize: 56,
+        fill: C.GRN
+      }, "+ MITOCONDRIAS"), /*#__PURE__*/React.createElement("g", {
+        opacity: clamp(kc, 0, 1),
+        transform: 'translate(' + (30 + 20 * (1 - clamp(kc, 0, 1))) + ' 0)'
+      }, /*#__PURE__*/React.createElement("text", {
+        x: 0,
+        y: 208,
+        fontFamily: FUENTE,
+        fontWeight: 800,
+        fontSize: 56,
+        fill: C.GRN
+      }, "+ CAPILARES")), /*#__PURE__*/React.createElement("text", {
+        x: 30,
+        y: 268,
+        fontFamily: FUENTE,
+        fontWeight: 600,
+        fontSize: 28,
+        fill: "#5a534b"
+      }, "Holloszy y Coyle, 1984 \xB7 Andersen y Henriksson, 1977")));
       // los sprints
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "sp",
         T: T,
-        cuando: b.f(5, 0.5),
-        hasta: b.f(6, 0.05),
+        cuando: b.f(8, 0.4),
+        hasta: b.f(9, 0.12),
         text: "\xA1SPRINT!",
         color: "rojo",
         x: 540 + M.vibra(T, 26, 4),
         y: 520,
         px: 140
       }));
-      // el estudio de los intervalos
+      // los intervalos 4 x 4 (Passa): cuatro tramos casi a tope y tres de trote
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "44",
         T: T,
-        cuando: b.f(6, 0.08),
-        hasta: b.f(6, 0.4),
+        cuando: b.f(9, 0.14),
+        hasta: b.f(9, 0.46),
         text: "4 \xD7 4 MIN",
         color: "amarillo",
         y: 520,
         px: 130
       }));
+      var ki = b.k(T, [9, 0.5], [9, 0.9]);
+      r.push(/*#__PURE__*/React.createElement(PS.Tarjeta, {
+        key: "in",
+        T: T,
+        cuando: b.f(9, 0.48),
+        hasta: b.f(10, 0.06),
+        y: 280,
+        w: 860,
+        h: 290
+      }, /*#__PURE__*/React.createElement(PS.Etiqueta, {
+        x: 30,
+        y: 58,
+        text: "INTERVALOS 4 \xD7 4"
+      }), [4, 3, 4, 3, 4, 3, 4].map(function (u, i) {
+        var x0 = 30 + [0, 4, 7, 11, 14, 18, 21][i] * 32,
+          ancho = u * 32 - 6,
+          fill = clamp(ki * 7 - i, 0, 1);
+        return /*#__PURE__*/React.createElement("g", {
+          key: i
+        }, /*#__PURE__*/React.createElement("rect", {
+          x: x0,
+          y: 110,
+          width: ancho,
+          height: 70,
+          rx: 14,
+          fill: "#EFEBE4",
+          stroke: C.INK,
+          strokeWidth: 4
+        }), fill > 0.02 ? /*#__PURE__*/React.createElement("rect", {
+          x: x0,
+          y: 110,
+          width: Math.max(28, ancho * fill),
+          height: 70,
+          rx: 14,
+          fill: i % 2 ? C.YEL : C.RED,
+          stroke: C.INK,
+          strokeWidth: 4
+        }) : null);
+      }), /*#__PURE__*/React.createElement("g", {
+        opacity: ki
+      }, /*#__PURE__*/React.createElement("rect", {
+        x: 30,
+        y: 222,
+        width: 30,
+        height: 30,
+        rx: 15,
+        fill: C.RED,
+        stroke: C.INK,
+        strokeWidth: 4
+      }), /*#__PURE__*/React.createElement("text", {
+        x: 72,
+        y: 248,
+        fontFamily: FUENTE,
+        fontWeight: 800,
+        fontSize: 34,
+        fill: C.INK
+      }, "4 MIN CASI A TOPE"), /*#__PURE__*/React.createElement("rect", {
+        x: 430,
+        y: 222,
+        width: 30,
+        height: 30,
+        rx: 15,
+        fill: C.YEL,
+        stroke: C.INK,
+        strokeWidth: 4
+      }), /*#__PURE__*/React.createElement("text", {
+        x: 472,
+        y: 248,
+        fontFamily: FUENTE,
+        fontWeight: 800,
+        fontSize: 34,
+        fill: C.INK
+      }, "3 MIN DE TROTE"))));
+      // el estudio de los intervalos (Tor)
       r.push(/*#__PURE__*/React.createElement(PS.Estudio, {
         key: "es",
         T: T,
-        cuando: b.f(6, 0.42),
-        hasta: b.f(7, 0.02),
+        cuando: b.f(10, 0.08),
+        hasta: b.f(11, 0.04),
         autor: "Helgerud y col., 2007",
-        detalle: "Intervalos 4 \xD7 4: +7 % de VO2 m\xE1ximo"
+        detalle: "4 \xD7 4 en 8 semanas: +7 % de VO2 m\xE1ximo"
       }));
-      // la semana
+      // la semana (Passa)
       var dias = ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
         tipo = {
           0: 'S',
           2: 'I',
           4: 'S'
         };
-      var kd = clamp((T - b.f(7, 0.15)) / 1.2, 0, 1);
+      var kd = b.k(T, [11, 0.15], [11, 0.6]);
       r.push(/*#__PURE__*/React.createElement(PS.Tarjeta, {
         key: "se",
         T: T,
-        cuando: b.f(7, 0.08),
-        hasta: b.f(8, 0.05),
+        cuando: b.f(11, 0.06),
+        hasta: b.f(12, 0.08),
         y: 280,
         w: 860,
         h: 290
@@ -985,7 +1149,7 @@
       r.push(/*#__PURE__*/React.createElement(ZB.Decide, {
         key: "de",
         T: T,
-        cuando: b.f(9, 0.2),
+        cuando: b.f(13, 0.2),
         meta: "50",
         si: {
           label: 'MÁS DE 50',

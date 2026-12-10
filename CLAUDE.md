@@ -800,6 +800,13 @@ gimnasio abandonado). Las reglas de la serie:
 - **Escenarios abandonados:** `{ tipo: 'gym', abandonado: true }` (oscuro, ventanas tapiadas, neones rotos,
   espejo roto; `ZB.Parpadeo` es la luz que falla) y `{ tipo: 'super', abandonado: true }` (neveras apagadas
   y la puerta del almacén, de donde sale el golpe del final del 2).
+- **Capítulo 1, versión 2** (diciembre de 2026, correcciones de Edgar: "más intercambio, más líneas técnicas para
+  lo que yo hablo"): 14 líneas en ping-pong; Passa explica la técnica (aguantar el ritmo, las mitocondrias y los
+  capilares con Holloszy y Coyle 1984 y Andersen y Henriksson 1977, el 4 x 4 y la semana) y Tor ancla los datos y
+  le sigue el chiste. Se graba con las voces reales de los dos (el guion está en el Drive); `voces/zombis-1.js` se
+  borró (tenía la voz clonada vieja) y vuelve a armarse con esa grabación. Edgar pidió además, para el capítulo 2,
+  la parte de comida: proteína para no perder músculo, carbohidratos para la energía, grasas como reserva y que Tor
+  mencione su video anterior de nutrición.
 - **Las voces:** borrador con las voces clonadas de los dos (`voz.py ... --voces passa=...`); se publica
   así solo con el permiso de Edgar y marcado como hecho con IA, o se graba con las voces reales y se
   sincroniza (como `tor-passa.jsx`).
