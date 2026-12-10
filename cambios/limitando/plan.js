@@ -47,6 +47,8 @@
     captura(t('la razón') - 0.1, t('satirizaba') + 1.0, '0416', 0.707),
     // «…y pum, otra vez me lo bajaron»
     empuje(t('pum') - 0.2, t('contenido', t('pum')) + 0.6),
+    // las estadisticas: lo reciente casi no sale en la pestaña Reels; lo de antes, si
+    captura(t('notaba') - 0.1, t('por ejemplo') - 0.2, 'e0435', 0.822), captura(t('por ejemplo') - 0.1, t('comencé a revisar') - 0.2, 'e0434', 0.803), captura(t('comencé a revisar') - 0.1, t('pestaña') - 0.2, 'e0437', 0.707), captura(t('pestaña') - 0.1, t('lo cual') - 0.1, 'e0436', 0.593),
     // «…el tema de chat, de IA, de soporte»
     captura(t('chat') - 0.2, t('tampoco hay') - 0.2, '0414', 0.739),
     // «me dice para volver a revisar el contenido, pero no me dice una fecha concreta…»
