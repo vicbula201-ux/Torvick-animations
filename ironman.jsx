@@ -12,7 +12,8 @@
      El intestino se adapta: practicar comer y tomar durante el entreno mejora lo que
      se tolera y se absorbe en carrera.
    - Distancias y tiempo limite: los del reglamento de IRONMAN (3,8 + 180,2 + 42,2 km,
-     17 horas). Las horas por semana (10 a 15 en los picos) son las de los planes
+     17 horas). Victor dice "nadar 8 kilometros" en la linea de los largos (son 3,8 km:
+     76 largos de 50 m); la tarjeta dice 3,8 km. Las horas por semana (10 a 15 en los picos) son las de los planes
      habituales para un primer Ironman, no un estudio.
    ============================================================ */
 (function (global) {
@@ -32,15 +33,15 @@
   var ZONA_TARJETA = [70, 660, 1010, 1330];
 
   var ESCENAS = [
-    { nombre: 'Gancho', dur: 3.8, vo: 'Si estás loco y algún día quieres hacer un Ironman, mira esto.' },
-    { nombre: 'Distancias', dur: 7.0, vo: 'Son tres coma ocho kilómetros nadando, ciento ochenta en bici y una maratón completa. Todo seguido, en menos de diecisiete horas.' },
-    { nombre: 'Piscina', dur: 3.6, vo: 'Nadar eso son setenta y seis largos de una piscina olímpica.' },
-    { nombre: 'Calorías', dur: 4.4, vo: 'Y gastas hasta diez mil calorías: lo que comes en cuatro o cinco días.' },
-    { nombre: 'Base', dur: 5.0, vo: 'Para llegar, necesitas meses de base: nadar, pedalear y correr varias veces por semana.' },
+    { nombre: 'Gancho', dur: 3.8, vo: 'Si estás loco y algún día quieres hacer un Ironman, mira este video.' },
+    { nombre: 'Distancias', dur: 7.0, vo: 'Son 3,8 kilómetros nadando, 180 kilómetros en bicicleta y una maratón completa, es decir, 42 kilómetros. Todo de seguido, en menos de 17 horas.' },
+    { nombre: 'Piscina', dur: 3.6, vo: 'Nadar 8 kilómetros representa 76 largos de una piscina olímpica.' },
+    { nombre: 'Calorías', dur: 4.4, vo: 'Y haciendo solo eso gastarías alrededor de unas 10.000 calorías: lo que comes en 4 o 5 días.' },
+    { nombre: 'Base', dur: 5.0, vo: 'Para llegar necesitas meses de entrenamiento: nadar, pedalear y correr varias veces por semana.' },
     { nombre: 'Carreras', dur: 4.4, vo: 'Antes, haz carreras más cortas: un sprint, un olímpico y un medio Ironman.' },
-    { nombre: 'Semanas duras', dur: 4.8, vo: 'En las semanas más duras, los planes llegan a diez o quince horas de entrenamiento.' },
-    { nombre: 'Estómago', dur: 6.0, vo: 'Y entrena el estómago: practica comer y tomar mientras pedaleas, o el día de la carrera te va a fallar.' },
-    { nombre: 'Debate final', dur: 3.8, vo: '¿Tú te le medirías a un Ironman? Te leo en los comentarios.' }
+    { nombre: 'Semanas duras', dur: 4.8, vo: 'En las semanas más duras, los planes llegan de hasta 10 a 15 horas de entrenamiento.' },
+    { nombre: 'Estómago', dur: 6.0, vo: 'No solamente hay que entrenar el cuerpo. También hay que entrenar el estómago. Practica comer y tomar mientras pedaleas, o si no, el día de la carrera tu cuerpo te va a fallar.' },
+    { nombre: 'Debate final', dur: 3.8, vo: '¿Y tú? ¿Estás tan loco para ser algún Ironman? Te leo en los comentarios.' }
   ];
 
   /* ---------------- poses ---------------- */
@@ -64,7 +65,7 @@
   PS.video({
     id: 'ironman', titulo: 'Cómo prepararte para un Ironman (plano secuencia)',
     escenas: ESCENAS,
-    claves: { ironman: 'amarillo', loco: 'rojo', nadando: 'amarillo', bici: 'amarillo', maratón: 'amarillo', diecisiete: 'rojo', largos: 'amarillo', calorías: 'rojo', base: 'verde', cortas: 'verde', sprint: 'amarillo', olímpico: 'amarillo', duras: 'rojo', estómago: 'amarillo', fallar: 'rojo' },
+    claves: { ironman: 'amarillo', loco: 'rojo', nadando: 'amarillo', bici: 'amarillo', maratón: 'amarillo', '17': 'rojo', largos: 'amarillo', calorías: 'rojo', base: 'verde', cortas: 'verde', sprint: 'amarillo', olímpico: 'amarillo', duras: 'rojo', estómago: 'amarillo', fallar: 'rojo' },
     camara: [
       [[0, 0], { az: 18, el: 4, dist: 3.8, y: 1.35, dx: XB, dz: ZB }],
       [[0, 0.85], { az: 34, el: 10, dist: 7.6, y: 1.0, dx: 0, dz: 0 }],
@@ -91,7 +92,7 @@
       var pb = pedalear(T), caraB = PS.boca(abre, 'sonrisa');
       if (T < b.f(1, 0)) { caraB.ojos = 'grandes'; caraB.cejas = 'alzadas'; }
       if (duro > 0.3) { caraB = PS.boca(abre, 'dientes'); caraB.cejas = 'triste'; }
-      if (b.entre(T, [7, 0.3], [7, 0.8])) { pb.manoD = [XB + 0.12, 1.62, ZB + 0.38]; pb.codoD = [0.6, -0.6, -0.3]; }   // come pedaleando
+      if (b.entre(T, [7, 0.4], [7, 0.86])) { pb.manoD = [XB + 0.12, 1.62, ZB + 0.38]; pb.codoD = [0.6, -0.6, -0.3]; }   // come pedaleando
       if (T > b.f(8, 0.3)) PS.senalar(pb, cam, b.k(T, [8, 0.5], [8, 0.68]) * (1 - b.k(T, [8, 0.88], [8, 1])), 1);
       PS.mirarCamara(pb, cam, T < b.f(1, 0.2) || T > b.f(8, 0) || b.entre(T, [3, 0], [4, 0]) ? 0.9 : 0.4);
       // el que nada y el que corre
@@ -141,20 +142,20 @@
           </div>;
         };
         r.push(chapa('d1', cn, b.f(1, 0.06), '3,8 KM', C.YEL));
-        r.push(chapa('d2', cb, b.f(1, 0.3), '180 KM', C.YEL));
-        r.push(chapa('d3', cc, b.f(1, 0.5), '42,2 KM', C.YEL));
+        r.push(chapa('d2', cb, b.f(1, 0.22), '180 KM', C.YEL));
+        r.push(chapa('d3', cc, b.f(1, 0.47), '42,2 KM', C.YEL));
       }
-      r.push(<PS.Grande key="h17" T={T} cuando={b.f(1, 0.72)} hasta={b.f(1, 0.98)} text="< 17 HORAS" px={110} y={470} color="rojo" />);
+      r.push(<PS.Grande key="h17" T={T} cuando={b.f(1, 0.84)} hasta={b.f(1, 0.98)} text="< 17 HORAS" px={110} y={470} color="rojo" />);
       // los largos de la piscina
-      var largos = Math.round(76 * b.k(T, [2, 0.1], [2, 0.8], Easing.easeInOutSine));
-      if (b.entre(T, [2, 0.0], [3, 0.1])) r.push(<PS.Pastilla key="lar" T={T} cuando={b.f(2, 0.04)} hasta={b.f(3, 0.0)} label="LARGOS" valor={largos} color={largos >= 76 ? 'verde' : 'amarillo'} pulso={b.f(2, 0.8)} />);
-      r.push(<PS.Paso key="pis" T={T} cuando={b.f(2, 0.06)} hasta={b.f(2, 0.97)} n="76" titulo="LARGOS" sub="DE UNA PISCINA OLÍMPICA (50 M)" />);
+      var largos = Math.round(76 * b.k(T, [2, 0.2], [2, 0.6], Easing.easeInOutSine));
+      if (b.entre(T, [2, 0.0], [3, 0.1])) r.push(<PS.Pastilla key="lar" T={T} cuando={b.f(2, 0.04)} hasta={b.f(3, 0.0)} label="LARGOS" valor={largos} color={largos >= 76 ? 'verde' : 'amarillo'} pulso={b.f(2, 0.6)} />);
+      r.push(<PS.Paso key="pis" T={T} cuando={b.f(2, 0.06)} hasta={b.f(2, 0.97)} n="76" titulo="LARGOS" sub="3,8 KM EN PISCINA OLÍMPICA (50 M)" />);
       // las calorias: el estudio y la comida de 4 o 5 dias
-      r.push(<PS.Estudio key="e1" T={T} cuando={b.f(3, 0.04)} hasta={b.f(3, 0.97)} autor="Kimber y col., 2002" detalle="Ironman: unas 10.000 kcal" sombra="rojo" />);
-      if (b.entre(T, [3, 0.35], [4, 0.05])) {
+      r.push(<PS.Estudio key="e1" T={T} cuando={b.f(3, 0.04)} hasta={b.f(3, 0.97)} autor="Kimber y col., 2002" detalle="Un Ironman entero: unas 10.000 kcal" sombra="rojo" />);
+      if (b.entre(T, [3, 0.55], [4, 0.05])) {
         var platos = [N.COMIDA.pizza, N.COMIDA.pollo, N.COMIDA.arroz, N.COMIDA.hamburguesa, N.COMIDA.pasta || N.COMIDA.papa];
         platos.forEach(function (Pl, i) {
-          var e = Easing.easeOutBack(clamp((T - b.f(3, 0.4 + i * 0.08)) / 0.4, 0, 1)) * (1 - b.k(T, [3, 0.95], [4, 0.05]));
+          var e = Easing.easeOutBack(clamp((T - b.f(3, 0.6 + i * 0.08)) / 0.4, 0, 1)) * (1 - b.k(T, [3, 0.95], [4, 0.05]));
           if (e > 0) r.push(<div key={'pl' + i} style={{ position: 'absolute', left: 60 + i * 196, top: 1180, transform: 'scale(' + e.toFixed(3) + ')' }}><Pl s={0.62} /><div style={{ textAlign: 'center', fontFamily: FUENTE, fontWeight: 800, fontSize: 30, color: '#ffffff', textShadow: '0 0 6px #14110F, 0 0 3px #14110F' }}>{'DÍA ' + (i + 1)}</div></div>);
         });
       }
@@ -166,7 +167,7 @@
           <PS.Tarjeta key="car" T={T} cuando={b.f(5, 0.04)} hasta={b.f(5, 0.97)} y={270} w={840} h={380} sombra="verde">
             <PS.Etiqueta x={30} y={58} text="2 · ANTES, CARRERAS MÁS CORTAS (KM)" />
             {filas.map(function (f, i) {
-              var on = T > b.f(5, 0.2 + i * 0.15), y = 96 + i * 68, ult = i === 3;
+              var on = T > b.f(5, [0.4, 0.55, 0.76, 0.9][i]), y = 96 + i * 68, ult = i === 3;
               return (
                 <g key={i} opacity={on ? 1 : 0.3}>
                   <rect x={30} y={y} width={780} height={56} rx={28} fill={ult ? C.YEL : on ? '#EFEBE4' : '#ffffff'} stroke={C.INK} strokeWidth={4} />
@@ -178,12 +179,12 @@
           </PS.Tarjeta>
         );
       }
-      r.push(<PS.Grande key="h15" T={T} cuando={b.f(6, 0.3)} hasta={b.f(6, 0.97)} text="10-15 H" px={130} y={430} color="rojo" />);
-      if (b.entre(T, [6, 0.3], [7, 0.0])) r.push(<div key="sem" style={{ position: 'absolute', left: 0, right: 0, top: 470, textAlign: 'center', fontFamily: FUENTE, fontWeight: 800, fontSize: 46, color: '#ffffff', textShadow: '0 0 8px #14110F, 0 0 4px #14110F', opacity: b.k(T, [6, 0.35], [6, 0.5]) }}>POR SEMANA, EN LAS MÁS DURAS</div>);
-      r.push(<PS.Paso key="est" T={T} cuando={b.f(7, 0.04)} hasta={b.f(7, 0.5)} n="3" titulo="ENTRENA EL ESTÓMAGO" sub="COME Y TOMA MIENTRAS PEDALEAS" />);
-      r.push(<PS.Estudio key="e2" T={T} cuando={b.f(7, 0.52)} hasta={b.f(7, 0.98)} autor="Jeukendrup, 2017" detalle="El intestino también se entrena" sombra="verde" />);
-      if (b.entre(T, [7, 0.25], [7, 0.85])) {
-        var ce = pr('manoD', 0), ee = Easing.easeOutBack(clamp((T - b.f(7, 0.28)) / 0.4, 0, 1)) * (1 - b.k(T, [7, 0.75], [7, 0.85]));
+      r.push(<PS.Grande key="h15" T={T} cuando={b.f(6, 0.44)} hasta={b.f(6, 0.97)} text="10-15 H" px={130} y={430} color="rojo" />);
+      if (b.entre(T, [6, 0.45], [7, 0.0])) r.push(<div key="sem" style={{ position: 'absolute', left: 0, right: 0, top: 470, textAlign: 'center', fontFamily: FUENTE, fontWeight: 800, fontSize: 46, color: '#ffffff', textShadow: '0 0 8px #14110F, 0 0 4px #14110F', opacity: b.k(T, [6, 0.5], [6, 0.62]) }}>POR SEMANA, EN LAS MÁS DURAS</div>);
+      r.push(<PS.Paso key="est" T={T} cuando={b.f(7, 0.16)} hasta={b.f(7, 0.62)} n="3" titulo="ENTRENA EL ESTÓMAGO" sub="COME Y TOMA MIENTRAS PEDALEAS" />);
+      r.push(<PS.Estudio key="e2" T={T} cuando={b.f(7, 0.64)} hasta={b.f(7, 0.98)} autor="Jeukendrup, 2017" detalle="El intestino también se entrena" sombra="verde" />);
+      if (b.entre(T, [7, 0.38], [7, 0.9])) {
+        var ce = pr('manoD', 0), ee = Easing.easeOutBack(clamp((T - b.f(7, 0.4)) / 0.4, 0, 1)) * (1 - b.k(T, [7, 0.8], [7, 0.9]));
         r.push(<div key="ban" style={{ position: 'absolute', left: ce[0] - 50, top: ce[1] - 110, transform: 'scale(' + ee.toFixed(3) + ') rotate(-20deg)' }}><N.COMIDA.banana s={0.45} /></div>);
       }
       r.push(<PS.Encuesta key="en" T={T} cuando={b.f(8, 0.28)} pregunta="¿TE LE MEDIRÍAS?" a={{ text: 'NI LOCO', color: 'amarillo' }} b={{ text: '¡CLARO!', color: 'verde' }} />);
@@ -194,7 +195,7 @@
       var c = pr('manoD', 0);
       return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(8, 0.72)} x={c[0]} y={c[1]} /></svg>;
     },
-    accion: { dur: 4.2, pregunta: '¿TE LE MEDIRÍAS?', vo: 'Compártelo con tu amigo el loco del deporte.' },
-    cierreVo: 'Sígueme para más contenido.'
+    accion: { dur: 4.2, pregunta: '¿TE LE MEDIRÍAS?', vo: '' },
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);

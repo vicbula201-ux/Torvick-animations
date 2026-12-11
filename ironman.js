@@ -13,7 +13,8 @@
      El intestino se adapta: practicar comer y tomar durante el entreno mejora lo que
      se tolera y se absorbe en carrera.
    - Distancias y tiempo limite: los del reglamento de IRONMAN (3,8 + 180,2 + 42,2 km,
-     17 horas). Las horas por semana (10 a 15 en los picos) son las de los planes
+     17 horas). Victor dice "nadar 8 kilometros" en la linea de los largos (son 3,8 km:
+     76 largos de 50 m); la tarjeta dice 3,8 km. Las horas por semana (10 a 15 en los picos) son las de los planes
      habituales para un primer Ironman, no un estudio.
    ============================================================ */
 (function (global) {
@@ -42,23 +43,23 @@
   var ESCENAS = [{
     nombre: 'Gancho',
     dur: 3.8,
-    vo: 'Si estás loco y algún día quieres hacer un Ironman, mira esto.'
+    vo: 'Si estás loco y algún día quieres hacer un Ironman, mira este video.'
   }, {
     nombre: 'Distancias',
     dur: 7.0,
-    vo: 'Son tres coma ocho kilómetros nadando, ciento ochenta en bici y una maratón completa. Todo seguido, en menos de diecisiete horas.'
+    vo: 'Son 3,8 kilómetros nadando, 180 kilómetros en bicicleta y una maratón completa, es decir, 42 kilómetros. Todo de seguido, en menos de 17 horas.'
   }, {
     nombre: 'Piscina',
     dur: 3.6,
-    vo: 'Nadar eso son setenta y seis largos de una piscina olímpica.'
+    vo: 'Nadar 8 kilómetros representa 76 largos de una piscina olímpica.'
   }, {
     nombre: 'Calorías',
     dur: 4.4,
-    vo: 'Y gastas hasta diez mil calorías: lo que comes en cuatro o cinco días.'
+    vo: 'Y haciendo solo eso gastarías alrededor de unas 10.000 calorías: lo que comes en 4 o 5 días.'
   }, {
     nombre: 'Base',
     dur: 5.0,
-    vo: 'Para llegar, necesitas meses de base: nadar, pedalear y correr varias veces por semana.'
+    vo: 'Para llegar necesitas meses de entrenamiento: nadar, pedalear y correr varias veces por semana.'
   }, {
     nombre: 'Carreras',
     dur: 4.4,
@@ -66,15 +67,15 @@
   }, {
     nombre: 'Semanas duras',
     dur: 4.8,
-    vo: 'En las semanas más duras, los planes llegan a diez o quince horas de entrenamiento.'
+    vo: 'En las semanas más duras, los planes llegan de hasta 10 a 15 horas de entrenamiento.'
   }, {
     nombre: 'Estómago',
     dur: 6.0,
-    vo: 'Y entrena el estómago: practica comer y tomar mientras pedaleas, o el día de la carrera te va a fallar.'
+    vo: 'No solamente hay que entrenar el cuerpo. También hay que entrenar el estómago. Practica comer y tomar mientras pedaleas, o si no, el día de la carrera tu cuerpo te va a fallar.'
   }, {
     nombre: 'Debate final',
     dur: 3.8,
-    vo: '¿Tú te le medirías a un Ironman? Te leo en los comentarios.'
+    vo: '¿Y tú? ¿Estás tan loco para ser algún Ironman? Te leo en los comentarios.'
   }];
 
   /* ---------------- poses ---------------- */
@@ -128,7 +129,7 @@
       nadando: 'amarillo',
       bici: 'amarillo',
       maratón: 'amarillo',
-      diecisiete: 'rojo',
+      '17': 'rojo',
       largos: 'amarillo',
       calorías: 'rojo',
       base: 'verde',
@@ -237,7 +238,7 @@
         caraB = PS.boca(abre, 'dientes');
         caraB.cejas = 'triste';
       }
-      if (b.entre(T, [7, 0.3], [7, 0.8])) {
+      if (b.entre(T, [7, 0.4], [7, 0.86])) {
         pb.manoD = [XB + 0.12, 1.62, ZB + 0.38];
         pb.codoD = [0.6, -0.6, -0.3];
       } // come pedaleando
@@ -398,13 +399,13 @@
           }, txt));
         };
         r.push(chapa('d1', cn, b.f(1, 0.06), '3,8 KM', C.YEL));
-        r.push(chapa('d2', cb, b.f(1, 0.3), '180 KM', C.YEL));
-        r.push(chapa('d3', cc, b.f(1, 0.5), '42,2 KM', C.YEL));
+        r.push(chapa('d2', cb, b.f(1, 0.22), '180 KM', C.YEL));
+        r.push(chapa('d3', cc, b.f(1, 0.47), '42,2 KM', C.YEL));
       }
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "h17",
         T: T,
-        cuando: b.f(1, 0.72),
+        cuando: b.f(1, 0.84),
         hasta: b.f(1, 0.98),
         text: "< 17 HORAS",
         px: 110,
@@ -412,7 +413,7 @@
         color: "rojo"
       }));
       // los largos de la piscina
-      var largos = Math.round(76 * b.k(T, [2, 0.1], [2, 0.8], Easing.easeInOutSine));
+      var largos = Math.round(76 * b.k(T, [2, 0.2], [2, 0.6], Easing.easeInOutSine));
       if (b.entre(T, [2, 0.0], [3, 0.1])) r.push(/*#__PURE__*/React.createElement(PS.Pastilla, {
         key: "lar",
         T: T,
@@ -421,7 +422,7 @@
         label: "LARGOS",
         valor: largos,
         color: largos >= 76 ? 'verde' : 'amarillo',
-        pulso: b.f(2, 0.8)
+        pulso: b.f(2, 0.6)
       }));
       r.push(/*#__PURE__*/React.createElement(PS.Paso, {
         key: "pis",
@@ -430,7 +431,7 @@
         hasta: b.f(2, 0.97),
         n: "76",
         titulo: "LARGOS",
-        sub: "DE UNA PISCINA OL\xCDMPICA (50 M)"
+        sub: "3,8 KM EN PISCINA OL\xCDMPICA (50 M)"
       }));
       // las calorias: el estudio y la comida de 4 o 5 dias
       r.push(/*#__PURE__*/React.createElement(PS.Estudio, {
@@ -439,13 +440,13 @@
         cuando: b.f(3, 0.04),
         hasta: b.f(3, 0.97),
         autor: "Kimber y col., 2002",
-        detalle: "Ironman: unas 10.000 kcal",
+        detalle: "Un Ironman entero: unas 10.000 kcal",
         sombra: "rojo"
       }));
-      if (b.entre(T, [3, 0.35], [4, 0.05])) {
+      if (b.entre(T, [3, 0.55], [4, 0.05])) {
         var platos = [N.COMIDA.pizza, N.COMIDA.pollo, N.COMIDA.arroz, N.COMIDA.hamburguesa, N.COMIDA.pasta || N.COMIDA.papa];
         platos.forEach(function (Pl, i) {
-          var e = Easing.easeOutBack(clamp((T - b.f(3, 0.4 + i * 0.08)) / 0.4, 0, 1)) * (1 - b.k(T, [3, 0.95], [4, 0.05]));
+          var e = Easing.easeOutBack(clamp((T - b.f(3, 0.6 + i * 0.08)) / 0.4, 0, 1)) * (1 - b.k(T, [3, 0.95], [4, 0.05]));
           if (e > 0) r.push(/*#__PURE__*/React.createElement("div", {
             key: 'pl' + i,
             style: {
@@ -494,7 +495,7 @@
           y: 58,
           text: "2 \xB7 ANTES, CARRERAS M\xC1S CORTAS (KM)"
         }), filas.map(function (f, i) {
-          var on = T > b.f(5, 0.2 + i * 0.15),
+          var on = T > b.f(5, [0.4, 0.55, 0.76, 0.9][i]),
             y = 96 + i * 68,
             ult = i === 3;
           return /*#__PURE__*/React.createElement("g", {
@@ -530,14 +531,14 @@
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "h15",
         T: T,
-        cuando: b.f(6, 0.3),
+        cuando: b.f(6, 0.44),
         hasta: b.f(6, 0.97),
         text: "10-15 H",
         px: 130,
         y: 430,
         color: "rojo"
       }));
-      if (b.entre(T, [6, 0.3], [7, 0.0])) r.push(/*#__PURE__*/React.createElement("div", {
+      if (b.entre(T, [6, 0.45], [7, 0.0])) r.push(/*#__PURE__*/React.createElement("div", {
         key: "sem",
         style: {
           position: 'absolute',
@@ -550,14 +551,14 @@
           fontSize: 46,
           color: '#ffffff',
           textShadow: '0 0 8px #14110F, 0 0 4px #14110F',
-          opacity: b.k(T, [6, 0.35], [6, 0.5])
+          opacity: b.k(T, [6, 0.5], [6, 0.62])
         }
       }, "POR SEMANA, EN LAS M\xC1S DURAS"));
       r.push(/*#__PURE__*/React.createElement(PS.Paso, {
         key: "est",
         T: T,
-        cuando: b.f(7, 0.04),
-        hasta: b.f(7, 0.5),
+        cuando: b.f(7, 0.16),
+        hasta: b.f(7, 0.62),
         n: "3",
         titulo: "ENTRENA EL EST\xD3MAGO",
         sub: "COME Y TOMA MIENTRAS PEDALEAS"
@@ -565,15 +566,15 @@
       r.push(/*#__PURE__*/React.createElement(PS.Estudio, {
         key: "e2",
         T: T,
-        cuando: b.f(7, 0.52),
+        cuando: b.f(7, 0.64),
         hasta: b.f(7, 0.98),
         autor: "Jeukendrup, 2017",
         detalle: "El intestino tambi\xE9n se entrena",
         sombra: "verde"
       }));
-      if (b.entre(T, [7, 0.25], [7, 0.85])) {
+      if (b.entre(T, [7, 0.38], [7, 0.9])) {
         var ce = pr('manoD', 0),
-          ee = Easing.easeOutBack(clamp((T - b.f(7, 0.28)) / 0.4, 0, 1)) * (1 - b.k(T, [7, 0.75], [7, 0.85]));
+          ee = Easing.easeOutBack(clamp((T - b.f(7, 0.4)) / 0.4, 0, 1)) * (1 - b.k(T, [7, 0.8], [7, 0.9]));
         r.push(/*#__PURE__*/React.createElement("div", {
           key: "ban",
           style: {
@@ -629,8 +630,8 @@
     accion: {
       dur: 4.2,
       pregunta: '¿TE LE MEDIRÍAS?',
-      vo: 'Compártelo con tu amigo el loco del deporte.'
+      vo: ''
     },
-    cierreVo: 'Sígueme para más contenido.'
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);
