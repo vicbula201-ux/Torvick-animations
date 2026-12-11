@@ -32,13 +32,13 @@
   var ZONA_TARJETA = [70, 660, 1010, 1330];
 
   var ESCENAS = [
-    { nombre: 'Gancho', dur: 5.4, vo: '¿Qué es peor: no entrenar y cuidarte en todo, o entrenar y comer chatarra y fumar?' },
+    { nombre: 'Gancho', dur: 5.4, vo: '¿Qué es peor? ¿No entrenar y tener buenos hábitos, o entrenar y tener malos hábitos?' },
     { nombre: 'Respuesta', dur: 4.0, vo: 'Por increíble que parezca, la ciencia dice que es peor lo primero.' },
-    { nombre: 'Estudio', dur: 7.6, vo: 'Un estudio con más de treinta mil personas: los que estaban en forma, aunque fumaran, morían menos que los sedentarios sin ningún mal hábito.' },
-    { nombre: 'Fuerza', dur: 4.8, vo: 'Y entrenar fuerza se asocia con hasta un diecisiete por ciento menos riesgo de morir.' },
-    { nombre: 'Ojo', dur: 4.6, vo: 'Ojo: no es permiso para fumar. Fumar te quita unos diez años de vida.' },
-    { nombre: 'Lo mejor', dur: 3.0, vo: 'Lo mejor: entrena y deja los malos hábitos.' },
-    { nombre: 'Debate final', dur: 3.6, vo: '¿Tú cuál de los dos eres? Te leo en los comentarios.' }
+    { nombre: 'Estudio', dur: 7.6, vo: 'Un estudio en 1996 con más de 30.000 personas demostró que aquellas personas que estaban en forma, aunque fumaran, morían menos que los sedentarios sin ningún mal hábito.' },
+    { nombre: 'Fuerza', dur: 4.8, vo: 'Y es que otro estudio en 2022 halló que entrenar fuerza se asocia con hasta un 17 % menos riesgo de morir.' },
+    { nombre: 'Ojo', dur: 4.6, vo: 'Y ojo, esto no significa que tienes permiso para fumar. Obviamente fumar te quita años de vida.' },
+    { nombre: 'Lo mejor', dur: 3.0, vo: 'Si lo que buscas es una buena longevidad, lo ideal es entrenar y dejar los malos hábitos.' },
+    { nombre: 'Debate final', dur: 3.6, vo: 'Y tú, ¿cuál de las dos personas eres tú? Te leo en los comentarios.' }
   ];
 
   /* ---------------- poses ---------------- */
@@ -78,7 +78,7 @@
   PS.video({
     id: 'que-es-peor', titulo: '¿Qué es peor? (plano secuencia)',
     escenas: ESCENAS,
-    claves: { peor: 'rojo', entrenar: 'verde', chatarra: 'rojo', fumar: 'rojo', fumaran: 'rojo', forma: 'verde', menos: 'verde', fuerza: 'verde', sedentarios: 'rojo', diez: 'rojo', entrena: 'verde', hábitos: 'rojo', primero: 'rojo' },
+    claves: { peor: 'rojo', entrenar: 'verde', buenos: 'verde', malos: 'rojo', fumar: 'rojo', fumaran: 'rojo', forma: 'verde', menos: 'verde', fuerza: 'verde', sedentarios: 'rojo', primero: 'rojo', longevidad: 'verde' },
     camara: [
       [[0, 0], { az: 14, el: 2, dist: 3.8, y: 1.45, dx: XB, dz: 0 }],
       [[0, 0.55], { az: 8, el: 4, dist: 6.6, y: 1.2, dx: 0, dz: 0 }],
@@ -91,7 +91,7 @@
       [[6, 1], { az: 24, el: 4, dist: 4.8, y: 1.35, dx: XB * 0.6, dz: 0 }]
     ],
     libre: [[[0, 0], [0, 0.3]]],
-    golpes: [[1, 0.3], [4, 0.45], [6, 0.74]],
+    golpes: [[1, 0.85], [4, 0.45], [6, 0.74]],
     zona: function (T, b) {
       if (b.entre(T, [1, 0.7], [5, 0.0]) || b.entre(T, [6, 0.25], [6, 1.01])) return ZONA_TARJETA;
       return [70, 480, 1010, 1330];
@@ -100,7 +100,7 @@
       var abre = ex ? ex.abre : 0;
       // A: en el sofa; al final se levanta y entrena tambien
       var pa = sentado(T), caraA = { boca: 'sonrisa' }, muscA = null, pesasA = null;
-      if (b.entre(T, [1, 0.3], [5, 0.0])) caraA = { boca: 'triste', cejas: 'triste' };
+      if (b.entre(T, [1, 0.85], [5, 0.0])) caraA = { boca: 'triste', cejas: 'triste' };
       if (T >= b.f(5, 0.0)) {
         var sube = b.k(T, [5, 0.0], [5, 0.25], Easing.easeInOutSine);
         var kA = PS.rep(b.k(T, [5, 0.25], [7, 0]) * 3);
@@ -111,8 +111,8 @@
       // B: entrena (curl), flexiona, tira el cigarro, entrena y le habla a la camara
       var pb, caraB = PS.boca(abre, 'sonrisa'), muscB = { biceps: true, brillo: 0.25 }, pesasB = null;
       var u = PS.rep(T * 0.6);
-      if (T < b.f(3, 0.1)) { pb = curl(T, XB, u); pesasB = PS.ejeCurl(u); }
-      else if (T < b.f(4, 0.1)) { pb = flex(T, XB, b.k(T, [3, 0.1], [3, 0.35], Easing.easeOutBack)); muscB = { biceps: true, pecho: true, abdomen: true, brillo: 0.5 }; }
+      if (T < b.f(3, 0.28)) { pb = curl(T, XB, u); pesasB = PS.ejeCurl(u); }
+      else if (T < b.f(4, 0.1)) { pb = flex(T, XB, b.k(T, [3, 0.28], [3, 0.48], Easing.easeOutBack)); muscB = { biceps: true, pecho: true, abdomen: true, brillo: 0.5 }; }
       else if (T < b.f(5, 0.05)) { pb = tira(T, b.k(T, [4, 0.12], [4, 0.3]), b.k(T, [4, 0.36], [4, 0.5])); muscB = null; caraB.cejas = 'enojo'; }
       else { var u2 = PS.rep(b.k(T, [5, 0.05], [7, 0]) * 3.4); pb = curl(T, XB, u2); pesasB = PS.ejeCurl(u2); }
       if (T > b.f(6, 0.4)) {
@@ -145,8 +145,8 @@
       var r = [];
       // el humo del cigarro
       if (T < b.f(4, 0.3)) { var cb = pr('cabeza', 1); r.push(<V.Humo key="humo" T={T} c={[cb[0] + 60, cb[1] + 10]} v={0.7} alto={180} />); }
-      if (b.entre(T, [3, 0.15], [4, 0.0])) r.push(<g key="br">{E3.brilla(T, function (q) { return pr(q, 1); }, ['m:biceps:0', 'm:biceps:1'], 0.9, true, 70)}</g>);
-      if (b.entre(T, [5, 0.3], [6, 0.4])) r.push(<V.Confeti key="cf" T={T} desde={b.f(5, 0.32)} v={1 - b.k(T, [6, 0.2], [6, 0.4])} />);
+      if (b.entre(T, [3, 0.32], [4, 0.0])) r.push(<g key="br">{E3.brilla(T, function (q) { return pr(q, 1); }, ['m:biceps:0', 'm:biceps:1'], 0.9, true, 70)}</g>);
+      if (b.entre(T, [5, 0.58], [6, 0.4])) r.push(<V.Confeti key="cf" T={T} desde={b.f(5, 0.6)} v={1 - b.k(T, [6, 0.2], [6, 0.4])} />);
       return <g>{r}</g>;
     },
     encima: function (T, b, pr) {
@@ -167,11 +167,11 @@
           );
         };
         r.push(chapa('ca', ca, b.f(0, 0.2), 'NO ENTRENA', C.YEL, [<N.COMIDA.manzana key="m" s={0.42} />, <N.COMIDA.brocoli key="b" s={0.42} />]));
-        r.push(chapa('cb', cb, b.f(0, 0.5), 'ENTRENA', C.GRN, [<N.COMIDA.hamburguesa key="h" s={0.42} />, <N.ICONOS.cajetilla key="c" s={0.42} />]));
+        r.push(chapa('cb', cb, b.f(0, 0.56), 'ENTRENA', C.GRN, [<N.COMIDA.hamburguesa key="h" s={0.42} />, <N.ICONOS.cajetilla key="c" s={0.42} />]));
       }
       // la respuesta: X sobre el del sofa
-      r.push(<A.Mal key="x1" T={T} x={Math.max(60, ca[0] - 110)} y={ca[1] - 40} cuando={b.f(1, 0.3)} hasta={b.f(1, 0.95)} s={0.55} />);
-      if (b.entre(T, [1, 0.25], [1, 0.97])) r.push(<E3.Rot key="peor" T={T} text="*PEOR*: NO ENTRENAR" y={300} s={1.05} cuando={b.f(1, 0.28)} tono="rojo" />);
+      r.push(<A.Mal key="x1" T={T} x={Math.max(60, ca[0] - 110)} y={ca[1] - 40} cuando={b.f(1, 0.85)} hasta={b.f(2, 0.05)} s={0.55} />);
+      if (b.entre(T, [1, 0.66], [2, 0.03])) r.push(<E3.Rot key="peor" T={T} text="*PEOR*: NO ENTRENAR" y={300} s={1.05} cuando={b.f(1, 0.68)} tono="rojo" />);
       // el estudio y lo que encontro
       r.push(<PS.Estudio key="e1" T={T} cuando={b.f(2, 0.04)} hasta={b.f(2, 0.46)} autor="Blair y col., 1996" detalle="32.000 personas, seguidas por años" />);
       r.push(
@@ -192,8 +192,8 @@
         r.push(<div key="pul" style={{ position: 'absolute', left: 90, top: 760, transform: 'scale(' + ep.toFixed(3) + ')', transformOrigin: '50% 50%' }}><N.ICONOS.pulmones s={0.9} humo={1} color={C.RED} /></div>);
         r.push(<A.Mal key="x2" T={T} x={150} y={800} cuando={b.f(4, 0.6)} s={0.5} />);
       }
-      if (b.entre(T, [5, 0.1], [6, 0.05])) r.push(<E3.Rot key="mej" T={T} text="*ENTRENA* Y DEJA LOS VICIOS" y={300} s={1.0} cuando={b.f(5, 0.1)} tono="verde" />);
-      r.push(<A.Bien key="v1" T={T} x={460} y={560} cuando={b.f(5, 0.3)} hasta={b.f(6, 0.2)} s={0.7} />);
+      if (b.entre(T, [5, 0.4], [6, 0.05])) r.push(<E3.Rot key="mej" T={T} text="*ENTRENA* Y DEJA LOS VICIOS" y={300} s={1.0} cuando={b.f(5, 0.42)} tono="verde" />);
+      r.push(<A.Bien key="v1" T={T} x={460} y={560} cuando={b.f(5, 0.58)} hasta={b.f(6, 0.2)} s={0.7} />);
       r.push(<PS.Encuesta key="en" T={T} cuando={b.f(6, 0.28)} pregunta="¿CUÁL DE LOS DOS ERES?" a={{ text: 'EL DEL SOFÁ', color: 'amarillo' }} b={{ text: 'EL DEL CIGARRO', color: 'rojo' }} />);
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
     },
@@ -202,8 +202,8 @@
       var c = pr('manoD', 1);
       return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(6, 0.72)} x={c[0]} y={c[1]} /></svg>;
     },
-    accion: { dur: 4.2, pregunta: '¿CUÁL DE LOS DOS ERES?', vo: 'Compártelo con alguien que entrena y fuma.' },
-    cierreVo: 'Sígueme para más contenido.'
+    accion: { dur: 4.2, pregunta: '¿CUÁL DE LOS DOS ERES?', vo: '' },
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 
   function M_life(T) { return global.M.life(T, 3, 6); }
