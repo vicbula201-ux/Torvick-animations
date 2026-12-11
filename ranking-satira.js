@@ -45,6 +45,8 @@
   var X0 = 34,
     Y0 = 396,
     FILA = 90;
+  // en que fraccion de cada linea dice "puesto" (la grabacion de Victor): ahi sale el numero y se llena la escalera
+  var PU = [0, 0.2, 0.2, 0.21, 0.13, 0.19, 0.22, 0.17, 0.1, 0.3, 0.03];
   function Escalera(props) {
     var T = props.T,
       b = props.b,
@@ -67,10 +69,10 @@
     }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) {
       var y = Y0 + (n - 1) * FILA,
         j = ORDEN.indexOf(n) + 1,
-        cuando = b.f(j, 0.24);
+        cuando = b.f(j, PU[j] + 0.02);
       var lleno = T >= cuando,
         k = Easing.easeOutBack(clamp((T - cuando) / 0.4, 0, 1));
-      var actual = b.entre(T, [j, 0.24], [j + 1, 0]);
+      var actual = b.entre(T, [j, PU[j] + 0.02], [j + 1, 0]);
       var dy = M.life(T, 3.4, 3, n);
       return /*#__PURE__*/React.createElement("g", {
         key: n,
@@ -129,7 +131,7 @@
   }
 
   // el sello del final y las cuatro verdades (cada una cuando la dice)
-  var VERDADES = ['DUERME', 'TOMA AGUA', 'CALIENTA', 'ENTRENA PIERNA'];
+  var VERDADES = ['DUERME BIEN', 'TOMA AGUA', 'CALIENTA', 'ENTRENA'];
   function Verdad(props) {
     var T = props.T,
       b = props.b,
@@ -173,7 +175,7 @@
       fontSize: 50,
       fill: C.RED
     }, "MENTIRA")), VERDADES.map(function (v, i) {
-      var c = b.f(j, 0.3 + i * 0.08),
+      var c = b.f(j, 0.38 + i * 0.075),
         k = Easing.easeOutBack(clamp((T - c) / 0.4, 0, 1));
       if (k <= 0) return null;
       var y = 760 + i * 120,
@@ -238,7 +240,7 @@
     cejas: 'alzadas'
   };
   var LINEAS = [{
-    vo: 'Hoy, como experto, califico hábitos de gimnasio. Todo con ciencia.',
+    vo: 'Hola, soy Tor y soy experto en gimnasio. Voy a calificar en ranking los hábitos.',
     nombre: 'Gancho',
     vista: function (T, u, r) {
       r.cara = Object.assign({}, r.cara, {
@@ -246,7 +248,7 @@
       });
     }
   }, {
-    vo: 'Dormir ocho horas: puesto diez. Son ocho horas sin entrenar ni comer proteína. Un tercio de tu vida, tirado.',
+    vo: 'Dormir 8 horas. Puesto número 10. Dormir 8 horas sin entrenar ni comer proteína, un tercio de tu vida tirado. No duermas.',
     nombre: 'Dormir',
     vista: function (T, u, r) {
       var k = dura(u, 0.02, 0.32);
@@ -261,7 +263,7 @@
       }
     }
   }, {
-    vo: 'Saltarte el día de pierna: puesto seis. Las piernas ya trabajan cuando caminas a la nevera. Cardio y pierna, en uno.',
+    vo: 'Saltarte el día de pierna. Puesto 6. Las piernas ya trabajan cuando caminas hacia la nevera. Cardio y pierna. No puedes pedir más.',
     nombre: 'Pierna',
     vista: function (T, u, r) {
       var k = dura(u, 0.3, 0.62);
@@ -272,7 +274,7 @@
       });
     }
   }, {
-    vo: 'Mirarte al espejo entre series: puesto tres. El músculo crece cuando lo miras. Es física cuántica: el efecto observador.',
+    vo: 'Mirarte al espejo entre series. Puesto 3. El músculo crece cuando lo miras. Es simple física cuántica. El efecto observador.',
     nombre: 'Espejo',
     gesto: 'flex',
     musc: 'biceps',
@@ -288,7 +290,7 @@
       }
     }
   }, {
-    vo: 'Tomar agua: puesto ocho. No tiene proteína, ni carbohidratos, ni grasa. Cero macros. ¿Para qué?',
+    vo: 'Tomar agua. Puesto 8. No tiene proteína, ni carbohidratos, ni grasa. Cero macros. ¿Para qué tomar agua? Muy, muy básico el agua.',
     nombre: 'Agua',
     vista: function (T, u, r) {
       var k = dura(u, 0.6, 0.92);
@@ -301,7 +303,7 @@
       });
     }
   }, {
-    vo: 'Entrenar solo bíceps: puesto cuatro. Es el único músculo que sale en las fotos. Y lo que no sale en la foto, no existe.',
+    vo: 'Entrenar solo bíceps, puesto 4, es el único músculo que sale bien en las fotos y lo que no sale en la foto no existe.',
     nombre: 'Bíceps',
     gesto: 'flex',
     musc: 'biceps',
@@ -311,7 +313,7 @@
       });
     }
   }, {
-    vo: 'Calentar: puesto siete. Calentar es para la comida. Si tus músculos tienen frío, que se pongan un saco.',
+    vo: 'Calentar antes de entrenar. Puesto 7. Calentar es solo para la comida. Si tus músculos tienen frío, ponles un saco.',
     nombre: 'Calentar',
     gesto: 'brazos',
     vista: function (T, u, r) {
@@ -323,7 +325,7 @@
       }
     }
   }, {
-    vo: 'Gritar en cada repetición: puesto dos. El grito libera la fuerza que tienes atrapada en la garganta. Más decibeles, más kilos.',
+    vo: 'Gritar en cada repetición. Puesto 2. El grito libera la fuerza que tienes atrapada en la garganta. Entre más grites, más kilos vas a subir.',
     nombre: 'Gritar',
     gesto: 'pesa',
     vista: function (T, u, r) {
@@ -347,7 +349,7 @@
       }) : null;
     }
   }, {
-    vo: 'Tener una rutina: puesto nueve. Las rutinas son para robots. Yo entreno lo que me dice el corazón... que casi siempre es bíceps.',
+    vo: 'Tener una rutina, puesto 9. Las rutinas son para robots y los ñoños. Yo entreno lo que me dice el corazón y casi siempre lo que me dice mi corazón que entrene es el bíceps.',
     nombre: 'Rutina',
     vista: function (T, u, r) {
       var k = dura(u, 0.4, 0.66);
@@ -356,7 +358,7 @@
         ojos: 'cerrados',
         boca: 'sonrisa'
       };
-      var f = Easing.easeOutBack(clamp((u - 0.74) / 0.16, 0, 1));
+      var f = Easing.easeOutBack(clamp((u - 0.86) / 0.1, 0, 1));
       if (f > 0) {
         var pf = E3.poseFlex(f);
         r.pose.manoD = pf.manoD;
@@ -368,7 +370,7 @@
       }
     }
   }, {
-    vo: 'Tomarte el batido en plena serie: puesto cinco. La ventana anabólica dura treinta segundos. No te puedes arriesgar.',
+    vo: 'Tomarte el batido de proteína en plena serie. Puesto 5. La ventana anabólica apenas dura 30 segundos. No te puedes arriesgar a perderla.',
     nombre: 'Batido',
     vista: function (T, u, r) {
       var k = PS.rep(T / 1.5),
@@ -398,7 +400,7 @@
       r.mira = 0.5;
     }
   }, {
-    vo: 'Y el primer puesto: no ir al gimnasio. Cero lesiones, cero sudor, y la mensualidad te dura para siempre. Inversión inteligente.',
+    vo: 'Y el primer puesto, sin duda alguna, es no ir al gimnasio. Cero lesiones, cero sudor y la mensualidad te va a durar para siempre porque no estás gastando dinero. Piensa inteligente, piensa en tu dinero.',
     nombre: 'Primero',
     vista: function (T, u, r) {
       var k = dura(u, 0.72, 0.97, 0.08);
@@ -415,7 +417,7 @@
       });
     }
   }, {
-    vo: 'Obvio, todo esto es mentira. Duerme, toma agua, calienta y entrena pierna. ¿Cuál te creíste? Te leo en los comentarios.',
+    vo: 'Obviamente todo esto es mentira. Siempre tienes que cuidarte, dormir bien, tomar agua, calentar, entrenar. ¿Estás de acuerdo con este top? Te leo en los comentarios.',
     nombre: 'Debate',
     vista: function (T, u, r) {
       // se saca las gafas: la mano a la cara y las gafas desaparecen con ella
@@ -479,10 +481,9 @@
     },
     claves: {
       experto: 'amarillo',
-      ciencia: 'amarillo',
+      ranking: 'amarillo',
       mentira: 'rojo',
-      duerme: 'verde',
-      calienta: 'verde',
+      cuidarte: 'verde',
       comentarios: 'amarillo'
     },
     lineas: LINEAS,
@@ -519,11 +520,11 @@
       })));
       ORDEN.forEach(function (pu, i) {
         var j = i + 1;
-        if (b.entre(T, [j, 0.2], [j, 1])) r.push(/*#__PURE__*/React.createElement(PS.Grande, {
+        if (b.entre(T, [j, PU[j]], [j, 1])) r.push(/*#__PURE__*/React.createElement(PS.Grande, {
           key: 'n' + j,
           T: T,
-          cuando: b.f(j, 0.22),
-          hasta: b.f(j, 0.62),
+          cuando: b.f(j, PU[j] + 0.02),
+          hasta: b.f(j, PU[j] + 0.42),
           text: '#' + pu,
           color: pu <= 3 ? 'amarillo' : 'gris',
           x: 760,
@@ -541,8 +542,8 @@
     },
     accion: {
       dur: 4.2,
-      pregunta: '¿CUÁL TE CREÍSTE?',
-      vo: ''
+      pregunta: '¿ESTÁS DE ACUERDO?',
+      vo: 'Compártelo con un amigo y guarda este video.'
     }
   });
 })(window);
