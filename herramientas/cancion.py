@@ -5,6 +5,9 @@ La voz de un video CANTADO (plano secuencia): la base de dembow original + cada 
   python3 herramientas/cancion.py voy-pa-adentro [--ref ~/.torvick/voz/ref.wav] [--bpm 117.5] [--grabar]
   # con la voz que grabo Victor encima de la base (una sola pista, ya en tiempo):
   python3 herramientas/cancion.py voy-pa-adentro --pista videos/voy-pa-adentro-canto.wav [--grabar]
+  # si Victor canto a su tempo (sin la base en los audifonos): su toma armada por bloques, la base a ese
+  # tempo y cada escena del largo de su linea
+  python3 herramientas/cancion.py voy-pa-adentro --pista <su canto armado> --bpm 115.2 --tiempos d1,d2,...
 
 Como funciona:
   - cada escena dura un numero entero de compases: el que sale de redondear su `dur` del .jsx
@@ -146,6 +149,10 @@ def main():
     ap.add_argument('--pista', help='la voz de Victor cantada encima de la base (en tiempo con el video)')
     ap.add_argument('--ex', type=float, default=0.75); ap.add_argument('--cfg', type=float, default=0.3)
     ap.add_argument('--nivel-base', type=float, default=-21.0, help='dB RMS de la base')
+    ap.add_argument('--tiempos', help='la duracion de cada escena (s, separadas por coma) cuando la voz ya armada no '
+                    'cae en compases enteros: la base sigue igual de compas en compas')
+    ap.add_argument('--oidas', help='con --pista: las palabras de cada escena con su tiempo desde el comienzo de la escena '
+                    '({"0": [[ini, fin, "palabra"], ...]}, como el .palabras.json de dialogo.py); sin esto se vuelve a oir la pista')
     ap.add_argument('--grabar', action='store_true')
     a = ap.parse_args()
 
@@ -154,14 +161,26 @@ def main():
     s16 = compas / 16
     ncomp = [max(1, int(round((e.get('dur') or compas) / compas))) for e in g]
     durs = [round(n * compas, 4) for n in ncomp]
+    if a.tiempos:
+        durs = [float(x) for x in a.tiempos.split(',')]
+        if len(durs) != len(g): sys.exit('--tiempos tiene %d duraciones y el video %d escenas' % (len(durs), len(g)))
     inicios = list(np.cumsum([0] + durs[:-1]))
     total = sum(durs)
     partes = ''
-    for i, (e, n) in enumerate(zip(g, ncomp)):
-        if i == len(g) - 1: partes += 'o' * n
-        else:
-            L = letra_de(e.get('nombre'))
-            partes += (L + 'f' * (n - 1)) if L == 'p' else L * n
+    if a.tiempos:
+        # una letra por compas: la de la escena donde empieza ese compas (el corte, solo su primer compas)
+        prev = -1
+        for c in range(int(np.ceil(total / compas - 1e-6))):
+            i = max(j for j in range(len(g)) if inicios[j] <= c * compas + 1e-6)
+            L = 'o' if i == len(g) - 1 else letra_de(g[i].get('nombre'))
+            if L == 'p' and i == prev: L = 'f'
+            partes += L; prev = i
+    else:
+        for i, (e, n) in enumerate(zip(g, ncomp)):
+            if i == len(g) - 1: partes += 'o' * n
+            else:
+                L = letra_de(e.get('nombre'))
+                partes += (L + 'f' * (n - 1)) if L == 'p' else L * n
     print('compas %.3f s · %d escenas · %d compases · %.1f s · %s' % (compas, len(g), sum(ncomp), total, partes))
 
     voz_pista = np.zeros(int(total * SR) + SR, dtype=np.float32)
@@ -169,12 +188,16 @@ def main():
     if a.pista:
         y = leer_mono(a.pista)
         voz_pista[:min(len(y), len(voz_pista))] = y[:len(voz_pista)]
+        oidas_de = json.load(open(a.oidas)) if a.oidas else None
         for i, e in enumerate(g):
             texto = e.get('vo') or ''
             if not texto.strip(): continue
             t0, t1 = inicios[i], inicios[i] + durs[i]
-            trozo = voz_pista[int(t0 * SR):int(t1 * SR)]
-            oidas, _ = voz.transcribir(librosa.resample(trozo, orig_sr=SR, target_sr=voz.SR), voz.SR)
+            if oidas_de is not None:
+                oidas = [(float(w[0]), float(w[1]), w[2]) for w in oidas_de.get(str(i), [])]
+            else:
+                trozo = voz_pista[int(t0 * SR):int(t1 * SR)]
+                oidas, _ = voz.transcribir(librosa.resample(trozo, orig_sr=SR, target_sr=voz.SR), voz.SR)
             if not oidas: continue
             for w in voz.alinear(texto, oidas, t0):
                 palabras.append(w + [i, e.get('habla') or 'tor'])

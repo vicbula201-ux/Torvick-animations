@@ -18,7 +18,9 @@
   var Easing = global.Easing, clamp = global.clamp;
   var C = P.C;
 
-  var BPM = 117.5, PULSO = 60 / BPM, COMPAS = 4 * PULSO, DOS = 2 * COMPAS;
+  // el tempo de la base: el que dejo cancion.py en voces/ (Victor la canto a 115,2; la voz clonada iba a 117,5)
+  var VZ = (global.VOCES || {})['voy-pa-adentro'];
+  var BPM = (VZ && VZ.bpm) || 117.5, PULSO = 60 / BPM, COMPAS = 4 * PULSO, DOS = 2 * COMPAS;
   function fase(T) { var x = T / PULSO; return x - Math.floor(x); }
   function golpe(T) { return Math.exp(-fase(T) * 7); }               // 1 en el bombo y se apaga
   function cae(T) { return 0.5 + 0.5 * Math.cos(2 * Math.PI * fase(T)); }   // 1 en cada pulso (la cabeza baja)
@@ -261,14 +263,14 @@
     lineas: [
       { vo: '', dur: DUR, nombre: 'Intro' },
       { vo: "Voy pa' adentro, voy pa' adentro, no me paren en la puerta,", dur: DUR, nombre: 'Coro 1' },
-      { vo: 'traigo el shaker y la toalla, la rutina ya está abierta.', dur: DUR, nombre: 'Coro 2' },
-      { vo: "Voy pa' adentro, voy pa' adentro, no me hablen, no me graben,", dur: DUR, nombre: 'Coro 3' },
-      { vo: 'que hoy es pierna, y los que saben, saben.', dur: DUR, nombre: 'Coro 4' },
-      { vo: "Que si: 'bro, ¿me prestas la máquina?' Después.", dur: DUR, nombre: 'Verso 1' },
-      { vo: 'Voy por la tercera serie y me faltan diez.', dur: DUR, nombre: 'Verso 2' },
-      { vo: "Que si: 'bro, ¿cuál rutina haces?' No, no, no.", dur: DUR, nombre: 'Verso 3' },
-      { vo: 'Audífonos puestos, aquí entreno yo.', dur: DUR, nombre: 'Verso 4' },
-      { vo: "Voy pa' adentro.", dur: DUR, nombre: 'Corte' }
+      { vo: 'traigo el shaker y la toalla, la rutina ya está abierta,', dur: DUR, nombre: 'Coro 2' },
+      { vo: "voy pa' adentro, voy pa' adentro, no me hablen, no me graben,", dur: DUR, nombre: 'Coro 3' },
+      { vo: 'hoy día de pierna, y los que saben, ya saben.', dur: DUR, nombre: 'Coro 4' },
+      { vo: 'Oye bro, ¿me prestas la máquina? Después.', dur: DUR, nombre: 'Verso 1' },
+      { vo: '¿No ves que voy por la tercera serie y me faltan aún 10?', dur: DUR, nombre: 'Verso 2' },
+      { vo: 'Wow bro, ¿y qué rutina haces? No, no, no, no, no, no, no, no.', dur: DUR, nombre: 'Verso 3' },
+      { vo: 'Nada de eso. Audífonos puestos, aquí entreno yo.', dur: DUR, nombre: 'Verso 4' },
+      { vo: "Voy pa' adentro, voy pa' adentro, voy pa' adentro, voy pa' adentro.", dur: DUR, nombre: 'Corte' }
     ],
     vista: function (T, b, cam, ex, out, j, u) {
       var fig = out.figuras[0], abre = ex ? ex.abre : 0;
@@ -311,13 +313,13 @@
       }
       // "voy por la tercera serie y me faltan diez"
       if (j === 6) {
-        r.push(<PS.Grande key="s3" T={T} cuando={b.f(6, 0.06)} hasta={b.f(6, 0.5)} text="SERIE 3" color="amarillo" y={480} px={120} />);
-        r.push(<PS.Grande key="f10" T={T} cuando={b.f(6, 0.52)} hasta={b.f(6, 0.97)} text="FALTAN 10" color="rojo" y={480} px={120} />);
+        r.push(<PS.Grande key="s3" T={T} cuando={b.f(6, 0.14)} hasta={b.f(6, 0.42)} text="SERIE 3" color="amarillo" y={480} px={120} />);
+        r.push(<PS.Grande key="f10" T={T} cuando={b.f(6, 0.44)} hasta={b.f(6, 0.97)} text="FALTAN 10" color="rojo" y={480} px={120} />);
       }
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
     },
     sobre: function () { return null; },
     golpes: [[3, 0.74], [3, 0.82], [3, 0.9]],
-    accion: { dur: DOS, pregunta: '¿A QUIÉN SE LO MANDAS?', vo: '¿A quién se lo mandas?' }
+    accion: { dur: DOS, pregunta: '¿A QUIÉN SE LO MANDAS?', vo: '' }
   });
 })(window);

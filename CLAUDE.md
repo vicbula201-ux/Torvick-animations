@@ -1170,6 +1170,15 @@ video. La voz clonada no canta, dice la letra a tiempo: **la versión para publi
 `<id>-base.wav`** (`cancion.py <id> --pista su-canto.wav --grabar` toma sus palabras para los subtítulos). Al
 subirla, el sonido es original (no se usa el audio de la canción viral).
 
+**Lo que grabó Víctor (diciembre de 2026):** la cantó a su tempo, sin la base en los audífonos (115,2 BPM, no 117,5;
+el coro y el "voy pa' adentro" del final van parejos a ese pulso, el verso es más suelto y más largo que dos compases
+por línea). No se estiró su voz: su toma se cortó en bloques (coro, verso, el "voy pa' adentro" x4) y cada bloque se
+corrió para que su primera palabra caiga en un compas; la base se hizo a su tempo y cada escena dura lo que dura su
+línea. `cancion.py --bpm 115.2 --tiempos d1,d2,... --oidas <palabras>.json` arma eso (`--tiempos`: escenas que no son
+compases enteros, la base sigue de compás en compás; `--oidas`: las palabras de cada escena con su tiempo, sin volver a
+oír la pista) y `voy-pa-adentro.jsx` toma el tempo de `voces/voy-pa-adentro.js` (`bpm`), así el baile va al pulso de su
+voz. El coro del final que grabó después de una pausa no entró (el video termina en el "voy pa' adentro" x4).
+
 ## La fábrica de Tor — `fabrica/` y `PT.concepto`
 
 Pedido del autor (diciembre de 2026, a partir de la fábrica de YouTube de Adrián Sáenz): tener los videos
