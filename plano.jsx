@@ -118,7 +118,9 @@
     var lista = trozos(voz), q = null;
     for (var i = 0; i < lista.length; i++) if (T >= lista[i].t0 - 0.04 && T < lista[i].t1) { q = lista[i]; break; }
     if (!q) return null;
-    var px = 80, esp = 22, claves = props.claves || {};
+    var px = 80, esp = 22, claves = {};
+    // las claves se buscan como las palabras: sin tildes ni mayusculas ('Cárceles' encuentra 'cárceles,')
+    Object.keys(props.claves || {}).forEach(function (k) { claves[norm(k)] = props.claves[k]; });
     // con dos voces: la palabra que suena toma el color del que habla y arriba va su nombre
     var hablante = props.hablantes && q.ws[0][4] ? props.hablantes[q.ws[0][4]] : null;
     var acento = hablante ? COLOR[hablante.color] || C.YEL : C.YEL;

@@ -178,7 +178,11 @@
     if (!q) return null;
     var px = 80,
       esp = 22,
-      claves = props.claves || {};
+      claves = {};
+    // las claves se buscan como las palabras: sin tildes ni mayusculas ('Cárceles' encuentra 'cárceles,')
+    Object.keys(props.claves || {}).forEach(function (k) {
+      claves[norm(k)] = props.claves[k];
+    });
     // con dos voces: la palabra que suena toma el color del que habla y arriba va su nombre
     var hablante = props.hablantes && q.ws[0][4] ? props.hablantes[q.ws[0][4]] : null;
     var acento = hablante ? COLOR[hablante.color] || C.YEL : C.YEL;

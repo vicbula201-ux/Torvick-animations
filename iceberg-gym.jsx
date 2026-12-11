@@ -120,7 +120,7 @@
       // curl con gruñido: la alarma le salta encima
       var k = PS.rep(u * 2.4); PS.curl(p, k, 0, 0, 'D');
       r.pesas = { I: null, D: PS.ejeCurl(k) };
-      cara = u < 0.55 ? { boca: 'dientes', cejas: 'enojo', ojos: 'cerrados' } : { boca: 'o', ojos: 'grandes', cejas: 'alzadas' };
+      cara = u < 0.38 ? { boca: 'dientes', cejas: 'enojo', ojos: 'cerrados' } : { boca: 'o', ojos: 'grandes', cejas: 'alzadas' };
       r.musc = { biceps: true, brillo: 0.3 * k };
     } else if (j === 2) {
       cara = Object.assign({ cejas: 'alzadas' }, PS.boca(c.abre, 'sonrisa'));
@@ -134,7 +134,7 @@
       var sw = Math.sin(T * 7) * clamp((u - 0.15) / 0.1, 0, 1);
       p.manoD = [0.3 + 0.08 * sw, 1.28, 0.3]; p.codoD = [0.5, -0.6, -0.4];
       r.pesas = { I: null, D: [0.3 * sw, 1, 0] };
-      cara = u > 0.6 ? { boca: 'o', cejas: 'alzadas' } : Object.assign({}, PS.boca(c.abre, 'sonrisa'));
+      cara = u > 0.86 ? { boca: 'o', cejas: 'alzadas' } : Object.assign({}, PS.boca(c.abre, 'sonrisa'));
     } else if (j === 5) {
       // se apagan las luces: mira a todos lados
       p.cabeza = [0, 35 * Math.sin(T * 1.6), 0];
@@ -143,7 +143,7 @@
     } else if (j === 6) {
       // el celular con la X: eso no se hace
       p.manoD = [0.22, 1.25, 0.32]; p.codoD = [0.4, -0.8, -0.4];
-      p.cabeza = [0, 14 * Math.sin(T * 5) * clamp((u - 0.5) / 0.1, 0, 1), 0];
+      p.cabeza = [0, 14 * Math.sin(T * 5) * clamp((u - 0.62) / 0.1, 0, 1), 0];
       cara = { cejas: 'enojo', boca: 'triste' };
     } else if (j === 7) {
       p = PS.mezclar(p, E3.poseFlex(1), 0.9);
@@ -160,17 +160,17 @@
   }
 
   var LINEAS = [
-    { vo: 'Iceberg de cosas raras que han pasado en un gimnasio. Mientras más abajo, más turbio.', nombre: 'Gancho' },
-    { vo: 'Arriba: en una cadena de gimnasios suena una alarma con luces si gruñes o tiras las pesas.', nombre: 'La alarma' },
-    { vo: 'Pagas y no vas: con la cuota mensual, la gente pagaba setenta por ciento más que pagando por visita.', nombre: 'Pagas y no vas' },
-    { vo: 'La caminadora nació en las cárceles inglesas de 1818: los presos la pisaban durante horas.', nombre: 'La caminadora' },
-    { vo: 'En inglés, mancuerna es dumbbell, campana muda: venía de un aparato para practicar campanas sin hacer ruido.', nombre: 'Campana muda' },
-    { vo: 'En 2020, un hombre se quedó encerrado en un gimnasio: estaba nadando y cerraron temprano. Lo sacó la policía.', nombre: 'Encerrado' },
+    { vo: 'Iceberg de cosas raras que han pasado en un gimnasio.', nombre: 'Gancho' },
+    { vo: 'En la cadena de gimnasios Planet Fitness suena una alarma con luces si gruñes, gritas o tiras las pesas al suelo.', nombre: 'La alarma' },
+    { vo: 'Pagas y no vas. Con la cuota mensual, la gente pagaba 70 % más que pagando por visita. Es decir, la gente paga y no va al gimnasio.', nombre: 'Pagas y no vas' },
+    { vo: 'La caminadora realmente nació en las cárceles inglesas de 1818. Los presos la utilizaban bastante tiempo durante horas.', nombre: 'La caminadora' },
+    { vo: 'En inglés, mancuerna es dumbbell, lo que significa campana muda, lo cual realmente venía de un aparato para practicar campanas sin hacer ruido.', nombre: 'Campana muda' },
+    { vo: 'En 2020, un hombre se quedó encerrado en un gimnasio, estaba nadando y cerraron temprano. Al final, lo terminó sacando la policía.', nombre: 'Encerrado' },
     { vo: 'En 2017, una modelo subió la foto de una señora desnuda en el vestuario. La condenaron a tres años de libertad condicional.', nombre: 'La foto', marca: 'x' },
-    { vo: 'Un fisicoculturista se inyectó un gel tipo vaselina para inflar los brazos. Le sacaron más de un kilo de aceite y músculo muerto.', nombre: 'Brazos de aceite', marca: 'x' },
-    { vo: 'Vigorexia: en un estudio, uno de cada doce culturistas se veía pequeño y débil siendo enorme.', nombre: 'Vigorexia' },
-    { vo: 'Y en el fondo: en 2023 un influencer murió al caerle en el cuello una barra de 210 kilos. Usa barras de seguridad y alguien que te cuide.', nombre: 'El fondo' },
-    { vo: '¿Cuál no sabías? Te leo en los comentarios.', nombre: 'Debate' }
+    { vo: 'En 2019, un fisiculturista se inyectó un gel tipo vaselina para inflar sus brazos. Al final, le terminaron sacando más de un kilo de aceite y músculo muerto.', nombre: 'Brazos de aceite', marca: 'x' },
+    { vo: 'En un estudio de 1993 se encontró que uno de cada 12 culturistas se sentían pequeños y débiles aunque realmente fueran enormes.', nombre: 'Vigorexia' },
+    { vo: 'En 2023 un influencer murió al caerle en el cuello una barra de 210 kilos. Siempre utiliza barras de seguridad y que alguien te cuide cuando utilices pesos muy muy altos.', nombre: 'El fondo' },
+    { vo: '¿Cuál de todos te impresionó más? Te leo en los comentarios.', nombre: 'Debate' }
   ];
   LINEAS.forEach(function (l, j) {
     l.gesto = j === 10 ? 'camara' : 'explica';
@@ -185,7 +185,7 @@
     id: 'iceberg-gym', titulo: 'Iceberg del gimnasio',
     escenario: 'gym',
     rotulo: 'ICEBERG *DEL GIMNASIO*',
-    claves: { turbio: 'rojo', alarma: 'amarillo', setenta: 'amarillo', cárceles: 'amarillo', dumbbell: 'amarillo', encerrado: 'amarillo', condenaron: 'rojo', vaselina: 'rojo', Vigorexia: 'amarillo', seguridad: 'verde', comentarios: 'amarillo' },
+    claves: { alarma: 'amarillo', grunes: 'rojo', '70': 'amarillo', '%': 'amarillo', carceles: 'amarillo', dumbbell: 'amarillo', encerrado: 'amarillo', condenaron: 'rojo', vaselina: 'rojo', culturistas: 'amarillo', enormes: 'amarillo', policia: 'amarillo', seguridad: 'verde', comentarios: 'amarillo' },
     lineas: LINEAS,
     // Tor a la derecha del panel
     zona: function () { return [610, 420, 1050, 1400]; },
@@ -211,8 +211,9 @@
     encima: function (T, b) {
       var j = 0;
       for (var q = 0; q < 11; q++) if (b.entre(T, [q, 0], [q, 1])) j = q;
-      var luces = j === 5 ? 0.5 * Math.sin(Math.PI * clamp(b.en(T, 5) / 0.95, 0, 1)) : 0;
-      var alarma = j === 1 && b.en(T, 1) > 0.5 ? (Math.sin(T * 16) > 0 ? 0.22 : 0) : 0;
+      // se apagan las luces cuando "cerraron temprano" y vuelven con la policia
+      var u5 = b.en(T, 5), luces = j === 5 ? 0.5 * clamp((u5 - 0.57) / 0.07, 0, 1) * (1 - clamp((u5 - 0.88) / 0.07, 0, 1)) : 0;
+      var alarma = j === 1 && b.en(T, 1) > 0.38 ? (Math.sin(T * 16) > 0 ? 0.22 : 0) : 0;
       return (
         <div style={{ position: 'absolute', inset: 0 }}>
           {luces > 0 ? <div style={{ position: 'absolute', inset: 0, background: C.INK, opacity: luces }} /> : null}
@@ -221,6 +222,6 @@
         </div>
       );
     },
-    accion: { dur: 4.2, pregunta: '¿CUÁL NO SABÍAS?', vo: '' }
+    accion: { dur: 4.2, pregunta: '¿CUÁL TE IMPRESIONÓ MÁS?', vo: '' }
   });
 })(window);
