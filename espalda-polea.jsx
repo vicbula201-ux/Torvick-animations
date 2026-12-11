@@ -132,19 +132,19 @@
   var ALTO_DE = [2.2, 2.2, 2.2, 2.2, 0.32, 1.72, 1.05, 1.05];
   var LINEAS = [
     { vo: '¿Se puede entrenar toda la espalda solo con una polea?', nombre: 'Gancho', gesto: 'duda' },
-    { vo: 'Sí. Una revisión no encontró diferencias de músculo entre pesas libres y máquinas. Cuenta el esfuerzo, no el aparato.', nombre: 'La revisión',
+    { vo: 'La respuesta corta es un sí. Un estudio no encontró diferencias de músculo entre pesas libres y máquinas. Lo que realmente cuenta es el esfuerzo. Puedes hacer los siguientes ejercicios.', nombre: 'La revisión',
       tarjeta: { tipo: 'estudio', autor: 'Haugen y col., 2023', detalle: '13 estudios · 1016 personas' }, marca: 'visto' },
-    { vo: 'Uno: jalón al pecho, de rodillas. Lleva la barra al pecho y saca el pecho.', nombre: 'Jalón', ej: 0,
+    { vo: 'Uno. Jalón al pecho, de rodillas, llevando la barra al pecho y sacando el pecho.', nombre: 'Jalón', ej: 0,
       tarjeta: { tipo: 'paso', n: 1, titulo: 'JALÓN AL PECHO', sub: 'De rodillas · polea alta' } },
-    { vo: 'Dos: pullover con brazos rectos. Baja la barra hasta los muslos sin doblar los codos.', nombre: 'Pullover', ej: 1,
+    { vo: 'Dos. Pullover con brazos rectos, bajando la barra hasta los muslos sin doblar los codos.', nombre: 'Pullover', ej: 1,
       tarjeta: { tipo: 'paso', n: 2, titulo: 'PULLOVER', sub: 'Brazos rectos · polea alta' } },
-    { vo: 'Tres: remo sentado en el piso. Tira hacia el ombligo y junta las escápulas.', nombre: 'Remo en el piso', ej: 2,
+    { vo: 'Tres. Remo sentado en el piso, tirando hacia el ombligo y juntando las escápulas.', nombre: 'Remo en el piso', ej: 2,
       tarjeta: { tipo: 'paso', n: 3, titulo: 'REMO EN EL PISO', sub: 'Polea baja · cuerda' } },
-    { vo: 'Cuatro: face pull. Lleva la cuerda a la cara, con los codos altos.', nombre: 'Face pull', ej: 3,
+    { vo: 'Cuatro. Face pull, llevando la cuerda a la cara con los codos altos.', nombre: 'Face pull', ej: 3,
       tarjeta: { tipo: 'paso', n: 4, titulo: 'FACE PULL', sub: 'A la altura de la cara' } },
-    { vo: 'Cinco: remo a una mano. Lleva el codo atrás, pegado al cuerpo.', nombre: 'Remo a una mano', ej: 4,
+    { vo: 'Y por último, remo a una mano, llevando el codo hacia atrás pegado al cuerpo.', nombre: 'Remo a una mano', ej: 4,
       tarjeta: { tipo: 'paso', n: 5, titulo: 'REMO A UNA MANO', sub: 'Polea media · manija' } },
-    { vo: '¿Cuál te falta? Te leo en los comentarios.', nombre: 'Debate', gesto: 'camara' }
+    { vo: '¿Cuál ejercicio faltó? Te leo en los comentarios.', nombre: 'Debate', gesto: 'camara' }
   ];
   LINEAS.forEach(function (l, j) {
     if (l.ej == null) {
@@ -177,7 +177,7 @@
     id: 'espalda-polea', titulo: 'Espalda solo con una polea',
     escenario: 'gym',
     rotulo: '¿ESPALDA CON *UNA POLEA*?',
-    claves: { polea: 'amarillo', Sí: 'verde', esfuerzo: 'amarillo', jalón: 'amarillo', pullover: 'amarillo', remo: 'amarillo', face: 'amarillo', pull: 'amarillo', comentarios: 'amarillo' },
+    claves: { polea: 'amarillo', sí: 'verde', 'sí.': 'verde', esfuerzo: 'amarillo', jalón: 'amarillo', pullover: 'amarillo', remo: 'amarillo', face: 'amarillo', pull: 'amarillo', comentarios: 'amarillo' },
     lineas: LINEAS,
     camara: [
       [[0, 0], { az: -24, el: 6, dist: 3.3, y: 1.45, dx: -0.6, dz: 0.5 }],
@@ -210,6 +210,6 @@
       var c = pr(EJ[LINEAS[j].ej].sigue);
       return c ? <global.V.Destellos T={T} c={c} r={120} n={4} /> : null;
     },
-    accion: { dur: 4.2, pregunta: '¿CUÁL TE FALTA?', vo: '' }
+    accion: { dur: 4.2, pregunta: '¿CUÁL FALTÓ?', vo: '' }
   });
 })(window);

@@ -264,7 +264,7 @@
     nombre: 'Gancho',
     gesto: 'duda'
   }, {
-    vo: 'Sí. Una revisión no encontró diferencias de músculo entre pesas libres y máquinas. Cuenta el esfuerzo, no el aparato.',
+    vo: 'La respuesta corta es un sí. Un estudio no encontró diferencias de músculo entre pesas libres y máquinas. Lo que realmente cuenta es el esfuerzo. Puedes hacer los siguientes ejercicios.',
     nombre: 'La revisión',
     tarjeta: {
       tipo: 'estudio',
@@ -273,7 +273,7 @@
     },
     marca: 'visto'
   }, {
-    vo: 'Uno: jalón al pecho, de rodillas. Lleva la barra al pecho y saca el pecho.',
+    vo: 'Uno. Jalón al pecho, de rodillas, llevando la barra al pecho y sacando el pecho.',
     nombre: 'Jalón',
     ej: 0,
     tarjeta: {
@@ -283,7 +283,7 @@
       sub: 'De rodillas · polea alta'
     }
   }, {
-    vo: 'Dos: pullover con brazos rectos. Baja la barra hasta los muslos sin doblar los codos.',
+    vo: 'Dos. Pullover con brazos rectos, bajando la barra hasta los muslos sin doblar los codos.',
     nombre: 'Pullover',
     ej: 1,
     tarjeta: {
@@ -293,7 +293,7 @@
       sub: 'Brazos rectos · polea alta'
     }
   }, {
-    vo: 'Tres: remo sentado en el piso. Tira hacia el ombligo y junta las escápulas.',
+    vo: 'Tres. Remo sentado en el piso, tirando hacia el ombligo y juntando las escápulas.',
     nombre: 'Remo en el piso',
     ej: 2,
     tarjeta: {
@@ -303,7 +303,7 @@
       sub: 'Polea baja · cuerda'
     }
   }, {
-    vo: 'Cuatro: face pull. Lleva la cuerda a la cara, con los codos altos.',
+    vo: 'Cuatro. Face pull, llevando la cuerda a la cara con los codos altos.',
     nombre: 'Face pull',
     ej: 3,
     tarjeta: {
@@ -313,7 +313,7 @@
       sub: 'A la altura de la cara'
     }
   }, {
-    vo: 'Cinco: remo a una mano. Lleva el codo atrás, pegado al cuerpo.',
+    vo: 'Y por último, remo a una mano, llevando el codo hacia atrás pegado al cuerpo.',
     nombre: 'Remo a una mano',
     ej: 4,
     tarjeta: {
@@ -323,7 +323,7 @@
       sub: 'Polea media · manija'
     }
   }, {
-    vo: '¿Cuál te falta? Te leo en los comentarios.',
+    vo: '¿Cuál ejercicio faltó? Te leo en los comentarios.',
     nombre: 'Debate',
     gesto: 'camara'
   }];
@@ -374,7 +374,8 @@
     rotulo: '¿ESPALDA CON *UNA POLEA*?',
     claves: {
       polea: 'amarillo',
-      Sí: 'verde',
+      sí: 'verde',
+      'sí.': 'verde',
       esfuerzo: 'amarillo',
       jalón: 'amarillo',
       pullover: 'amarillo',
@@ -501,7 +502,7 @@
     },
     accion: {
       dur: 4.2,
-      pregunta: '¿CUÁL TE FALTA?',
+      pregunta: '¿CUÁL FALTÓ?',
       vo: ''
     }
   });
