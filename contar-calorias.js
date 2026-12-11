@@ -18,6 +18,8 @@
      contents of reduced-energy, commercially prepared foods. J Am Diet Assoc.
      2010;110(1):116-23. Comidas de restaurante: en promedio un 18 % mas de lo
      declarado (con mucha variacion).
+   - (Victor no grabo la escena de las etiquetas de restaurante: Urban 2010 queda
+     solo como referencia.)
    - Calorias de referencia (USDA): porcion de pizza de queso ~285 kcal, banana
      mediana ~105, huevo grande ~72-78.
    ============================================================ */
@@ -39,39 +41,35 @@
   var ESCENAS = [{
     nombre: 'Gancho',
     dur: 3.6,
-    vo: '¿De verdad tienes que contar las calorías para cambiar tu cuerpo?'
+    vo: '¿Es necesario contar las calorías para cambiar tu cuerpo?'
   }, {
     nombre: 'Debate',
     dur: 4.2,
-    vo: 'Unos dicen que es la única forma. Otros, que es una obsesión que no sirve para nada.'
+    vo: 'Unos dicen que es la única forma, otros que es una obsesión que no sirve para nada.'
   }, {
     nombre: 'La base',
     dur: 4.6,
-    vo: 'Lo seguro es esto: si comes más de lo que gastas, subes. Si comes menos, bajas.'
+    vo: 'Lo que sí es seguro es lo siguiente. Si comes más de lo que gastas en un día, subes de peso. Si comes menos de lo que gastas en un día, bajas de peso. Así de simple.'
   }, {
     nombre: 'Estudio',
     dur: 4.4,
-    vo: 'Y una revisión de estudios encontró que quienes anotan lo que comen bajan más de peso.'
+    vo: 'Un estudio de 2011 encontró que aquellas personas que anotan lo que comen bajan más de peso, es decir, que tienen más probabilidades si tienen un sistema por detrás.'
   }, {
     nombre: 'Calculamos mal',
     dur: 5.4,
-    vo: 'El problema es que calculamos fatal. En un estudio, gente que juraba comer poco comía casi el doble de lo que anotaba.'
-  }, {
-    nombre: 'Etiquetas',
-    dur: 4.4,
-    vo: 'Y en restaurantes, la comida traía en promedio un dieciocho por ciento más de lo que decía.'
+    vo: 'Pero hay un problema: calculamos fatal. En un estudio de 1992, la gente juraba comer poco, pero en realidad comía casi el doble de lo que anotaba.'
   }, {
     nombre: 'Consejo',
     dur: 5.4,
-    vo: 'Mi consejo: cuéntalas unas semanas, para aprender cuánto comes de verdad. Después ya lo calculas a ojo.'
+    vo: 'Mi consejo honesto: cuenta las calorías durante las primeras semanas para que puedas aprender cuánto comes realmente. Ya después, con la experiencia, lo vas calculando al ojo.'
   }, {
     nombre: 'Ansiedad',
     dur: 3.6,
-    vo: 'Y si contar te genera ansiedad con la comida, no es para ti.'
+    vo: 'Y si contar calorías te genera ansiedad, pues déjame decirte que quizás no es para ti.'
   }, {
     nombre: 'Debate final',
     dur: 4.2,
-    vo: '¿Y tú? ¿Cuentas las calorías o comes a ojo? Te leo en los comentarios.'
+    vo: '¿Y tú? ¿Cuentas las calorías o comes al ojo? Te leo en los comentarios.'
   }];
 
   // Tor con el celular en la mano derecha (k 0 abajo .. 1 arriba, mirando la pantalla)
@@ -187,9 +185,9 @@
       subes: 'rojo',
       bajas: 'verde',
       anotan: 'verde',
+      sistema: 'verde',
       fatal: 'rojo',
       doble: 'rojo',
-      dieciocho: 'rojo',
       semanas: 'amarillo',
       ojo: 'amarillo',
       ansiedad: 'rojo'
@@ -225,35 +223,30 @@
       dist: 5.6,
       y: 1.05
     }], [[5, 0.6], {
-      az: 10,
-      el: 8,
-      dist: 6.0,
-      y: 1.0
-    }], [[6, 0.6], {
       az: 28,
       el: 6,
       dist: 5.4,
       y: 1.05
-    }], [[7, 0.6], {
+    }], [[6, 0.6], {
       az: -12,
       el: 4,
       dist: 4.4,
       y: 1.3
-    }], [[8, 0.6], {
+    }], [[7, 0.6], {
       az: 2,
       el: 4,
       dist: 5.0,
       y: 1.12
-    }], [[8, 1], {
+    }], [[7, 1], {
       az: -4,
       el: 4,
       dist: 4.8,
       y: 1.15
     }]],
     libre: [[[0, 0], [0, 0.85]]],
-    golpes: [[4, 0.55], [5, 0.3]],
+    golpes: [[4, 0.86]],
     zona: function (T, b) {
-      if (b.entre(T, [1, 0.1], [7, 0.1]) || b.entre(T, [7, 0.25], [8, 0.0]) || b.entre(T, [8, 0.25], [8, 1.01])) return ZONA_TARJETA;
+      if (b.entre(T, [1, 0.1], [6, 0.1]) || b.entre(T, [6, 0.25], [7, 0.0]) || b.entre(T, [7, 0.25], [7, 1.01])) return ZONA_TARJETA;
       return T < b.f(1, 0.1) ? [70, 420, 1010, 1330] : PS.ZONA;
     },
     vista: function (T, b, cam, ex) {
@@ -262,7 +255,7 @@
         cel = 0,
         mira = 0.9;
       if (b.entre(T, [2, 0.05], [3, 0])) gesto = b.k(T, [2, 0.05], [2, 0.2]) * (1 - b.k(T, [2, 0.85], [3, 0]));
-      if (b.entre(T, [6, 0.4], [7, 0])) gesto = b.k(T, [6, 0.45], [6, 0.6]) * (1 - b.k(T, [6, 0.9], [7, 0]));
+      if (b.entre(T, [5, 0.4], [6, 0])) gesto = b.k(T, [5, 0.45], [5, 0.6]) * (1 - b.k(T, [5, 0.9], [6, 0]));
       var a = PS.depie(T, {
           x: 0,
           gesto: gesto,
@@ -271,8 +264,8 @@
         cara = PS.boca(abre),
         musc = null;
       // el celular: en la mano casi todo el video; lo mira al anotar
-      cel = 1 - b.k(T, [8, 0.0], [8, 0.15]);
-      var leyendo = b.k(T, [3, 0.1], [3, 0.3]) * (1 - b.k(T, [3, 0.85], [4, 0.05])) + b.k(T, [6, 0.05], [6, 0.2]) * (1 - b.k(T, [6, 0.38], [6, 0.48]));
+      cel = 1 - b.k(T, [7, 0.0], [7, 0.15]);
+      var leyendo = b.k(T, [3, 0.1], [3, 0.3]) * (1 - b.k(T, [3, 0.85], [4, 0.05])) + b.k(T, [5, 0.05], [5, 0.2]) * (1 - b.k(T, [5, 0.38], [5, 0.48]));
       conCelular(a, 0.35 + 0.65 * Math.max(leyendo, b.entre(T, [0, 0], [0, 0.6]) ? 1 : 0), 0);
       if (leyendo > 0.5) {
         a.cabeza = [-22, -8, 0];
@@ -288,19 +281,19 @@
         a.codoI = [1, -0.5, -0.2];
         cara.cejas = 'alzadas';
       }
-      if (b.entre(T, [4, 0], [5, 1])) {
+      if (b.entre(T, [4, 0], [5, 0])) {
         cara = PS.boca(abre, 'o');
-        cara.ojos = b.entre(T, [4, 0.5], [5, 0.6]) ? 'grandes' : 'normal';
+        cara.ojos = b.entre(T, [4, 0.8], [5, 0]) ? 'grandes' : 'normal';
         cara.cejas = 'alzadas';
       }
-      if (b.entre(T, [7, 0], [8, 0])) {
+      if (b.entre(T, [6, 0], [7, 0])) {
         cara = PS.boca(abre, 'triste');
         cara.cejas = 'triste';
       }
-      if (b.entre(T, [8, 0], [9, 0])) {
+      if (b.entre(T, [7, 0], [8, 0])) {
         cara = PS.boca(abre, 'sonrisa');
         cara.cejas = 'alzadas';
-        PS.senalar(a, cam, b.k(T, [8, 0.12], [8, 0.3]) * (1 - b.k(T, [8, 0.7], [8, 0.88])), 1);
+        PS.senalar(a, cam, b.k(T, [7, 0.12], [7, 0.3]) * (1 - b.k(T, [7, 0.7], [7, 0.88])), 1);
         mira = 1;
       }
       PS.mirarCamara(a, cam, mira);
@@ -328,7 +321,7 @@
     },
     lienzo: function (T, b, pr) {
       var r = [];
-      if (b.entre(T, [7, 0.1], [8, 0])) r.push(/*#__PURE__*/React.createElement(V.Gotas, {
+      if (b.entre(T, [6, 0.1], [7, 0])) r.push(/*#__PURE__*/React.createElement(V.Gotas, {
         key: "g",
         T: T,
         c: pr('cabeza'),
@@ -441,7 +434,7 @@
           text: "LO SEGURO"
         }), /*#__PURE__*/React.createElement(Fila, {
           T: T,
-          cuando: b.f(2, 0.3),
+          cuando: b.f(2, 0.4),
           y: 132,
           w: 860,
           text: "COMES M\xC1S DE LO QUE GASTAS",
@@ -450,7 +443,7 @@
           sube: true
         }), /*#__PURE__*/React.createElement(Fila, {
           T: T,
-          cuando: b.f(2, 0.68),
+          cuando: b.f(2, 0.78),
           y: 212,
           w: 860,
           text: "COMES MENOS",
@@ -470,7 +463,7 @@
         key: "e2",
         T: T,
         cuando: b.f(4, 0.28),
-        hasta: b.f(4, 0.62),
+        hasta: b.f(4, 0.68),
         sombra: "rojo",
         autor: "Lichtman y col., 1992",
         detalle: "Com\xEDan casi el doble de lo que anotaban"
@@ -478,8 +471,8 @@
       r.push(/*#__PURE__*/React.createElement(PS.Barras, {
         key: "b1",
         T: T,
-        cuando: b.f(4, 0.64),
-        hasta: b.f(5, 0.06),
+        cuando: b.f(4, 0.7),
+        hasta: b.f(4, 0.98),
         titulo: "CALOR\xCDAS",
         sombra: "rojo",
         items: [{
@@ -494,48 +487,14 @@
           valor: '≈ ×2'
         }]
       }));
-      r.push(/*#__PURE__*/React.createElement(PS.Estudio, {
-        key: "e3",
-        T: T,
-        cuando: b.f(5, 0.08),
-        hasta: b.f(5, 0.97),
-        sombra: "rojo",
-        autor: "Urban y col., 2010",
-        detalle: "Comida de restaurante vs. lo que dec\xEDa"
-      }));
-      r.push(/*#__PURE__*/React.createElement(PS.Grande, {
-        key: "g18",
-        T: T,
-        cuando: b.f(5, 0.42),
-        hasta: b.f(5, 0.97),
-        text: "+18 %",
-        color: "rojo",
-        px: 130,
-        y: 620,
-        x: 790
-      }));
-      if (b.entre(T, [5, 0.35], [6, 0])) {
-        var eh = Easing.easeOutBack(clamp((T - b.f(5, 0.35)) / 0.45, 0, 1)) * (1 - b.k(T, [5, 0.9], [6, 0]));
-        r.push(/*#__PURE__*/React.createElement("div", {
-          key: "ham",
-          style: {
-            position: 'absolute',
-            left: 70,
-            top: 600 + M.life(T, 2.4, 10),
-            transform: 'scale(' + eh.toFixed(3) + ')'
-          }
-        }, /*#__PURE__*/React.createElement(N.COMIDA.hamburguesa, {
-          s: 0.8
-        })));
-      }
       // el consejo: dos pasos
-      if (b.entre(T, [6, 0.05], [7, 0.1])) {
+      if (b.entre(T, [5, 0.05], [6, 0.1])) {
         var pasos = [['CUÉNTALAS UNAS SEMANAS', 'amarillo', 0.12], ['DESPUÉS, A OJO', 'verde', 0.62]];
         r.push(/*#__PURE__*/React.createElement(PS.Tarjeta, {
           key: "pas",
           T: T,
-          cuando: b.f(6, 0.08),
-          hasta: b.f(6, 0.97),
+          cuando: b.f(5, 0.08),
+          hasta: b.f(5, 0.97),
           y: 270,
           w: 860,
           h: 220,
@@ -545,7 +504,7 @@
           y: 58,
           text: "MI CONSEJO"
         }), pasos.map(function (q, i) {
-          var ep = Easing.easeOutBack(clamp((T - b.f(6, q[2])) / 0.4, 0, 1));
+          var ep = Easing.easeOutBack(clamp((T - b.f(5, q[2])) / 0.4, 0, 1));
           return /*#__PURE__*/React.createElement("g", {
             key: i,
             transform: 'translate(62 ' + (126 + i * 64) + ') scale(' + ep.toFixed(3) + ')',
@@ -575,12 +534,12 @@
         })));
       }
       // el aviso
-      if (b.entre(T, [7, 0.1], [8, 0.1])) {
+      if (b.entre(T, [6, 0.1], [7, 0.1])) {
         r.push(/*#__PURE__*/React.createElement(PS.Tarjeta, {
           key: "av",
           T: T,
-          cuando: b.f(7, 0.12),
-          hasta: b.f(7, 0.97),
+          cuando: b.f(6, 0.12),
+          hasta: b.f(6, 0.97),
           y: 270,
           w: 860,
           h: 210,
@@ -603,7 +562,7 @@
       r.push(/*#__PURE__*/React.createElement(PS.Encuesta, {
         key: "en",
         T: T,
-        cuando: b.f(8, 0.3),
+        cuando: b.f(7, 0.3),
         pregunta: "\xBFCUENTAS CALOR\xCDAS?",
         a: {
           text: 'SÍ',
@@ -622,7 +581,7 @@
       }, r);
     },
     sobre: function (T, b, pr) {
-      if (!b.entre(T, [8, 0.6], [9, 0])) return null;
+      if (!b.entre(T, [7, 0.6], [8, 0])) return null;
       var c = pr('manoD');
       return /*#__PURE__*/React.createElement("svg", {
         width: 1080,
@@ -635,7 +594,7 @@
         }
       }, /*#__PURE__*/React.createElement(PS.Toque, {
         T: T,
-        cuando: b.f(8, 0.72),
+        cuando: b.f(7, 0.72),
         x: c[0],
         y: c[1]
       }));
