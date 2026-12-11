@@ -5,3 +5,4 @@ largos/*/media/
 ebooks/privado/
 ebooks/pdf/
 .netlify
+__pycache__/
