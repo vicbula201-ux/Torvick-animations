@@ -42,11 +42,14 @@
     var k = 0.15 * (cae || 0);
     var cadera = [0, YA + U[1] * LH - NRM[1] * k, ZA + U[2] * LH - NRM[2] * k];
     var cuello = [0, YA + U[1] * (LH + 0.665), ZA + U[2] * (LH + 0.665)];
-    var inc = Math.atan2(cuello[2] - cadera[2], cuello[1] - cadera[1]) / RAD;
+    // boca abajo: el cuerpo gira 180 (la cabeza hacia -z) y se inclina hacia adelante; antes iba con la
+    // inclinacion negativa y quedaba boca arriba, con la cara al techo (el autor: "la cabeza la tiene al reves").
+    // Girado 180, la izquierda de Tor queda en +x: por eso la mano y el pie izquierdos van en +x.
+    var inc = -Math.atan2(cuello[2] - cadera[2], cuello[1] - cadera[1]) / RAD;
     return {
-      cadera: cadera, tronco: [inc, 0, 0], cabeza: [16, 0, 0],
-      pieI: [-0.09, YA, ZA], pieD: [0.09, YA, ZA], pies: [70, 70], rodillaI: [0.05, 0, 1], rodillaD: [0.05, 0, 1],
-      manoI: [-0.12, 0.065, ZS - 0.37], manoD: [0.12, 0.065, ZS - 0.37], codoI: [0.25, -1, 1], codoD: [0.25, -1, 1], _libre: true
+      cadera: cadera, tronco: [inc, -180, 0], cabeza: [12, 0, 0],
+      pieI: [0.09, YA, ZA], pieD: [-0.09, YA, ZA], pies: [70, 70], rodillaI: [0.05, 0, 1], rodillaD: [0.05, 0, 1],
+      manoI: [0.12, 0.065, ZS - 0.37], manoD: [-0.12, 0.065, ZS - 0.37], codoI: [0.25, -1, 1], codoD: [0.25, -1, 1], _libre: true
     };
   }
   function correr(T, cans) { return TOR3D.correr(T * CAD, { x: XC, z: ZC, suelo: TOR3D.CINTA_SUELO, cansancio: cans || 0 }); }
