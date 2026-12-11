@@ -112,6 +112,8 @@ zombis-3.jsx                     sus 3 capítulos (la calle, el súper y el gimn
 plantilla.jsx                    window.PT: la plantilla de concepto de la fábrica (PT.concepto: un plano
                                  secuencia entero a partir de una lista de líneas, sin escribir escenas)
 frecuencia.jsx                   el primer video hecho solo con datos (PT.concepto): ¿basta con una vez por semana?
+cinturon.jsx                     ¿para qué sirve el cinturón? (PT.concepto con la voz de Víctor; `figura: { cinto: true }`
+                                 es el cinturón de pesas de Tor, justo encima del short; con él, el abdomen encendido sube)
 rodilla-doc.jsx                  colaboración con el Dr. Emmanuel (borrador): ¿te tronó la rodilla? (el cruzado
                                  anterior, el VAR con la repetición en cámara lenta; en la cancha)
 beso.jsx, que-prefieres.jsx,

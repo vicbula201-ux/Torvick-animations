@@ -1,8 +1,9 @@
 /* ============================================================
    ¿PARA QUE SIRVE EL CINTURON? — plano secuencia (PT.concepto), con la voz de Victor
-   Tor con el cinturon de pesas (cinto: true en la figura): el error (ponerselo para hacer curl),
-   como funciona (aire, abdomen contra el cinturon, presion adentro) y cuando usarlo (las series
-   pesadas de sentadilla y peso muerto).
+   Tor con el cinturon de pesas (cinto: true en la figura): no es una faja, como funciona (aire,
+   abdomen contra el cinturon, presion adentro), lo que midieron (1989 y 2001), cuando usarlo (las
+   series pesadas) y cuando no (curl, maquinas, calentamiento), que no es magico (las fajas de
+   trabajo) y la recomendacion (apretar primero sin cinturon). El guion es lo que grabo Victor.
    Evidencia:
    - Wassell JT y col. A prospective study of back belts for prevention of back pain and injury.
      JAMA. 2000;284(21):2727-2732 (9.377 trabajadores en 160 tiendas: las fajas de trabajo no
@@ -15,7 +16,8 @@
      kinematics during the squat exercise. J Strength Cond Res. 2001;15(2):235-240 (con cinturon
      la sentadilla fue mas rapida, sin cambiar la tecnica).
    - Kingma I y col. Effect of a stiff lifting belt on spine compression during lifting. Spine.
-     2006;31(22):E833-E839 (la compresion de la columna bajo solo cuando inhalaban antes de levantar).
+     2006;31(22):E833-E839 (la compresion de la columna bajo solo cuando inhalaban antes de levantar;
+     no entro en el guion grabado).
    ============================================================ */
 (function (global) {
   'use strict';
@@ -24,6 +26,7 @@
   var E3 = global.E3, PS = global.PS, P = global.P, TOR3D = global.TOR3D, V = global.V;
   var Easing = global.Easing, clamp = global.clamp;
   var C = P.C;
+  var A = global.REELS.ayudas;
 
   var XR = 0, ZR = -0.15;   // donde hace la sentadilla (la barra en la espalda)
   function aArr(q) { return [q.x, q.y, q.z]; }
@@ -71,22 +74,23 @@
   }
 
   var LINEAS = [
-    { vo: 'El cinturón no protege tu espalda solo por llevarlo puesto.', gesto: 'pesa', marca: 'x', nombre: 'Gancho' },
-    { vo: 'Pero bien usado, sí sirve. Al final te digo cuándo.', gesto: 'explica' },
-    { vo: 'Con fajas de trabajo lo midieron en más de nueve mil personas: no bajaron las lesiones de espalda.', marca: 'x',
-      tarjeta: { tipo: 'estudio', autor: 'Wassell y col., 2000', detalle: '9.377 trabajadores · fajas de trabajo' } },
-    { vo: 'Tomas aire, empujas el abdomen contra el cinturón y sube la presión dentro del abdomen.', musc: 'abdomen', nombre: 'Cómo funciona',
-      tarjeta: { tipo: 'estudio', autor: 'Harman y col., 1989', detalle: 'Con cinturón, más presión en el abdomen' },
-      lienzo: function (T, u, pr) { return <Presion T={T} c={pr('m:abdomen')} k={clamp((u - 0.3) / 0.4, 0, 1)} />; } },
-    { vo: 'Con eso, el tronco queda más firme. Y la sentadilla puede salir más rápida, sin dañar la técnica.', marca: 'visto', nombre: 'Resultado',
-      tarjeta: { tipo: 'estudio', autor: 'Zink y col., 2001', detalle: 'Sentadilla más rápida, misma técnica' },
-      vista: vistaSentadilla(3) },
-    { vo: 'Pero ojo: en un estudio, la carga en la columna solo bajó cuando tomaban aire antes de levantar.', nombre: 'El truco',
-      tarjeta: { tipo: 'estudio', autor: 'Kingma y col., 2006', detalle: 'Menos carga solo tomando aire antes' },
-      vista: vistaSentadilla(2, { aire: true, abdomen: true }) },
-    { vo: 'Úsalo en tus series más pesadas de sentadilla y peso muerto. En curl y en máquinas, no.', marca: 'visto', nombre: 'Cuándo' },
-    { vo: '¿Y tú? ¿Usas cinturón? Te leo en los comentarios.',
-      tarjeta: { tipo: 'encuesta', pregunta: '¿USAS CINTURÓN?', a: { text: 'SIEMPRE', color: 'rojo' }, b: { text: 'EN LO PESADO', color: 'verde' } } }
+    { vo: '¿Para qué sirve realmente el cinturón que se pone la gente en el gimnasio?', gesto: 'duda', nombre: 'Gancho' },
+    { vo: 'Para empezar, no es una faja para la barriga y ponértelo no te va a proteger la espalda solo por llevarlo.', nombre: 'No es una faja' },
+    { vo: 'Funciona de la siguiente manera. Tomas aire, empujas el abdomen contra el cinturón y sube la presión dentro de tu abdomen.', musc: 'abdomen', nombre: 'Cómo funciona',
+      lienzo: function (T, u, pr) { return <Presion T={T} c={pr('m:abdomen')} k={clamp((u - 0.62) / 0.3, 0, 1)} />; } },
+    { vo: 'Esa presión hace que tu tronco sea más rígido. En estudios de 1989 y 2001 se demostró que con el cinturón la sentadilla salió más rápida y más firme.', nombre: 'Resultado',
+      tarjeta: { tipo: 'estudio', autor: 'Harman 1989 · Zink 2001', detalle: 'Más presión adentro y sentadilla más rápida' },
+      vista: vistaSentadilla(3, { abdomen: true }) },
+    { vo: 'Úsalo en tus series más pesadas de sentadilla, peso muerto o press militar, cuando ya mueves mucho peso a pocas repeticiones.', nombre: 'Cuándo',
+      tarjeta: { tipo: 'paso', n: '✓', titulo: 'TUS SERIES MÁS PESADAS', sub: 'MUCHO PESO, POCAS REPETICIONES', color: 'verde' },
+      vista: vistaSentadilla(2) },
+    { vo: 'En un curl, en máquinas o en el calentamiento, el cinturón no te va a aportar nada.', gesto: 'pesa', nombre: 'Cuándo no' },
+    { vo: 'Y no creas que esto es mágico. En un estudio del año 2000 se encontró que los trabajadores que utilizaban faja todo el día no bajaron sus lesiones de espalda.', nombre: 'No es mágico',
+      tarjeta: { tipo: 'estudio', autor: 'Wassell y col., 2000', detalle: '9.377 trabajadores con faja: las mismas lesiones' } },
+    { vo: 'Mi recomendación, primero aprende a apretar el abdomen sin cinturón y después el cinturón te va a dar más valor agregado.', musc: 'abdomen', nombre: 'Mi recomendación',
+      tarjeta: { tipo: 'paso', n: '1', titulo: 'APRIETA SIN CINTURÓN', sub: 'DESPUÉS, CON CINTURÓN', color: 'verde' } },
+    { vo: '¿Y tú ya has utilizado cinturón? Te leo en los comentarios.',
+      tarjeta: { tipo: 'encuesta', pregunta: '¿YA USASTE CINTURÓN?', a: { text: 'SÍ', color: 'verde' }, b: { text: 'TODAVÍA NO', color: 'rojo' } } }
   ];
 
   global.PT.concepto({
@@ -94,8 +98,22 @@
     escenario: 'gym',
     rotulo: 'EL *CINTURÓN*',
     figura: { cinto: true },
-    claves: { cinturón: 'amarillo', espalda: 'rojo', aire: 'verde', abdomen: 'amarillo', presión: 'amarillo', firme: 'verde', sentadilla: 'amarillo', 'muerto.': 'amarillo', curl: 'rojo', comentarios: 'amarillo' },
+    claves: { cinturón: 'amarillo', faja: 'rojo', espalda: 'rojo', aire: 'verde', abdomen: 'amarillo', presión: 'amarillo', rígido: 'verde', rápida: 'verde', firme: 'verde', sentadilla: 'amarillo', pesadas: 'verde', curl: 'rojo', nada: 'rojo', mágico: 'rojo', recomendación: 'verde', comentarios: 'amarillo' },
     lineas: LINEAS,
-    accion: { dur: 4.2, pregunta: '¿USAS CINTURÓN?', vo: '' }
+    // las X y los vistos donde se dicen (no a la fraccion fija de la plantilla)
+    golpes: [[1, 0.76], [5, 0.74], [6, 0.8]],
+    zona: function (T, b) { if (b.entre(T, [1, 0.12], [1, 0.58])) return [70, 660, 1010, 1330]; return null; },
+    encima: function (T, b) {
+      var r = [];
+      var opF = 1 - b.k(T, [1, 0.5], [1, 0.56]);
+      if (b.entre(T, [1, 0.1], [1, 0.57])) r.push(<div key="faja" style={{ position: 'absolute', inset: 0, opacity: opF }}><E3.Rot T={T} text="NO ES UNA *FAJA*" y={470} s={1.1} cuando={b.f(1, 0.18)} tono="rojo" /></div>);
+      [[1, 0.76, 'x', 0], [3, 0.86, 'v', 1], [4, 0.2, 'v', 1], [5, 0.74, 'x', 0], [6, 0.8, 'x', 1], [7, 0.6, 'v', 1]].forEach(function (m, i) {
+        if (!b.entre(T, [m[0], m[1] - 0.05], [m[0], 1])) return;
+        var Marca = m[2] === 'x' ? A.Mal : A.Bien;
+        r.push(<Marca key={'m' + i} T={T} cuando={b.f(m[0], m[1])} hasta={b.f(m[0], 0.97)} x={860} y={m[3] ? 1180 : 900} s={m[2] === 'x' ? 0.55 : 0.6} borde={m[2] !== 'x'} />);
+      });
+      return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
+    },
+    accion: { dur: 4.2, pregunta: '¿YA USASTE CINTURÓN?', vo: '' }
   });
 })(window);

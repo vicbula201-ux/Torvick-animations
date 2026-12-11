@@ -598,13 +598,18 @@
       p.torso.add(p.toalla);
     })();
     // el cinturon de pesas (f.cinto): una faja negra ancha en la cintura, con la hebilla amarilla adelante
-    // (el video del cinturon, diciembre de 2026); va sobre el torso, encima del borde del short
+    // (el video del cinturon, diciembre de 2026); va sobre el torso, justo encima del borde del short
+    // (el short llega hasta y 0,17: mas abajo quedaba adentro del short y no se veia). Sigue al torso,
+    // que se abre hacia arriba: mas angosto abajo que arriba.
     (function () {
-      var yb = 0.075,
-        hb = 0.13,
-        rb = radioEn(TOR, yb) + 0.016,
+      var hb = 0.12,
+        y0 = 0.172,
+        yb = y0 + hb / 2,
         gb = G * 0.75;
-      p.cinto = conBorde(new THREE.CylinderGeometry(1, 1, hb, 44, 1, true), new THREE.CylinderGeometry(1, 1, hb + gb * 1.6, 44, 1, true), m.oscuro, [rb, 1, rb * EZ], [rb + gb, 1, (rb + gb) * EZ]);
+      var r0 = radioEn(TOR, y0) + 0.034,
+        r1 = radioEn(TOR, y0 + hb) + 0.034,
+        rb = (r0 + r1) / 2;
+      p.cinto = conBorde(new THREE.CylinderGeometry(r1, r0, hb, 44, 1, true), new THREE.CylinderGeometry(r1 + gb, r0 + gb, hb + gb * 1.6, 44, 1, true), m.oscuro, [1, 1, EZ], [1, 1, EZ]);
       p.cinto.position.y = yb;
       var hebilla = caja(0.085, 0.085, 0.016, m.amarillo, 0.008);
       hebilla.position.set(0, 0, rb * EZ + 0.008);
@@ -623,6 +628,10 @@
     var ab = parche('abdomen', 0.095, 0.16, 0.04);
     ab.position.set(0, 0.24, surf(0, 0.24, 1) * 0.94);
     p.torso.add(ab);
+    // con el cinturon puesto el abdomen encendido sube y se achica (si no, se ve encima del cinturon)
+    p.abdomen = ab;
+    ab.userData.normal = [0.24, surf(0, 0.24, 1) * 0.94];
+    ab.userData.conCinto = [0.37, surf(0, 0.37, 1) * 0.94];
     // los cuadritos del abdomen, solo cuando se enciende
     [0.06, 0.0, -0.06].forEach(function (y) {
       ab.add(trazo([[-0.07, y, 0.038], [0, y - 0.006, 0.042], [0.07, y, 0.038]], 0.006));
@@ -2295,6 +2304,12 @@
     if (p.gafas) p.gafas.visible = p.gafasSolo ? f.gafas === 'sol' : f.gafas !== false;
     if (p.toalla) p.toalla.visible = !!f.toalla;
     if (p.cinto) p.cinto.visible = !!f.cinto;
+    if (p.abdomen) {
+      var abq = f.cinto ? p.abdomen.userData.conCinto : p.abdomen.userData.normal;
+      p.abdomen.position.y = abq[0];
+      p.abdomen.position.z = abq[1];
+      p.abdomen.scale.y = f.cinto ? 0.6 : 1;
+    }
     if (p.lentesSol) p.lentesSol.visible = f.gafas === 'sol';
     ['I', 'D'].forEach(function (L) {
       p['manga' + L].visible = !!ropa.camiseta && ropa.mangas !== false;
