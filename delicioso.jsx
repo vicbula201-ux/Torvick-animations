@@ -113,14 +113,14 @@
         var dep = PS.caminar(T, [0, 0.2], [XC, ZC], Easing.easeInOutSine(cam1));
         p = par < 1 ? PS.mezclar(plancha(0), dep, par) : dep;
       } else {
-        var lento = j === 7 ? clamp(1 - u / 0.25, 0, 1) : 1;
+        var lento = j === 6 ? clamp(1 - u / 0.25, 0, 1) : 1;
         p = lento > 0 ? correr(T, 0) : PS.girar(PS.depie(T, {}), 0, XC, ZC + 0.05);
-        if (j === 7 && lento < 1) p = PS.mezclar(PS.girar(PS.depie(T, {}), 0, XC, ZC + 0.05), correr(T, 0), lento);
+        if (j === 6 && lento < 1) p = PS.mezclar(PS.girar(PS.depie(T, {}), 0, XC, ZC + 0.05), correr(T, 0), lento);
         musc = { cuadriceps: true, gemelos: true, brillo: 0.2 };
-        p.cadera = [p.cadera[0], p.cadera[1] + (j === 7 ? 0 : 0), p.cadera[2]];
-        mira = j === 7 ? 0.9 : 0.6;
+        p.cadera = [p.cadera[0], p.cadera[1], p.cadera[2]];
+        mira = j === 6 ? 0.9 : 0.6;
       }
-      if (j === 7) {
+      if (j === 6) {
         PS.senalar(p, cam, clamp((u - 0.45) / 0.18, 0, 1) * (1 - clamp((u - 0.84) / 0.14, 0, 1)), -1);
         cara = Object.assign({ cejas: 'alzadas' }, PS.boca(abre, 'sonrisa'));
       }
@@ -129,21 +129,20 @@
   }
   // la cinta se mueve solo mientras Tor corre
   function avanceEn(T, b) {
-    var desde = b.f(5, 0.4), hasta = b.f(7, 0.25);
+    var desde = b.f(5, 0.4), hasta = b.f(6, 0.25);
     return CAD * 4 * 0.27 * (clamp(T, desde, hasta) - desde);
   }
 
   var LINEAS = [
     { vo: 'Haz estos ejercicios para mejorar en el delicioso.', nombre: 'Gancho' },
-    { vo: 'Uno: Kegel. Aprieta como si cortaras el pis, cinco segundos, y suelta.', nombre: 'Kegel' },
-    { vo: 'En un ensayo, con estos ejercicios el 40 % de los hombres con disfunción eréctil recuperó una erección normal.', nombre: 'El ensayo',
+    { vo: '1. Kegel. Aprieta como si cortaras el pis. 5 segundos y después suéltalo.', nombre: 'Kegel' },
+    { vo: 'En un estudio del 2004 se encontró que con estos ejercicios el 40 % de los hombres con disfunción eréctil recuperó una erección normal.', nombre: 'El ensayo',
       tarjeta: { tipo: 'estudio', autor: 'Dorey y col., 2004', detalle: '55 hombres · 6 meses · 40 % normal' } },
-    { vo: 'Dos: puente de glúteo. Sube la cadera, aprieta arriba y baja lento.', nombre: 'Puente' },
-    { vo: 'Tres: plancha. Abdomen firme, treinta segundos.', nombre: 'Plancha' },
-    { vo: 'Cuatro: cardio. Cuarenta minutos, cuatro veces por semana.', nombre: 'Cardio' },
-    { vo: 'Una revisión vio que 160 minutos a la semana durante seis meses reducen los problemas de erección.', nombre: 'La revisión',
+    { vo: '2. Puente de glúteo. Sube la cadera y aprieta arriba, bajando lento.', nombre: 'Puente' },
+    { vo: '3. Plancha. Abdomen firme durante 30 segundos.', nombre: 'Plancha' },
+    { vo: 'Un estudio de 2018 demostró que 160 minutos de cardio a la semana durante 6 meses reducen los problemas de erección.', nombre: 'Cardio',
       tarjeta: { tipo: 'estudio', autor: 'Gerbild y col., 2018', detalle: '160 min a la semana · 6 meses' } },
-    { vo: '¿Cuál te falta? Te leo en los comentarios.', nombre: 'Debate' }
+    { vo: '¿Cuál ejercicio crees que falta? Te leo en los comentarios.', nombre: 'Debate' }
   ];
   LINEAS.forEach(function (l, j) {
     l.gesto = 'explica';
@@ -157,7 +156,7 @@
     id: 'delicioso', titulo: 'Ejercicios para el delicioso',
     escenario: 'gym',
     rotulo: 'PARA EL *DELICIOSO*',
-    claves: { delicioso: 'amarillo', Kegel: 'amarillo', '40': 'verde', puente: 'amarillo', plancha: 'amarillo', cardio: 'amarillo', '160': 'verde', comentarios: 'amarillo' },
+    claves: { delicioso: 'amarillo', Kegel: 'amarillo', '40': 'verde', puente: 'amarillo', glúteo: 'amarillo', plancha: 'amarillo', cardio: 'amarillo', '160': 'verde', comentarios: 'amarillo' },
     lineas: LINEAS,
     camara: [
       [[0, 0], { az: 30, el: 6, dist: 3.6, y: 1.4, dx: -0.85, dz: 0.25 }],
@@ -167,15 +166,15 @@
       [[3, 0.5], { az: 80, el: 12, dist: 3.4, y: 0.42, dx: 0, dz: 0 }],
       [[4, 0.5], { az: 64, el: 14, dist: 3.8, y: 0.5, dx: 0, dz: 0 }],
       [[5, 0.3], { az: 20, el: 10, dist: 5.2, y: 0.9, dx: -0.9, dz: -0.9 }],
-      [[5, 0.8], { az: 26, el: 8, dist: 4.4, y: 1.2, dx: XC, dz: ZC }],
-      [[6, 0.6], { az: 14, el: 8, dist: 4.8, y: 1.2, dx: XC, dz: ZC }],
-      [[7, 1], { az: 10, el: 6, dist: 4.4, y: 1.3, dx: XC + 0.4, dz: ZC }]
+      [[5, 0.65], { az: 26, el: 8, dist: 4.4, y: 1.2, dx: XC, dz: ZC }],
+      [[6, 0.3], { az: 14, el: 8, dist: 4.8, y: 1.2, dx: XC, dz: ZC }],
+      [[6, 1], { az: 10, el: 6, dist: 4.4, y: 1.3, dx: XC + 0.4, dz: ZC }]
     ],
     libre: [[[0, 0], [0, 0.85]]],
     vista: function (T, b, cam, ex, out, j, u) {
       out.objetos.push(COLCH, { tipo: 'cinta', p: [XC, 0, ZC - 0.02], avance: avanceEn(T, b) });
       // la novia llega en el debate y aprueba
-      if (j === 7) {
+      if (j === 6) {
         var k = Easing.easeOutCubic(clamp(u / 0.3, 0, 1));
         var pn = E3.poseNovia(PS.depie(T + 0.7, { gesto: 0 }));
         pn.manoI = [-0.24, 1.0, 0.02]; pn.codoI = [1, 0.1, -0.4];
@@ -191,7 +190,7 @@
     },
     encima: function (T, b) {
       var S = [
-        { j: 1, text: '3x10', sub: '5 S CADA UNA' }, { j: 3, text: '3x15' }, { j: 4, text: '3x30 S' }, { j: 5, text: '4x40 MIN', sub: 'A LA SEMANA' }
+        { j: 1, text: '3x10', sub: '5 S CADA UNA' }, { j: 3, text: '3x15' }, { j: 4, text: '3x30 S' }
       ];
       return <div style={{ position: 'absolute', inset: 0 }}>{S.map(function (s) {
         if (!b.entre(T, [s.j, 0.1], [s.j, 1])) return null;

@@ -4,7 +4,8 @@
    abajo (retraccion escapular), el remo invertido en una barra baja (mas acostado,
    mas dificil) y las negativas (saltar arriba y bajar en cinco segundos). Al final
    sale la primera.
-   Evidencia:
+   (Victor no grabo la linea del "por que" de las negativas: la bajada lenta queda dentro del paso 3.)
+   Evidencia (de la version anterior):
    - Hollander DB, Kraemer RR, Kilpatrick MW, y col. Maximal eccentric and concentric
      strength discrepancies between young men and women for dynamic resistance
      exercise. J Strength Cond Res. 2007;21(1):37-40. En los hombres, la fuerza
@@ -25,13 +26,12 @@
   var ZONA_TARJETA = [70, 640, 1010, 1330];
 
   var ESCENAS = [
-    { nombre: 'Gancho', dur: 3.0, vo: '¿No te sale ni una dominada? Haz esto.' },
-    { nombre: 'Colgado', dur: 4.2, vo: 'Uno: cuélgate de la barra y baja los hombros, sin doblar los brazos.' },
-    { nombre: 'Remo invertido', dur: 4.2, vo: 'Dos: remo invertido en una barra baja. Mientras más acostado, más difícil.' },
-    { nombre: 'Negativas', dur: 3.8, vo: 'Tres: negativas. Salta arriba y baja lento, en cinco segundos.' },
-    { nombre: 'Por qué', dur: 4.4, vo: 'Funcionan porque bajando eres más fuerte: hasta casi un cincuenta por ciento más.' },
-    { nombre: 'La primera', dur: 3.6, vo: 'Tres veces por semana... y un día, sale la primera.' },
-    { nombre: 'Debate final', dur: 3.6, vo: '¿Cuántas dominadas haces tú? Te leo en los comentarios.' }
+    { nombre: 'Gancho', dur: 3.0, vo: '¿Quieres hacer tu primera dominada? Mira este video.' },
+    { nombre: 'Colgado', dur: 4.2, vo: 'Paso 1. Cuélgate de la barra y baja los hombros, sin doblar los brazos.' },
+    { nombre: 'Remo invertido', dur: 4.2, vo: 'Paso 2. Remo invertido en una barra baja. Mientras más acostado, más difícil se hace.' },
+    { nombre: 'Negativas', dur: 6.0, vo: 'Paso 3. Haz dominadas negativas. Salta arriba y baja lento en 5 segundos.' },
+    { nombre: 'La primera', dur: 4.6, vo: 'Haz este mismo proceso tres veces por semana y un día te saldrá la primera dominada.' },
+    { nombre: 'Debate final', dur: 3.6, vo: '¿Y tú cuántas dominadas haces? Te leo en los comentarios.' }
   ];
 
   /* ---------------- poses ---------------- */
@@ -94,15 +94,15 @@
     if (T < b.f(3, 0.2)) return PS.caminar(T, [XB, 0.9], [0, 0], b.k(T, [3, 0.1], [3, 0.2]));
     if (T < b.f(3, 0.24)) return listo(T);
     if (T < b.f(3, 0.3)) return PS.mezclar(listo(T), colgado(1, 0), b.k(T, [3, 0.24], [3, 0.3], Easing.easeOutCubic));
-    if (T < b.f(4, 0.5)) { k = 1 - b.k(T, [3, 0.32], [4, 0.5]); return colgado(k, 0); }
+    if (T < b.f(3, 0.97)) { k = 1 - b.k(T, [3, 0.32], [3, 0.95]); return colgado(k, 0); }
     // 4 abajo, colgado con los hombros activos
-    if (T < b.f(5, 0.45)) return colgado(0.02 * Math.sin(T * 2), 0);
+    if (T < b.f(4, 0.45)) return colgado(0.02 * Math.sin(T * 2), 0);
     // 5 la primera: sube entera, aguanta arriba
-    if (T < b.f(5, 0.72)) return colgado(Easing.easeInOutSine(b.k(T, [5, 0.45], [5, 0.68])), 0);
-    if (T < b.f(6, 0.02)) return colgado(1, 0);
+    if (T < b.f(4, 0.72)) return colgado(Easing.easeInOutSine(b.k(T, [4, 0.45], [4, 0.68])), 0);
+    if (T < b.f(5, 0.02)) return colgado(1, 0);
     // 6 se baja y habla a la camara
-    if (T < b.f(6, 0.14)) return PS.mezclar(colgado(1, 0), depie(T), b.k(T, [6, 0.02], [6, 0.14], Easing.easeInOutSine));
-    return depie(T, 0, 0, b.k(T, [6, 0.2], [6, 0.4]) * (1 - b.k(T, [6, 0.6], [6, 0.75])));
+    if (T < b.f(5, 0.14)) return PS.mezclar(colgado(1, 0), depie(T), b.k(T, [5, 0.02], [5, 0.14], Easing.easeInOutSine));
+    return depie(T, 0, 0, b.k(T, [5, 0.2], [5, 0.4]) * (1 - b.k(T, [5, 0.6], [5, 0.75])));
   }
 
   /* ---------------- tarjetas ---------------- */
@@ -135,16 +135,16 @@
       [[2, 0.3], { az: 80, el: 12, dist: 5.6, y: 0.95, dx: XB, dz: 0.6 }],
       [[2, 0.9], { az: 88, el: 14, dist: 5.4, y: 0.95, dx: XB, dz: 0.6 }],
       [[3, 0.32], { az: 30, el: 4, dist: 5.4, y: 1.65, dx: 0, dz: -0.05 }],
-      [[4, 0.5], { az: 48, el: 4, dist: 5.6, y: 1.65, dx: 0, dz: -0.05 }],
-      [[5, 0.5], { az: 20, el: 0, dist: 5.0, y: 1.8, dx: 0, dz: -0.05 }],
-      [[6, 0.35], { az: 26, el: 4, dist: 4.6, y: 1.4, dx: 0, dz: -0.05 }],
-      [[6, 1], { az: 30, el: 4, dist: 4.4, y: 1.4, dx: 0, dz: -0.05 }]
+      [[3, 0.95], { az: 48, el: 4, dist: 5.6, y: 1.65, dx: 0, dz: -0.05 }],
+      [[4, 0.5], { az: 20, el: 0, dist: 5.0, y: 1.8, dx: 0, dz: -0.05 }],
+      [[5, 0.35], { az: 26, el: 4, dist: 4.6, y: 1.4, dx: 0, dz: -0.05 }],
+      [[5, 1], { az: 30, el: 4, dist: 4.4, y: 1.4, dx: 0, dz: -0.05 }]
     ],
     libre: [[[0, 0], [0, 0.8]]],
-    golpes: [[3, 0.3], [6, 0.74]],
+    golpes: [[3, 0.3], [5, 0.74]],
     zona: function (T, b) {
       if (b.entre(T, [2, 0.0], [3, 0.0])) return [70, 700, 1010, 1330];
-      if (b.entre(T, [1, 0.0], [6, 0.05]) || b.entre(T, [6, 0.25], [6, 1.01])) return ZONA_TARJETA;
+      if (b.entre(T, [1, 0.0], [5, 0.05]) || b.entre(T, [5, 0.25], [5, 1.01])) return ZONA_TARJETA;
       return PS.ZONA;
     },
     vista: function (T, b, cam, ex) {
@@ -152,10 +152,10 @@
       if (T < b.f(1, 0)) { cara = { boca: abre > 0.07 ? 'habla' : 'dientes', abre: abre, cerrada: 'dientes', cejas: 'triste' }; musc = { dorsal: 'rojo', biceps: 'rojo' }; }
       else if (T < b.f(1, 0.84)) musc = { dorsal: true, brillo: 0.2 };
       else if (b.entre(T, [2, 0.15], [3, 0.0])) musc = { dorsal: true, romboides: true, biceps: true, brillo: 0.2 };
-      else if (b.entre(T, [3, 0.24], [4, 0.5])) { musc = { dorsal: true, biceps: true, brillo: 0.3 }; cara = { boca: abre > 0.07 ? 'habla' : 'dientes', abre: abre, cerrada: 'dientes' }; }
-      else if (b.entre(T, [5, 0.45], [6, 0.05])) { musc = { dorsal: true, biceps: true, brillo: 0.5 }; if (T > b.f(5, 0.68)) { cara = PS.boca(abre, 'sonrisa'); cara.ojos = 'grandes'; } }
-      if (T > b.f(6, 0.15)) PS.senalar(p, cam, b.k(T, [6, 0.6], [6, 0.74]) * (1 - b.k(T, [6, 0.88], [6, 1])), 1);
-      var mira = T < b.f(1, 0) || T > b.f(6, 0.15) || b.entre(T, [5, 0.7], [6, 0.05]) ? 1 : (b.entre(T, [2, 0.1], [3, 0.1]) ? 0 : 0.5);
+      else if (b.entre(T, [3, 0.24], [3, 0.97])) { musc = { dorsal: true, biceps: true, brillo: 0.3 }; cara = { boca: abre > 0.07 ? 'habla' : 'dientes', abre: abre, cerrada: 'dientes' }; }
+      else if (b.entre(T, [4, 0.45], [5, 0.05])) { musc = { dorsal: true, biceps: true, brillo: 0.5 }; if (T > b.f(4, 0.68)) { cara = PS.boca(abre, 'sonrisa'); cara.ojos = 'grandes'; } }
+      if (T > b.f(5, 0.15)) PS.senalar(p, cam, b.k(T, [5, 0.6], [5, 0.74]) * (1 - b.k(T, [5, 0.88], [5, 1])), 1);
+      var mira = T < b.f(1, 0) || T > b.f(5, 0.15) || b.entre(T, [4, 0.7], [5, 0.05]) ? 1 : (b.entre(T, [2, 0.1], [3, 0.1]) ? 0 : 0.5);
       PS.mirarCamara(p, cam, mira);
       return {
         figuras: [{ quien: 'tor', pose: p, musc: musc, cara: cara }],
@@ -173,9 +173,9 @@
           r.push(<E3.Flecha key={'f' + i} a={[c[0] + (i ? 40 : -40), c[1] - 90]} b={[c[0] + (i ? 40 : -40), c[1] + 20]} p={Math.min(1, u * 2.5)} color={C.GRN} />);
         });
       }
-      if (b.entre(T, [1, 0.25], [1, 0.84]) || b.entre(T, [2, 0.2], [3, 0.0]) || b.entre(T, [3, 0.3], [4, 0.5]) || b.entre(T, [5, 0.5], [6, 0.05]))
+      if (b.entre(T, [1, 0.25], [1, 0.84]) || b.entre(T, [2, 0.2], [3, 0.0]) || b.entre(T, [3, 0.3], [3, 0.97]) || b.entre(T, [4, 0.5], [5, 0.05]))
         r.push(<g key="br">{E3.brilla(T, pr, ['dorsalI', 'dorsalD'], 0.8, true, 80)}</g>);
-      if (b.entre(T, [5, 0.66], [6, 0.4])) r.push(<V.Confeti key="cf" T={T} desde={b.f(5, 0.68)} v={1 - b.k(T, [6, 0.2], [6, 0.4])} />);
+      if (b.entre(T, [4, 0.66], [5, 0.4])) r.push(<V.Confeti key="cf" T={T} desde={b.f(4, 0.68)} v={1 - b.k(T, [5, 0.2], [5, 0.4])} />);
       return <g>{r}</g>;
     },
     encima: function (T, b, pr) {
@@ -183,8 +183,8 @@
       var tit = 1 - b.k(T, [0, 0.8], [1, 0.0]);
       if (tit > 0.01) r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text="TU PRIMERA *DOMINADA*" y={300} s={1.1} cuando={b.f(0, 0.05)} /></div>);
       // el contador de dominadas: 0 en rojo hasta que sale la primera
-      var una = T >= b.f(5, 0.68);
-      r.push(<PS.Pastilla key="cont" T={T} cuando={b.f(0, 0.25)} label="DOMINADAS" valor={una ? 1 : 0} color={una ? 'verde' : 'rojo'} pulso={b.f(5, 0.68)} />);
+      var una = T >= b.f(4, 0.68);
+      r.push(<PS.Pastilla key="cont" T={T} cuando={b.f(0, 0.25)} label="DOMINADAS" valor={una ? 1 : 0} color={una ? 'verde' : 'rojo'} pulso={b.f(4, 0.68)} />);
       r.push(<PS.Paso key="p1" T={T} cuando={b.f(1, 0.04)} hasta={b.f(1, 0.95)} n="1" titulo="COLGADO" sub="HOMBROS ABAJO, BRAZOS ESTIRADOS" />);
       var dv = b.k(T, [2, 0.56], [2, 0.64]), dw = 600 * (0.35 + 0.6 * dv) * Easing.easeOutCubic(b.k(T, [2, 0.2], [2, 0.4]));
       r.push(<PS.Paso key="p2" T={T} cuando={b.f(2, 0.04)} hasta={b.f(2, 0.97)} n="2" titulo="REMO INVERTIDO" sub="MÁS ACOSTADO = MÁS DIFÍCIL" h={300}>
@@ -194,27 +194,24 @@
       </PS.Paso>);
       r.push(<PS.Paso key="p3" T={T} cuando={b.f(3, 0.04)} hasta={b.f(3, 0.97)} n="3" titulo="NEGATIVAS" sub="SALTA ARRIBA Y BAJA EN 5 SEGUNDOS" />);
       // la cuenta de la bajada: 5, 4, 3, 2, 1
-      if (b.entre(T, [3, 0.32], [4, 0.56])) {
-        var u = b.k(T, [3, 0.32], [4, 0.5]), n = Math.max(1, 5 - Math.floor(u * 5)), pp = 1 - (u * 5 - Math.floor(u * 5));
-        var e = Easing.easeOutBack(clamp((T - b.f(3, 0.32)) / 0.4, 0, 1)) * (1 - b.k(T, [4, 0.5], [4, 0.56]));
+      if (b.entre(T, [3, 0.32], [4, 0.03])) {
+        var u = b.k(T, [3, 0.32], [3, 0.95]), n = Math.max(1, 5 - Math.floor(u * 5)), pp = 1 - (u * 5 - Math.floor(u * 5));
+        var e = Easing.easeOutBack(clamp((T - b.f(3, 0.32)) / 0.4, 0, 1)) * (1 - b.k(T, [3, 0.97], [4, 0.03]));
         var c = pr('cabeza');
         r.push(<div key="cuenta" style={{ position: 'absolute', left: Math.min(860, c[0] + 170), top: c[1] - 40, transform: 'scale(' + e.toFixed(3) + ')', transformOrigin: '0 0' }}><B.Cuenta s={0.85} n={u >= 1 ? 0 : n} p={u >= 1 ? 0 : pp} /></div>);
       }
-      r.push(<PS.Estudio key="e1" T={T} cuando={b.f(4, 0.04)} hasta={b.f(4, 0.5)} autor="Hollander y col., 2007" detalle="Bajando: de 27 a 49 % más fuerza" />);
-      r.push(<PS.Barras key="b1" T={T} cuando={b.f(4, 0.52)} hasta={b.f(5, 0.02)} titulo="TU FUERZA" sombra="verde"
-        items={[{ label: 'SUBIENDO', v: 0.67, color: 'gris', valor: '100 %' }, { label: 'BAJANDO', v: 1, color: 'verde', valor: '+49 %' }]} />);
-      r.push(<Semana key="sem" T={T} cuando={b.f(5, 0.03)} hasta={b.f(5, 0.46)} />);
-      r.push(<PS.Grande key="pri" T={T} cuando={b.f(5, 0.7)} hasta={b.f(6, 0.2)} text="¡LA PRIMERA!" px={120} y={520} color="verde" />);
-      r.push(<PS.Encuesta key="en" T={T} cuando={b.f(6, 0.28)} pregunta="¿CUÁNTAS HACES?" a={{ text: '0 A 5', color: 'amarillo' }} b={{ text: 'MÁS DE 10', color: 'verde' }} />);
-      if (T > b.f(5, 0.68)) A.sonido('campana', b.f(5, 0.68));
+      r.push(<Semana key="sem" T={T} cuando={b.f(4, 0.03)} hasta={b.f(4, 0.46)} />);
+      r.push(<PS.Grande key="pri" T={T} cuando={b.f(4, 0.7)} hasta={b.f(5, 0.2)} text="¡LA PRIMERA!" px={120} y={520} color="verde" />);
+      r.push(<PS.Encuesta key="en" T={T} cuando={b.f(5, 0.28)} pregunta="¿CUÁNTAS HACES?" a={{ text: '0 A 5', color: 'amarillo' }} b={{ text: 'MÁS DE 10', color: 'verde' }} />);
+      if (T > b.f(4, 0.68)) A.sonido('campana', b.f(4, 0.68));
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
     },
     sobre: function (T, b, pr) {
-      if (!b.entre(T, [6, 0.6], [7, 0])) return null;
+      if (!b.entre(T, [5, 0.6], [6, 0])) return null;
       var c = pr('manoD');
-      return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(6, 0.74)} x={c[0]} y={c[1]} /></svg>;
+      return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(5, 0.74)} x={c[0]} y={c[1]} /></svg>;
     },
-    accion: { dur: 4.2, pregunta: '¿CUÁNTAS HACES?', vo: 'Guárdalo y compártelo con tu compañero de entreno.' },
-    cierreVo: 'Sígueme para más contenido.'
+    accion: { dur: 4.2, pregunta: '¿CUÁNTAS HACES?', vo: '' },
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);

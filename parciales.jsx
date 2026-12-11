@@ -65,12 +65,12 @@
 
   var ESCENAS = [
     { nombre: 'Gancho', dur: 3.0, vo: '¿Las medias repeticiones sirven para algo?' },
-    { nombre: 'Lo de siempre', dur: 3.2, vo: 'Seguramente te han dicho que siempre hagas el recorrido completo.' },
-    { nombre: 'Estudio', dur: 5.4, vo: 'Pero un estudio probó hacer solo la mitad en la parte donde el músculo está estirado.' },
-    { nombre: 'Resultado', dur: 3.8, vo: 'Y el resultado fue impactante. El músculo creció igual que con el recorrido completo.' },
+    { nombre: 'Lo de siempre', dur: 3.2, vo: 'Quizás siempre te dijeron que hagas el recorrido completo en cada ejercicio.' },
+    { nombre: 'Estudio', dur: 5.4, vo: 'Pero te sorprendería saber que un estudio probó hacer solo la mitad del recorrido en la parte donde el músculo está estirado.' },
+    { nombre: 'Resultado', dur: 3.8, vo: 'Y el resultado fue increíble. El músculo creció igual que con el recorrido completo.' },
     { nombre: 'Las de arriba', dur: 4.8, vo: 'Las medias de arriba, donde el músculo está corto, son las que menos sirven.' },
-    { nombre: 'El consejo', dur: 5.6, vo: 'El consejo es que el recorrido completo es la base de un ejercicio correcto y las medias estiradas un extra al final de la serie.' },
-    { nombre: 'Debate final', dur: 4.0, vo: 'Y tú, ¿haces medias repeticiones? Te leo en los comentarios.' }
+    { nombre: 'El consejo', dur: 5.6, vo: 'Así que el consejo es el siguiente: el recorrido completo es la base, y las medias estiradas, un extra al final de la serie.' },
+    { nombre: 'Debate final', dur: 4.0, vo: '¿Y tú? ¿Haces medias repeticiones o el recorrido completo? Te leo en los comentarios.' }
   ];
   // que hace la pierna en cada momento: [k0, k1, color] del tramo y la k actual
   function plan(T, b) {

@@ -583,7 +583,9 @@ def main():
         if a.solo and (e.get('habla') or 'tor') != a.solo:
             vo = ''
         partes = partes_de(vo)
-        voc = sorted(set(t for p in partes for t in p['t']))
+        # el vocabulario es TODA la linea: un "¿Y tú?" suelto (solo palabras cortas) no cuenta como parte,
+        # pero sus palabras si son de esta escena (si no, se quedaban pegadas al final de la anterior)
+        voc = sorted(set(t for p in partes for t in p['t']) | set(tokens(vo)))
         escenas.append({'nombre': e['nombre'], 'dur': e['dur'], 'vo': vo, 'partes': partes, 'voc': voc})
 
     # 3. reparto y tomas

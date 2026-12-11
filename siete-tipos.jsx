@@ -234,16 +234,16 @@
   }
 
   var LINEAS = [
-    { vo: 'En todos los gimnasios hay siete tipos de personas. Y tú, seguro, eres uno.', nombre: 'Gancho' },
-    { vo: 'Uno: el fotógrafo. Entrena más el pulgar que el pecho. Cuarenta fotos, sube una y se va.', nombre: 'Fotógrafo' },
-    { vo: 'Dos: el que descansa. Hace una serie, abre el celular, y veinte minutos después sigue sentado en la máquina.', nombre: 'Descansa' },
-    { vo: 'Tres: el que grita. Levanta cinco kilos y suena como si estuviera empujando un carro.', nombre: 'Grita' },
-    { vo: 'Cuatro: el experto. Te corrige la técnica sin que se lo pidas... y él no ha hecho una sentadilla en su vida.', nombre: 'Experto' },
-    { vo: 'Cinco: el de enero. Llega el primero de enero con ropa nueva y mucha motivación. En febrero, nadie lo volvió a ver.', nombre: 'Enero' },
-    { vo: 'Seis: el del concierto. Con los audífonos puestos canta, baila... y la serie, para después.', nombre: 'Concierto' },
-    { vo: 'Y siete: el que sí entrena. No habla, no graba, no baila. Hace su rutina y se va. Nadie sabe su nombre.', nombre: 'Entrena' },
-    { vo: 'Y el bonus: el que está viendo este video entre series... Sí, tú.', nombre: 'Bonus' },
-    { vo: '¿Cuál de todos eres? Te leo en los comentarios.', nombre: 'Debate' }
+    { vo: 'En todos los gimnasios hay siete tipos de personas, y tú seguramente eres alguno de ellos.', nombre: 'Gancho' },
+    { vo: 'Uno, el fotógrafo. Entrena más el pulgar que el pecho, hace 40 fotos, sube una y se va del gimnasio.', nombre: 'Fotógrafo' },
+    { vo: 'Dos, el que descansa. Hace una serie, abre el celular y veinte minutos después sigue sentado en la máquina con el celular.', nombre: 'Descansa' },
+    { vo: '3. El que grita. Levanta apenas 5 kilos y suena como si estuviera empujando un carro.', nombre: 'Grita' },
+    { vo: '4. El experto. Te corrige la técnica sin que se lo pidas, y él no ha hecho una sentadilla buena en su vida.', nombre: 'Experto' },
+    { vo: 'Cinco, el de enero. Llega el primero de enero con ropa nueva y mucha motivación. En febrero ya nadie lo volvió a ver.', nombre: 'Enero' },
+    { vo: '6. El del concierto, con los audífonos puestos, cantando, bailando, y la serie la deja para después.', nombre: 'Concierto' },
+    { vo: 'Y siete, el que sí entrena. No habla, no graba, no baila, hace su rutina y se va. Caballero: hace lo suyo y se retira. Nadie sabe su nombre.', nombre: 'Entrena' },
+    { vo: 'Y el bonus: aquella persona que está viendo este video entre series. Sí, te estoy hablando a ti.', nombre: 'Bonus' },
+    { vo: '¿Con cuál de las 7 personas te identificas más? Te leo en los comentarios.', nombre: 'Debate' }
   ];
   // cada linea arma su estacion como figura principal (la que encuadra la camara)
   LINEAS.forEach(function (l, j) {
@@ -333,7 +333,7 @@
     id: 'siete-tipos', titulo: '7 tipos en el gimnasio',
     escenario: 'gym',
     rotulo: '7 TIPOS DE *PERSONAS*',
-    claves: { siete: 'amarillo', cuarenta: 'amarillo', veinte: 'amarillo', cinco: 'amarillo', febrero: 'rojo', bonus: 'amarillo', 'tú.': 'amarillo', comentarios: 'amarillo' },
+    claves: { siete: 'amarillo', cuarenta: 'amarillo', veinte: 'amarillo', cinco: 'amarillo', febrero: 'rojo', bonus: 'amarillo', ti: 'amarillo', identificas: 'amarillo', comentarios: 'amarillo' },
     lineas: LINEAS,
     camara: CAM,
     libre: [[[0, 0], [1, 0.04]]],

@@ -76,7 +76,7 @@
   var SARTEN_MESA = [0.36, SOBRE + 0.02, 0.6];
 
   var LINEAS = [
-    { vo: 'Hoy le hago la reseña al huevo.', gesto: 'explica', nombre: 'Gancho',
+    { vo: 'En este video voy a hablar sobre el huevo.', gesto: 'explica', nombre: 'Gancho',
       vista: function (T, u, r) {
         var reposo = r.pose.manoD;
         var hm = u < 0.1 ? E3.lerp3(reposo, EN_MESA, Easing.easeInOutSine(u / 0.1)) : E3.lerp3(EN_MESA, MUESTRA, Easing.easeInOutCubic(clamp((u - 0.1) / 0.3, 0, 1)));
@@ -85,10 +85,10 @@
         sarten(r, SARTEN_MESA, 0);
         r.cara = { ojos: 'grandes', boca: u > 0.5 ? 'sonrisa' : 'o', cejas: 'alzadas' };
       } },
-    { vo: 'Proteína: unos seis gramos por huevo, y casi la mitad está en la yema. Ocho de diez.', gesto: 'explica', nombre: 'Proteína',
+    { vo: 'Aporta unos 6 gramos de proteína por huevo, y casi la mitad está en la yema. 8 de 10.', gesto: 'explica', nombre: 'Proteína',
       tarjeta: { tipo: 'propia', C: Nota({ cat: 'PROTEÍNA', l1: '6 G POR HUEVO', l2: 'Casi la mitad, en la yema', nota: '8', fuente: 'USDA FOODDATA CENTRAL' }) },
       vista: function (T, u, r) { mano(r.pose, 'D', E3.lerp3(MUESTRA, [0.24, 1.42, 0.34], Easing.easeInOutSine(clamp(u / 0.2, 0, 1))), [0.6, -0.6, 0.1], 1); huevo(r, r.pose.manoD, true); sarten(r, SARTEN_MESA, 0); } },
-    { vo: '¿Crudo, como en las películas? No: cocido aprovechas el 91 % de su proteína; crudo, apenas el 51 %.', gesto: 'explica', nombre: 'Crudo', marca: 'x',
+    { vo: '¿Qué pasa si te comes el huevo crudo, como en las películas? Pues que desaprovechas toda su proteína. Si te lo comes cocido, aprovechas el 91 % de su proteína. Si te lo comes crudo, apenas el 51 %.', gesto: 'explica', nombre: 'Crudo', marca: 'x',
       tarjeta: { tipo: 'propia', C: Nota({ cat: 'CRUDO', h: 320, barras: [{ label: 'COCIDO', v: 0.91, color: 'verde', valor: '91 %' }, { label: 'CRUDO', v: 0.51, color: 'rojo', valor: '51 %' }], nota: '2', color: 'rojo', fuente: 'EVENEPOEL Y COL., 1998' }) },
       vista: function (T, u, r) {
         // lo acerca a la boca como para tomarlo crudo... y se arrepiente
@@ -98,7 +98,7 @@
         r.cara = u < 0.35 ? Object.assign({ cejas: 'alzadas' }, PS.boca(0.4, 'o')) : { cejas: 'triste', boca: 'ondulada', mejillas: false };
         if (u > 0.35) { var no = Math.sin(clamp((u - 0.38) / 0.3, 0, 1) * Math.PI * 4) * 14; r.pose.cabeza = [r.pose.cabeza[0], r.pose.cabeza[1] + no, r.pose.cabeza[2]]; }
       } },
-    { vo: '¿Y el colesterol? En más de 200 mil personas, un huevo al día no se asoció con más enfermedad del corazón.', gesto: 'explica', nombre: 'Colesterol', marca: 'visto',
+    { vo: '¿Y qué hay del colesterol? ¿Es cierto que el huevo sube el colesterol? En un estudio de 2020, en más de 200.000 personas, se encontró que un huevo al día no se asoció con enfermedad al corazón.', gesto: 'explica', nombre: 'Colesterol', marca: 'visto',
       tarjeta: { tipo: 'estudio', autor: 'Drouin-Chartier y col., 2020', detalle: '215 mil personas · 1 huevo al día' },
       vista: function (T, u, r) {
         var k = Easing.easeInOutSine(clamp(u / 0.2, 0, 1)), d = Easing.easeInOutSine(clamp((u - 0.22) / 0.15, 0, 1));
@@ -106,7 +106,7 @@
         mano(r.pose, 'D', hm, [0.6, -0.5, 0.1], 1);
         huevo(r, u < 0.2 ? hm : EN_MESA, u < 0.2); sarten(r, SARTEN_MESA, 0);
       } },
-    { vo: 'Versatilidad: frito, cocido, revuelto, en tortilla. Diez de diez.', gesto: 'explica', nombre: 'Versatilidad',
+    { vo: 'El huevo es un alimento muy versátil. Te lo puedes comer frito, cocido, revuelto, en tortilla. Yo le doy un sólido 10 de 10.', gesto: 'explica', nombre: 'Versatilidad',
       tarjeta: { tipo: 'propia', C: Nota({ cat: 'VERSATILIDAD', l1: 'FRITO · COCIDO', l2: 'Revuelto · en tortilla', nota: '10', color: 'verde' }) },
       vista: function (T, u, r) {
         // agarra la sarten y salta el huevo frito dos veces
@@ -120,7 +120,7 @@
         huevo(r, EN_MESA, false);
         r.cara = { cejas: 'alzadas', boca: 'sonrisa' };
       } },
-    { vo: 'Nota final: nueve de diez. Le quito un punto porque no se pela solo.', gesto: 'explica', nombre: 'Nota final',
+    { vo: 'Bueno, mentiras. Le voy a dar un 9 de 10. Y le quito un punto por la simple razón de que no se puede pelar solo.', gesto: 'explica', nombre: 'Nota final',
       tarjeta: { tipo: 'grande', texto: '9/10', color: 'amarillo', px: 190, y: 560 },
       vista: function (T, u, r) {
         // levanta el huevo (nota final) y despues lo pela con las dos manos, frustrado
@@ -132,7 +132,7 @@
         sarten(r, SARTEN_MESA, 0);
         if (k > 0.3) r.cara = { cejas: 'enojo', boca: 'dientes' };
       } },
-    { vo: '¿Y a ti cómo te gustan? Te leo en los comentarios.', nombre: 'Debate',
+    { vo: '¿Y a ti cómo te gusta comer huevo? Te leo en los comentarios.', nombre: 'Debate',
       tarjeta: { tipo: 'encuesta', pregunta: '¿CÓMO TE GUSTAN?', a: { text: 'FRITOS', color: 'amarillo' }, b: { text: 'COCIDOS', color: 'verde' } },
       vista: function (T, u, r) { huevo(r, EN_MESA, false); sarten(r, SARTEN_MESA, 0); } }
   ];
@@ -141,7 +141,7 @@
     id: 'review-huevo', titulo: 'Review del huevo',
     escenario: 'cocina',
     rotulo: 'REVIEW: *EL HUEVO*',
-    claves: { huevo: 'amarillo', ocho: 'amarillo', crudo: 'rojo', '51': 'rojo', '91': 'verde', diez: 'verde', nueve: 'amarillo', comentarios: 'amarillo' },
+    claves: { huevo: 'amarillo', proteína: 'amarillo', crudo: 'rojo', desaprovechas: 'rojo', '51': 'rojo', cocido: 'verde', '91': 'verde', colesterol: 'rojo', versátil: 'verde', mentiras: 'rojo', '9': 'amarillo', comentarios: 'amarillo' },
     lineas: LINEAS,
     camara: [
       [[0, 0], { az: 8, el: 6, dist: 3.4, y: 1.42 }],

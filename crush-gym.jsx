@@ -20,14 +20,14 @@
   var ZONA_TARJETA = [70, 640, 1010, 1330];
 
   var ESCENAS = [
-    { nombre: 'Gancho', dur: 4.2, vo: 'Le gustas a la chica del gym... pero tú no te atreves a hablarle.' },
-    { nombre: 'Señales', dur: 4.0, vo: 'Si te mira, te sonríe y se quita un audífono, es buena señal.' },
-    { nombre: 'Espera', dur: 3.6, vo: 'Espera a que termine su serie. Nunca la interrumpas en medio.' },
-    { nombre: 'Entreno', dur: 3.6, vo: 'Empieza con algo del entreno: ¿cuántas series te faltan?' },
-    { nombre: 'Nombre', dur: 3.0, vo: 'Sonríe, dile tu nombre y pregúntale el suyo.' },
-    { nombre: 'Respeto', dur: 4.0, vo: 'Si responde corto o se pone los audífonos, déjala entrenar tranquila.' },
-    { nombre: 'Final', dur: 2.4, vo: 'Así conocí a mi novia.' },
-    { nombre: 'Debate final', dur: 3.2, vo: '¿Tú te atreverías? Te leo en los comentarios.' }
+    { nombre: 'Gancho', dur: 4.2, vo: '¿Cómo hablarle a tu crush en el gym sin perder el intento? Aquí estás tú con miedo, sin atreverte a hablarle.' },
+    { nombre: 'Señales', dur: 4.0, vo: 'Si te mira, te sonríe y se quita un audífono, todas estas son buenas señales.' },
+    { nombre: 'Espera', dur: 3.6, vo: 'Espera a que termine su serie. Nunca la interrumpas, porque si no, crearás un momento incómodo.' },
+    { nombre: 'Entreno', dur: 3.6, vo: 'Empieza con una excusa para poder hablarle. Como por ejemplo: ¿cuántas series te faltan?' },
+    { nombre: 'Nombre', dur: 3.0, vo: 'Después de aquí le dices que era solamente una excusa para poder hablarle, le dices tu nombre, ella te va a sonreír y tú le preguntas su nombre.' },
+    { nombre: 'Respeto', dur: 4.0, vo: 'Si te responde a secas o se pone los audífonos, déjala tranquila, no quiere contigo.' },
+    { nombre: 'Final', dur: 2.4, vo: 'Por otro lado, si tienes suerte, quizás puedas conocer a tu próxima novia. Así fue como conocí a mi novia.' },
+    { nombre: 'Debate final', dur: 3.2, vo: '¿Y tú? ¿Te atreves a hablarle a tu crush en el gym? Te leo en los comentarios.' }
   ];
 
   /* ---------------- poses ---------------- */
@@ -97,7 +97,7 @@
   PS.video({
     id: 'crush-gym', titulo: 'Cómo hablarle a tu crush en el gym (plano secuencia)',
     escenas: ESCENAS,
-    claves: { gustas: 'amarillo', atreves: 'rojo', señal: 'verde', serie: 'amarillo', interrumpas: 'rojo', entreno: 'amarillo', nombre: 'amarillo', tranquila: 'verde', novia: 'amarillo', atreverías: 'amarillo' },
+    claves: { crush: 'amarillo', miedo: 'rojo', atreverte: 'rojo', atreves: 'amarillo', excusa: 'amarillo', incómodo: 'rojo', secas: 'rojo', suerte: 'verde', señal: 'verde', serie: 'amarillo', interrumpas: 'rojo', entreno: 'amarillo', nombre: 'amarillo', tranquila: 'verde', novia: 'amarillo', señales: 'verde' },
     camara: [
       [[0, 0], { az: 12, el: 3, dist: 4.4, y: 1.45, dx: XT * 0.7, dz: 0 }],
       [[0, 0.6], { az: 6, el: 4, dist: 6.2, y: 1.25, dx: 0.15, dz: 0 }],
@@ -171,17 +171,17 @@
       };
       r.push(cor('ca', ce, b.f(0, 0.3), b.f(0, 0.95)));
       r.push(cor('cb', [(ce[0] + ct[0]) / 2, Math.min(ce[1], ct[1])], b.f(6, 0.2), b.f(7, 0.3)));
-      r.push(<Senales key="sen" T={T} cuando={b.f(1, 0.04)} hasta={b.f(1, 0.97)} t={[b.f(1, 0.18), b.f(1, 0.38), b.f(1, 0.62)]} />);
-      r.push(<PS.Paso key="p1" T={T} cuando={b.f(2, 0.04)} hasta={b.f(2, 0.97)} n="1" titulo="ESPERA SU SERIE" sub="NUNCA LA INTERRUMPAS EN MEDIO" />);
+      r.push(<Senales key="sen" T={T} cuando={b.f(1, 0.04)} hasta={b.f(1, 0.97)} t={[b.f(1, 0.06), b.f(1, 0.19), b.f(1, 0.36)]} />);
+      r.push(<PS.Paso key="p1" T={T} cuando={b.f(2, 0.04)} hasta={b.f(2, 0.97)} n="1" titulo="ESPERA SU SERIE" sub="NUNCA LA INTERRUMPAS" />);
       r.push(<A.Mal key="x1" T={T} x={Math.min(880, ct[0] + 60)} y={ct[1] - 160} cuando={b.f(2, 0.32)} hasta={b.f(2, 0.62)} s={0.5} />);
       r.push(<A.Bien key="v1" T={T} x={Math.max(40, ce[0] - 200)} y={ce[1] - 130} cuando={b.f(2, 0.75)} hasta={b.f(3, 0.2)} s={0.55} />);
-      r.push(<PS.Paso key="p2" T={T} cuando={b.f(3, 0.04)} hasta={b.f(3, 0.97)} n="2" titulo="ALGO DEL ENTRENO" />);
-      r.push(<Globo key="g1" T={T} cuando={b.f(3, 0.4)} hasta={b.f(3, 0.98)} x={ct[0]} y={ct[1] - 40} text="¿CUÁNTAS SERIES TE FALTAN?" />);
-      r.push(<PS.Paso key="p3" T={T} cuando={b.f(4, 0.04)} hasta={b.f(4, 0.97)} n="3" titulo="SONRÍE Y DI TU NOMBRE" />);
-      r.push(<Globo key="g2" T={T} cuando={b.f(4, 0.3)} hasta={b.f(4, 0.97)} x={ct[0] + 40} y={ct[1] - 40} text="SOY TOR, ¿Y TÚ?" />);
-      r.push(<PS.Paso key="p4" T={T} cuando={b.f(5, 0.04)} hasta={b.f(5, 0.97)} n="!" titulo="SI RESPONDE CORTO" sub="DÉJALA ENTRENAR TRANQUILA" color="rojo" sombra="rojo" />);
-      if (T > b.f(6, 0.05) && T < b.f(7, 0.2)) r.push(<E3.Rot key="nov" T={T} text="ASÍ CONOCÍ A MI *NOVIA*" y={300} s={1.05} cuando={b.f(6, 0.08)} />);
-      r.push(<PS.Encuesta key="en" T={T} cuando={b.f(7, 0.28)} pregunta="¿TE ATREVERÍAS?" a={{ text: 'ME DA PENA', color: 'amarillo' }} b={{ text: '¡SÍ!', color: 'verde' }} />);
+      r.push(<PS.Paso key="p2" T={T} cuando={b.f(3, 0.04)} hasta={b.f(3, 0.97)} n="2" titulo="UNA EXCUSA" />);
+      r.push(<Globo key="g1" T={T} cuando={b.f(3, 0.52)} hasta={b.f(3, 0.98)} x={ct[0]} y={ct[1] - 40} text="¿CUÁNTAS SERIES TE FALTAN?" />);
+      r.push(<PS.Paso key="p3" T={T} cuando={b.f(4, 0.04)} hasta={b.f(4, 0.97)} n="3" titulo="DILE TU NOMBRE" sub="Y PREGÚNTALE EL SUYO" />);
+      r.push(<Globo key="g2" T={T} cuando={b.f(4, 0.5)} hasta={b.f(4, 0.97)} x={ct[0] + 40} y={ct[1] - 40} text="SOY TOR, ¿Y TÚ?" />);
+      r.push(<PS.Paso key="p4" T={T} cuando={b.f(5, 0.04)} hasta={b.f(5, 0.97)} n="!" titulo="SI RESPONDE A SECAS" sub="DÉJALA TRANQUILA" color="rojo" sombra="rojo" />);
+      if (T > b.f(6, 0.6) && T < b.f(7, 0.2)) r.push(<E3.Rot key="nov" T={T} text="ASÍ CONOCÍ A MI *NOVIA*" y={300} s={1.05} cuando={b.f(6, 0.62)} />);
+      r.push(<PS.Encuesta key="en" T={T} cuando={b.f(7, 0.28)} pregunta="¿TE ATREVES?" a={{ text: 'ME DA PENA', color: 'amarillo' }} b={{ text: '¡SÍ!', color: 'verde' }} />);
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
     },
     sobre: function (T, b, pr) {
@@ -189,7 +189,7 @@
       var c = pr('manoD', 1);
       return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(7, 0.72)} x={c[0]} y={c[1]} /></svg>;
     },
-    accion: { dur: 4.2, pregunta: '¿TE ATREVERÍAS?', vo: 'Compártelo con ese amigo que nunca se atreve.' },
-    cierreVo: 'Sígueme para más contenido.'
+    accion: { dur: 4.2, pregunta: '¿TE ATREVES?', vo: '' },
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);

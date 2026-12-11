@@ -184,8 +184,8 @@
     }]],
     libre: [[[0, 0], [3, 1]]],
     lineas: [{
-      vo: '',
-      dur: 2.3,
+      vo: 'Mmm, ¡qué rica estás, mami!',
+      dur: 2.6,
       nombre: 'Beso'
     }, {
       vo: '¿Qué miras? Aquí no hay nada que ver.',
@@ -194,8 +194,8 @@
       vo: 'Sigue escroleando.',
       nombre: 'Escrolea'
     }, {
-      vo: '',
-      dur: 2.4,
+      vo: '¡Qué rica estás, mami! ¡Qué ricas nalgas!',
+      dur: 2.6,
       nombre: 'Sigue el beso'
     }],
     vista: function (T, b, cam, ex, out, j, u) {

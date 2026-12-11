@@ -34,31 +34,31 @@
   var CINTA = [[-0.42, 0, -0.9, 0.04], [0.42, 0, -0.9, 0.04], [-0.42, 0, 1.1, 0.04], [0.42, 0, 1.1, 0.04], [0, 1.32, 1.02, 0.08]];
 
   var ESCENAS = [
-    { nombre: 'Gancho', dur: 4.2, vo: '¿Qué le pasaría a tu cuerpo si corres una maratón... y nunca paras?' },
-    { nombre: 'Arranque', dur: 5.0, vo: 'Los primeros kilómetros, todo bien: tus músculos queman el azúcar que tienen guardada y un poco de grasa.' },
-    { nombre: 'El muro', dur: 5.4, vo: 'Pero esa reserva se acaba. Por eso más del cuarenta por ciento de los corredores se chocan contra el muro.' },
-    { nombre: 'La meta', dur: 3.0, vo: 'Llegas a los cuarenta y dos kilómetros... y sigues.' },
-    { nombre: 'La noche', dur: 6.6, vo: 'Pasa la noche sin dormir. En carreras de montaña, ocho de cada diez corredores tuvieron síntomas por falta de sueño, como caídas y alucinaciones.' },
-    { nombre: 'El récord', dur: 5.6, vo: 'Dean Karnazes corrió quinientos sesenta kilómetros en ochenta horas sin dormir... y dice que se dormía corriendo.' },
-    { nombre: 'Semanas', dur: 6.4, vo: '¿Y si corres semanas? En una carrera de cuatro mil quinientos kilómetros por Europa, los corredores perdieron la mitad de su grasa... y también músculo.' },
-    { nombre: 'Moraleja', dur: 4.0, vo: 'Tu cuerpo aguanta muchísimo. Pero sin descanso, se come a sí mismo.' },
-    { nombre: 'Debate final', dur: 4.4, vo: '¿Tú hasta cuántos kilómetros llegarías sin parar? Te leo en los comentarios.' }
+    { nombre: 'Gancho', dur: 4.2, vo: '¿Qué le pasaría a tu cuerpo si corres una maratón y nunca paras?' },
+    { nombre: 'Arranque', dur: 5.0, vo: 'Los primeros kilómetros, todo bien. Tus músculos queman el azúcar que tienen guardada y un poco de grasa.' },
+    { nombre: 'El muro', dur: 5.4, vo: 'Pero esa reserva se acaba. En un estudio se demostró que 4 de cada 10 maratonistas dijeron haberse chocado contra el muro.' },
+    { nombre: 'La meta', dur: 3.0, vo: 'Llegas a los 42 kilómetros y sigues.' },
+    { nombre: 'La noche', dur: 6.6, vo: 'Pasan las noches sin poder dormir. En dos ultramaratones de montaña, 8 de cada 10 corredores tuvieron síntomas por falta de sueño, como caídas y alucinaciones.' },
+    { nombre: 'El récord', dur: 5.6, vo: 'El récord lo tiene Dean Karnazes. Corrió más de 570 kilómetros en unas 80 horas sin dormir, y cuenta que incluso se durmió mientras corría.' },
+    { nombre: 'Semanas', dur: 6.4, vo: '¿Qué pasa si sigues corriendo por semanas? En una carrera de 4.500 kilómetros por Europa, los corredores perdieron casi la mitad de su grasa corporal y también músculo de las piernas.' },
+    { nombre: 'Moraleja', dur: 4.0, vo: 'Si bien tu cuerpo aguanta muchísimo, sin el descanso óptimo no vas a llegar a ningún lado.' },
+    { nombre: 'Debate final', dur: 4.4, vo: '¿Y tú? ¿Cuántos kilómetros harías sin parar? Te leo en los comentarios.' }
   ];
 
   // el kilometraje y la hora en cada momento (absurdo: el tiempo vuela en el video)
   function kmEn(T, b) {
-    var tramos = [[[0, 0], 0], [[1, 0], 0.4], [[1, 1], 12], [[2, 1], 31], [[3, 0.55], 42.2], [[4, 1], 140], [[5, 1], 560], [[6, 0.15], 600], [[6, 0.85], 4486], [[9, 1], 4486]];
+    var tramos = [[[0, 0], 0], [[1, 0], 0.4], [[1, 1], 12], [[2, 1], 31], [[3, 0.55], 42.2], [[4, 1], 140], [[5, 1], 563], [[6, 0.15], 600], [[6, 0.85], 4486], [[9, 1], 4486]];
     for (var i = 1; i < tramos.length; i++) {
       var a = b.f(tramos[i - 1][0][0], tramos[i - 1][0][1]), c = b.f(tramos[i][0][0], tramos[i][0][1]);
       if (T <= c) return tramos[i - 1][1] + (tramos[i][1] - tramos[i - 1][1]) * Easing.easeInOutSine(clamp((T - a) / Math.max(0.01, c - a), 0, 1));
     }
     return 4486;
   }
-  // horas corriendo (para el reloj): 42 km ~ 4 h, 560 km ~ 80 h, 4486 km ~ 64 dias
+  // horas corriendo (para el reloj): 42 km ~ 4 h, 563 km ~ 80 h, 4486 km ~ 64 dias
   function horasEn(km) {
     if (km <= 42.2) return km / 10.5;
-    if (km <= 560) return 4 + (km - 42.2) / (560 - 42.2) * 76;
-    return 80 + (km - 560) / (4486 - 560) * (64 * 24 - 80);
+    if (km <= 563) return 4 + (km - 42.2) / (563 - 42.2) * 76;
+    return 80 + (km - 563) / (4486 - 563) * (64 * 24 - 80);
   }
   function fmtKm(km) { return km < 100 ? km.toFixed(1).replace('.', ',') : Math.round(km).toLocaleString('es').replace(/,/g, '.'); }
   function fmtHora(h) {
@@ -200,7 +200,7 @@
         var ec = Easing.easeOutBack(clamp((T - b.f(4, 0.55)) / 0.5, 0, 1)) * (1 - b.k(T, [4, 0.95], [5, 0.1]));
         r.push(<div key="cab" style={{ position: 'absolute', left: 90, top: 760 + M.life(T, 2.2, 22), opacity: 0.9, transform: 'scale(' + ec.toFixed(3) + ') rotate(' + (8 * Math.sin(T * 2)).toFixed(1) + 'deg)' }}><P.Caballo s={0.9} /></div>);
       }
-      r.push(<PS.Estudio key="e3" T={T} cuando={b.f(5, 0.06)} hasta={b.f(5, 0.98)} etiqueta="RÉCORD" autor="Dean Karnazes, 2005" detalle="560 km en 80 horas sin dormir" />);
+      r.push(<PS.Estudio key="e3" T={T} cuando={b.f(5, 0.06)} hasta={b.f(5, 0.98)} etiqueta="RÉCORD" autor="Dean Karnazes, 2005" detalle="350 millas (563 km) en 80 horas sin dormir" />);
       // dormido corriendo: las zetas
       if (b.entre(T, [5, 0.4], [6, 0])) {
         var c2 = pr('cabeza');
@@ -210,7 +210,7 @@
         });
       }
       r.push(<PS.Estudio key="e4" T={T} cuando={b.f(6, 0.2)} hasta={b.f(6, 0.62)} autor="Schütz y col., 2013" detalle="TransEurope: 4.486 km en 64 días" />);
-      r.push(<PS.Barras key="b1" T={T} cuando={b.f(6, 0.64)} hasta={b.f(7, 0.25)} titulo="AL TERMINAR" sombra="rojo"
+      r.push(<PS.Barras key="b1" T={T} cuando={b.f(6, 0.64)} hasta={b.f(7, 0.06)} titulo="AL TERMINAR" sombra="rojo"
         items={[{ label: 'GRASA', v: 0.45, color: 'amarillo', valor: '−50 %' }, { label: 'MÚSCULO', v: 0.9, color: 'rojo', valor: 'MENOS' }]} />);
       r.push(<PS.Encuesta key="en" T={T} cuando={b.f(8, 0.3)} pregunta="¿HASTA DÓNDE LLEGAS?" a={{ text: '10 KM', color: 'amarillo' }} b={{ text: '42 KM', color: 'verde' }} />);
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;

@@ -4,7 +4,7 @@
    Pedido del autor (diciembre de 2026): corto, de risa, para que se comparta y se comente.
    A: Tor mamado sin hacer ejercicio... pero con el pene pequeno. B: el pene grande... pero
    flaco para siempre (quien 'flaco'). Nada explicito: el tamano se cuenta con un pepinillo y
-   un pepino dibujados. El dato lleva su estudio:
+   un pepino dibujados. (Victor no grabo la linea del promedio; el estudio queda aca por si vuelve:)
    Veale D, Miles S, Bramley S, Muir G, Hodsoll J. Am I normal? A systematic review and
    construction of nomograms for flaccid and erect penis length and circumference in up to
    15,521 men. BJU Int. 2015;115(6):978-986 (17 estudios; la media en ereccion fue 13,12 cm,
@@ -322,12 +322,12 @@
       dist: 6.2,
       y: 1.1,
       dx: 0.15
-    }], [[5, 0.5], {
+    }], [[4, 0.9], {
       az: 0,
       el: 6,
       dist: 6.4,
       y: 1.1
-    }], [[6, 1], {
+    }], [[5, 1], {
       az: 0,
       el: 5,
       dist: 5.8,
@@ -335,18 +335,18 @@
     }]],
     libre: [],
     zona: function (T, b) {
-      return b.entre(T, [1, 0.05], [6, 1]) ? [60, 700, 1020, 1390] : [60, 330, 1020, 1390];
+      return b.entre(T, [1, 0.05], [5, 1]) ? [60, 700, 1020, 1390] : [60, 330, 1020, 1390];
     },
     lineas: [{
       vo: '¿Qué prefieres?',
       gesto: 'duda',
       cara: 'duda'
     }, {
-      vo: 'Opción A: estar mamado sin hacer ejercicio...',
+      vo: 'Opción A. ¿Estar mamado sin hacer ejercicio...',
       musc: 'biceps',
       gesto: 'flex'
     }, {
-      vo: '...pero con el pene pequeño.',
+      vo: '...pero con el pene pequeño?',
       gesto: 'brazos',
       vista: function (T, u, r) {
         r.cara = {
@@ -358,7 +358,7 @@
         r.mira = 0;
       }
     }, {
-      vo: 'Opción B: tener el pene grande...',
+      vo: '¿O opción B, tener el pene grande...',
       vista: function (T, u, r) {
         r.cara = {
           ojos: 'grandes',
@@ -368,7 +368,7 @@
         r.mira = 0;
       }
     }, {
-      vo: '...pero ser flaco y nunca poder estar mamado.',
+      vo: '...y nunca poder estar mamado y ser flaco de por vida?',
       vista: function (T, u, r) {
         r.cara = {
           boca: 'sonrisa',
@@ -376,14 +376,6 @@
         };
         r.pose.cabeza = [r.pose.cabeza[0], 30, 0];
         r.mira = 0;
-      }
-    }, {
-      vo: 'Y ojo: en promedio mide unos trece centímetros.',
-      gesto: 'explica',
-      tarjeta: {
-        tipo: 'estudio',
-        autor: 'Veale y col., 2015',
-        detalle: 'Revisión de 17 estudios · media: 13,1 cm'
       }
     }, {
       vo: '¿Tú qué prefieres? Te leo en los comentarios.',

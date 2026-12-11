@@ -27,35 +27,35 @@
   var ESCENAS = [{
     nombre: 'Gancho',
     dur: 4.2,
-    vo: 'Le gustas a la chica del gym... pero tú no te atreves a hablarle.'
+    vo: '¿Cómo hablarle a tu crush en el gym sin perder el intento? Aquí estás tú con miedo, sin atreverte a hablarle.'
   }, {
     nombre: 'Señales',
     dur: 4.0,
-    vo: 'Si te mira, te sonríe y se quita un audífono, es buena señal.'
+    vo: 'Si te mira, te sonríe y se quita un audífono, todas estas son buenas señales.'
   }, {
     nombre: 'Espera',
     dur: 3.6,
-    vo: 'Espera a que termine su serie. Nunca la interrumpas en medio.'
+    vo: 'Espera a que termine su serie. Nunca la interrumpas, porque si no, crearás un momento incómodo.'
   }, {
     nombre: 'Entreno',
     dur: 3.6,
-    vo: 'Empieza con algo del entreno: ¿cuántas series te faltan?'
+    vo: 'Empieza con una excusa para poder hablarle. Como por ejemplo: ¿cuántas series te faltan?'
   }, {
     nombre: 'Nombre',
     dur: 3.0,
-    vo: 'Sonríe, dile tu nombre y pregúntale el suyo.'
+    vo: 'Después de aquí le dices que era solamente una excusa para poder hablarle, le dices tu nombre, ella te va a sonreír y tú le preguntas su nombre.'
   }, {
     nombre: 'Respeto',
     dur: 4.0,
-    vo: 'Si responde corto o se pone los audífonos, déjala entrenar tranquila.'
+    vo: 'Si te responde a secas o se pone los audífonos, déjala tranquila, no quiere contigo.'
   }, {
     nombre: 'Final',
     dur: 2.4,
-    vo: 'Así conocí a mi novia.'
+    vo: 'Por otro lado, si tienes suerte, quizás puedas conocer a tu próxima novia. Así fue como conocí a mi novia.'
   }, {
     nombre: 'Debate final',
     dur: 3.2,
-    vo: '¿Tú te atreverías? Te leo en los comentarios.'
+    vo: '¿Y tú? ¿Te atreves a hablarle a tu crush en el gym? Te leo en los comentarios.'
   }];
 
   /* ---------------- poses ---------------- */
@@ -229,8 +229,14 @@
     titulo: 'Cómo hablarle a tu crush en el gym (plano secuencia)',
     escenas: ESCENAS,
     claves: {
-      gustas: 'amarillo',
-      atreves: 'rojo',
+      crush: 'amarillo',
+      miedo: 'rojo',
+      atreverte: 'rojo',
+      atreves: 'amarillo',
+      excusa: 'amarillo',
+      incómodo: 'rojo',
+      secas: 'rojo',
+      suerte: 'verde',
       señal: 'verde',
       serie: 'amarillo',
       interrumpas: 'rojo',
@@ -238,7 +244,7 @@
       nombre: 'amarillo',
       tranquila: 'verde',
       novia: 'amarillo',
-      atreverías: 'amarillo'
+      señales: 'verde'
     },
     camara: [[[0, 0], {
       az: 12,
@@ -445,7 +451,7 @@
         T: T,
         cuando: b.f(1, 0.04),
         hasta: b.f(1, 0.97),
-        t: [b.f(1, 0.18), b.f(1, 0.38), b.f(1, 0.62)]
+        t: [b.f(1, 0.06), b.f(1, 0.19), b.f(1, 0.36)]
       }));
       r.push(/*#__PURE__*/React.createElement(PS.Paso, {
         key: "p1",
@@ -454,7 +460,7 @@
         hasta: b.f(2, 0.97),
         n: "1",
         titulo: "ESPERA SU SERIE",
-        sub: "NUNCA LA INTERRUMPAS EN MEDIO"
+        sub: "NUNCA LA INTERRUMPAS"
       }));
       r.push(/*#__PURE__*/React.createElement(A.Mal, {
         key: "x1",
@@ -480,12 +486,12 @@
         cuando: b.f(3, 0.04),
         hasta: b.f(3, 0.97),
         n: "2",
-        titulo: "ALGO DEL ENTRENO"
+        titulo: "UNA EXCUSA"
       }));
       r.push(/*#__PURE__*/React.createElement(Globo, {
         key: "g1",
         T: T,
-        cuando: b.f(3, 0.4),
+        cuando: b.f(3, 0.52),
         hasta: b.f(3, 0.98),
         x: ct[0],
         y: ct[1] - 40,
@@ -497,12 +503,13 @@
         cuando: b.f(4, 0.04),
         hasta: b.f(4, 0.97),
         n: "3",
-        titulo: "SONR\xCDE Y DI TU NOMBRE"
+        titulo: "DILE TU NOMBRE",
+        sub: "Y PREG\xDANTALE EL SUYO"
       }));
       r.push(/*#__PURE__*/React.createElement(Globo, {
         key: "g2",
         T: T,
-        cuando: b.f(4, 0.3),
+        cuando: b.f(4, 0.5),
         hasta: b.f(4, 0.97),
         x: ct[0] + 40,
         y: ct[1] - 40,
@@ -514,24 +521,24 @@
         cuando: b.f(5, 0.04),
         hasta: b.f(5, 0.97),
         n: "!",
-        titulo: "SI RESPONDE CORTO",
-        sub: "D\xC9JALA ENTRENAR TRANQUILA",
+        titulo: "SI RESPONDE A SECAS",
+        sub: "D\xC9JALA TRANQUILA",
         color: "rojo",
         sombra: "rojo"
       }));
-      if (T > b.f(6, 0.05) && T < b.f(7, 0.2)) r.push(/*#__PURE__*/React.createElement(E3.Rot, {
+      if (T > b.f(6, 0.6) && T < b.f(7, 0.2)) r.push(/*#__PURE__*/React.createElement(E3.Rot, {
         key: "nov",
         T: T,
         text: "AS\xCD CONOC\xCD A MI *NOVIA*",
         y: 300,
         s: 1.05,
-        cuando: b.f(6, 0.08)
+        cuando: b.f(6, 0.62)
       }));
       r.push(/*#__PURE__*/React.createElement(PS.Encuesta, {
         key: "en",
         T: T,
         cuando: b.f(7, 0.28),
-        pregunta: "\xBFTE ATREVER\xCDAS?",
+        pregunta: "\xBFTE ATREVES?",
         a: {
           text: 'ME DA PENA',
           color: 'amarillo'
@@ -569,9 +576,9 @@
     },
     accion: {
       dur: 4.2,
-      pregunta: '¿TE ATREVERÍAS?',
-      vo: 'Compártelo con ese amigo que nunca se atreve.'
+      pregunta: '¿TE ATREVES?',
+      vo: ''
     },
-    cierreVo: 'Sígueme para más contenido.'
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);

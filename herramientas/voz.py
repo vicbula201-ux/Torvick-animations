@@ -365,6 +365,9 @@ def main():
         texto = e.get('vo') or ''
         if not texto.strip() or len(y) < SR * 0.2:
             continue
+        if oidos[i] is None and a.pista and a.oidas:
+            # con --oidas, una escena sin palabras es una escena que no se grabo (la accion muda): sin subtitulos
+            continue
         oidas = oidos[i] if oidos[i] is not None else transcribir(y, SR)[0]
         for w in alinear(texto, oidas, inicios[i] + desfase[i]):
             palabras.append(w + [i, e.get('habla') or 'tor'])

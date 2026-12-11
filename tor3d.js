@@ -597,6 +597,24 @@
       p.toalla.visible = false;
       p.torso.add(p.toalla);
     })();
+    // el cinturon de pesas (f.cinto): una faja negra ancha en la cintura, con la hebilla amarilla adelante
+    // (el video del cinturon, diciembre de 2026); va sobre el torso, encima del borde del short
+    (function () {
+      var yb = 0.075,
+        hb = 0.13,
+        rb = radioEn(TOR, yb) + 0.016,
+        gb = G * 0.75;
+      p.cinto = conBorde(new THREE.CylinderGeometry(1, 1, hb, 44, 1, true), new THREE.CylinderGeometry(1, 1, hb + gb * 1.6, 44, 1, true), m.oscuro, [rb, 1, rb * EZ], [rb + gb, 1, (rb + gb) * EZ]);
+      p.cinto.position.y = yb;
+      var hebilla = caja(0.085, 0.085, 0.016, m.amarillo, 0.008);
+      hebilla.position.set(0, 0, rb * EZ + 0.008);
+      p.cinto.add(hebilla);
+      var pasa = caja(0.03, 0.05, 0.012, m.oscuro, 0.005);
+      pasa.position.set(0, 0, rb * EZ + 0.02);
+      p.cinto.add(pasa);
+      p.cinto.visible = false;
+      p.torso.add(p.cinto);
+    })();
     // la panza que crece (panza 0..1): un ovalo blanco al frente
     p.panza = elipsoide(0.2, 0.17, 0.12, mats.piel);
     p.panza.position.set(0, 0.2, surf(0, 0.2, 1) * 0.55);
@@ -2276,6 +2294,7 @@
     }
     if (p.gafas) p.gafas.visible = p.gafasSolo ? f.gafas === 'sol' : f.gafas !== false;
     if (p.toalla) p.toalla.visible = !!f.toalla;
+    if (p.cinto) p.cinto.visible = !!f.cinto;
     if (p.lentesSol) p.lentesSol.visible = f.gafas === 'sol';
     ['I', 'D'].forEach(function (L) {
       p['manga' + L].visible = !!ropa.camiseta && ropa.mangas !== false;

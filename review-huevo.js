@@ -186,7 +186,7 @@
   }
   var SARTEN_MESA = [0.36, SOBRE + 0.02, 0.6];
   var LINEAS = [{
-    vo: 'Hoy le hago la reseña al huevo.',
+    vo: 'En este video voy a hablar sobre el huevo.',
     gesto: 'explica',
     nombre: 'Gancho',
     vista: function (T, u, r) {
@@ -202,7 +202,7 @@
       };
     }
   }, {
-    vo: 'Proteína: unos seis gramos por huevo, y casi la mitad está en la yema. Ocho de diez.',
+    vo: 'Aporta unos 6 gramos de proteína por huevo, y casi la mitad está en la yema. 8 de 10.',
     gesto: 'explica',
     nombre: 'Proteína',
     tarjeta: {
@@ -221,7 +221,7 @@
       sarten(r, SARTEN_MESA, 0);
     }
   }, {
-    vo: '¿Crudo, como en las películas? No: cocido aprovechas el 91 % de su proteína; crudo, apenas el 51 %.',
+    vo: '¿Qué pasa si te comes el huevo crudo, como en las películas? Pues que desaprovechas toda su proteína. Si te lo comes cocido, aprovechas el 91 % de su proteína. Si te lo comes crudo, apenas el 51 %.',
     gesto: 'explica',
     nombre: 'Crudo',
     marca: 'x',
@@ -265,7 +265,7 @@
       }
     }
   }, {
-    vo: '¿Y el colesterol? En más de 200 mil personas, un huevo al día no se asoció con más enfermedad del corazón.',
+    vo: '¿Y qué hay del colesterol? ¿Es cierto que el huevo sube el colesterol? En un estudio de 2020, en más de 200.000 personas, se encontró que un huevo al día no se asoció con enfermedad al corazón.',
     gesto: 'explica',
     nombre: 'Colesterol',
     marca: 'visto',
@@ -283,7 +283,7 @@
       sarten(r, SARTEN_MESA, 0);
     }
   }, {
-    vo: 'Versatilidad: frito, cocido, revuelto, en tortilla. Diez de diez.',
+    vo: 'El huevo es un alimento muy versátil. Te lo puedes comer frito, cocido, revuelto, en tortilla. Yo le doy un sólido 10 de 10.',
     gesto: 'explica',
     nombre: 'Versatilidad',
     tarjeta: {
@@ -315,7 +315,7 @@
       };
     }
   }, {
-    vo: 'Nota final: nueve de diez. Le quito un punto porque no se pela solo.',
+    vo: 'Bueno, mentiras. Le voy a dar un 9 de 10. Y le quito un punto por la simple razón de que no se puede pelar solo.',
     gesto: 'explica',
     nombre: 'Nota final',
     tarjeta: {
@@ -341,7 +341,7 @@
       };
     }
   }, {
-    vo: '¿Y a ti cómo te gustan? Te leo en los comentarios.',
+    vo: '¿Y a ti cómo te gusta comer huevo? Te leo en los comentarios.',
     nombre: 'Debate',
     tarjeta: {
       tipo: 'encuesta',
@@ -367,12 +367,16 @@
     rotulo: 'REVIEW: *EL HUEVO*',
     claves: {
       huevo: 'amarillo',
-      ocho: 'amarillo',
+      proteína: 'amarillo',
       crudo: 'rojo',
+      desaprovechas: 'rojo',
       '51': 'rojo',
+      cocido: 'verde',
       '91': 'verde',
-      diez: 'verde',
-      nueve: 'amarillo',
+      colesterol: 'rojo',
+      versátil: 'verde',
+      mentiras: 'rojo',
+      '9': 'amarillo',
       comentarios: 'amarillo'
     },
     lineas: LINEAS,
