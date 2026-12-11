@@ -21,13 +21,13 @@
   var ZONA_TARJETA = [70, 640, 1010, 1330];
 
   var ESCENAS = [
-    { nombre: 'Gancho', dur: 3.0, vo: '¿Quieres tu primer muscle up? Necesitas esto.' },
-    { nombre: 'La base', dur: 3.8, vo: 'La base: unas ocho dominadas y diez fondos bien hechos.' },
-    { nombre: 'Explosivas', dur: 3.8, vo: 'Uno: dominadas explosivas, hasta que el pecho toque la barra.' },
-    { nombre: 'Agarre falso', dur: 3.4, vo: 'Dos: agarre falso. La muñeca arriba de la barra.' },
-    { nombre: 'La pasada', dur: 4.4, vo: 'Tres: practica la pasada en una barra baja, con los pies en el piso.' },
-    { nombre: 'Todo junto', dur: 3.6, vo: 'Júntalo todo: jala fuerte, pasa el pecho y empuja.' },
-    { nombre: 'Debate final', dur: 3.8, vo: '¿Ya te sale o todavía no? Te leo en los comentarios.' }
+    { nombre: 'Gancho', dur: 3.0, vo: '¿Quieres lograr tu primer muscle up? Mira este video.' },
+    { nombre: 'La base', dur: 3.8, vo: 'Primero domina la base. Haz unas 8 dominadas completas y 10 fondos bien hechos.' },
+    { nombre: 'Explosivas', dur: 3.8, vo: 'Paso 1. Dominadas explosivas. Asegúrate que el pecho toque la barra.' },
+    { nombre: 'Agarre falso', dur: 3.4, vo: 'Paso 2. Agarre falso. Asegúrate que la muñeca esté arriba de la barra.' },
+    { nombre: 'La pasada', dur: 4.4, vo: 'Paso 3. Practica la pasada en una barra baja, con los pies en el piso.' },
+    { nombre: 'Todo junto', dur: 3.6, vo: 'Una vez domines los tres pasos, júntalo todo. Jala fuerte, pasa el pecho y empuja.' },
+    { nombre: 'Debate final', dur: 3.8, vo: '¿Y a ti ya te sale el muscle up o todavía no? Te leo en los comentarios.' }
   ];
 
   /* ---------------- poses en la barra alta ---------------- */
@@ -187,11 +187,13 @@
       [[6, 1], { az: 30, el: 0, dist: 5.2, y: 2.5, dx: 0, dz: -0.05 }]
     ],
     libre: [[[0, 0], [0, 0.8]]],
-    golpes: [[0, 0.75], [5, 0.8], [6, 0.74]],
+    golpes: [[0, 0.75], [5, 0.97], [6, 0.74]],
     zona: function (T, b) {
       if (b.entre(T, [3, 0.0], [4, 0.0])) return [70, 730, 1010, 1330];
       if (b.entre(T, [1, 0.0], [2, 0.0])) return [70, 680, 1010, 1330];
       if (b.entre(T, [2, 0.0], [5, 0.0]) || b.entre(T, [6, 0.25], [6, 1.01])) return ZONA_TARJETA;
+      // el muscle up entero: Tor debajo del rotulo (JALA / EMPUJA) y del ¡MUSCLE UP!
+      if (b.entre(T, [5, 0.05], [6, 0.25])) return [70, 600, 1010, 1330];
       return PS.ZONA;
     },
     vista: function (T, b, cam, ex) {
@@ -200,9 +202,9 @@
       else if (T < b.f(2, 0)) musc = { dorsal: true, biceps: true, brillo: 0.2 };
       else if (T < b.f(3, 0)) musc = { dorsal: true, biceps: true, brillo: 0.4 };
       else if (b.entre(T, [4, 0.1], [4, 0.9])) musc = { pecho: true, triceps: true, dorsal: true, brillo: 0.25 };
-      else if (b.entre(T, [5, 0.1], [6, 0])) { musc = { dorsal: true, pecho: true, triceps: true, brillo: 0.5 }; if (T > b.f(5, 0.78)) { cara = PS.boca(abre, 'sonrisa'); cara.ojos = 'grandes'; } }
+      else if (b.entre(T, [5, 0.1], [6, 0])) { musc = { dorsal: true, pecho: true, triceps: true, brillo: 0.5 }; if (T > momentos(b).e) { cara = PS.boca(abre, 'sonrisa'); cara.ojos = 'grandes'; } }
       if (T > b.f(6, 0)) PS.senalar(p, cam, b.k(T, [6, 0.6], [6, 0.74]) * (1 - b.k(T, [6, 0.88], [6, 1])), 1);
-      var mira = T < b.f(1, 0) || T > b.f(6, 0) || b.entre(T, [5, 0.8], [6, 0]) ? 1 : (b.entre(T, [4, 0.1], [4, 0.9]) ? 0 : 0.5);
+      var mira = T < b.f(1, 0) || T > b.f(6, 0) || b.entre(T, momentos(b).e + 0.3, [6, 0]) ? 1 : (b.entre(T, [4, 0.1], [4, 0.9]) ? 0 : 0.5);
       PS.mirarCamara(p, cam, mira);
       return {
         figuras: [{ quien: 'tor', pose: p, musc: musc, cara: cara }],
@@ -215,15 +217,16 @@
       if (T < b.f(1, 0)) r.push(<V.Gotas key="g" T={T} c={pr('cabeza')} v={1} />);
       if (b.entre(T, [2, 0.05], [2, 0.95])) r.push(<V.Lineas key="lin" T={T} c={pr('cuello')} v={1} dir={[0, 1]} />);
       if (b.entre(T, [1, 0.05], [3, 0.0]) || b.entre(T, [5, 0.12], [6, 0.0])) r.push(<g key="br">{E3.brilla(T, pr, ['dorsalI', 'dorsalD'], 0.8, true, 80)}</g>);
-      if (b.entre(T, [5, 0.78], [6, 0.5])) r.push(<V.Confeti key="cf" T={T} desde={b.f(5, 0.8)} v={1 - b.k(T, [6, 0.3], [6, 0.5])} />);
+      var tMU = momentos(b).e + 0.4;
+      if (b.entre(T, tMU - 0.05, [6, 0.5])) r.push(<V.Confeti key="cf" T={T} desde={tMU} v={1 - b.k(T, [6, 0.3], [6, 0.5])} />);
       return <g>{r}</g>;
     },
     encima: function (T, b, pr) {
       var r = [];
       var tit = 1 - b.k(T, [0, 0.8], [1, 0.0]);
       if (tit > 0.01) r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text="TU PRIMER *MUSCLE UP*" y={300} s={1.1} cuando={b.f(0, 0.05)} /></div>);
-      var uno = T >= b.f(5, 0.8);
-      r.push(<PS.Pastilla key="cont" T={T} cuando={b.f(0, 0.25)} label="MUSCLE UPS" valor={uno ? 1 : 0} color={uno ? 'verde' : 'rojo'} pulso={b.f(5, 0.8)} />);
+      var tMU = momentos(b).e + 0.4, uno = T >= tMU;
+      r.push(<PS.Pastilla key="cont" T={T} cuando={b.f(0, 0.25)} label="MUSCLE UPS" valor={uno ? 1 : 0} color={uno ? 'verde' : 'rojo'} pulso={tMU} />);
       r.push(<Base key="base" T={T} cuando={b.f(1, 0.04)} hasta={b.f(1, 0.96)} />);
       r.push(<PS.Paso key="p1" T={T} cuando={b.f(2, 0.04)} hasta={b.f(2, 0.96)} n="1" titulo="EXPLOSIVAS" sub="EL PECHO A LA BARRA" />);
       r.push(<Agarre key="ag" T={T} cuando={b.f(3, 0.04)} hasta={b.f(3, 0.96)} />);
@@ -233,9 +236,9 @@
         var paso = T < mo.p ? 'JALA' : T < mo.e ? 'PASA EL PECHO' : 'EMPUJA';
         r.push(<E3.Rot key={'jt' + paso} T={T} text={'*' + paso + '*'} y={300} s={1.05} cuando={T < mo.p ? mo.j - 0.05 : T < mo.e ? mo.p - 0.05 : mo.e - 0.05} />);
       }
-      r.push(<PS.Grande key="mu" T={T} cuando={b.f(5, 0.82)} hasta={b.f(6, 0.24)} text="¡MUSCLE UP!" px={118} y={520} color="verde" />);
+      r.push(<PS.Grande key="mu" T={T} cuando={tMU + 0.05} hasta={b.f(6, 0.24)} text="¡MUSCLE UP!" px={118} y={520} color="verde" />);
       r.push(<PS.Encuesta key="en" T={T} cuando={b.f(6, 0.3)} pregunta="¿YA TE SALE?" a={{ text: 'TODAVÍA NO', color: 'amarillo' }} b={{ text: '¡YA!', color: 'verde' }} />);
-      if (T > b.f(5, 0.8)) A.sonido('campana', b.f(5, 0.8));
+      if (T > tMU) A.sonido('campana', tMU);
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
     },
     sobre: function (T, b, pr) {
@@ -243,7 +246,7 @@
       var c = pr('manoD');
       return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(6, 0.74)} x={c[0]} y={c[1]} /></svg>;
     },
-    accion: { dur: 4.2, pregunta: '¿YA TE SALE?', vo: 'Guárdalo y compártelo con tu compañero de entreno.' },
-    cierreVo: 'Sígueme para más contenido.'
+    accion: { dur: 4.2, pregunta: '¿YA TE SALE?', vo: '' },
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);

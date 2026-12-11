@@ -22,14 +22,14 @@
   var ZONA_TARJETA = [70, 640, 1010, 1330];
 
   var ESCENAS = [
-    { nombre: 'Gancho', dur: 3.2, vo: '¿Quieres lograr tu primer L-sit? Vamos por partes.' },
-    { nombre: 'Soporte', dur: 3.8, vo: 'Uno: soporte en paralelas. Brazos estirados y hombros abajo.' },
-    { nombre: 'Rodillas', dur: 3.0, vo: 'Dos: sube las rodillas al pecho y aguanta.' },
-    { nombre: 'Una pierna', dur: 3.0, vo: 'Tres: estira una pierna, después la otra.' },
-    { nombre: 'L-sit', dur: 3.2, vo: 'Cuatro: las dos estiradas. Ese es tu L-sit.' },
-    { nombre: 'En el piso', dur: 4.2, vo: '¿No te suben las piernas? Practica sentado en el piso, levantando los pies.' },
-    { nombre: 'Series', dur: 3.6, vo: 'Suma treinta segundos en series cortas, de cinco a diez.' },
-    { nombre: 'Debate final', dur: 3.6, vo: '¿Cuántos segundos aguantas tú? Te leo en los comentarios.' }
+    { nombre: 'Gancho', dur: 3.2, vo: '¿Quieres lograr tu primer L-sit? Mira este video.' },
+    { nombre: 'Soporte', dur: 3.8, vo: 'Paso 1. Soporte en paralelas. Los brazos estirados y los hombros hacia abajo.' },
+    { nombre: 'Rodillas', dur: 3.0, vo: 'Paso 2. Sube las rodillas al pecho y aguanta.' },
+    { nombre: 'Una pierna', dur: 3.0, vo: 'Paso 3. Estira una pierna y después la otra.' },
+    { nombre: 'L-sit', dur: 3.2, vo: 'Paso 4. Estira ambas piernas y tendrás tu L-sit.' },
+    { nombre: 'En el piso', dur: 4.2, vo: 'Si todavía no te suben las piernas, practica sentado en el piso levantando los pies.' },
+    { nombre: 'Series', dur: 3.6, vo: 'Suma 30 segundos en series cortas de 5 a 10.' },
+    { nombre: 'Debate final', dur: 3.6, vo: '¿Y tú? ¿Ya logras tu primer L-sit? ¿Cuántos segundos aguantas? Te leo en los comentarios.' }
   ];
 
   /* ---------------- poses ---------------- */
@@ -68,16 +68,16 @@
       return soporte(0.6, 0.55 * i0, 0.55 * i0, 0.01 * Math.sin(T * 38) * i0);
     }
     // 1 Soporte: hombros encogidos -> abajo
-    if (T < b.f(2, 0)) return soporte(1 - 1.4 * b.k(T, [1, 0.3], [1, 0.6], Easing.easeInOutSine), 0, 0);
+    if (T < b.f(2, 0)) return soporte(1 - 1.4 * b.k(T, [1, 0.68], [1, 0.92], Easing.easeInOutSine), 0, 0);
     // 2 rodillas al pecho
-    if (T < b.f(3, 0)) return soporte(-0.4, b.k(T, [2, 0.1], [2, 0.35]), b.k(T, [2, 0.1], [2, 0.35]));
+    if (T < b.f(3, 0)) return soporte(-0.4, b.k(T, [2, 0.22], [2, 0.5]), b.k(T, [2, 0.22], [2, 0.5]));
     // 3 una pierna, despues la otra
     if (T < b.f(4, 0)) {
-      var d = 1 + b.k(T, [3, 0.1], [3, 0.4]) * (1 - b.k(T, [3, 0.55], [3, 0.7])), iz = 1 + b.k(T, [3, 0.6], [3, 0.9]);
+      var d = 1 + b.k(T, [3, 0.22], [3, 0.45]) * (1 - b.k(T, [3, 0.52], [3, 0.66])), iz = 1 + b.k(T, [3, 0.6], [3, 0.88]);
       return soporte(-0.4, iz, d);
     }
     // 4 las dos estiradas: el L-sit
-    if (T < b.f(5, 0)) { var l = 1 + b.k(T, [4, 0.05], [4, 0.3]); return soporte(-0.4, l, l, 0.004 * Math.sin(T * 30)); }
+    if (T < b.f(5, 0)) { var l = 1 + b.k(T, [4, 0.25], [4, 0.5]); return soporte(-0.4, l, l, 0.004 * Math.sin(T * 30)); }
     // 5 baja al piso y practica levantando los pies
     if (T < b.f(5, 0.12)) return PS.mezclar(soporte(-0.4, 2, 2), piso(0, T), b.k(T, [5, 0.0], [5, 0.12], Easing.easeInOutSine));
     if (T < b.f(6, 0.0)) return piso(PS.rep(b.k(T, [5, 0.2], [5, 0.98]) * 2), T);
@@ -112,7 +112,7 @@
   PS.video({
     id: 'primer-l-sit', titulo: '¿Cómo lograr tu primer L-sit? (plano secuencia)',
     escenas: ESCENAS,
-    claves: { 'l-sit': 'amarillo', soporte: 'amarillo', estirados: 'verde', abajo: 'verde', rodillas: 'amarillo', pecho: 'amarillo', pierna: 'amarillo', estiradas: 'verde', piso: 'amarillo', pies: 'amarillo', treinta: 'verde', cortas: 'verde' },
+    claves: { 'l-sit': 'amarillo', soporte: 'amarillo', estirados: 'verde', abajo: 'verde', rodillas: 'amarillo', pecho: 'amarillo', pierna: 'amarillo', ambas: 'verde', piso: 'amarillo', pies: 'amarillo', '30': 'verde', cortas: 'verde' },
     camara: [
       [[0, 0], { az: 22, el: 2, dist: 4.4, y: 1.55, dx: 0, dz: 0.2 }],
       [[0, 0.9], { az: 34, el: 4, dist: 5.0, y: 1.45, dx: 0, dz: 0.2 }],
@@ -137,7 +137,7 @@
       else if (T < b.f(5, 0)) musc = { abdomen: true, cuadriceps: true, triceps: true, brillo: 0.35 };
       else if (T < b.f(6, 0)) musc = { abdomen: true, cuadriceps: true, brillo: 0.3 };
       else if (T < b.f(7, 0)) musc = { abdomen: true, cuadriceps: true, triceps: true, brillo: 0.4 };
-      if (b.entre(T, [4, 0.3], [5, 0])) { cara = PS.boca(abre, 'sonrisa'); cara.ojos = 'grandes'; }
+      if (b.entre(T, [4, 0.5], [5, 0])) { cara = PS.boca(abre, 'sonrisa'); cara.ojos = 'grandes'; }
       if (T > b.f(7, 0)) {
         // suelta una mano para senalar a la camara
         var k = b.k(T, [7, 0.6], [7, 0.74]) * (1 - b.k(T, [7, 0.88], [7, 1]));
@@ -154,20 +154,20 @@
       var r = [];
       if (T < b.f(1, 0)) r.push(<V.Gotas key="g" T={T} c={pr('cabeza')} v={1} />);
       // los hombros que bajan (escena 1)
-      if (b.entre(T, [1, 0.25], [1, 0.95])) {
+      if (b.entre(T, [1, 0.45], [1, 0.95])) {
         ['hombroI', 'hombroD'].forEach(function (n, i) {
-          var c = pr(n), u = b.k(T, [1, 0.25], [1, 0.6]);
+          var c = pr(n), u = b.k(T, [1, 0.45], [1, 0.7]);
           r.push(<E3.Flecha key={'f' + i} a={[c[0] + (i ? 46 : -46), c[1] - 100]} b={[c[0] + (i ? 46 : -46), c[1] + 10]} p={u} color={C.GRN} />);
         });
       }
       // la L: guia amarilla por el torso y las piernas
-      if (b.entre(T, [4, 0.3], [5, 0.0])) {
-        var g = b.k(T, [4, 0.3], [4, 0.55]), cad = pr('cadera'), cue = pr('cuello'), tob = pr('tobilloD');
+      if (b.entre(T, [4, 0.5], [5, 0.0])) {
+        var g = b.k(T, [4, 0.5], [4, 0.72]), cad = pr('cadera'), cue = pr('cuello'), tob = pr('tobilloD');
         r.push(<E3.Guia key="g1" a={cad} b={cue} p={g} />);
         r.push(<E3.Guia key="g2" a={cad} b={tob} p={g} />);
       }
       if (b.entre(T, [2, 0.1], [5, 0.0]) || b.entre(T, [6, 0.12], [7, 0.0])) r.push(<g key="br">{E3.brilla(T, pr, ['m:abdomen'], 0.8, true, 90)}</g>);
-      if (b.entre(T, [4, 0.28], [5, 0.3])) r.push(<V.Confeti key="cf" T={T} desde={b.f(4, 0.3)} v={1 - b.k(T, [5, 0.1], [5, 0.3])} />);
+      if (b.entre(T, [4, 0.48], [5, 0.3])) r.push(<V.Confeti key="cf" T={T} desde={b.f(4, 0.5)} v={1 - b.k(T, [5, 0.1], [5, 0.3])} />);
       return <g>{r}</g>;
     },
     encima: function (T, b, pr) {
@@ -175,7 +175,7 @@
       var tit = 1 - b.k(T, [0, 0.8], [1, 0.0]);
       if (tit > 0.01) r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text="TU PRIMER *L-SIT*" y={300} s={1.1} cuando={b.f(0, 0.05)} /></div>);
       // los segundos que aguanta: 0 en el gancho, cuenta en el L-sit y llega a 30 en las series
-      var seg = T < b.f(4, 0.3) ? 0 : T < b.f(6, 0.12) ? Math.min(10, Math.floor((T - b.f(4, 0.3)) * 3)) : Math.min(30, 10 + Math.floor(20 * b.k(T, [6, 0.12], [6, 0.95])));
+      var seg = T < b.f(4, 0.5) ? 0 : T < b.f(6, 0.12) ? Math.min(10, Math.floor((T - b.f(4, 0.5)) * 3)) : Math.min(30, 10 + Math.floor(20 * b.k(T, [6, 0.12], [6, 0.95])));
       r.push(<PS.Pastilla key="cont" T={T} cuando={b.f(0, 0.25)} label="SEGUNDOS" valor={seg} color={seg >= 30 ? 'verde' : seg > 0 ? 'amarillo' : 'rojo'} pulso={b.f(6, 0.95)} />);
       r.push(<PS.Paso key="p1" T={T} cuando={b.f(1, 0.04)} hasta={b.f(1, 0.96)} n="1" titulo="SOPORTE" sub="BRAZOS ESTIRADOS, HOMBROS ABAJO" />);
       r.push(<PS.Paso key="p2" T={T} cuando={b.f(2, 0.04)} hasta={b.f(2, 0.96)} n="2" titulo="RODILLAS AL PECHO" sub="Y AGUANTA" />);
@@ -191,7 +191,7 @@
       var c = pr('manoD');
       return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(7, 0.74)} x={c[0]} y={c[1]} /></svg>;
     },
-    accion: { dur: 4.2, pregunta: '¿CUÁNTO AGUANTAS?', vo: 'Guárdalo y compártelo con tu compañero de entreno.' },
-    cierreVo: 'Sígueme para más contenido.'
+    accion: { dur: 4.2, pregunta: '¿CUÁNTO AGUANTAS?', vo: '' },
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);
