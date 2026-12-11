@@ -42,39 +42,39 @@
   var ESCENAS = [{
     nombre: 'Gancho',
     dur: 3.8,
-    vo: '¿Qué le pasa a tu cuerpo si te vuelves vegetariano... o vegano?'
+    vo: '¿Qué le pasaría a tu cuerpo si te vuelves vegetariano o vegano?'
   }, {
     nombre: 'Lo bueno',
     dur: 6.4,
-    vo: 'Lo bueno: en un estudio de dieciocho años, los vegetarianos tuvieron un veintidós por ciento menos enfermedad del corazón.'
+    vo: 'En un estudio de 2019 se encontró que los vegetarianos tuvieron un 22 % menos de enfermedad del corazón. Aunque en ese mismo estudio tuvieron un poco más de derrames cerebrales.'
   }, {
     nombre: 'B12',
     dur: 6.8,
-    vo: 'Lo malo: la vitamina B12 casi solo viene de la carne, los huevos y la leche. Si eres vegano, tómala en suplemento.'
+    vo: 'Lo malo es la vitamina B12, que casi siempre viene de la carne, los huevos y la leche. Si eres vegetariano, puedes consumirla de los huevos y de la leche. Si eres vegano, tómala en suplemento.'
   }, {
     nombre: 'Huesos',
     dur: 6.0,
-    vo: 'Y en ese grupo, los veganos tuvieron un cuarenta y tres por ciento más fracturas: cuida el calcio y la vitamina D.'
+    vo: 'Y en ese mismo grupo, los veganos tuvieron un 43 % más probabilidades de fracturas. ¿Por qué? Porque no consumieron la cantidad necesaria de calcio y vitamina D.'
   }, {
     nombre: 'Hierro y omega',
     dur: 6.0,
-    vo: 'El hierro de las plantas se absorbe peor: acompáñalo con vitamina C. Y el omega tres, búscalo en algas.'
+    vo: 'El hierro de las plantas se absorbe peor. Acompáñalo siempre con vitamina C. Y el omega 3 trata de encontrarlo en las algas.'
   }, {
     nombre: 'Músculo',
     dur: 6.0,
-    vo: '¿Y el músculo? Un estudio comparó veganos y omnívoros comiendo la misma proteína: ganaron músculo igual.'
+    vo: 'En un estudio de 2021 comparó veganos y omnívoros comiendo la misma cantidad de proteína, ganando músculo por igual.'
   }, {
     nombre: 'Proteína',
     dur: 5.0,
-    vo: 'La clave es llegar a tu proteína: legumbres, soya, tofu... y si hace falta, un batido.'
+    vo: 'La clave siempre está en incluir proteína en tus comidas. Trátalo de incluir con legumbres, soya, tofu y si hace falta un batido de proteína.'
   }, {
     nombre: 'Creatina',
     dur: 5.0,
-    vo: 'Y la creatina: los vegetarianos tienen menos en el músculo, y por eso les funciona todavía más.'
+    vo: 'Y la creatina, los vegetarianos y los veganos tienen menos creatina en el músculo. Es por eso que también te convendría tomar creatina por aparte.'
   }, {
     nombre: 'Debate final',
     dur: 3.8,
-    vo: '¿Tú comes carne o eres team plantas? Te leo en los comentarios.'
+    vo: '¿Y tú, eres más team carne o team plantas? Te leo en los comentarios.'
   }];
 
   // un icono que flota con su etiqueta (entra con rebote, respira y sale)
@@ -172,6 +172,7 @@
       bueno: 'verde',
       corazón: 'verde',
       malo: 'rojo',
+      derrames: 'rojo',
       b12: 'rojo',
       suplemento: 'amarillo',
       fracturas: 'rojo',
@@ -263,7 +264,7 @@
       dz: 0
     }]],
     libre: [[[0, 0], [0, 0.6]]],
-    golpes: [[3, 0.3], [8, 0.74]],
+    golpes: [[1, 0.9], [3, 0.5], [8, 0.74]],
     zona: function (T, b) {
       if (b.entre(T, [1, 0.0], [8, 0.0]) || b.entre(T, [8, 0.25], [8, 1.01])) return [520, 660, 1010, 1330];
       return [300, 420, 1010, 1330];
@@ -285,8 +286,8 @@
         cara = PS.boca(abre, 'recta');
         cara.cejas = 'triste';
       }
-      if (b.entre(T, [5, 0.35], [6, 0])) {
-        var fl = b.k(T, [5, 0.35], [5, 0.55], Easing.easeOutBack) * (1 - b.k(T, [5, 0.9], [6, 0.05]));
+      if (b.entre(T, [5, 0.72], [6, 0.12])) {
+        var fl = b.k(T, [5, 0.74], [5, 0.88], Easing.easeOutBack) * (1 - b.k(T, [6, 0.0], [6, 0.1]));
         p = PS.mezclar(p, Object.assign(E3.poseFlex(1), {
           cadera: [0, 1.0, 0],
           pieI: [-0.2, 0.115, 0.02],
@@ -315,7 +316,7 @@
     },
     lienzo: function (T, b, pr) {
       var r = [];
-      if (b.entre(T, [5, 0.4], [6, 0.0])) r.push(/*#__PURE__*/React.createElement("g", {
+      if (b.entre(T, [5, 0.78], [6, 0.06])) r.push(/*#__PURE__*/React.createElement("g", {
         key: "br"
       }, E3.brilla(T, pr, ['m:biceps:0', 'm:biceps:1'], 0.9, true, 70)));
       return /*#__PURE__*/React.createElement("g", null, r);
@@ -344,10 +345,10 @@
         C: N.COMIDA.carne,
         x: 40,
         y: 700,
-        cuando: b.f(0, 0.2),
+        cuando: b.f(0, 0.28),
         hasta: b.f(0, 0.95),
         s: 0.85,
-        tacha: T > b.f(0, 0.45),
+        tacha: T > b.f(0, 0.62),
         w: 240
       }));
       r.push(/*#__PURE__*/React.createElement(Flota, {
@@ -356,7 +357,7 @@
         C: N.COMIDA.brocoli,
         x: 40,
         y: 1000,
-        cuando: b.f(0, 0.55),
+        cuando: b.f(0, 0.66),
         hasta: b.f(0, 0.95),
         s: 0.85,
         fase: 1,
@@ -373,13 +374,13 @@
         sombra: "verde",
         w: 900
       }));
-      if (b.entre(T, [1, 0.3], [2, 0.05])) r.push(/*#__PURE__*/React.createElement("div", {
+      if (b.entre(T, [1, 0.48], [1, 0.9])) r.push(/*#__PURE__*/React.createElement("div", {
         key: "cor",
         style: {
           position: 'absolute',
           left: 120,
           top: 820 + global.M.life(T, 2.6, 8),
-          transform: 'scale(' + (Easing.easeOutBack(clamp((T - b.f(1, 0.32)) / 0.45, 0, 1)) * (1 - b.k(T, [1, 0.95], [2, 0.05]))).toFixed(3) + ')'
+          transform: 'scale(' + (Easing.easeOutBack(clamp((T - b.f(1, 0.5)) / 0.45, 0, 1)) * (1 - b.k(T, [1, 0.8], [1, 0.88]))).toFixed(3) + ')'
         }
       }, /*#__PURE__*/React.createElement(P.Corazon, {
         s: 1.5,
@@ -390,8 +391,41 @@
         T: T,
         x: 300,
         y: 820,
-        cuando: b.f(1, 0.5),
-        hasta: b.f(1, 0.95),
+        cuando: b.f(1, 0.58),
+        hasta: b.f(1, 0.8),
+        s: 0.6
+      }));
+      r.push(/*#__PURE__*/React.createElement(Texto, {
+        key: "der",
+        T: T,
+        x: 40,
+        y: 1110,
+        cuando: b.f(1, 0.87),
+        hasta: b.f(1, 0.99),
+        text: "UN POCO M\xC1S DE DERRAMES",
+        fondo: C.RED,
+        px: 40
+      }));
+      if (b.entre(T, [1, 0.84], [2, 0.05])) r.push(/*#__PURE__*/React.createElement("div", {
+        key: "cer",
+        style: {
+          position: 'absolute',
+          left: 80,
+          top: 790 + global.M.life(T, 2.8, 8),
+          transform: 'scale(' + (Easing.easeOutBack(clamp((T - b.f(1, 0.86)) / 0.45, 0, 1)) * (1 - b.k(T, [1, 0.98], [2, 0.05]))).toFixed(3) + ')'
+        }
+      }, /*#__PURE__*/React.createElement(P.Cerebro, {
+        s: 0.42,
+        on: 0,
+        T: T
+      })));
+      r.push(/*#__PURE__*/React.createElement(A.Mal, {
+        key: "x0",
+        T: T,
+        x: 300,
+        y: 820,
+        cuando: b.f(1, 0.9),
+        hasta: b.f(1, 0.99),
         s: 0.6
       }));
       // la B12
@@ -402,7 +436,7 @@
         hasta: b.f(2, 0.97),
         n: "!",
         titulo: "LA B12",
-        sub: "CASI SOLO EN CARNE, HUEVOS Y LECHE",
+        sub: "CARNE, HUEVOS Y LECHE",
         color: "rojo",
         sombra: "rojo"
       }));
@@ -411,11 +445,12 @@
         T: T,
         C: N.COMIDA.carne,
         x: 40,
-        y: 640,
-        cuando: b.f(2, 0.22),
-        hasta: b.f(2, 0.6),
+        y: 600,
+        cuando: b.f(2, 0.3),
+        hasta: b.f(2, 0.64),
         s: 0.78,
         label: "CARNE",
+        tacha: T > b.f(2, 0.52),
         w: 240
       }));
       r.push(/*#__PURE__*/React.createElement(Flota, {
@@ -423,11 +458,12 @@
         T: T,
         C: N.COMIDA.huevo,
         x: 40,
-        y: 890,
-        cuando: b.f(2, 0.3),
-        hasta: b.f(2, 0.6),
+        y: 830,
+        cuando: b.f(2, 0.36),
+        hasta: b.f(2, 0.85),
         s: 0.78,
         label: "HUEVOS",
+        tacha: T > b.f(2, 0.81),
         fase: 1,
         w: 240
       }));
@@ -436,11 +472,12 @@
         T: T,
         C: N.COMIDA.leche,
         x: 40,
-        y: 1140,
-        cuando: b.f(2, 0.38),
-        hasta: b.f(2, 0.6),
+        y: 1060,
+        cuando: b.f(2, 0.42),
+        hasta: b.f(2, 0.85),
         s: 0.78,
         label: "LECHE",
+        tacha: T > b.f(2, 0.81),
         fase: 2,
         w: 240
       }));
@@ -450,8 +487,8 @@
         C: N.ICONOS.capsula,
         x: 40,
         y: 820,
-        cuando: b.f(2, 0.66),
-        hasta: b.f(2, 0.98),
+        cuando: b.f(2, 0.87),
+        hasta: b.f(2, 0.99),
         s: 1.2,
         color: "rojo",
         label: "B12 EN SUPLEMENTO",
@@ -463,10 +500,20 @@
         key: "e2",
         T: T,
         cuando: b.f(3, 0.04),
-        hasta: b.f(3, 0.6),
+        hasta: b.f(3, 0.57),
         autor: "Tong y col., 2020",
         detalle: "Veganos: 43 % m\xE1s fracturas",
         sombra: "rojo"
+      }));
+      r.push(/*#__PURE__*/React.createElement(PS.Grande, {
+        key: "pq",
+        T: T,
+        cuando: b.f(3, 0.6),
+        hasta: b.f(3, 0.84),
+        text: "\xBFPOR QU\xC9?",
+        px: 110,
+        y: 470,
+        color: "amarillo"
       }));
       r.push(/*#__PURE__*/React.createElement(Flota, {
         key: "hue",
@@ -485,8 +532,8 @@
         T: T,
         x: 110,
         y: 800,
-        cuando: b.f(3, 0.3),
-        hasta: b.f(3, 0.6),
+        cuando: b.f(3, 0.5),
+        hasta: b.f(3, 0.8),
         s: 0.65
       }));
       r.push(/*#__PURE__*/React.createElement(Texto, {
@@ -494,9 +541,10 @@
         T: T,
         x: 40,
         y: 1090,
-        cuando: b.f(3, 0.62),
+        cuando: b.f(3, 0.85),
         hasta: b.f(3, 0.98),
         text: "CALCIO + VITAMINA D",
+        px: 42,
         fondo: C.GRN
       }));
       // hierro y omega 3
@@ -516,7 +564,7 @@
         x: 40,
         y: 700,
         cuando: b.f(4, 0.15),
-        hasta: b.f(4, 0.6),
+        hasta: b.f(4, 0.56),
         s: 0.95,
         label: "HOJAS VERDES",
         w: 300
@@ -526,8 +574,8 @@
         T: T,
         x: 40,
         y: 1040,
-        cuando: b.f(4, 0.3),
-        hasta: b.f(4, 0.6),
+        cuando: b.f(4, 0.43),
+        hasta: b.f(4, 0.56),
         text: "+ VITAMINA C"
       }));
       r.push(/*#__PURE__*/React.createElement(Texto, {
@@ -535,7 +583,7 @@
         T: T,
         x: 40,
         y: 900,
-        cuando: b.f(4, 0.66),
+        cuando: b.f(4, 0.62),
         hasta: b.f(4, 0.98),
         text: "OMEGA 3: ALGAS",
         fondo: C.GRN
@@ -545,7 +593,7 @@
         key: "e3",
         T: T,
         cuando: b.f(5, 0.04),
-        hasta: b.f(5, 0.55),
+        hasta: b.f(5, 0.72),
         autor: "Hevia-Larra\xEDn y col., 2021",
         detalle: "Misma prote\xEDna: mismo m\xFAsculo",
         sombra: "verde"
@@ -553,7 +601,7 @@
       r.push(/*#__PURE__*/React.createElement(PS.Barras, {
         key: "b1",
         T: T,
-        cuando: b.f(5, 0.57),
+        cuando: b.f(5, 0.74),
         hasta: b.f(6, 0.03),
         titulo: "M\xDASCULO EN 12 SEMANAS",
         sombra: "verde",
@@ -576,7 +624,7 @@
         cuando: b.f(6, 0.04),
         hasta: b.f(6, 0.97),
         n: "\u2713",
-        titulo: "LLEGA A TU PROTE\xCDNA",
+        titulo: "PROTE\xCDNA EN TUS COMIDAS",
         color: "verde",
         sombra: "verde"
       }));
@@ -586,7 +634,7 @@
         C: N.COMIDA.legumbres,
         x: 40,
         y: 620,
-        cuando: b.f(6, 0.18),
+        cuando: b.f(6, 0.5),
         hasta: b.f(6, 0.97),
         s: 0.72,
         label: "LEGUMBRES",
@@ -597,7 +645,7 @@
         T: T,
         x: 60,
         y: 850,
-        cuando: b.f(6, 0.32),
+        cuando: b.f(6, 0.58),
         hasta: b.f(6, 0.97),
         text: "SOYA",
         fondo: C.YEL
@@ -608,7 +656,7 @@
         C: N.COMIDA.tofu,
         x: 40,
         y: 940,
-        cuando: b.f(6, 0.42),
+        cuando: b.f(6, 0.64),
         hasta: b.f(6, 0.97),
         s: 0.72,
         label: "TOFU",
@@ -621,7 +669,7 @@
         C: N.ICONOS.bote,
         x: 40,
         y: 1170,
-        cuando: b.f(6, 0.62),
+        cuando: b.f(6, 0.85),
         hasta: b.f(6, 0.97),
         s: 0.72,
         label: "BATIDO",
@@ -636,7 +684,7 @@
         cuando: b.f(7, 0.04),
         hasta: b.f(7, 0.97),
         autor: "Burke y col., 2003",
-        detalle: "Vegetarianos: la creatina les rinde m\xE1s",
+        detalle: "Vegetarianos: menos creatina en el m\xFAsculo",
         sombra: "verde",
         w: 860
       }));
@@ -646,7 +694,7 @@
         C: N.ICONOS.cuchara,
         x: 40,
         y: 760,
-        cuando: b.f(7, 0.25),
+        cuando: b.f(7, 0.7),
         hasta: b.f(7, 0.97),
         s: 1.2,
         lleno: 1,
@@ -697,8 +745,8 @@
     accion: {
       dur: 4.2,
       pregunta: '¿CARNE O PLANTAS?',
-      vo: 'Compártelo con tu amigo vegano.'
+      vo: ''
     },
-    cierreVo: 'Sígueme para más contenido.'
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);

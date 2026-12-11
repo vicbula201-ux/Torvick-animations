@@ -36,15 +36,15 @@
   var ZONA_TARJETA = [70, 660, 1010, 1330];
 
   var ESCENAS = [
-    { nombre: 'Gancho', dur: 3.8, vo: '¿Qué le pasa a tu cuerpo si te vuelves vegetariano... o vegano?' },
-    { nombre: 'Lo bueno', dur: 6.4, vo: 'Lo bueno: en un estudio de dieciocho años, los vegetarianos tuvieron un veintidós por ciento menos enfermedad del corazón.' },
-    { nombre: 'B12', dur: 6.8, vo: 'Lo malo: la vitamina B12 casi solo viene de la carne, los huevos y la leche. Si eres vegano, tómala en suplemento.' },
-    { nombre: 'Huesos', dur: 6.0, vo: 'Y en ese grupo, los veganos tuvieron un cuarenta y tres por ciento más fracturas: cuida el calcio y la vitamina D.' },
-    { nombre: 'Hierro y omega', dur: 6.0, vo: 'El hierro de las plantas se absorbe peor: acompáñalo con vitamina C. Y el omega tres, búscalo en algas.' },
-    { nombre: 'Músculo', dur: 6.0, vo: '¿Y el músculo? Un estudio comparó veganos y omnívoros comiendo la misma proteína: ganaron músculo igual.' },
-    { nombre: 'Proteína', dur: 5.0, vo: 'La clave es llegar a tu proteína: legumbres, soya, tofu... y si hace falta, un batido.' },
-    { nombre: 'Creatina', dur: 5.0, vo: 'Y la creatina: los vegetarianos tienen menos en el músculo, y por eso les funciona todavía más.' },
-    { nombre: 'Debate final', dur: 3.8, vo: '¿Tú comes carne o eres team plantas? Te leo en los comentarios.' }
+    { nombre: 'Gancho', dur: 3.8, vo: '¿Qué le pasaría a tu cuerpo si te vuelves vegetariano o vegano?' },
+    { nombre: 'Lo bueno', dur: 6.4, vo: 'En un estudio de 2019 se encontró que los vegetarianos tuvieron un 22 % menos de enfermedad del corazón. Aunque en ese mismo estudio tuvieron un poco más de derrames cerebrales.' },
+    { nombre: 'B12', dur: 6.8, vo: 'Lo malo es la vitamina B12, que casi siempre viene de la carne, los huevos y la leche. Si eres vegetariano, puedes consumirla de los huevos y de la leche. Si eres vegano, tómala en suplemento.' },
+    { nombre: 'Huesos', dur: 6.0, vo: 'Y en ese mismo grupo, los veganos tuvieron un 43 % más probabilidades de fracturas. ¿Por qué? Porque no consumieron la cantidad necesaria de calcio y vitamina D.' },
+    { nombre: 'Hierro y omega', dur: 6.0, vo: 'El hierro de las plantas se absorbe peor. Acompáñalo siempre con vitamina C. Y el omega 3 trata de encontrarlo en las algas.' },
+    { nombre: 'Músculo', dur: 6.0, vo: 'En un estudio de 2021 comparó veganos y omnívoros comiendo la misma cantidad de proteína, ganando músculo por igual.' },
+    { nombre: 'Proteína', dur: 5.0, vo: 'La clave siempre está en incluir proteína en tus comidas. Trátalo de incluir con legumbres, soya, tofu y si hace falta un batido de proteína.' },
+    { nombre: 'Creatina', dur: 5.0, vo: 'Y la creatina, los vegetarianos y los veganos tienen menos creatina en el músculo. Es por eso que también te convendría tomar creatina por aparte.' },
+    { nombre: 'Debate final', dur: 3.8, vo: '¿Y tú, eres más team carne o team plantas? Te leo en los comentarios.' }
   ];
 
   // un icono que flota con su etiqueta (entra con rebote, respira y sale)
@@ -71,7 +71,7 @@
   PS.video({
     id: 'veganos', titulo: '¿Qué le pasa a tu cuerpo si eres vegetariano o vegano? (plano secuencia)',
     escenas: ESCENAS,
-    claves: { vegetariano: 'verde', vegano: 'verde', vegetarianos: 'verde', veganos: 'verde', bueno: 'verde', corazón: 'verde', malo: 'rojo', b12: 'rojo', suplemento: 'amarillo', fracturas: 'rojo', calcio: 'amarillo', hierro: 'amarillo', algas: 'verde', igual: 'verde', proteína: 'amarillo', creatina: 'amarillo', plantas: 'verde', carne: 'rojo' },
+    claves: { vegetariano: 'verde', vegano: 'verde', vegetarianos: 'verde', veganos: 'verde', bueno: 'verde', corazón: 'verde', malo: 'rojo', derrames: 'rojo', b12: 'rojo', suplemento: 'amarillo', fracturas: 'rojo', calcio: 'amarillo', hierro: 'amarillo', algas: 'verde', igual: 'verde', proteína: 'amarillo', creatina: 'amarillo', plantas: 'verde', carne: 'rojo' },
     camara: [
       [[0, 0], { az: 14, el: 3, dist: 3.4, y: 1.5, dx: 0.2, dz: 0 }],
       [[0, 0.85], { az: 22, el: 5, dist: 5.0, y: 1.2, dx: 0.4, dz: 0 }],
@@ -86,7 +86,7 @@
       [[8, 1], { az: 20, el: 4, dist: 4.4, y: 1.3, dx: 0.3, dz: 0 }]
     ],
     libre: [[[0, 0], [0, 0.6]]],
-    golpes: [[3, 0.3], [8, 0.74]],
+    golpes: [[1, 0.9], [3, 0.5], [8, 0.74]],
     zona: function (T, b) {
       if (b.entre(T, [1, 0.0], [8, 0.0]) || b.entre(T, [8, 0.25], [8, 1.01])) return [520, 660, 1010, 1330];
       return [300, 420, 1010, 1330];
@@ -96,8 +96,8 @@
       var p = PS.depie(T, { x: 0, gesto: 0.6 + 0.4 * Math.sin(T * 0.9), lado: 1 }), cara = PS.boca(abre, 'sonrisa'), musc = null;
       if (T < b.f(1, 0)) { cara = PS.boca(abre, 'o'); cara.cejas = 'alzadas'; }
       if (b.entre(T, [2, 0], [4, 0])) { cara = PS.boca(abre, 'recta'); cara.cejas = 'triste'; }
-      if (b.entre(T, [5, 0.35], [6, 0])) {
-        var fl = b.k(T, [5, 0.35], [5, 0.55], Easing.easeOutBack) * (1 - b.k(T, [5, 0.9], [6, 0.05]));
+      if (b.entre(T, [5, 0.72], [6, 0.12])) {
+        var fl = b.k(T, [5, 0.74], [5, 0.88], Easing.easeOutBack) * (1 - b.k(T, [6, 0.0], [6, 0.1]));
         p = PS.mezclar(p, Object.assign(E3.poseFlex(1), { cadera: [0, 1.0, 0], pieI: [-0.2, 0.115, 0.02], pieD: [0.2, 0.115, 0.02] }), fl);
         musc = { biceps: true, pecho: true, abdomen: true, brillo: 0.5 * fl }; cara.ojos = 'grandes';
       }
@@ -107,7 +107,7 @@
     },
     lienzo: function (T, b, pr) {
       var r = [];
-      if (b.entre(T, [5, 0.4], [6, 0.0])) r.push(<g key="br">{E3.brilla(T, pr, ['m:biceps:0', 'm:biceps:1'], 0.9, true, 70)}</g>);
+      if (b.entre(T, [5, 0.78], [6, 0.06])) r.push(<g key="br">{E3.brilla(T, pr, ['m:biceps:0', 'm:biceps:1'], 0.9, true, 70)}</g>);
       return <g>{r}</g>;
     },
     encima: function (T, b, pr) {
@@ -115,41 +115,45 @@
       var tit = 1 - b.k(T, [0, 0.85], [1, 0.05]);
       if (tit > 0.01) r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text="¿VEGETARIANO O *VEGANO*?" y={300} s={1.0} cuando={b.f(0, 0.04)} /></div>);
       // gancho: la carne se tacha y aparece el brocoli
-      r.push(<Flota key="g1" T={T} C={N.COMIDA.carne} x={40} y={700} cuando={b.f(0, 0.2)} hasta={b.f(0, 0.95)} s={0.85} tacha={T > b.f(0, 0.45)} w={240} />);
-      r.push(<Flota key="g2" T={T} C={N.COMIDA.brocoli} x={40} y={1000} cuando={b.f(0, 0.55)} hasta={b.f(0, 0.95)} s={0.85} fase={1} w={240} />);
+      r.push(<Flota key="g1" T={T} C={N.COMIDA.carne} x={40} y={700} cuando={b.f(0, 0.28)} hasta={b.f(0, 0.95)} s={0.85} tacha={T > b.f(0, 0.62)} w={240} />);
+      r.push(<Flota key="g2" T={T} C={N.COMIDA.brocoli} x={40} y={1000} cuando={b.f(0, 0.66)} hasta={b.f(0, 0.95)} s={0.85} fase={1} w={240} />);
       // lo bueno
       r.push(<PS.Estudio key="e1" T={T} cuando={b.f(1, 0.05)} hasta={b.f(1, 0.97)} autor="Tong y col., 2019" detalle="Vegetarianos: 22 % menos enfermedad del corazón" sombra="verde" w={900} />);
-      if (b.entre(T, [1, 0.3], [2, 0.05])) r.push(<div key="cor" style={{ position: 'absolute', left: 120, top: 820 + global.M.life(T, 2.6, 8), transform: 'scale(' + (Easing.easeOutBack(clamp((T - b.f(1, 0.32)) / 0.45, 0, 1)) * (1 - b.k(T, [1, 0.95], [2, 0.05]))).toFixed(3) + ')' }}><P.Corazon s={1.5} beat={1 + 0.08 * Math.max(0, Math.sin(T * 7))} /></div>);
-      r.push(<A.Bien key="v1" T={T} x={300} y={820} cuando={b.f(1, 0.5)} hasta={b.f(1, 0.95)} s={0.6} />);
+      if (b.entre(T, [1, 0.48], [1, 0.9])) r.push(<div key="cor" style={{ position: 'absolute', left: 120, top: 820 + global.M.life(T, 2.6, 8), transform: 'scale(' + (Easing.easeOutBack(clamp((T - b.f(1, 0.5)) / 0.45, 0, 1)) * (1 - b.k(T, [1, 0.8], [1, 0.88]))).toFixed(3) + ')' }}><P.Corazon s={1.5} beat={1 + 0.08 * Math.max(0, Math.sin(T * 7))} /></div>);
+      r.push(<A.Bien key="v1" T={T} x={300} y={820} cuando={b.f(1, 0.58)} hasta={b.f(1, 0.8)} s={0.6} />);
+      r.push(<Texto key="der" T={T} x={40} y={1110} cuando={b.f(1, 0.87)} hasta={b.f(1, 0.99)} text="UN POCO MÁS DE DERRAMES" fondo={C.RED} px={40} />);
+      if (b.entre(T, [1, 0.84], [2, 0.05])) r.push(<div key="cer" style={{ position: 'absolute', left: 80, top: 790 + global.M.life(T, 2.8, 8), transform: 'scale(' + (Easing.easeOutBack(clamp((T - b.f(1, 0.86)) / 0.45, 0, 1)) * (1 - b.k(T, [1, 0.98], [2, 0.05]))).toFixed(3) + ')' }}><P.Cerebro s={0.42} on={0} T={T} /></div>);
+      r.push(<A.Mal key="x0" T={T} x={300} y={820} cuando={b.f(1, 0.9)} hasta={b.f(1, 0.99)} s={0.6} />);
       // la B12
-      r.push(<PS.Paso key="b12" T={T} cuando={b.f(2, 0.04)} hasta={b.f(2, 0.97)} n="!" titulo="LA B12" sub="CASI SOLO EN CARNE, HUEVOS Y LECHE" color="rojo" sombra="rojo" />);
-      r.push(<Flota key="c1" T={T} C={N.COMIDA.carne} x={40} y={640} cuando={b.f(2, 0.22)} hasta={b.f(2, 0.6)} s={0.78} label="CARNE" w={240} />);
-      r.push(<Flota key="c2" T={T} C={N.COMIDA.huevo} x={40} y={890} cuando={b.f(2, 0.3)} hasta={b.f(2, 0.6)} s={0.78} label="HUEVOS" fase={1} w={240} />);
-      r.push(<Flota key="c3" T={T} C={N.COMIDA.leche} x={40} y={1140} cuando={b.f(2, 0.38)} hasta={b.f(2, 0.6)} s={0.78} label="LECHE" fase={2} w={240} />);
-      r.push(<Flota key="cap" T={T} C={N.ICONOS.capsula} x={40} y={820} cuando={b.f(2, 0.66)} hasta={b.f(2, 0.98)} s={1.2} color="rojo" label="B12 EN SUPLEMENTO" fondo={C.RED} w={380} />);
+      r.push(<PS.Paso key="b12" T={T} cuando={b.f(2, 0.04)} hasta={b.f(2, 0.97)} n="!" titulo="LA B12" sub="CARNE, HUEVOS Y LECHE" color="rojo" sombra="rojo" />);
+      r.push(<Flota key="c1" T={T} C={N.COMIDA.carne} x={40} y={600} cuando={b.f(2, 0.3)} hasta={b.f(2, 0.64)} s={0.78} label="CARNE" tacha={T > b.f(2, 0.52)} w={240} />);
+      r.push(<Flota key="c2" T={T} C={N.COMIDA.huevo} x={40} y={830} cuando={b.f(2, 0.36)} hasta={b.f(2, 0.85)} s={0.78} label="HUEVOS" tacha={T > b.f(2, 0.81)} fase={1} w={240} />);
+      r.push(<Flota key="c3" T={T} C={N.COMIDA.leche} x={40} y={1060} cuando={b.f(2, 0.42)} hasta={b.f(2, 0.85)} s={0.78} label="LECHE" tacha={T > b.f(2, 0.81)} fase={2} w={240} />);
+      r.push(<Flota key="cap" T={T} C={N.ICONOS.capsula} x={40} y={820} cuando={b.f(2, 0.87)} hasta={b.f(2, 0.99)} s={1.2} color="rojo" label="B12 EN SUPLEMENTO" fondo={C.RED} w={380} />);
       // los huesos
-      r.push(<PS.Estudio key="e2" T={T} cuando={b.f(3, 0.04)} hasta={b.f(3, 0.6)} autor="Tong y col., 2020" detalle="Veganos: 43 % más fracturas" sombra="rojo" />);
+      r.push(<PS.Estudio key="e2" T={T} cuando={b.f(3, 0.04)} hasta={b.f(3, 0.57)} autor="Tong y col., 2020" detalle="Veganos: 43 % más fracturas" sombra="rojo" />);
+      r.push(<PS.Grande key="pq" T={T} cuando={b.f(3, 0.6)} hasta={b.f(3, 0.84)} text="¿POR QUÉ?" px={110} y={470} color="amarillo" />);
       r.push(<Flota key="hue" T={T} C={N.ICONOS.hueso} x={40} y={760} cuando={b.f(3, 0.2)} hasta={b.f(3, 0.97)} s={1.15} tacha={false} w={300} />);
-      r.push(<A.Mal key="x1" T={T} x={110} y={800} cuando={b.f(3, 0.3)} hasta={b.f(3, 0.6)} s={0.65} />);
-      r.push(<Texto key="cal" T={T} x={40} y={1090} cuando={b.f(3, 0.62)} hasta={b.f(3, 0.98)} text="CALCIO + VITAMINA D" fondo={C.GRN} />);
+      r.push(<A.Mal key="x1" T={T} x={110} y={800} cuando={b.f(3, 0.5)} hasta={b.f(3, 0.8)} s={0.65} />);
+      r.push(<Texto key="cal" T={T} x={40} y={1090} cuando={b.f(3, 0.85)} hasta={b.f(3, 0.98)} text="CALCIO + VITAMINA D" px={42} fondo={C.GRN} />);
       // hierro y omega 3
       r.push(<PS.Paso key="hie" T={T} cuando={b.f(4, 0.04)} hasta={b.f(4, 0.97)} n="Fe" titulo="EL HIERRO" sub="CON VITAMINA C SE ABSORBE MEJOR" />);
-      r.push(<Flota key="esp" T={T} C={N.COMIDA.espinaca} x={40} y={700} cuando={b.f(4, 0.15)} hasta={b.f(4, 0.6)} s={0.95} label="HOJAS VERDES" w={300} />);
-      r.push(<Texto key="vc" T={T} x={40} y={1040} cuando={b.f(4, 0.3)} hasta={b.f(4, 0.6)} text="+ VITAMINA C" />);
-      r.push(<Texto key="om" T={T} x={40} y={900} cuando={b.f(4, 0.66)} hasta={b.f(4, 0.98)} text="OMEGA 3: ALGAS" fondo={C.GRN} />);
+      r.push(<Flota key="esp" T={T} C={N.COMIDA.espinaca} x={40} y={700} cuando={b.f(4, 0.15)} hasta={b.f(4, 0.56)} s={0.95} label="HOJAS VERDES" w={300} />);
+      r.push(<Texto key="vc" T={T} x={40} y={1040} cuando={b.f(4, 0.43)} hasta={b.f(4, 0.56)} text="+ VITAMINA C" />);
+      r.push(<Texto key="om" T={T} x={40} y={900} cuando={b.f(4, 0.62)} hasta={b.f(4, 0.98)} text="OMEGA 3: ALGAS" fondo={C.GRN} />);
       // el musculo
-      r.push(<PS.Estudio key="e3" T={T} cuando={b.f(5, 0.04)} hasta={b.f(5, 0.55)} autor="Hevia-Larraín y col., 2021" detalle="Misma proteína: mismo músculo" sombra="verde" />);
-      r.push(<PS.Barras key="b1" T={T} cuando={b.f(5, 0.57)} hasta={b.f(6, 0.03)} titulo="MÚSCULO EN 12 SEMANAS" sombra="verde"
+      r.push(<PS.Estudio key="e3" T={T} cuando={b.f(5, 0.04)} hasta={b.f(5, 0.72)} autor="Hevia-Larraín y col., 2021" detalle="Misma proteína: mismo músculo" sombra="verde" />);
+      r.push(<PS.Barras key="b1" T={T} cuando={b.f(5, 0.74)} hasta={b.f(6, 0.03)} titulo="MÚSCULO EN 12 SEMANAS" sombra="verde"
         items={[{ label: 'VEGANOS', v: 0.82, color: 'verde', valor: 'IGUAL' }, { label: 'CARNE', v: 0.82, color: 'amarillo', valor: 'IGUAL' }]} />);
       // la proteina
-      r.push(<PS.Paso key="pro" T={T} cuando={b.f(6, 0.04)} hasta={b.f(6, 0.97)} n="✓" titulo="LLEGA A TU PROTEÍNA" color="verde" sombra="verde" />);
-      r.push(<Flota key="p1" T={T} C={N.COMIDA.legumbres} x={40} y={620} cuando={b.f(6, 0.18)} hasta={b.f(6, 0.97)} s={0.72} label="LEGUMBRES" w={240} />);
-      r.push(<Texto key="p2" T={T} x={60} y={850} cuando={b.f(6, 0.32)} hasta={b.f(6, 0.97)} text="SOYA" fondo={C.YEL} />);
-      r.push(<Flota key="p3" T={T} C={N.COMIDA.tofu} x={40} y={940} cuando={b.f(6, 0.42)} hasta={b.f(6, 0.97)} s={0.72} label="TOFU" fase={1} w={240} />);
-      r.push(<Flota key="p4" T={T} C={N.ICONOS.bote} x={40} y={1170} cuando={b.f(6, 0.62)} hasta={b.f(6, 0.97)} s={0.72} label="BATIDO" color="verde" fase={2} w={240} />);
+      r.push(<PS.Paso key="pro" T={T} cuando={b.f(6, 0.04)} hasta={b.f(6, 0.97)} n="✓" titulo="PROTEÍNA EN TUS COMIDAS" color="verde" sombra="verde" />);
+      r.push(<Flota key="p1" T={T} C={N.COMIDA.legumbres} x={40} y={620} cuando={b.f(6, 0.5)} hasta={b.f(6, 0.97)} s={0.72} label="LEGUMBRES" w={240} />);
+      r.push(<Texto key="p2" T={T} x={60} y={850} cuando={b.f(6, 0.58)} hasta={b.f(6, 0.97)} text="SOYA" fondo={C.YEL} />);
+      r.push(<Flota key="p3" T={T} C={N.COMIDA.tofu} x={40} y={940} cuando={b.f(6, 0.64)} hasta={b.f(6, 0.97)} s={0.72} label="TOFU" fase={1} w={240} />);
+      r.push(<Flota key="p4" T={T} C={N.ICONOS.bote} x={40} y={1170} cuando={b.f(6, 0.85)} hasta={b.f(6, 0.97)} s={0.72} label="BATIDO" color="verde" fase={2} w={240} />);
       // la creatina
-      r.push(<PS.Estudio key="e4" T={T} cuando={b.f(7, 0.04)} hasta={b.f(7, 0.97)} autor="Burke y col., 2003" detalle="Vegetarianos: la creatina les rinde más" sombra="verde" w={860} />);
-      r.push(<Flota key="cre" T={T} C={N.ICONOS.cuchara} x={40} y={760} cuando={b.f(7, 0.25)} hasta={b.f(7, 0.97)} s={1.2} lleno={1} label="CREATINA" fondo={C.YEL} w={320} />);
+      r.push(<PS.Estudio key="e4" T={T} cuando={b.f(7, 0.04)} hasta={b.f(7, 0.97)} autor="Burke y col., 2003" detalle="Vegetarianos: menos creatina en el músculo" sombra="verde" w={860} />);
+      r.push(<Flota key="cre" T={T} C={N.ICONOS.cuchara} x={40} y={760} cuando={b.f(7, 0.7)} hasta={b.f(7, 0.97)} s={1.2} lleno={1} label="CREATINA" fondo={C.YEL} w={320} />);
       r.push(<PS.Encuesta key="en" T={T} cuando={b.f(8, 0.28)} pregunta="¿CARNE O PLANTAS?" a={{ text: 'CARNE', color: 'rojo' }} b={{ text: 'PLANTAS', color: 'verde' }} />);
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
     },
@@ -158,7 +162,7 @@
       var c = pr('manoD');
       return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(8, 0.72)} x={c[0]} y={c[1]} /></svg>;
     },
-    accion: { dur: 4.2, pregunta: '¿CARNE O PLANTAS?', vo: 'Compártelo con tu amigo vegano.' },
-    cierreVo: 'Sígueme para más contenido.'
+    accion: { dur: 4.2, pregunta: '¿CARNE O PLANTAS?', vo: '' },
+    cierreVo: '¿Quieres ver más videos similares? Sígueme para más contenido.'
   });
 })(window);
