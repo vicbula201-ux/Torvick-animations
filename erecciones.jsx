@@ -49,7 +49,7 @@
   function mezcla(a, b, k) { return PS.mezclar(a, b, k); }
 
   // la noche: un velo INK encima de todo (se va cuando suena el despertador)
-  function nocheEn(T, b) { return 1 - b.k(T, [0, 0.4], [0, 0.5]); }
+  function nocheEn(T, b) { return 1 - b.k(T, [0, 0.28], [0, 0.38]); }
 
   // el sueño de una noche: los ciclos con su fase REM (amarilla), cada vez mas larga hacia la manana
   function Noche(T, cuando, hasta) {
@@ -78,17 +78,17 @@
   }
 
   var LINEAS = [
-    { vo: '¿Por qué los hombres amanecemos así?', antes: 2.4, nombre: 'Gancho' },
-    { vo: 'Tranquilo, es normal: pasa en la fase REM del sueño.', nombre: 'REM',
+    { vo: '¿Por qué los hombres amanecemos con el pene erecto?', antes: 3.2, nombre: 'Gancho' },
+    { vo: 'Tranquilo, es normal. Esto pasa en la fase REM del sueño.', nombre: 'REM',
       tarjeta: { tipo: 'grande', texto: 'SUEÑO REM', color: 'amarillo', px: 118, y: 520 } },
-    { vo: 'La explicación más aceptada: en esa fase se apagan unas neuronas que de día frenan la erección. Se suelta el freno.', nombre: 'El freno',
+    { vo: 'En un estudio de 2005 se encontró que la explicación más aceptada es que en esta fase REM se apagan unas neuronas que de día frenan la erección. Se suelta el freno, básicamente.', nombre: 'El freno',
       tarjeta: { tipo: 'estudio', autor: 'Bancroft, 2005', detalle: 'En la fase REM se apaga el freno', etiqueta: 'LA HIPÓTESIS' } },
-    { vo: 'Y como las fases REM se alargan hacia la mañana, muchas veces te despiertas justo en una.', nombre: 'La mañana',
+    { vo: 'Y como las fases REM se alargan hacia la mañana, muchas veces te despiertas justo en una fase REM.', nombre: 'La mañana',
       tarjeta: { tipo: 'propia', C: Noche } },
-    { vo: 'Pasa varias veces cada noche, y con los años son menos y más cortas.', nombre: 'Varias veces',
+    { vo: 'De hecho, en un estudio de 1988 se encontró que esto pasa varias veces cada noche y con los años que pasan cada vez son menos y más cortas.', nombre: 'Varias veces',
       tarjeta: { tipo: 'estudio', autor: 'Schiavi y Schreiner-Engel, 1988', detalle: '40 hombres sanos de 23 a 73 años' } },
-    { vo: 'Y es buena señal: quiere decir que tus vasos y tus nervios funcionan. Si dejan de aparecer, consulta a tu médico.', nombre: 'Buena señal', marca: 'visto' },
-    { vo: '¿Sabías por qué pasaba? Te leo en los comentarios.', nombre: 'Debate' }
+    { vo: 'De hecho, que tengas erecciones matutinas es buena señal. Quiere decir que tus vasos sanguíneos y tus nervios funcionan en óptimas condiciones. Si dejan de aparecer las erecciones, eso es grave. Consulta a tu médico.', nombre: 'Buena señal', marca: 'visto' },
+    { vo: 'Y tú, ¿ya sabías por qué pasaba esto? Te leo en los comentarios.', nombre: 'Debate' }
   ];
 
   // Tor en cada momento: dormido, despierta, mira la carpa, se sienta y la tapa con la almohada
@@ -96,13 +96,14 @@
     l.vista = function (T, u, r, c) {
       var b = c.b, abre = c.abre, p, cara;
       if (j === 0) {
-        var desp = Easing.easeInOutSine(clamp((u - 0.44) / 0.12, 0, 1));
+        // la voz entra en 0.52 (antes: 3.2 s de silencio): duerme, suena el despertador, despierta, mira y pregunta
+        var desp = Easing.easeInOutSine(clamp((u - 0.3) / 0.1, 0, 1));
         p = acostado(T, desp);
         // mira hacia abajo (la carpa) y despues a la camara
-        var baja = clamp((u - 0.56) / 0.08, 0, 1) * (1 - clamp((u - 0.68) / 0.08, 0, 1));
+        var baja = clamp((u - 0.4) / 0.05, 0, 1) * (1 - clamp((u - 0.47) / 0.05, 0, 1));
         p.cabeza = [p.cabeza[0] + 28 * baja, p.cabeza[1], p.cabeza[2]];
-        r.mira = u > 0.7 ? Easing.easeInOutSine(clamp((u - 0.7) / 0.1, 0, 1)) : 0;
-        cara = u < 0.45 ? { ojos: 'cerrados', boca: 'o' } : u < 0.7 ? { ojos: 'grandes', boca: 'o', cejas: 'alzadas' } : Object.assign({ cejas: 'alzadas', mejillas: true }, PS.boca(abre, 'o'));
+        r.mira = u > 0.5 ? Easing.easeInOutSine(clamp((u - 0.5) / 0.08, 0, 1)) : 0;
+        cara = u < 0.31 ? { ojos: 'cerrados', boca: 'o' } : u < 0.5 ? { ojos: 'grandes', boca: 'o', cejas: 'alzadas' } : Object.assign({ cejas: 'alzadas', mejillas: true }, PS.boca(abre, 'o'));
       } else {
         var hab = abre > 0.08 ? 1 : 0.3;
         p = sentado(T, j === 6 ? 0 : hab * (0.6 + 0.4 * Math.sin(T * 1.7 + j)));
@@ -113,12 +114,12 @@
           cara = Object.assign({ mejillas: u < 0.4 }, PS.boca(abre, 'sonrisa'));
         } else cara = Object.assign({}, PS.boca(abre, 'sonrisa'));
         if (j === 2 || j === 4) cara.cejas = 'alzadas';
-        if (j === 6) PS.senalar(p, c.cam, clamp((u - 0.45) / 0.18, 0, 1) * (1 - clamp((u - 0.84) / 0.14, 0, 1)), -1);
+        if (j === 6) PS.senalar(p, c.cam, clamp((u - 0.6) / 0.12, 0, 1) * (1 - clamp((u - 0.9) / 0.1, 0, 1)), -1);
         r.mira = 0.9;
       }
       r.pose = p; r.cara = cara; r.absoluta = true; r.musc = null;
       // la cama con la carpa (crece mientras duerme) y la almohada que la tapa
-      var carpa = j === 0 ? Easing.easeInOutSine(clamp((u - 0.06) / 0.34, 0, 1)) : 1;
+      var carpa = j === 0 ? Easing.easeInOutSine(clamp((u - 0.04) / 0.24, 0, 1)) : 1;
       var tapa = j === 0 ? 0 : Easing.easeOutBack(clamp((b.en(T, 1) - 0.12) / 0.28, 0, 1));
       r.objetos.push(Object.assign({}, CAMA, { manta: j === 0 ? 0.82 : 0.86, carpa: carpa * (1 - tapa), carpaZ: j === 0 ? 0.0 : -0.02 }));
       if (tapa > 0.02) {
@@ -131,11 +132,11 @@
   global.PT.concepto({
     id: 'erecciones', titulo: '¿Por qué amanecemos así?',
     escenario: 'casa',
-    claves: { así: 'amarillo', REM: 'amarillo', freno: 'rojo', señal: 'verde', médico: 'verde', comentarios: 'amarillo' },
+    claves: { amanecemos: 'amarillo', rem: 'amarillo', freno: 'rojo', '2005': 'amarillo', '1988': 'amarillo', senal: 'verde', medico: 'verde', comentarios: 'amarillo' },
     camara: [
       [[0, 0], { az: 40, el: 24, dist: 5.8, y: 0.82, dz: -0.2 }],
-      [[0, 0.45], { az: 36, el: 20, dist: 5.0, y: 0.86, dz: -0.28 }],
-      [[0, 0.75], { az: 28, el: 14, dist: 4.0, y: 0.92, dz: -0.42 }],
+      [[0, 0.35], { az: 36, el: 20, dist: 5.0, y: 0.86, dz: -0.28 }],
+      [[0, 0.58], { az: 28, el: 14, dist: 4.0, y: 0.92, dz: -0.42 }],
       [[1, 0.5], { az: 24, el: 10, dist: 4.4, y: 0.95, dz: -0.1 }],
       [[2, 0.55], { az: 12, el: 9, dist: 4.6, y: 0.95, dz: -0.1 }],
       [[3, 0.55], { az: 32, el: 10, dist: 4.6, y: 0.95, dz: -0.1 }],
@@ -153,7 +154,7 @@
     encima: function (T, b, pr) {
       var r = [], n = nocheEn(T, b);
       // las zzz mientras duerme
-      if (b.entre(T, [0, 0], [0, 0.45])) {
+      if (b.entre(T, [0, 0], [0, 0.3])) {
         var c = pr('cabeza');
         if (c) for (var i = 0; i < 3; i++) {
           var u = ((T * 0.55) + i / 3) % 1;
@@ -163,20 +164,20 @@
       }
       // la luna (de noche) y el despertador que suena
       if (n > 0.02) r.push(<div key="luna" style={{ position: 'absolute', left: 760, top: 300, opacity: n, transform: 'translateY(' + M.life(T, 3.4, 8).toFixed(1) + 'px)' }}><N.ICONOS.luna s={0.75} /></div>);
-      if (b.entre(T, [0, 0.3], [1, 0.3])) {
-        var e = Easing.easeOutBack(clamp((T - b.f(0, 0.32)) / 0.35, 0, 1)), sale = b.k(T, [0, 0.9], [1, 0.25]);
-        var suena = T > b.f(0, 0.4) && T < b.f(0, 0.56);
+      if (b.entre(T, [0, 0.2], [1, 0.3])) {
+        var e = Easing.easeOutBack(clamp((T - b.f(0, 0.2)) / 0.35, 0, 1)), sale = b.k(T, [0, 0.9], [1, 0.25]);
+        var suena = T > b.f(0, 0.27) && T < b.f(0, 0.42);
         if (e > 0) {
-          A.sonido('campana', b.f(0, 0.4));
+          A.sonido('campana', b.f(0, 0.27));
           r.push(<div key="desp" style={{ position: 'absolute', left: 60, top: 1080 + 60 * sale, opacity: clamp(e * 1.5, 0, 1) * (1 - sale), transform: 'scale(' + (0.62 * e).toFixed(3) + ')', transformOrigin: '0 0' }}>
             <MU.Despertador T={T} hora={6} suena={suena} />
           </div>);
         }
       }
       // el rotulo del gancho, cuando ya se dio cuenta
-      if (b.entre(T, [0, 0.6], [1, 0.1])) {
+      if (b.entre(T, [0, 0.5], [1, 0.1])) {
         var tit = 1 - b.k(T, [0, 0.96], [1, 0.08]);
-        r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text="¿POR QUÉ *AMANECEMOS* ASÍ?" y={262} s={1.08} cuando={b.f(0, 0.62)} /></div>);
+        r.push(<div key="tit" style={{ position: 'absolute', inset: 0, opacity: tit }}><E3.Rot T={T} text="¿POR QUÉ *AMANECEMOS* ASÍ?" y={262} s={1.08} cuando={b.f(0, 0.52)} /></div>);
       }
       // el freno que se suelta (sobre la tarjeta de la hipotesis)
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
