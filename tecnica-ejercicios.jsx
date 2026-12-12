@@ -4,7 +4,7 @@
    una lista de opciones de corrido (una columna de iconos a la izquierda que se va llenando con la
    clave de cada una) y al final contesta dos preguntas de la entrevista en blanco y negro con el
    marco de grabación. Aquí Tor, sentado al micrófono, da la clave de diez ejercicios; la voz de
-   la entrevista (fuera de cuadro) hace las dos preguntas del final.
+   la entrevista (fuera de cuadro) hace las dos preguntas del final (en la grabación las lee Víctor).
    Son claves de técnica (no cifras): no llevan estudio.
    ============================================================ */
 (function (global) {
@@ -16,16 +16,16 @@
   var C = P.C;
 
   var LISTA = [
-    { n: 'SENTADILLA', clave: 'RODILLAS CON LOS PIES' },
-    { n: 'PESO MUERTO', clave: 'LA BARRA PEGADA' },
-    { n: 'PRESS DE BANCA', clave: 'ESCÁPULAS ATRÁS' },
-    { n: 'DOMINADAS', clave: 'SIN COLUMPIARTE' },
-    { n: 'REMO', clave: 'TIRA CON EL CODO' },
-    { n: 'PRESS MILITAR', clave: 'GLÚTEOS FIRMES' },
-    { n: 'HIP THRUST', clave: 'CANILLA VERTICAL' },
-    { n: 'PLANCHA', clave: 'CUERPO EN LÍNEA' },
-    { n: 'CURL DE BÍCEPS', clave: 'CODOS QUIETOS' },
-    { n: 'ZANCADA', clave: 'BAJA RECTO' }
+    { n: 'SENTADILLA', clave: 'RODILLAS CON LOS PIES', u: 0.22 },
+    { n: 'PESO MUERTO', clave: 'LA BARRA PEGADA', u: 0.27 },
+    { n: 'PRESS DE BANCA', clave: 'ESCÁPULAS JUNTAS', u: 0.17 },
+    { n: 'DOMINADAS', clave: 'SIN COLUMPIARTE', u: 0.72 },
+    { n: 'REMO', clave: 'TIRA CON EL CODO', u: 0.24 },
+    { n: 'PRESS MILITAR', clave: 'APRIETA GLÚTEOS', u: 0.24 },
+    { n: 'HIP THRUST', clave: 'CANILLA VERTICAL', u: 0.6 },
+    { n: 'PLANCHA', clave: 'CUERPO EN LÍNEA', u: 0.22 },
+    { n: 'CURL DE BÍCEPS', clave: 'CODOS QUIETOS', u: 0.38 },
+    { n: 'ZANCADA', clave: 'BAJA RECTO', u: 0.6 }
   ];
 
   /* ---- el set: silla, mesa y micrófono de pódcast (en la sala) ---- */
@@ -58,9 +58,9 @@
       <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }}>
         {LISTA.map(function (it, i) {
           var j = i + 1, entra = Easing.easeOutBack(clamp((T - (-0.3 + i * 0.07)) / 0.4, 0, 1));
-          var ahora = b.entre(T, [j, 0], [j, 1]), hecho = T >= b.f(j, 0), clave = T >= b.f(j, 0.4);
+          var ahora = b.entre(T, [j, 0], [j, 1]), hecho = T >= b.f(j, 0), clave = T >= b.f(j, it.u);
           var y = Y0 + i * PASO + M.life(T, 3.4, 3, i * 0.6);
-          var kc = Easing.easeOutCubic(clamp((T - b.f(j, 0.4)) / 0.35, 0, 1));
+          var kc = Easing.easeOutCubic(clamp((T - b.f(j, it.u)) / 0.35, 0, 1));
           return (
             <g key={i} opacity={entra > 0 ? 1 : 0} transform={'translate(' + X0 + ' ' + y.toFixed(1) + ') scale(' + Math.max(0.001, entra).toFixed(3) + ')'}>
               <circle cx={30} cy={0} r={30} fill={ahora ? C.YEL : hecho ? '#ffffff' : C.GRY} stroke={C.INK} strokeWidth={6} />
@@ -92,22 +92,22 @@
   }
 
   var LINEAS = [
-    { vo: 'Cómo hacer bien estos ejercicios.', nombre: 'Gancho' },
-    { vo: 'Sentadilla: las rodillas van hacia donde apuntan los pies. Baja como si te sentaras.', nombre: 'Sentadilla' },
-    { vo: 'Peso muerto: la barra pegada a las piernas. Empuja el piso, no tires con la espalda.', nombre: 'Peso muerto' },
-    { vo: 'Press de banca: escápulas juntas y abajo, y la barra a la parte baja del pecho.', nombre: 'Press de banca' },
-    { vo: 'Dominadas: desde brazos estirados, y sin columpiarte.', nombre: 'Dominadas' },
-    { vo: 'Remo: tira con el codo, no con la mano.', nombre: 'Remo' },
-    { vo: 'Press militar: aprieta glúteos y abdomen. Si arqueas la espalda, es mucho peso.', nombre: 'Press militar' },
-    { vo: 'Hip thrust: barbilla al pecho y la canilla vertical arriba.', nombre: 'Hip thrust' },
-    { vo: 'Plancha: una línea de la cabeza a los talones. Si se cae la cadera, se acabó la serie.', nombre: 'Plancha' },
-    { vo: 'Curl de bíceps: los codos quietos. Si se mueve el hombro, es ego.', nombre: 'Curl' },
-    { vo: 'Zancada: paso largo y baja recto.', nombre: 'Zancada' },
+    { vo: '¿Cómo hacer bien estos ejercicios?', nombre: 'Gancho' },
+    { vo: 'Sentadilla. Las rodillas van hacia donde apuntan los pies. Baja como si te sentaras.', nombre: 'Sentadilla' },
+    { vo: 'Peso muerto. La barra siempre pegada a las piernas. Empuja el piso. No tires con la espalda.', nombre: 'Peso muerto' },
+    { vo: 'Press banca. Escápulas juntas y hacia abajo y la barra a la parte baja del pecho.', nombre: 'Press de banca' },
+    { vo: 'Dominadas. Siempre con los brazos estirados y sin columpiarte.', nombre: 'Dominadas' },
+    { vo: 'Remo, tira con el codo y no con la mano.', nombre: 'Remo' },
+    { vo: 'Press militar. Aprieta glúteos y abdomen. Si arqueas la espalda, quizás es mucho peso.', nombre: 'Press militar' },
+    { vo: 'Hip thrust. Siempre tu barbilla al pecho y la canilla vertical arriba.', nombre: 'Hip thrust' },
+    { vo: 'Plancha, haz siempre una línea de la cabeza a los talones. Si se cae la cadera, se acabó la serie.', nombre: 'Plancha' },
+    { vo: 'Curl de bíceps, siempre mantén los codos quietos. Si se mueve el hombro, es puro ego.', nombre: 'Curl' },
+    { vo: 'Zancadas, paso largo y baja siempre recto.', nombre: 'Zancada' },
     { vo: '¿Cuál es el más difícil de hacer bien?', nombre: 'Pregunta 1', habla: 'entrevista' },
-    { vo: 'El peso muerto. Grábate de costado: casi nadie lo aprende sin verse.', nombre: 'Respuesta 1' },
-    { vo: '¿Y el más subestimado?', nombre: 'Pregunta 2', habla: 'entrevista' },
-    { vo: 'La zancada. Nadie la quiere hacer, y por eso nadie tiene piernas.', nombre: 'Respuesta 2' },
-    { vo: '¿Cuál te cuesta más? Te leo en los comentarios.', nombre: 'Debate' }
+    { vo: 'Sin duda el peso muerto. Grábate de costado porque casi nadie lo aprende sin verse.', nombre: 'Respuesta 1' },
+    { vo: '¿Y para ti cuál es el más subestimado?', nombre: 'Pregunta 2', habla: 'entrevista' },
+    { vo: 'Para mí el más subestimado es la zancada. Nadie la quiere hacer y por eso nadie tiene buenas piernas.', nombre: 'Respuesta 2' },
+    { vo: 'Y para ti, ¿cuál de todos estos ejercicios es el más difícil de hacerlo bien? ¿Y cuál es el más infravalorado? Te leo en los comentarios.', nombre: 'Debate' }
   ];
   LINEAS.forEach(function (l, j) {
     l.gesto = 'explica';
@@ -162,6 +162,6 @@
         </div>
       );
     },
-    accion: { dur: 4.2, pregunta: '¿CUÁL TE CUESTA MÁS?', vo: '' }
+    accion: { dur: 4.2, pregunta: '¿CUÁL ES EL MÁS DIFÍCIL?', vo: '' }
   });
 })(window);
