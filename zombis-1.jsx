@@ -40,20 +40,20 @@
   var ZONA_TARJETA = [70, 660, 1010, 1330];
 
   var ESCENAS = [
-    { nombre: 'Gancho', habla: 'tor', dur: 4.4, vo: '¡Deja de scrollear! El mundo se acabó... y ellos ya vienen.' },
-    { nombre: 'Llega Passa', habla: 'passa', dur: 4.4, vo: '¿Zombis? ¡Qué la Kentucky! Tranquilo, que el Passa los aplasta.' },
-    { nombre: 'Son veinte', habla: 'tor', dur: 2.2, vo: 'Son veinte, Passa. ¡Corre!' },
-    { nombre: 'Aguanta', habla: 'passa', dur: 4.4, vo: '¡Suave, compadre! El zombi es lento, pero no se cansa: aquí gana el que aguanta.' },
-    { nombre: 'Base aeróbica', habla: 'tor', dur: 4.0, vo: 'Eso es la base aeróbica: correr a un ritmo en el que puedas hablar.' },
-    { nombre: 'Mitocondrias', habla: 'passa', dur: 5.0, vo: 'Y ese trote suave te da más mitocondrias y más capilares: tu músculo usa mejor el oxígeno.' },
-    { nombre: 'Te ahogas', habla: 'tor', dur: 2.0, vo: 'Sabes mucho... ¿y por qué te ahogas?' },
-    { nombre: 'Solo pecho', habla: 'passa', dur: 2.2, vo: '¡Porque yo... solo... entreno pecho!' },
-    { nombre: 'Uno rápido', habla: 'tor', dur: 1.8, vo: '¡Uno rápido! ¡Sprint!' },
-    { nombre: 'Intervalos', habla: 'passa', dur: 5.6, vo: '¿Viste? Por eso entrena intervalos: cuatro series de cuatro minutos casi a tope, con tres de trote entre una y otra.' },
-    { nombre: 'El estudio', habla: 'tor', dur: 4.4, vo: 'En ocho semanas, eso subió el VO2 máximo un 7%: más que trotar suave.' },
-    { nombre: 'Tu semana', habla: 'passa', dur: 3.0, vo: 'Tu semana: dos días suaves y uno de intervalos.' },
-    { nombre: 'Sin aire', habla: 'passa', dur: 2.0, vo: '¡Tor! ¡Me quedé sin aire!' },
-    { nombre: 'Tú decides', habla: 'tor', dur: 5.6, vo: 'Tú decides: si este video pasa de 50 likes, vuelvo por él. Si no... se las arregla solo.' }
+    { nombre: 'Gancho', habla: 'tor', dur: 4.4, vo: 'Deja de scrollear, el mundo se acabó y ellos ya vienen.' },
+    { nombre: 'Llega Passa', habla: 'passa', dur: 4.4, vo: 'Uy, son unos zombis. ¡Qué la Kentucky, mi gente! Los saluda el Passa. El Passa va para eso, amigo. Voy para adelante.' },
+    { nombre: 'Son veinte', habla: 'tor', dur: 2.2, vo: 'Passa, son como mil zombis. ¡Corre!' },
+    { nombre: 'Aguanta', habla: 'passa', dur: 4.4, vo: '¡Uy, suave, Torvick! ¡Ojo, a la suave, que son bien lentos, pero no se van a cansar, mi hijo! Aquí gana el que más aguante.' },
+    { nombre: 'Base aeróbica', habla: 'tor', dur: 4.0, vo: 'Eso vendría siendo la base aeróbica: correr a un ritmo como el que puedas hablar, así como estamos haciendo ahora.' },
+    { nombre: 'Mitocondrias', habla: 'passa', dur: 5.0, vo: 'Y ese trote suave te da más mitocondrias, más capilares, que ayudan a que tus músculos usen mejor el oxígeno.' },
+    { nombre: 'Te ahogas', habla: 'tor', dur: 2.0, vo: 'Wow, Passa, pero se nota que sabes mucho. ¿Y por qué te ahogas?' },
+    { nombre: 'Solo pecho', habla: 'passa', dur: 2.2, vo: '¡Joder, manito! Lo que pasa es que yo solo le doy a pecho, mijo. Solo doy a pecho.' },
+    { nombre: 'Uno rápido', habla: 'tor', dur: 1.8, vo: '¡Corre! Uno rápido. ¡Sprint!' },
+    { nombre: 'Intervalos', habla: 'passa', dur: 5.6, vo: '¿Viste? Pues eso se entrena en intervalos: cuatro series de cuatro minutos casi a tope, con tres de trote entre una y la otra.' },
+    { nombre: 'El estudio', habla: 'tor', dur: 4.4, vo: 'En ocho semanas, eso subió un volumen máximo de oxígeno, un 7% más que trotar suave.' },
+    { nombre: 'Tu semana', habla: 'passa', dur: 3.0, vo: 'En tu semana lo puedes aplicar: dos días suaves y uno en intervalo.' },
+    { nombre: 'Sin aire', habla: 'passa', dur: 2.0, vo: '¡Espérate, compadre! Me quedé sin aire.' },
+    { nombre: 'Tú decides', habla: 'tor', dur: 5.6, vo: 'Tú decides: si este video pasa de 50 likes, vuelvo por Passa. Si no, se las tocará arreglar solo. Tú decides, dale like al video.' }
   ];
   function habla(b, T, quien) {
     for (var i = 0; i < ESCENAS.length; i++) if (ESCENAS[i].habla === quien && b.entre(T, [i, 0], [i, 1])) return b.k(T, [i, 0.03], [i, 0.28], Easing.easeInOutSine) * (1 - b.k(T, [i, 0.8], [i, 1], Easing.easeInOutSine));
@@ -75,7 +75,7 @@
     var t0 = b.f(2, 0.62);
     if (T < t0) return 0;
     var v = 2.0 * Easing.easeInOutSine(clamp((T - t0) / 0.7, 0, 1));
-    v += 1.6 * b.k(T, [8, 0.45], [8, 0.62]) * (1 - b.k(T, [9, 0.4], [9, 0.9]));
+    v += 1.6 * b.k(T, [8, 0.6], [8, 0.76]) * (1 - b.k(T, [9, 0.4], [9, 0.9]));
     return v * (1 - b.k(T, [12, 0], [12, 0.3], Easing.easeInQuad));
   }
   var CACHE = {};
@@ -94,7 +94,7 @@
   function retraso(T, b) {
     var l = 0.75 * b.k(T, [2, 0.62], [3, 0.45]);
     l += 1.5 * b.k(T, [6, 0], [7, 0.2]);       // "solo entreno pecho": se cansa
-    l -= 0.9 * b.k(T, [8, 0.5], [8, 0.75]);      // el susto del zombi rapido: sprinta
+    l -= 0.9 * b.k(T, [8, 0.62], [8, 0.82]);      // el susto del zombi rapido: sprinta
     l += 0.5 * b.k(T, [11, 0.2], [11, 0.9]);
     l -= 0.45 * b.k(T, [12, 0], [12, 0.4]);
     return l;
@@ -111,14 +111,14 @@
     else {
       var sP0 = Math.min(recorrido(tr, b) - retraso(tr, b), sMuro - 1.65), g0 = sP0 - antes(tr);
       var brecha = function (t) {
-        return g0 + 0.9 * b.k(t, [3, 0], [5, 0.4]) - 2.3 * b.k(t, [6, 0], [7, 0.8]) + 1.7 * b.k(t, [8, 0.5], [10, 0]);
+        return g0 + 0.9 * b.k(t, [3, 0], [5, 0.4]) - 2.3 * b.k(t, [6, 0], [7, 0.8]) + 1.7 * b.k(t, [8, 0.62], [10, 0]);
       };
       var g = brecha(T);
       if (T >= b.f(12, 0)) g = brecha(b.f(12, 0)) + (1.35 - brecha(b.f(12, 0))) * b.k(T, [12, 0], [13, 1], Easing.easeInOutSine);
       sH = sP - g;
     }
     // el zombi rapido (escenas 5 a 7)
-    var gF = 5.0 - 3.9 * b.k(T, [8, 0], [8, 0.5], Easing.easeOutCubic) + 1.8 * b.k(T, [8, 0.55], [9, 0.6]) + 0.4 * Math.sin(T * 1.7);
+    var gF = 5.0 - 3.9 * b.k(T, [8, 0], [8, 0.5], Easing.easeOutCubic) + 1.8 * b.k(T, [8, 0.66], [9, 0.6]) + 0.4 * Math.sin(T * 1.7);
     var cae = b.k(T, [11, 0.48], [11, 0.6], Easing.easeInQuad);
     var sF = cae > 0 ? (sP - gF) + 0.5 * cae : sP - gF;
     return { sT: sT, sP: sP, sH: sH, sF: sF, sMuro: sMuro, muro: camino(sMuro, 0), cae: cae };
@@ -197,10 +197,10 @@
       caraT.cejas = 'alzadas'; caraT.ojos = 'grandes';
     }
     if (corriendo > 0) {
-      var ct = corre(X.sT, 0.3, { largo: 0.27 + 0.08 * b.k(T, [8, 0.45], [8, 0.62]) * (1 - b.k(T, [9, 0.4], [9, 0.9])) });
+      var ct = corre(X.sT, 0.3, { largo: 0.27 + 0.08 * b.k(T, [8, 0.6], [8, 0.76]) * (1 - b.k(T, [9, 0.4], [9, 0.9])) });
       t = PS.mezclar(t, ct, corriendo);
       miraT = 0.35;
-      if (b.entre(T, [8, 0], [8, 0.5])) { caraT.ojos = 'grandes'; caraT.cejas = 'alzadas'; }
+      if (b.entre(T, [8, 0], [8, 0.62])) { caraT.ojos = 'grandes'; caraT.cejas = 'alzadas'; }
     }
     // el muro: salta y se sube (escena 8), despues habla desde arriba
     var su = b.k(T, [12, 0.3], [12, 0.72]);
@@ -256,11 +256,11 @@
       pa.manoI = [xp0 - 0.36, 1.0 + tiem, zp0 + 0.15]; pa.manoD = [xp0 + 0.36, 1.0 - tiem, zp0 + 0.15];
     }
     if (corriendo > 0) {
-      var cans = 0.85 * b.k(T, [6, 0], [7, 0]) * (1 - 0.6 * b.k(T, [8, 0.5], [8, 0.75])) + 0.3 * b.k(T, [11, 0.2], [11, 0.9]);
+      var cans = 0.85 * b.k(T, [6, 0], [7, 0]) * (1 - 0.6 * b.k(T, [8, 0.62], [8, 0.82])) + 0.3 * b.k(T, [11, 0.2], [11, 0.9]);
       pa = PS.mezclar(pa, corre(X.sP, -0.35, { fase: 0.5, cansancio: cans }), corriendo);
       miraP = 0.3;
       if (cans > 0.4) caraP = { ojos: 'cerrados', boca: abreP > 0.07 ? 'habla' : 'abierta', abre: abreP, cerrada: 'abierta', cejas: 'triste' };
-      if (b.entre(T, [8, 0], [8, 0.6])) { caraP = { ojos: 'grandes', boca: 'o', cejas: 'alzadas' }; }
+      if (b.entre(T, [8, 0], [8, 0.7])) { caraP = { ojos: 'grandes', boca: 'o', cejas: 'alzadas' }; }
     }
     if (T >= b.f(12, 0.1)) {
       // sin aire: las manos en las rodillas, mirando arriba a Tor
@@ -340,7 +340,7 @@
     id: 'zombis-1', titulo: 'Apocalipsis fit · Cap. 1: Corre (resistencia)',
     escenas: ESCENAS,
     hablantes: { tor: { nombre: 'TOR', color: 'amarillo' }, passa: { nombre: 'PASSA', color: 'verde' } },
-    claves: { zombis: 'verde', kentucky: 'amarillo', corre: 'rojo', aguanta: 'verde', aerobica: 'amarillo', hablar: 'verde', mitocondrias: 'verde', capilares: 'verde', pecho: 'rojo', sprint: 'rojo', intervalos: 'amarillo', maximo: 'verde', suaves: 'amarillo', aire: 'rojo', likes: 'rojo' },
+    claves: { zombis: 'verde', kentucky: 'amarillo', corre: 'rojo', aguante: 'verde', aerobica: 'amarillo', hablar: 'verde', mitocondrias: 'verde', capilares: 'verde', pecho: 'rojo', sprint: 'rojo', intervalos: 'amarillo', maximo: 'verde', oxigeno: 'verde', suaves: 'amarillo', aire: 'rojo', likes: 'rojo' },
     camara: camara,
     libre: [[[0, 0], [0, 0.42]]],
     golpes: [[0, 0.08], [0, 0.2], [0, 0.4], [8, 0.05]],
@@ -362,17 +362,17 @@
     encima: function (T, b, pr) {
       var r = [];
       r.push(<ZB.Titulo key="ti" T={T} cuando={b.f(1, 0.08)} hasta={b.f(1, 0.9)} cap="CAPÍTULO 1 · CORRE" y={380} />);
-      r.push(<PS.Grande key="ke" T={T} cuando={b.f(1, 0.36)} hasta={b.f(1, 0.6)} text="¡KENTUCKY!" color="amarillo" x={540 + M.vibra(T, 30, 5)} y={800} px={120} />);
-      r.push(<PS.Grande key="20" T={T} cuando={b.f(2, 0.08)} hasta={b.f(2, 0.85)} text="×20" color="rojo" x={540 + M.vibra(T, 24, 4)} y={560} px={190} />);
+      r.push(<PS.Grande key="ke" T={T} cuando={b.f(1, 0.31)} hasta={b.f(1, 0.52)} text="¡KENTUCKY!" color="amarillo" x={540 + M.vibra(T, 30, 5)} y={800} px={120} />);
+      r.push(<PS.Grande key="20" T={T} cuando={b.f(2, 0.3)} hasta={b.f(2, 0.85)} text="×1000" color="rojo" x={540 + M.vibra(T, 24, 4)} y={560} px={190} />);
       // el que aguanta
-      r.push(<PS.Grande key="ag" T={T} cuando={b.f(3, 0.62)} hasta={b.f(4, 0.04)} text="¡AGUANTA!" color="verde" x={540 + M.vibra(T, 20, 3)} y={560} px={130} />);
+      r.push(<PS.Grande key="ag" T={T} cuando={b.f(3, 0.86)} hasta={b.f(4, 0.12)} text="¡AGUANTA!" color="verde" x={540 + M.vibra(T, 20, 3)} y={560} px={130} />);
       // la base aerobica
       r.push(<PS.Tarjeta key="ba" T={T} cuando={b.f(4, 0.1)} hasta={b.f(5, 0.04)} y={280} w={800} h={250}>
         <PS.Etiqueta x={30} y={58} text="BASE AERÓBICA" fondo={C.YEL} color={C.INK} />
         <text x={30} y={136} fontFamily={FUENTE} fontWeight={800} fontSize={48} fill={C.INK}>CORRER SUAVE Y SEGUIDO</text>
         <text x={30} y={210} fontFamily={FUENTE} fontWeight={800} fontSize={48} fill={C.GRN}>A UN RITMO EN EL QUE HABLAS</text>
       </PS.Tarjeta>);
-      if (b.entre(T, [4, 0.55], [5, 0.04])) r.push(<A.Bien key="bab" T={T} cuando={b.f(4, 0.62)} hasta={b.f(5, 0.02)} x={860} y={300} s={0.55} />);
+      if (b.entre(T, [4, 0.62], [5, 0.04])) r.push(<A.Bien key="bab" T={T} cuando={b.f(4, 0.68)} hasta={b.f(5, 0.02)} x={860} y={300} s={0.55} />);
       // lo que te da el trote suave (Passa)
       var kc = b.k(T, [5, 0.42], [5, 0.52], Easing.easeOutBack);
       r.push(<PS.Tarjeta key="mi" T={T} cuando={b.f(5, 0.12)} hasta={b.f(6, 0.04)} y={280} w={820} h={300} sombra="verde">
@@ -384,11 +384,11 @@
         <text x={30} y={268} fontFamily={FUENTE} fontWeight={600} fontSize={28} fill="#5a534b">Holloszy y Coyle, 1984 · Andersen y Henriksson, 1977</text>
       </PS.Tarjeta>);
       // los sprints
-      r.push(<PS.Grande key="sp" T={T} cuando={b.f(8, 0.4)} hasta={b.f(9, 0.12)} text="¡SPRINT!" color="rojo" x={540 + M.vibra(T, 26, 4)} y={520} px={140} />);
+      r.push(<PS.Grande key="sp" T={T} cuando={b.f(8, 0.66)} hasta={b.f(9, 0.12)} text="¡SPRINT!" color="rojo" x={540 + M.vibra(T, 26, 4)} y={520} px={140} />);
       // los intervalos 4 x 4 (Passa): cuatro tramos casi a tope y tres de trote
-      r.push(<PS.Grande key="44" T={T} cuando={b.f(9, 0.14)} hasta={b.f(9, 0.46)} text="4 × 4 MIN" color="amarillo" y={520} px={130} />);
-      var ki = b.k(T, [9, 0.5], [9, 0.9]);
-      r.push(<PS.Tarjeta key="in" T={T} cuando={b.f(9, 0.48)} hasta={b.f(10, 0.06)} y={280} w={860} h={290}>
+      r.push(<PS.Grande key="44" T={T} cuando={b.f(9, 0.34)} hasta={b.f(9, 0.6)} text="4 × 4 MIN" color="amarillo" y={520} px={130} />);
+      var ki = b.k(T, [9, 0.62], [9, 0.95]);
+      r.push(<PS.Tarjeta key="in" T={T} cuando={b.f(9, 0.6)} hasta={b.f(10, 0.06)} y={280} w={860} h={290}>
         <PS.Etiqueta x={30} y={58} text="INTERVALOS 4 × 4" />
         {[4, 3, 4, 3, 4, 3, 4].map(function (u, i) {
           var x0 = 30 + [0, 4, 7, 11, 14, 18, 21][i] * 32, ancho = u * 32 - 6, fill = clamp(ki * 7 - i, 0, 1);
@@ -410,7 +410,7 @@
       r.push(<PS.Estudio key="es" T={T} cuando={b.f(10, 0.08)} hasta={b.f(11, 0.04)} autor="Helgerud y col., 2007" detalle="4 × 4 en 8 semanas: +7 % de VO2 máximo" />);
       // la semana (Passa)
       var dias = ['L', 'M', 'M', 'J', 'V', 'S', 'D'], tipo = { 0: 'S', 2: 'I', 4: 'S' };
-      var kd = b.k(T, [11, 0.15], [11, 0.6]);
+      var kd = b.k(T, [11, 0.42], [11, 0.86]);
       r.push(<PS.Tarjeta key="se" T={T} cuando={b.f(11, 0.06)} hasta={b.f(12, 0.08)} y={280} w={860} h={290}>
         <PS.Etiqueta x={30} y={58} text="TU SEMANA" />
         {dias.map(function (d, i) {
@@ -433,8 +433,8 @@
       r.push(<ZB.Decide key="de" T={T} cuando={b.f(13, 0.2)} meta="50" si={{ label: 'MÁS DE 50', text: 'TOR VUELVE POR PASSA' }} no={{ label: 'MENOS DE 50', text: 'SE LAS ARREGLA SOLO' }} />);
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
     },
-    accion: { dur: 4.4, pregunta: '¿TOR VUELVE POR PASSA?', habla: 'passa', vo: 'Compártelo con el amigo que no corre ni para alcanzar el bus.' },
+    accion: { dur: 4.4, pregunta: '¿TOR VUELVE POR PASSA?', habla: 'passa', vo: "Ahora compártelo con ese amigo que no corre, mi hijo, pero ni pa' nada." },
     colabora: { titulo: ['PASSA', 'TRAINER'], arroba: '@passa_trainer', redes: ['instagram', 'tiktok'] },
-    cierreVo: 'Síguenos para ver el capítulo dos.'
+    cierreVo: '¿Quieres ver cómo sigue la historia? Sígueme para más contenido.'
   });
 })(window);

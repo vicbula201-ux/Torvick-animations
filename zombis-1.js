@@ -50,72 +50,72 @@
     nombre: 'Gancho',
     habla: 'tor',
     dur: 4.4,
-    vo: '¡Deja de scrollear! El mundo se acabó... y ellos ya vienen.'
+    vo: 'Deja de scrollear, el mundo se acabó y ellos ya vienen.'
   }, {
     nombre: 'Llega Passa',
     habla: 'passa',
     dur: 4.4,
-    vo: '¿Zombis? ¡Qué la Kentucky! Tranquilo, que el Passa los aplasta.'
+    vo: 'Uy, son unos zombis. ¡Qué la Kentucky, mi gente! Los saluda el Passa. El Passa va para eso, amigo. Voy para adelante.'
   }, {
     nombre: 'Son veinte',
     habla: 'tor',
     dur: 2.2,
-    vo: 'Son veinte, Passa. ¡Corre!'
+    vo: 'Passa, son como mil zombis. ¡Corre!'
   }, {
     nombre: 'Aguanta',
     habla: 'passa',
     dur: 4.4,
-    vo: '¡Suave, compadre! El zombi es lento, pero no se cansa: aquí gana el que aguanta.'
+    vo: '¡Uy, suave, Torvick! ¡Ojo, a la suave, que son bien lentos, pero no se van a cansar, mi hijo! Aquí gana el que más aguante.'
   }, {
     nombre: 'Base aeróbica',
     habla: 'tor',
     dur: 4.0,
-    vo: 'Eso es la base aeróbica: correr a un ritmo en el que puedas hablar.'
+    vo: 'Eso vendría siendo la base aeróbica: correr a un ritmo como el que puedas hablar, así como estamos haciendo ahora.'
   }, {
     nombre: 'Mitocondrias',
     habla: 'passa',
     dur: 5.0,
-    vo: 'Y ese trote suave te da más mitocondrias y más capilares: tu músculo usa mejor el oxígeno.'
+    vo: 'Y ese trote suave te da más mitocondrias, más capilares, que ayudan a que tus músculos usen mejor el oxígeno.'
   }, {
     nombre: 'Te ahogas',
     habla: 'tor',
     dur: 2.0,
-    vo: 'Sabes mucho... ¿y por qué te ahogas?'
+    vo: 'Wow, Passa, pero se nota que sabes mucho. ¿Y por qué te ahogas?'
   }, {
     nombre: 'Solo pecho',
     habla: 'passa',
     dur: 2.2,
-    vo: '¡Porque yo... solo... entreno pecho!'
+    vo: '¡Joder, manito! Lo que pasa es que yo solo le doy a pecho, mijo. Solo doy a pecho.'
   }, {
     nombre: 'Uno rápido',
     habla: 'tor',
     dur: 1.8,
-    vo: '¡Uno rápido! ¡Sprint!'
+    vo: '¡Corre! Uno rápido. ¡Sprint!'
   }, {
     nombre: 'Intervalos',
     habla: 'passa',
     dur: 5.6,
-    vo: '¿Viste? Por eso entrena intervalos: cuatro series de cuatro minutos casi a tope, con tres de trote entre una y otra.'
+    vo: '¿Viste? Pues eso se entrena en intervalos: cuatro series de cuatro minutos casi a tope, con tres de trote entre una y la otra.'
   }, {
     nombre: 'El estudio',
     habla: 'tor',
     dur: 4.4,
-    vo: 'En ocho semanas, eso subió el VO2 máximo un 7%: más que trotar suave.'
+    vo: 'En ocho semanas, eso subió un volumen máximo de oxígeno, un 7% más que trotar suave.'
   }, {
     nombre: 'Tu semana',
     habla: 'passa',
     dur: 3.0,
-    vo: 'Tu semana: dos días suaves y uno de intervalos.'
+    vo: 'En tu semana lo puedes aplicar: dos días suaves y uno en intervalo.'
   }, {
     nombre: 'Sin aire',
     habla: 'passa',
     dur: 2.0,
-    vo: '¡Tor! ¡Me quedé sin aire!'
+    vo: '¡Espérate, compadre! Me quedé sin aire.'
   }, {
     nombre: 'Tú decides',
     habla: 'tor',
     dur: 5.6,
-    vo: 'Tú decides: si este video pasa de 50 likes, vuelvo por él. Si no... se las arregla solo.'
+    vo: 'Tú decides: si este video pasa de 50 likes, vuelvo por Passa. Si no, se las tocará arreglar solo. Tú decides, dale like al video.'
   }];
   function habla(b, T, quien) {
     for (var i = 0; i < ESCENAS.length; i++) if (ESCENAS[i].habla === quien && b.entre(T, [i, 0], [i, 1])) return b.k(T, [i, 0.03], [i, 0.28], Easing.easeInOutSine) * (1 - b.k(T, [i, 0.8], [i, 1], Easing.easeInOutSine));
@@ -150,7 +150,7 @@
     var t0 = b.f(2, 0.62);
     if (T < t0) return 0;
     var v = 2.0 * Easing.easeInOutSine(clamp((T - t0) / 0.7, 0, 1));
-    v += 1.6 * b.k(T, [8, 0.45], [8, 0.62]) * (1 - b.k(T, [9, 0.4], [9, 0.9]));
+    v += 1.6 * b.k(T, [8, 0.6], [8, 0.76]) * (1 - b.k(T, [9, 0.4], [9, 0.9]));
     return v * (1 - b.k(T, [12, 0], [12, 0.3], Easing.easeInQuad));
   }
   var CACHE = {};
@@ -182,7 +182,7 @@
   function retraso(T, b) {
     var l = 0.75 * b.k(T, [2, 0.62], [3, 0.45]);
     l += 1.5 * b.k(T, [6, 0], [7, 0.2]); // "solo entreno pecho": se cansa
-    l -= 0.9 * b.k(T, [8, 0.5], [8, 0.75]); // el susto del zombi rapido: sprinta
+    l -= 0.9 * b.k(T, [8, 0.62], [8, 0.82]); // el susto del zombi rapido: sprinta
     l += 0.5 * b.k(T, [11, 0.2], [11, 0.9]);
     l -= 0.45 * b.k(T, [12, 0], [12, 0.4]);
     return l;
@@ -204,14 +204,14 @@
       var sP0 = Math.min(recorrido(tr, b) - retraso(tr, b), sMuro - 1.65),
         g0 = sP0 - antes(tr);
       var brecha = function (t) {
-        return g0 + 0.9 * b.k(t, [3, 0], [5, 0.4]) - 2.3 * b.k(t, [6, 0], [7, 0.8]) + 1.7 * b.k(t, [8, 0.5], [10, 0]);
+        return g0 + 0.9 * b.k(t, [3, 0], [5, 0.4]) - 2.3 * b.k(t, [6, 0], [7, 0.8]) + 1.7 * b.k(t, [8, 0.62], [10, 0]);
       };
       var g = brecha(T);
       if (T >= b.f(12, 0)) g = brecha(b.f(12, 0)) + (1.35 - brecha(b.f(12, 0))) * b.k(T, [12, 0], [13, 1], Easing.easeInOutSine);
       sH = sP - g;
     }
     // el zombi rapido (escenas 5 a 7)
-    var gF = 5.0 - 3.9 * b.k(T, [8, 0], [8, 0.5], Easing.easeOutCubic) + 1.8 * b.k(T, [8, 0.55], [9, 0.6]) + 0.4 * Math.sin(T * 1.7);
+    var gF = 5.0 - 3.9 * b.k(T, [8, 0], [8, 0.5], Easing.easeOutCubic) + 1.8 * b.k(T, [8, 0.66], [9, 0.6]) + 0.4 * Math.sin(T * 1.7);
     var cae = b.k(T, [11, 0.48], [11, 0.6], Easing.easeInQuad);
     var sF = cae > 0 ? sP - gF + 0.5 * cae : sP - gF;
     return {
@@ -403,11 +403,11 @@
     }
     if (corriendo > 0) {
       var ct = corre(X.sT, 0.3, {
-        largo: 0.27 + 0.08 * b.k(T, [8, 0.45], [8, 0.62]) * (1 - b.k(T, [9, 0.4], [9, 0.9]))
+        largo: 0.27 + 0.08 * b.k(T, [8, 0.6], [8, 0.76]) * (1 - b.k(T, [9, 0.4], [9, 0.9]))
       });
       t = PS.mezclar(t, ct, corriendo);
       miraT = 0.35;
-      if (b.entre(T, [8, 0], [8, 0.5])) {
+      if (b.entre(T, [8, 0], [8, 0.62])) {
         caraT.ojos = 'grandes';
         caraT.cejas = 'alzadas';
       }
@@ -532,7 +532,7 @@
       pa.manoD = [xp0 + 0.36, 1.0 - tiem, zp0 + 0.15];
     }
     if (corriendo > 0) {
-      var cans = 0.85 * b.k(T, [6, 0], [7, 0]) * (1 - 0.6 * b.k(T, [8, 0.5], [8, 0.75])) + 0.3 * b.k(T, [11, 0.2], [11, 0.9]);
+      var cans = 0.85 * b.k(T, [6, 0], [7, 0]) * (1 - 0.6 * b.k(T, [8, 0.62], [8, 0.82])) + 0.3 * b.k(T, [11, 0.2], [11, 0.9]);
       pa = PS.mezclar(pa, corre(X.sP, -0.35, {
         fase: 0.5,
         cansancio: cans
@@ -545,7 +545,7 @@
         cerrada: 'abierta',
         cejas: 'triste'
       };
-      if (b.entre(T, [8, 0], [8, 0.6])) {
+      if (b.entre(T, [8, 0], [8, 0.7])) {
         caraP = {
           ojos: 'grandes',
           boca: 'o',
@@ -770,7 +770,7 @@
       zombis: 'verde',
       kentucky: 'amarillo',
       corre: 'rojo',
-      aguanta: 'verde',
+      aguante: 'verde',
       aerobica: 'amarillo',
       hablar: 'verde',
       mitocondrias: 'verde',
@@ -779,6 +779,7 @@
       sprint: 'rojo',
       intervalos: 'amarillo',
       maximo: 'verde',
+      oxigeno: 'verde',
       suaves: 'amarillo',
       aire: 'rojo',
       likes: 'rojo'
@@ -851,8 +852,8 @@
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "ke",
         T: T,
-        cuando: b.f(1, 0.36),
-        hasta: b.f(1, 0.6),
+        cuando: b.f(1, 0.31),
+        hasta: b.f(1, 0.52),
         text: "\xA1KENTUCKY!",
         color: "amarillo",
         x: 540 + M.vibra(T, 30, 5),
@@ -862,9 +863,9 @@
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "20",
         T: T,
-        cuando: b.f(2, 0.08),
+        cuando: b.f(2, 0.3),
         hasta: b.f(2, 0.85),
-        text: "\xD720",
+        text: "\xD71000",
         color: "rojo",
         x: 540 + M.vibra(T, 24, 4),
         y: 560,
@@ -874,8 +875,8 @@
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "ag",
         T: T,
-        cuando: b.f(3, 0.62),
-        hasta: b.f(4, 0.04),
+        cuando: b.f(3, 0.86),
+        hasta: b.f(4, 0.12),
         text: "\xA1AGUANTA!",
         color: "verde",
         x: 540 + M.vibra(T, 20, 3),
@@ -912,10 +913,10 @@
         fontSize: 48,
         fill: C.GRN
       }, "A UN RITMO EN EL QUE HABLAS")));
-      if (b.entre(T, [4, 0.55], [5, 0.04])) r.push(/*#__PURE__*/React.createElement(A.Bien, {
+      if (b.entre(T, [4, 0.62], [5, 0.04])) r.push(/*#__PURE__*/React.createElement(A.Bien, {
         key: "bab",
         T: T,
-        cuando: b.f(4, 0.62),
+        cuando: b.f(4, 0.68),
         hasta: b.f(5, 0.02),
         x: 860,
         y: 300,
@@ -967,7 +968,7 @@
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "sp",
         T: T,
-        cuando: b.f(8, 0.4),
+        cuando: b.f(8, 0.66),
         hasta: b.f(9, 0.12),
         text: "\xA1SPRINT!",
         color: "rojo",
@@ -979,18 +980,18 @@
       r.push(/*#__PURE__*/React.createElement(PS.Grande, {
         key: "44",
         T: T,
-        cuando: b.f(9, 0.14),
-        hasta: b.f(9, 0.46),
+        cuando: b.f(9, 0.34),
+        hasta: b.f(9, 0.6),
         text: "4 \xD7 4 MIN",
         color: "amarillo",
         y: 520,
         px: 130
       }));
-      var ki = b.k(T, [9, 0.5], [9, 0.9]);
+      var ki = b.k(T, [9, 0.62], [9, 0.95]);
       r.push(/*#__PURE__*/React.createElement(PS.Tarjeta, {
         key: "in",
         T: T,
-        cuando: b.f(9, 0.48),
+        cuando: b.f(9, 0.6),
         hasta: b.f(10, 0.06),
         y: 280,
         w: 860,
@@ -1075,7 +1076,7 @@
           2: 'I',
           4: 'S'
         };
-      var kd = b.k(T, [11, 0.15], [11, 0.6]);
+      var kd = b.k(T, [11, 0.42], [11, 0.86]);
       r.push(/*#__PURE__*/React.createElement(PS.Tarjeta, {
         key: "se",
         T: T,
@@ -1171,13 +1172,13 @@
       dur: 4.4,
       pregunta: '¿TOR VUELVE POR PASSA?',
       habla: 'passa',
-      vo: 'Compártelo con el amigo que no corre ni para alcanzar el bus.'
+      vo: "Ahora compártelo con ese amigo que no corre, mi hijo, pero ni pa' nada."
     },
     colabora: {
       titulo: ['PASSA', 'TRAINER'],
       arroba: '@passa_trainer',
       redes: ['instagram', 'tiktok']
     },
-    cierreVo: 'Síguenos para ver el capítulo dos.'
+    cierreVo: '¿Quieres ver cómo sigue la historia? Sígueme para más contenido.'
   });
 })(window);
