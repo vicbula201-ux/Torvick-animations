@@ -44,6 +44,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
      d.vista(T, b, cam, ex, r) despues de cada cuadro (figuras y objetos de todo el video)
      d.encima / d.lienzo / d.sobre (T, b, pr), d.zona(T, b), d.golpes, d.voces, d.hablantes, d.ySub
      d.suave = false           sin el fundido de poses de PS (objetos que siguen a las manos, como un shaker o una toalla)
+     d.cortes, d.golpeZoom, d.empujeToma   cortes con golpe de zoom y empuje lento en cada toma (ver PS.video)
    ============================================================ */
 (function (global) {
   'use strict';
@@ -308,6 +309,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       hablantes: d.hablantes,
       ySub: d.ySub,
       suave: d.suave,
+      cortes: d.cortes,
+      golpeZoom: d.golpeZoom,
+      empujeToma: d.empujeToma,
       vista: function (T, b, cam, ex) {
         var abre = ex ? ex.abre : 0,
           j = 0;

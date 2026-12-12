@@ -124,6 +124,7 @@ review-huevo.jsx, cobra-sofa.jsx,
 siete-tipos.jsx,
 ranking-satira.jsx               la tanda de las 12 ideas (diciembre de 2026, PT.concepto): ver "La tanda de
                                  las 12 ideas" más abajo
+siete-tipos-pulido.jsx           7 tipos con cortes (prueba): ver "La versión pulida de 7 tipos" más abajo
 voy-pa-adentro.jsx               la parodia cantada: Tor entra al gimnasio al ritmo de una base de dembow ORIGINAL
                                  (audio.dembow) con la letra a tiempo (herramientas/cancion.py)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
@@ -1451,6 +1452,19 @@ Pedido del autor (diciembre de 2026): probar si Remotion o HyperFrames "pulen me
 - **HyperFrames no cambia el 3D**: su desenfoque de movimiento solo toca las capas HTML, así que Tor se ve igual que en
   el original; lo que cambia son las entradas de los textos (curvas de GSAP, palabras que entran desenfocadas). Grabó
   en 39 min (dos trabajadores en paralelo).
+
+**La versión pulida de 7 tipos** (`siete-tipos-pulido.jsx`, diciembre de 2026): el autor mandó el 7 tipos pulido por otra
+herramienta de edición (recortó nuestro video en tomas, acercó a Tor recortando la imagen y apretó la voz) y preguntó si se
+podía mejorar. Se rehízo desde el 3D (Tor nítido, no un recorte): `siete-tipos.jsx` arma los dos con `SIETE_TIPOS.armar(o)`
+(`armar({})` es el original, igual que antes; `o.tm` cambia los momentos con nombre y `o.tomas` las tomas). PS.video ahora
+acepta **`cortes`** (con la cámara como función quieta por toma): cada toma se encuadra sola (el suavizado del encuadre no
+cruza un corte), entra con un golpe de zoom (`golpeZoom`, 0,07) y empuja lento hacia Tor (`empujeToma`, después del
+encuadre automático), y sin ráfagas del look vivo; sin `cortes` todo queda como antes. La versión pulida: el gancho pasa
+por los siete en tomas cortas y en "y tú seguramente eres alguno de ellos" Tor levanta la vista del celular hacia la
+cámara; cada tipo tiene dos tomas (cuerpo entero y, al cambiar la frase, más cerca de tres cuartos: la zona del encuadre
+llega hasta y 2450, así las piernas quedan fuera del cuadro), un solo Tor por toma (sin los vecinos), el número más chico
+debajo del nombre, la voz de Víctor sin "con el celular" ni "Caballero: hace lo suyo y se retira" y con las pausas
+acortadas (`videos/siete-tipos-pulido-clips`, fuera de git), y se graba con `--look vivo`.
 
 ## Verificación
 

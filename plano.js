@@ -18,6 +18,9 @@
        libre: [[[j, x], [j, x]], ...],               // tramos sin encuadre automatico (primer plano a proposito)
        claves: { 'pesadas': 'rojo', 'livianas': 'verde' },   // palabras de color en los subtitulos
        golpes: [[j, x], ...],                        // sacudones de camara (un toque, un golpe)
+       cortes: [[j, x], ...],                        // cortes de toma (camara: una funcion quieta por toma): cada toma se
+                                                     // encuadra sola, entra con un golpe de zoom (golpeZoom, 0,07) y empuja
+                                                     // lento hacia Tor (empujeToma: lo que se acerca en la toma, 0 a 0,1)
        accion, cierreVo
      })
 
@@ -1021,7 +1024,7 @@
   // no frena en cada llave, solo al principio y al final (pedido del autor: "mas fluida")
   // camara: llaves [[escena, fraccion], { az, el, dist, y, dx, dz }] o una funcion (T, b, llaves) -> camara
   // (para seguir a alguien que se mueve, como la persecucion de los zombis; llaves(KEYS) interpola unas llaves)
-  function camaraEn(keys, T, b) {
+  function camaraEn(keys, T, b, sinRafaga) {
     var base = typeof keys === 'function' ? keys(T, b, function (k) {
       return llaves(k, T, b);
     }) : llaves(keys, T, b);
@@ -1030,7 +1033,7 @@
     r.az = (r.az || 0) + 1.4 * Math.sin(T * 0.62) + 0.5 * Math.sin(T * 1.7 + 1);
     r.el = (r.el || 0) + 0.8 * Math.sin(T * 0.83 + 2);
     r.dist = (r.dist || 5.5) * (1 + 0.012 * Math.sin(T * 0.5 + 0.4));
-    if (TOR3D.lookVivo && TOR3D.lookVivo()) rafaga(r, T, b);
+    if (!sinRafaga && TOR3D.lookVivo && TOR3D.lookVivo()) rafaga(r, T, b); // con cortes, el golpe de zoom hace de tiron
     return r;
   }
   // look vivo (prueba): en cada linea la camara da un tiron corto (arranca rapido y frena en ~9 cuadros:
@@ -1170,7 +1173,7 @@
       crudo = [];
     for (var i = 0; i <= N; i++) {
       var T = Math.min(b.total - 1e-3, i * paso),
-        cam = camaraEn(def.camara, T, b);
+        cam = camaraEn(def.camara, T, b, !!def.cortes);
       var info = vistaSuave(def, T, b, cam) || {},
         vt = {
           figuras: info.figuras,
@@ -1207,11 +1210,16 @@
       }
       return Object.assign({}, ult);
     });
+    // con cortes (def.cortes), cada toma se encuadra sola: el suavizado no mezcla muestras de dos tomas
+    var cs = cortesEn(def, b),
+      tr = crudo.map(function (q, i) {
+        return tramo(cs, Math.min(b.total - 1e-3, i * paso));
+      });
     var dil = crudo.map(function (q, i) {
       var r = Object.assign({}, q);
       for (var k = -3; k <= 3; k++) {
         var w = crudo[i + k];
-        if (w && w.m > r.m) r.m = w.m;
+        if (w && tr[i + k] === tr[i] && w.m > r.m) r.m = w.m;
       }
       return r;
     });
@@ -1225,7 +1233,7 @@
         n = 0;
       for (var k = -4; k <= 4; k++) {
         var w = dil[i + k];
-        if (!w) continue;
+        if (!w || tr[i + k] !== tr[i]) continue;
         acc.m += w.m;
         acc.dx += w.dx;
         acc.dy += w.dy;
@@ -1242,6 +1250,8 @@
     cache.key = key;
     cache.aj = aj;
     cache.paso = paso;
+    cache.tr = tr;
+    cache.cs = cs;
     return aj;
   }
   function libreEn(def, T, b) {
@@ -1255,13 +1265,29 @@
     });
     return v;
   }
-  function aplicar(cam, aj, paso, T) {
+  // los cortes en segundos y en que toma cae T
+  function cortesEn(def, b) {
+    return (def.cortes || []).map(function (q) {
+      return b.de(q);
+    });
+  }
+  function tramo(cs, T) {
+    var n = 0;
+    for (var i = 0; i < cs.length; i++) if (T >= cs[i]) n++;
+    return n;
+  }
+  function aplicar(cam, aj, paso, T, cache) {
     var x = T / paso,
       i = Math.min(aj.length - 2, Math.max(0, Math.floor(x))),
       u = clamp(x - i, 0, 1);
     var a = aj[i],
       c = aj[i + 1] || a,
       k = 0.5 - 0.5 * Math.cos(Math.PI * u);
+    if (cache && cache.cs && cache.cs.length) {
+      // entre dos muestras de tomas distintas: la de la toma de T
+      var tT = tramo(cache.cs, T);
+      if (cache.tr[i] !== tT && cache.tr[i + 1] === tT) a = c;else if (cache.tr[i + 1] !== tT) c = a;
+    }
     var r = Object.assign({}, cam);
     r.dist = cam.dist * (a.m + (c.m - a.m) * k);
     r.dx = (cam.dx || 0) + a.dx + (c.dx - a.dx) * k;
@@ -1280,14 +1306,24 @@
       var T = props.T,
         b = linea(props.limites, props.durs),
         vz = voz();
-      var cam0 = camaraEn(def.camara, T, b);
+      var cam0 = camaraEn(def.camara, T, b, !!def.cortes);
       // sacudones (un toque en la pantalla, un golpe)
       var golpe = 0;
       (def.golpes || []).forEach(function (g) {
         var u = (T - b.de(g)) / 0.4;
         if (u > 0 && u < 1) golpe += (1 - u) * Math.sin(u * 38) * 1.4;
       });
-      var cam = aplicar(cam0, ajusteGlobal(def, b, cache), cache.paso, T);
+      var cam = aplicar(cam0, ajusteGlobal(def, b, cache), cache.paso, T, cache);
+      // con cortes: el golpe de zoom de cada corte (entra un poco mas cerca y se asienta en ~0,15 s) y un empuje
+      // lento hacia Tor durante toda la toma (despues del encuadre automatico, asi no lo deshace)
+      if (cache.cs && cache.cs.length) {
+        var i0 = tramo(cache.cs, T),
+          t0 = i0 ? cache.cs[i0 - 1] : 0,
+          t1 = i0 < cache.cs.length ? cache.cs[i0] : b.total;
+        cam.dist *= 1 - (def.empujeToma || 0) * clamp((T - t0) / Math.max(0.1, t1 - t0), 0, 1);
+        var d0 = T - t0;
+        if (i0 && d0 < 0.16) cam.dist *= 1 - (def.golpeZoom || 0.07) * (1 - Easing.easeOutCubic(d0 / 0.16));
+      }
       cam.az += golpe;
       cam.el += golpe * 0.5;
       var info = vistaSuave(def, T, b, cam0, {
