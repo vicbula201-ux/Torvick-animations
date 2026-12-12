@@ -100,14 +100,14 @@
       };
     } else if (j === 1) {
       // Tor le tira de las manos y lo levanta
-      k = e((u - 0.35) / 0.45);
+      k = e((u - 0.12) / 0.3);
       var arriba = dePie(T, SX, SZ + 0.45, 0);
       var s = sentado(T);
       s.manoI = [SX - 0.16, 1.0, SZ + 0.62];
       s.manoD = [SX + 0.16, 1.0, SZ + 0.62];
       arriba.manoI = [SX - 0.16, 1.05, SZ + 0.78];
       arriba.manoD = [SX + 0.16, 1.05, SZ + 0.78];
-      var ks = e(u / 0.3);
+      var ks = e(u / 0.14);
       p = PS.mezclar(PS.mezclar(sentado(T), s, ks), arriba, k);
       obj.push({
         tipo: 'laptop',
@@ -129,7 +129,7 @@
       p.cabeza = [10, 25, 0];
     } else if (j === 3) {
       // a la caminadora: camina y despues sigue caminando en la cinta
-      var ir = e(u / 0.3);
+      var ir = e((u - 0.17) / 0.12);
       if (ir < 1) p = PS.caminar(T, [SX, SZ + 0.45], [CX, CZ], ir);else p = caminando(T);
       cara = {
         boca: 'triste',
@@ -162,9 +162,12 @@
     } else if (j === 5) {
       // la bolsa de papas: Tor se la quita de la mano
       p = dePie(T, KX, KZ, -15);
-      p.manoI = E3.lerp3([KX - 0.3, 1.15, KZ + 0.3], [KX - 0.3, 0.9, KZ + 0.12], e((u - 0.5) / 0.2));
+      p.manoI = E3.lerp3([KX - 0.3, 1.15, KZ + 0.3], [KX - 0.3, 0.9, KZ + 0.12], e((u - 0.47) / 0.12));
       p.codoI = [0.6, -0.6, -0.2];
-      cara = u > 0.5 ? {
+      cara = u > 0.72 ? {
+        boca: 'sonrisa',
+        cejas: 'alzadas'
+      } : u > 0.47 ? {
         boca: 'triste',
         cejas: 'triste'
       } : {
@@ -190,9 +193,9 @@
       };
     } else {
       // ... y vuelve al sofa
-      var va = e(u / 0.35),
-        sienta = e((u - 0.35) / 0.2);
-      if (va < 1) p = PS.caminar(T, [KX, KZ], [SX, SZ + 0.45], va);else p = PS.mezclar(dePie(T, SX, SZ + 0.45, 0), sentado(T), sienta);
+      var va = e((u - 0.42) / 0.2),
+        sienta = e((u - 0.62) / 0.12);
+      if (u < 0.42) p = PS.girar(E3.poseFlex(1 - e((u - 0.26) / 0.14)), -15, KX, KZ);else if (va < 1) p = PS.caminar(T, [KX, KZ], [SX, SZ + 0.45], va);else p = PS.mezclar(dePie(T, SX, SZ + 0.45, 0), sentado(T), sienta);
       if (sienta > 0.6) obj.push({
         tipo: 'laptop',
         p: [SX, 0.8, SZ + 0.4],
@@ -220,8 +223,8 @@
       }), -20, 0.35, 0.3);
     } else if (j === 1) {
       p = PS.girar(PS.depie(T, {}), 180, SX, SZ + 1.25);
-      var k = e((u - 0.35) / 0.45),
-        ks = e(u / 0.3);
+      var k = e((u - 0.12) / 0.3),
+        ks = e(u / 0.14);
       p.manoI = E3.lerp3(p.manoI, [SX + 0.16, lerp(1.0, 1.05, k), lerp(SZ + 0.68, SZ + 0.84, k)], ks);
       p.manoD = E3.lerp3(p.manoD, [SX - 0.16, lerp(1.0, 1.05, k), lerp(SZ + 0.68, SZ + 0.84, k)], ks);
       p.codoI = [0.4, -0.6, -0.4];
@@ -236,7 +239,7 @@
         gesto: 0.6
       }), 0, -0.2, 0.45);
     } else if (j === 3) {
-      var ir = e(u / 0.3);
+      var ir = e((u - 0.17) / 0.12);
       p = PS.girar(PS.depie(T, {
         gesto: 0.6
       }), 20, lerp(-0.2, TX + 0.3, ir), lerp(0.45, TZ - 0.2, ir));
@@ -246,38 +249,41 @@
       }), 20, TX, TZ);
       if (j === 5) {
         // le quita las papas y las tira
-        var q = e((u - 0.4) / 0.2),
-          lanza = e((u - 0.7) / 0.15);
+        var q = e((u - 0.34) / 0.13),
+          lanza = e((u - 0.52) / 0.1),
+          ofrece = e((u - 0.68) / 0.1);
         p.manoD = E3.lerp3(p.manoD, [KX - 0.32, 1.12, KZ + 0.32], q);
         p.codoD = [0.7, -0.4, 0.2];
         if (lanza > 0) {
           p.manoD = E3.lerp3(p.manoD, [TX - 0.35, 1.7, TZ + 0.1], lanza);
         }
-        cara = {
-          cejas: 'enojo',
-          boca: 'triste'
-        };
+        if (ofrece > 0) {
+          p.manoD = E3.lerp3(p.manoD, [KX - 0.52, 1.28, KZ + 0.52], ofrece);
+        }
+        cara = u > 0.68 ? Object.assign({
+          cejas: 'alzadas'
+        }, PS.boca(abre, 'sonrisa')) : Object.assign({
+          cejas: 'enojo'
+        }, PS.boca(abre, 'triste'));
       }
     } else if (j === 6) {
       p = PS.girar(E3.poseFlex(e((u - 0.2) / 0.3)), 20, TX, TZ);
-      cara = {
-        boca: 'sonrisa',
+      cara = Object.assign({
         cejas: 'alzadas'
-      };
+      }, PS.boca(abre, 'sonrisa'));
     } else {
       // se hace a un lado para que la Cobra pase detras hacia el sofa
       var lado = e(u / 0.3);
       p = lado < 1 ? PS.caminar(T, [TX, TZ], [0.95, 0.5], lado) : PS.girar(PS.depie(T, {}), -10, 0.95, 0.5);
       // se tapa la cara... y le pregunta al que mira
-      var tapa = e((u - 0.5) / 0.12) * (1 - e((u - 0.72) / 0.1));
+      var tapa = e((u - 0.6) / 0.08) * (1 - e((u - 0.74) / 0.07));
       p.manoD = E3.lerp3(p.manoD, [0.97, 1.66, 0.72], tapa);
       p.codoD = [0.6, -0.4, 0.3];
-      PS.senalar(p, cam, e((u - 0.76) / 0.12), -1);
-      cara = tapa > 0.5 ? {
+      PS.senalar(p, cam, e((u - 0.78) / 0.1), -1);
+      cara = tapa > 0.5 ? Object.assign({
         ojos: 'cerrados',
-        boca: 'triste',
         cejas: 'triste'
-      } : Object.assign({
+      }, PS.boca(abre, 'triste')) : Object.assign({
         cejas: 'alzadas'
       }, PS.boca(abre, 'sonrisa'));
     }
@@ -288,13 +294,13 @@
     };
   }
   var LINEAS = [{
-    vo: '¿Qué pasaría si la Cobra dejara el sofá de una vez y se pusiera a entrenar?',
+    vo: '¿Qué pasaría si la Cobra dejara el sofá de una vez por todas y se pusiera a entrenar?',
     nombre: 'Gancho'
   }, {
-    vo: '¡Cobra, arriba! ¿Te acuerdas de cómo estabas?',
+    vo: 'Cobra, arriba. ¿Te acuerdas de cómo estabas en 2024?',
     nombre: 'Arriba'
   }, {
-    vo: 'En 2024 entrenaste meses para La Velada y ganaste en el Bernabéu.',
+    vo: 'Entrenaste meses para la velada del año para ganarle a Guanyar. Ganaste en el Bernabéu y le mostraste la camiseta del Barcelona de Messi a todos los presentes en el Bernabéu.',
     nombre: 'El recuerdo',
     tarjeta: {
       tipo: 'estudio',
@@ -303,22 +309,31 @@
       detalle: '13 de julio de 2024 · Bernabéu'
     }
   }, {
-    vo: 'Primero, caminar: en menores de 60, el beneficio sigue subiendo hasta los ocho a diez mil pasos al día.',
+    vo: 'Vamos Cobra, yo te voy a ayudar a recuperar tu Prime. Primero, ponte en la caminadora. En un estudio de 2022 se encontró que en personas menores de 60 años el beneficio sigue subiendo de caminar de 8000 a 10.000 pasos al día. Vamos Cobra, yo te voy a ayudar. Sigue caminando, dale duro.',
     nombre: 'Caminar',
+    // la tarjeta entra cuando dice "en un estudio de 2022" (0.28 de la linea; la plantilla las pone en 0.1)
     tarjeta: {
-      tipo: 'estudio',
-      autor: 'Paluch y col., 2022',
-      detalle: '15 estudios · 8 a 10 mil pasos'
+      tipo: 'propia',
+      C: function (T, cuando, hasta) {
+        var c = cuando + (0.28 - 0.1) / 0.885 * (hasta - cuando);
+        return /*#__PURE__*/React.createElement(PS.Estudio, {
+          T: T,
+          cuando: c,
+          hasta: hasta,
+          autor: 'Paluch y col., 2022',
+          detalle: 'Menores de 60: hasta 8 a 10 mil pasos'
+        });
+      }
     }
   }, {
-    vo: 'Después, pesas tres veces por semana. Como cuando entrenabas para pelear.',
+    vo: 'Después vamos a entrenar tres veces pesas por semana, así como cuando entrenaba para la velada.',
     nombre: 'Pesas'
   }, {
-    vo: 'Y menos delivery: proteína en cada comida.',
+    vo: 'Y sobre todo, menos delivery y menos queque. Nada de queque. Pura proteína en cada comida.',
     nombre: 'Delivery',
     marca: 'x'
   }, {
-    vo: 'Tres meses después...',
+    vo: 'Tres meses después me lo vas a agradecer, Cobra. Vas a volver a tu Prime e incluso vas a estar mejor que antes.',
     nombre: 'Tres meses',
     tarjeta: {
       tipo: 'grande',
@@ -327,7 +342,7 @@
       px: 96
     }
   }, {
-    vo: '¿Lo logra, o vuelve al sofá? Te leo en los comentarios.',
+    vo: '¿Tú crees que la Cobra logra su cambio físico o vuelve al sofá? Te leo en los comentarios.',
     nombre: 'Debate'
   }];
   LINEAS.forEach(function (l, j) {
@@ -347,14 +362,17 @@
     escenario: 'casa',
     rotulo: '¿Y SI *LA COBRA* ENTRENA?',
     claves: {
-      Cobra: 'amarillo',
-      sofá: 'rojo',
-      Velada: 'amarillo',
-      Bernabéu: 'amarillo',
-      caminar: 'verde',
+      cobra: 'amarillo',
+      sofa: 'rojo',
+      velada: 'amarillo',
+      bernabeu: 'amarillo',
+      messi: 'amarillo',
+      caminando: 'verde',
       pesas: 'verde',
-      proteína: 'verde',
+      proteina: 'verde',
       delivery: 'rojo',
+      queque: 'rojo',
+      prime: 'amarillo',
       comentarios: 'amarillo'
     },
     lineas: LINEAS,
@@ -438,7 +456,7 @@
       out.objetos.push({
         tipo: 'cinta',
         p: [CX, 0, CZ - 0.02],
-        avance: 0.8 * 4 * 0.55 * 0.5 * clamp(T - b.f(3, 0.3), 0, b.f(4, 0.1) - b.f(3, 0.3))
+        avance: 0.8 * 4 * 0.55 * 0.5 * clamp(T - b.f(3, 0.29), 0, b.f(4, 0.1) - b.f(3, 0.29))
       });
       var co = cobraEn(T, j, u, b);
       co.pose.panza = panzaEn(j, u);
@@ -455,9 +473,9 @@
       // la bolsa de papas: en la mano de la Cobra, en la de Tor, y vuela
       if (j === 5) {
         var tor = out.figuras[0].pose,
-          kq = clamp((u - 0.5) / 0.08, 0, 1),
-          vuela = clamp((u - 0.78) / 0.22, 0, 1);
-        var enC = [co.pose.manoD[0], co.pose.manoD[1] + 0.12, co.pose.manoD[2] + 0.04],
+          kq = clamp((u - 0.46) / 0.04, 0, 1),
+          vuela = clamp((u - 0.58) / 0.2, 0, 1);
+        var enC = [co.pose.manoI[0], co.pose.manoI[1] + 0.12, co.pose.manoI[2] + 0.04],
           enT = [tor.manoD[0], tor.manoD[1] + 0.12, tor.manoD[2] + 0.04];
         var pq = kq < 1 ? enC : enT;
         if (vuela > 0) pq = [enT[0] - 1.6 * vuela, enT[1] + 0.9 * vuela - 2.2 * vuela * vuela, enT[2] - 0.3 * vuela];
@@ -468,11 +486,26 @@
           ladea: 10,
           s: 0.8
         });
+        // "pura proteina": le ofrece el batido
+        var sh = clamp((u - 0.66) / 0.06, 0, 1);
+        if (sh > 0) out.objetos.push({
+          tipo: 'shaker',
+          p: [tor.manoD[0], tor.manoD[1] - 0.12, tor.manoD[2]],
+          s: 1.4 * sh
+        });
       }
       // el recuerdo: la Cobra en forma de la Velada aparece en una nube de tiza
       if (j === 2 && u > 0.18 && u < 0.92) {
         var rf = E3.poseFlex(e((u - 0.22) / 0.2));
         rf.panza = 0;
+        // "le mostraste la camiseta" (0.63): los brazos arriba, festejando
+        var fe = e((u - 0.58) / 0.08);
+        if (fe > 0) {
+          rf.manoI = E3.lerp3(rf.manoI, [-0.34, 2.1, 0.1], fe);
+          rf.manoD = E3.lerp3(rf.manoD, [0.34, 2.1, 0.1], fe);
+          rf.codoI = [1, 0, 0.2];
+          rf.codoD = [1, 0, 0.2];
+        }
         out.figuras.push({
           quien: 'cobra',
           pose: PS.girar(rf, -20, 0.55, -0.5),
@@ -491,13 +524,9 @@
       }
       guardado.j = j;
     },
-    encima: function (T, b, pr) {
-      return /*#__PURE__*/React.createElement("div", {
-        style: {
-          position: 'absolute',
-          inset: 0
-        }
-      }, function () {
+    // la nube de tiza y el confeti son SVG: van en el lienzo (en encima, que es HTML, no se veian)
+    lienzo: function (T, b, pr) {
+      return /*#__PURE__*/React.createElement("g", null, function () {
         if (b.entre(T, [2, 0.2], [2, 0.9])) {
           try {
             var c = pr('cadera', 2);
@@ -519,7 +548,7 @@
         color: '#ffffff'
       }) : null, /*#__PURE__*/React.createElement(V.Confeti, {
         T: T,
-        desde: b.f(6, 0.3),
+        desde: b.f(6, 0.5),
         n: 60,
         v: 1 - clamp((T - b.f(6, 1)) / 0.4, 0, 1)
       }));
