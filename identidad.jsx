@@ -8,7 +8,8 @@
        tipo: 'entreno' (mancuerna) | 'nutricion' (manzana) | 'top3' (podio) | 'ciencia'
              (matraz: mitos) | 'calistenia' (colgado de la barra) | 'suplementos' (shaker)
              | 'habitos' (calendario con vistos) | 'ysi' (globo con ?) | 'biomecanica'
-             (brazo con el angulo del codo) | 'descanso' (luna) | 'guias' (libro) | 'colabs'
+             (brazo con el angulo del codo) | 'descanso' (luna) | 'humor' (Tor muerto de risa)
+             | 'zombis' (zombi: Apocalipsis Fit) | 'guias' (libro) | 'colabs'
              (Tor y un invitado); alto 1920 (historia) o 1080 (cuadrada). NOMBRES[tipo] es
              el nombre que va debajo en Instagram (el orden de ICONOS es el sugerido)
    <IDENTIDAD.Icono tipo s />   el icono suelto (viewBox 400x400)
@@ -250,17 +251,53 @@
     );
   }
 
+  // humor: Tor muerto de risa (ojos cerrados, boca abierta y las lagrimas de risa)
+  function Risa() {
+    return (
+      <g>
+        <path d="M 96 196 Q 74 200 80 232" fill="none" {...TRAZO} strokeWidth={16} />
+        <path d="M 304 196 Q 326 200 320 232" fill="none" {...TRAZO} strokeWidth={16} />
+        <ellipse cx={200} cy={206} rx={108} ry={132} fill={BLANCO} {...TRAZO} />
+        <path d="M 128 186 Q 150 140 172 186 M 228 186 Q 250 140 272 186" fill="none" {...TRAZO} strokeWidth={18} />
+        <path d="M 136 226 Q 200 236 264 226 Q 258 304 200 306 Q 142 304 136 226 Z" fill={C.INK} {...TRAZO} strokeWidth={16} />
+        <path d="M 162 284 Q 200 262 238 284 Q 222 302 200 302 Q 178 302 162 284 Z" fill={C.RED} />
+        <path d="M 62 170 Q 40 204 48 222 Q 64 234 74 214 Q 78 196 62 170 Z" fill={C.YEL} {...TRAZO} strokeWidth={10} />
+        <path d="M 338 170 Q 360 204 352 222 Q 336 234 326 214 Q 322 196 338 170 Z" fill={C.YEL} {...TRAZO} strokeWidth={10} />
+        <path d="M 318 92 L 350 66 M 70 92 L 38 66 M 200 52 L 200 18" fill="none" {...TRAZO} strokeWidth={14} />
+      </g>
+    );
+  }
+
+  // apocalipsis: la cabeza de zombi de la serie (piel verde, un ojo grande y otro chico, dos dientes)
+  function Zombi() {
+    return (
+      <g>
+        <path d="M 96 200 Q 74 204 80 236" fill="none" {...TRAZO} strokeWidth={16} />
+        <path d="M 304 200 Q 326 204 320 236" fill="none" {...TRAZO} strokeWidth={16} />
+        <path d="M 200 72 Q 304 74 308 190 Q 312 300 226 336 Q 200 344 174 336 Q 88 300 92 190 Q 96 74 200 72 Z" fill={C.GRN} {...TRAZO} />
+        <path d="M 124 120 L 150 104 L 168 124 L 190 102 L 206 120" fill="none" {...TRAZO} strokeWidth={12} />
+        <path d="M 236 116 L 280 132 M 246 106 L 240 128 M 262 112 L 256 134" fill="none" {...TRAZO} strokeWidth={10} />
+        <circle cx={152} cy={196} r={38} fill={BLANCO} {...TRAZO} strokeWidth={16} />
+        <circle cx={160} cy={202} r={12} fill={C.INK} />
+        <circle cx={254} cy={204} r={20} fill={BLANCO} {...TRAZO} strokeWidth={14} />
+        <circle cx={256} cy={206} r={6} fill={C.INK} />
+        <path d="M 138 278 Q 180 256 214 272 Q 244 284 266 266" fill="none" {...TRAZO} strokeWidth={16} />
+        <path d="M 172 266 L 176 292 L 194 268 Z M 222 274 L 228 298 L 242 272 Z" fill={BLANCO} {...TRAZO} strokeWidth={10} />
+      </g>
+    );
+  }
+
   // el orden es el sugerido para el perfil
   var ICONOS = {
     entreno: Mancuerna, nutricion: Manzana, top3: Podio, ciencia: Matraz, calistenia: Barra,
     suplementos: Shaker, habitos: Calendario, ysi: Pregunta, biomecanica: Brazo, descanso: Luna,
-    guias: Libro, colabs: Colabs
+    humor: Risa, zombis: Zombi, guias: Libro, colabs: Colabs
   };
   // el nombre que va debajo de cada destacada en Instagram
   var NOMBRES = {
     entreno: 'Ejercicios', nutricion: 'Nutrición', top3: 'Top 3', ciencia: 'Mitos', calistenia: 'Calistenia',
     suplementos: 'Suplementos', habitos: 'Hábitos', ysi: '¿Y si...?', biomecanica: 'Biomecánica',
-    descanso: 'Descanso', guias: 'Guías', colabs: 'Colabs'
+    descanso: 'Descanso', humor: 'Humor', zombis: 'Apocalipsis', guias: 'Guías', colabs: 'Colabs'
   };
 
   function Icono(props) {

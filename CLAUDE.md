@@ -1067,7 +1067,8 @@ sugerido para el perfil (diciembre de 2026): Ejercicios (mancuerna), Nutrición
 (manzana), Top 3 (podio), Mitos (matraz: lo que dice la ciencia), Calistenia
 (colgado de la barra), Suplementos (shaker), Hábitos (calendario con vistos y una
 X), ¿Y si...? (globo con la pregunta), Biomecánica (el brazo con el ángulo del
-codo), Descanso (luna), Guías (libro) y Colabs (Tor y un invitado). El nombre de
+codo), Descanso (luna), Humor (Tor muerto de risa: 7 tipos, la sátira, la canción, ¿qué prefieres?),
+Apocalipsis (el zombi de la serie Apocalipsis Fit), Guías (libro) y Colabs (Tor y un invitado). El nombre de
 cada una está en `IDENTIDAD.NOMBRES`; la vista previa muestra la cabecera de
 @entrenacontor con la bio propuesta. `node herramientas/imagenes.js` las
 exporta a `identidad/` en 1080x1080 (perfil y destacadas cuadradas) y
