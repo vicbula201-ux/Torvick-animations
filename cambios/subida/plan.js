@@ -29,11 +29,11 @@
       pos: [540, 330]
     }), p.titulo(t('disciplina') - 0.1, t('ganas') + 0.8, 'DISCIPLINA', {
       arriba: 'hacer las cosas sin ganas',
-      pos: [540, 1040]
+      pos: [540, 330]
     }), p.titulo(t('no tienes que pensar') - 0.1, t('ya lo hiciste') + 0.8, 'NO LO PIENSES\nTANTO', {
-      pos: [540, 1040]
+      pos: [540, 330]
     }), p.titulo(t('hazlo') - 0.15, t('hazlo') + 1.8, 'HAZLO', {
-      pos: [540, 1040]
+      pos: [540, 330]
     })]
   });
 })(window);
