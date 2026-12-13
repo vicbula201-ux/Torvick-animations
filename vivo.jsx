@@ -320,6 +320,7 @@
   }
 
   // polvo (la tiza de LeBron): particulas que salen de c en 'cuando', suben y caen, y una nube que se abre
+  // (color: el de la nube y las particulas; por defecto gris, verde para los zombis que se deshacen)
   function Polvo(props) {
     var dura = props.dura || 1.6, d = props.T - props.cuando;
     if (d < 0 || d > dura) return null;
@@ -328,15 +329,15 @@
     for (var j = 0; j < 6; j++) {
       var a = (-90 + (j - 2.5) * 34) * Math.PI / 180, rr = 60 + 150 * Easing.easeOutCubic(Math.min(1, d / 0.7));
       nubes.push(<circle key={'n' + j} cx={(c[0] + Math.cos(a) * rr * 0.7).toFixed(1)} cy={(c[1] + Math.sin(a) * rr * 0.7 - 50 * u).toFixed(1)}
-        r={(50 + 80 * Math.min(1, d / 0.6)).toFixed(1)} fill={C.GRY} opacity={(0.42 * (1 - u)).toFixed(3)} />);
+        r={(50 + 80 * Math.min(1, d / 0.6)).toFixed(1)} fill={props.color || C.GRY} opacity={(0.42 * (1 - u)).toFixed(3)} />);
     }
     for (var i = 0; i < n; i++) {
       var h = azar(i);
       var ang = (-165 + 150 * h[0]) * Math.PI / 180, vel = fuerza * (0.4 + 0.8 * h[1]);
       var x = c[0] + Math.cos(ang) * vel * d, y = c[1] + Math.sin(ang) * vel * d + 350 * d * d;
       var r = (4 + 10 * h[2]) * (1 - 0.5 * u);
-      parts.push(<circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={h[2] > 0.5 ? C.GRY : BLANCO}
-        stroke={C.GRY} strokeWidth={h[2] > 0.5 ? 0 : 3} opacity={(1 - u).toFixed(3)} />);
+      parts.push(<circle key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} r={r.toFixed(1)} fill={h[2] > 0.5 ? (props.color || C.GRY) : BLANCO}
+        stroke={props.color || C.GRY} strokeWidth={h[2] > 0.5 ? 0 : 3} opacity={(1 - u).toFixed(3)} />);
     }
     return <g>{nubes}{parts}</g>;
   }

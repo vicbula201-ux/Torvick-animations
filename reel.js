@@ -197,7 +197,8 @@
       dy: M.life(props.T, 2.8, 6, props.fase || 0)
     }, /*#__PURE__*/React.createElement(P.Visto, {
       s: props.s || 0.6,
-      p: M.draw(props.T, props.cuando, 0.4)
+      p: M.draw(props.T, props.cuando, 0.4),
+      borde: props.borde
     }));
   }
 
@@ -218,7 +219,10 @@
       limites.push(acc);
       acc += e.dur;
     });
-    var total = acc;
+    var total = acc,
+      durs = escenas.map(function (e) {
+        return e.dur;
+      });
 
     // si cambian las duraciones, los efectos se vuelven a marcar
     var firma = escenas.map(function (e) {
@@ -236,22 +240,28 @@
       });
     }
     var capas = [];
+    // plano secuencia: entre dos escenas 'continua' no hay transicion (la imagen sigue igual)
+    var pegada = function (a, b) {
+      return !!(a && b && a.continua && b.continua);
+    };
     escenas.forEach(function (e, i) {
       var at = limites[i],
         fin = at + e.dur;
-      var desde = i > 0 ? at - h : at;
-      var hasta = i < n - 1 ? fin + h : fin;
+      var entraPegada = pegada(escenas[i - 1], e),
+        salePegada = pegada(e, escenas[i + 1]);
+      var desde = i > 0 && !entraPegada ? at - h : at;
+      var hasta = i < n - 1 && !salePegada ? fin + h : fin;
       if (T < desde || T >= hasta) return;
       var x = 0,
         esc = 1,
         op = 1;
-      if (i > 0 && T < at + h) {
+      if (i > 0 && !entraPegada && T < at + h) {
         var kE = Easing.easeInOutCubic(clamp((T - (at - h)) / (2 * h), 0, 1));
         if (v2) {
           esc = 1.14 - 0.14 * kE;
           op = kE;
         } else x = ANCHO * (1 - kE);
-      } else if (i < n - 1 && T >= fin - h) {
+      } else if (i < n - 1 && !salePegada && T >= fin - h) {
         var kS = Easing.easeInOutCubic(clamp((T - (fin - h)) / (2 * h), 0, 1));
         if (v2) {
           esc = 1 + 0.2 * kS;
@@ -275,7 +285,11 @@
       }, /*#__PURE__*/React.createElement(Esc, {
         T: T,
         at: at,
-        dur: e.dur
+        dur: e.dur,
+        i: i,
+        limites: limites,
+        durs: durs,
+        escenario: props.escenario
       })));
     });
 
@@ -324,12 +338,13 @@
   // escenas propias + el cierre de marca: va SIEMPRE, en todos los videos (pedido del autor)
   // el cierre de marca va al final; def.cierreVo cambia lo que dice la voz ahi (el llamado a seguir)
   function conMarca(def) {
-    var cierre = def.estilo === 2 ? MARCA.escena2 : MARCA.escena;
+    // colaboracion (colabora: { titulo, arroba, redes, Figura }): el invitado tambien en la accion y en el cierre
+    var cierre = def.colabora ? MARCA.escenaColab(def.colabora) : def.estilo === 2 ? MARCA.escena2 : MARCA.escena;
     if (def.cierreVo) cierre = Object.assign({}, cierre, {
       vo: def.cierreVo
     });
     // accion: la escena de comenta / comparte / guarda va justo antes del cierre
-    var antes = def.accion ? [MARCA.escenaAccion(def.accion === true ? {} : def.accion)] : [];
+    var antes = def.accion ? [MARCA.escenaAccion(def.accion === true ? {} : def.accion, def.colabora)] : [];
     return def.escenas.concat(antes, [cierre]);
   }
 
@@ -402,7 +417,10 @@
           return {
             nombre: e.nombre,
             dur: e.dur,
-            vo: e.vo
+            durArchivo: e.durArchivo,
+            vo: e.vo,
+            habla: e.habla,
+            antes: e.antes
           };
         })
       };
@@ -503,7 +521,8 @@
       }
     }, /*#__PURE__*/React.createElement(Reel, {
       escenas: escenas,
-      estilo: def.estilo
+      estilo: def.estilo,
+      escenario: def.escenario
     }));
   }
 

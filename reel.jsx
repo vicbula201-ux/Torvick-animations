@@ -147,7 +147,7 @@
     if (props.hasta != null) e = junta(e, sale(props.T, props.hasta));
     return (
       <Pos x={props.x} y={props.y} e={e} dy={M.life(props.T, 2.8, 6, props.fase || 0)}>
-        <P.Visto s={props.s || 0.6} p={M.draw(props.T, props.cuando, 0.4)} />
+        <P.Visto s={props.s || 0.6} p={M.draw(props.T, props.cuando, 0.4)} borde={props.borde} />
       </Pos>
     );
   }
@@ -165,7 +165,7 @@
     var h = TRANSICION / 2;
     var limites = [], acc = 0;
     escenas.forEach(function (e) { limites.push(acc); acc += e.dur; });
-    var total = acc;
+    var total = acc, durs = escenas.map(function (e) { return e.dur; });
 
     // si cambian las duraciones, los efectos se vuelven a marcar
     var firma = escenas.map(function (e) { return e.nombre + ':' + e.dur; }).join('|');
@@ -179,16 +179,19 @@
     }
 
     var capas = [];
+    // plano secuencia: entre dos escenas 'continua' no hay transicion (la imagen sigue igual)
+    var pegada = function (a, b) { return !!(a && b && a.continua && b.continua); };
     escenas.forEach(function (e, i) {
       var at = limites[i], fin = at + e.dur;
-      var desde = i > 0 ? at - h : at;
-      var hasta = i < n - 1 ? fin + h : fin;
+      var entraPegada = pegada(escenas[i - 1], e), salePegada = pegada(e, escenas[i + 1]);
+      var desde = i > 0 && !entraPegada ? at - h : at;
+      var hasta = i < n - 1 && !salePegada ? fin + h : fin;
       if (T < desde || T >= hasta) return;
       var x = 0, esc = 1, op = 1;
-      if (i > 0 && T < at + h) {
+      if (i > 0 && !entraPegada && T < at + h) {
         var kE = Easing.easeInOutCubic(clamp((T - (at - h)) / (2 * h), 0, 1));
         if (v2) { esc = 1.14 - 0.14 * kE; op = kE; } else x = ANCHO * (1 - kE);
-      } else if (i < n - 1 && T >= fin - h) {
+      } else if (i < n - 1 && !salePegada && T >= fin - h) {
         var kS = Easing.easeInOutCubic(clamp((T - (fin - h)) / (2 * h), 0, 1));
         if (v2) { esc = 1 + 0.2 * kS; op = 1 - kS; } else x = -ANCHO * kS;
       }
@@ -199,7 +202,7 @@
           position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO, opacity: op,
           transformOrigin: '50% 45%', transform: tr
         }}>
-          <Esc T={T} at={at} dur={e.dur} />
+          <Esc T={T} at={at} dur={e.dur} i={i} limites={limites} durs={durs} escenario={props.escenario} />
         </div>
       );
     });
@@ -242,10 +245,11 @@
   // escenas propias + el cierre de marca: va SIEMPRE, en todos los videos (pedido del autor)
   // el cierre de marca va al final; def.cierreVo cambia lo que dice la voz ahi (el llamado a seguir)
   function conMarca(def) {
-    var cierre = def.estilo === 2 ? MARCA.escena2 : MARCA.escena;
+    // colaboracion (colabora: { titulo, arroba, redes, Figura }): el invitado tambien en la accion y en el cierre
+    var cierre = def.colabora ? MARCA.escenaColab(def.colabora) : def.estilo === 2 ? MARCA.escena2 : MARCA.escena;
     if (def.cierreVo) cierre = Object.assign({}, cierre, { vo: def.cierreVo });
     // accion: la escena de comenta / comparte / guarda va justo antes del cierre
-    var antes = def.accion ? [MARCA.escenaAccion(def.accion === true ? {} : def.accion)] : [];
+    var antes = def.accion ? [MARCA.escenaAccion(def.accion === true ? {} : def.accion, def.colabora)] : [];
     return def.escenas.concat(antes, [cierre]);
   }
 
@@ -295,7 +299,7 @@
       global.REEL = {
         seek: api.seek, setPlaying: api.setPlaying, total: api.total, cues: listaCues,
         estilo: props.estilo || 1, fps: props.estilo === 2 ? 60 : 30,
-        guion: props.escenas.map(function (e) { return { nombre: e.nombre, dur: e.dur, vo: e.vo }; })
+        guion: props.escenas.map(function (e) { return { nombre: e.nombre, dur: e.dur, durArchivo: e.durArchivo, vo: e.vo, habla: e.habla, antes: e.antes }; })
       };
     });
     if (props.render) return null;
@@ -366,7 +370,7 @@
           return <Guion api={api} escenas={escenas} durs={durs} setDurs={setDurs}
             defecto={durDefecto(def)} render={modoRender} estilo={def.estilo} />;
         }}>
-        <Reel escenas={escenas} estilo={def.estilo} />
+        <Reel escenas={escenas} estilo={def.estilo} escenario={def.escenario} />
       </global.Stage>
     );
   }

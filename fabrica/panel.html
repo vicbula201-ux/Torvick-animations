@@ -1,0 +1,199 @@
+<title>Fábrica de Tor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for one creator: his video factory
+   IDEA a production line in Tor's own brand: black labels with a point, hard yellow shadows, ink strokes
+   PICTURE the line itself: six stations from the idea queue to published, big counts, a conveyor between them
+   COLOUR white ground, ink #14110F, yellow #FFD400 leads, red/green for state, grey #C9C3B8
+   TYPE Archivo Black for names and numbers, Barlow Semi Condensed for everything else
+   LAYOUT laptop: title row, then idea form (1/3) beside the line (2/3), queue under the form; catalog full width. phone: title, line as a scroller, form, queue, catalog in two columns */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#14110F,#F4F1EA);--sub:light-dark(#5b554c,#b9b2a6);--yel:#FFD400;--red:#E03A2F;--grn:#16A06A;--gry:light-dark(#C9C3B8,#4a463f);--panel:light-dark(#ffffff,#1d1b18);--soft:light-dark(#f6f4ef,#24211d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Barlow Semi Condensed",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:400 clamp(36px,6vw,56px)/1.02 "Archivo Black",sans-serif;letter-spacing:-.02em;margin:0}
+h1 span{background:var(--yel);color:#14110F;padding:0 .12em;box-decoration-break:clone}
+.lead{color:var(--sub);margin:.5em 0 0;max-width:60ch}
+h2{font:400 26px/1.1 "Archivo Black",sans-serif;margin:0 0 14px}
+.rot{display:inline-block;background:#14110F;color:#fff;font-weight:800;font-size:15px;padding:4px 18px 4px 10px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+.top{display:grid;gap:28px;margin-top:26px}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+.line{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 8px 14px 2px}
+.st{flex:1 0 118px;scroll-snap-align:start;position:relative;background:var(--panel);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--yel);padding:12px 12px 10px;margin-right:26px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.st:last-child{margin-right:0}
+.st::after{content:"";position:absolute;right:-26px;top:50%;width:26px;height:3px;background:var(--ink)}
+.st:last-child::after{display:none}
+.st .n{font:400 46px/1 "Archivo Black",sans-serif;display:block;font-variant-numeric:tabular-nums}
+.st .l{font-weight:800;font-size:16px}
+.st .h{display:block;color:var(--sub);font-size:14px;line-height:1.2;margin-top:4px}
+.st[aria-pressed=true]{background:var(--yel);color:#14110F;box-shadow:5px 5px 0 var(--ink)}
+.st[aria-pressed=true] .h{color:#14110F}
+.st.cola{border-style:dashed}
+.box{background:var(--panel);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:16px}
+textarea{width:100%;min-height:96px;font:inherit;font-size:17px;color:var(--ink);background:var(--soft);border:2px solid var(--ink);padding:10px;resize:vertical}
+.lab{font-weight:800;font-size:15px;margin:12px 0 6px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-weight:700;font-size:15px;min-height:40px;padding:6px 12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:#14110F;color:#fff}
+.btn{font:inherit;font-weight:800;font-size:17px;min-height:46px;padding:8px 18px;border:3px solid var(--ink);background:var(--yel);color:#14110F;box-shadow:4px 4px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.sec{background:var(--panel);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{min-height:1.4em;font-weight:700;margin-top:8px}
+.ideas{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.idea{border:2px solid var(--ink);background:var(--panel);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start}
+.idea p{margin:0;overflow-wrap:anywhere}
+.idea small{color:var(--sub);grid-column:1}
+.idea .x{grid-row:1/3;grid-column:2;font:inherit;font-weight:700;border:2px solid var(--ink);background:var(--panel);color:var(--ink);min-height:36px;padding:2px 10px;cursor:pointer}
+.pill{display:inline-block;font-weight:800;font-size:13px;padding:1px 8px;border:2px solid var(--ink);white-space:nowrap}
+.p-cola,.p-guion,.p-voz,.p-grabando{background:var(--panel)}
+.p-listo{background:var(--yel);color:#14110F}
+.p-publicado{background:var(--grn);color:#fff;border-color:var(--grn)}
+.p-hecha{background:var(--grn);color:#fff;border-color:var(--grn)}
+.p-descartada{background:var(--gry)}
+.p-proceso{background:var(--yel);color:#14110F}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.bar input{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);width:min(320px,100%)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.card{font:inherit;color:var(--ink);text-align:left;background:var(--panel);border:3px solid var(--ink);padding:0;cursor:pointer;display:flex;flex-direction:column;box-shadow:4px 4px 0 var(--gry)}
+.card:hover,.card:focus-visible{box-shadow:4px 4px 0 var(--yel)}
+.thumb{aspect-ratio:9/16;width:100%;object-fit:cover;display:block;background:var(--soft);border-bottom:3px solid var(--ink)}
+.card .t{font-weight:700;font-size:15px;line-height:1.2;padding:8px 8px 0}
+.card .m{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 8px 9px;font-size:13px;color:var(--sub)}
+.empty{border:3px dashed var(--gry);padding:24px;color:var(--sub);text-align:center}
+.det{position:fixed;inset:0;background:color-mix(in srgb,#14110F 70%,transparent);display:grid;place-items:center;padding:16px;z-index:9}
+.det .in{background:var(--bg);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--yel);width:min(980px,100%);max-height:calc(100svh - 32px);overflow:auto;display:grid;gap:18px;padding:16px}
+@media(min-width:760px){.det .in{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.det video{width:100%;aspect-ratio:9/16;background:#000;display:block;border:3px solid var(--ink)}
+.det h3{font:400 24px/1.1 "Archivo Black",sans-serif;margin:0 0 8px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.nota{background:var(--soft);border-left:6px solid var(--yel);padding:8px 12px;margin:10px 0;white-space:pre-wrap}
+.guion{white-space:pre-wrap;font-size:15px;line-height:1.45;background:var(--soft);padding:10px;max-height:320px;overflow:auto}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.close{position:sticky;top:0;justify-self:end;grid-column:1/-1;font:inherit;font-weight:800;border:2px solid var(--ink);background:var(--panel);color:var(--ink);min-height:40px;padding:4px 14px;cursor:pointer}
+.how{color:var(--sub);font-size:15px;border-top:3px solid var(--ink);padding-top:12px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="band"><div class="wrap">
+  <h1>Fábrica de <span>Tor</span></h1>
+  <p class="lead">Las ideas en cola, los videos en producción y los listos para subir, en un solo lugar.</p>
+  <div class="top">
+    <section class="box" aria-labelledby="t-idea">
+      <h2 id="t-idea">¿Qué video hacemos?</h2>
+      <form id="f">
+        <label class="lab" for="idea-texto">La idea</label>
+        <textarea id="idea-texto" maxlength="1500" placeholder="Ej.: ¿Y si haces sentadillas todos los días durante un año?"></textarea>
+        <span class="lab">Formato</span>
+        <div class="chips" id="c-formato"></div>
+        <span class="lab">Voz</span>
+        <div class="chips" id="c-voz"></div>
+        <div class="acts"><button class="btn" id="b-cola" type="submit">A la cola</button></div>
+        <div class="msg" id="m-idea" role="status"></div>
+      </form>
+      <ul class="ideas" id="ideas"></ul>
+    </section>
+    <section aria-labelledby="t-linea">
+      <h2 id="t-linea">La línea</h2>
+      <div class="line" id="linea"></div>
+      <p class="how">Deja la idea en la cola y escribe en el chat <b>«procesa la cola de la fábrica»</b>: Claude escribe el guion con su estudio, pone la voz, graba el video y lo deja aquí. Tú lo pasas a publicado cuando lo subas.</p>
+    </section>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <div class="bar"><h2 style="margin:0">Videos <span id="n-vis" class="pill"></span></h2><input id="q" type="search" placeholder="Buscar por título o tema" aria-label="Buscar videos"></div>
+  <div class="chips" id="c-filtro" style="margin-bottom:18px"></div>
+  <div class="grid" id="grid"></div>
+  <div class="msg" id="m-db" role="status"></div>
+</div></div>
+
+<div class="det" id="det" hidden></div>
+
+<script>
+{
+const FORMATOS=['Plano secuencia','Ejercicio 3D','Top 3','Nutrición','Tabú','Comparación','Serie','Colaboración','Otro'];
+const VOCES=[['clonada','Clonada (borrador)'],['real','Mi voz (la grabo yo)']];
+const EST=[['cola','En cola','ideas esperando'],['guion','Guion','escribiendo y verificando'],['voz','Voz','grabando la voz'],['grabando','Grabando','animación y render'],['listo','Listo','para subir'],['publicado','Publicado','ya en redes']];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okId=v=>typeof v==='string'&&/^[0-9a-f]{32}$/.test(v);
+let db=null,dl=null,videos=[],ideas=[],filtroEst=null,filtroFmt=null,abierto=null;
+let fmt='Plano secuencia',voz='clonada';
+const dur=s=>{s=Math.round(+s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function chips(el,lista,actual,fn){el.innerHTML=lista.map(([v,l])=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${v===actual}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('.chip');if(b)fn(b.dataset.v)}}
+function pintaForm(){chips($('#c-formato'),FORMATOS.map(f=>[f,f]),fmt,v=>{fmt=v;pintaForm()});chips($('#c-voz'),VOCES,voz,v=>{voz=v;pintaForm()})}
+function pintaLinea(){
+  const n={};EST.forEach(([k])=>n[k]=0);
+  n.cola=ideas.filter(i=>i.estado==='cola'||i.estado==='proceso').length;
+  videos.forEach(v=>{if(n[v.estado]!=null)n[v.estado]++});
+  $('#linea').innerHTML=EST.map(([k,l,h])=>`<button type="button" class="st ${k==='cola'?'cola':''}" data-k="${k}" aria-pressed="${filtroEst===k}"><span class="n">${n[k]}</span><span class="l">${esc(l)}</span><span class="h">${esc(h)}</span></button>`).join('');
+}
+$('#linea').onclick=e=>{const b=e.target.closest('.st');if(!b)return;const k=b.dataset.k;if(k==='cola'){$('#ideas').scrollIntoView({behavior:'smooth',block:'nearest'});return}filtroEst=filtroEst===k?null:k;pintaLinea();pintaGrid()};
+function pintaIdeas(){
+  const el=$('#ideas');const vis=ideas.filter(i=>i.estado!=='descartada').sort((a,b)=>(b.creada||'').localeCompare(a.creada||''));
+  if(!vis.length){el.innerHTML='<li class="empty">La cola está vacía. La primera idea que dejes aparece aquí.</li>';return}
+  const nom={cola:'En cola',proceso:'Fabricando',hecha:'Hecha'};
+  el.innerHTML=vis.slice(0,12).map(i=>`<li class="idea"><p>${esc(i.texto)}</p><small><span class="pill p-${esc(i.estado)}">${esc(nom[i.estado]||i.estado)}</span> ${esc(i.formato||'')} · ${i.voz==='real'?'mi voz':'voz clonada'}${i.respuesta?' · '+esc(i.respuesta):''}</small>${i.estado==='cola'?`<button class="x" data-id="${esc(i.id)}" type="button">Quitar</button>`:''}</li>`).join('');
+}
+$('#ideas').onclick=async e=>{const b=e.target.closest('.x');if(!b||!db)return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';setTimeout(()=>{b.dataset.ok='';b.textContent='Quitar'},4000);return}
+  b.disabled=true;try{await db.doc('ideas/'+b.dataset.id).update({estado:'descartada'})}catch(err){$('#m-idea').textContent='No se pudo quitar ('+(err.code||'error')+').'}};
+function pintaFiltro(){const fs=[...new Set(videos.map(v=>v.formato).filter(Boolean))];
+  $('#c-filtro').innerHTML=[['','Todos']].concat(fs.map(f=>[f,f])).map(([v,l])=>`<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${(filtroFmt||'')===v}">${esc(l)}</button>`).join('');}
+$('#c-filtro').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filtroFmt=b.dataset.v||null;pintaFiltro();pintaGrid()};
+$('#q').oninput=()=>pintaGrid();
+function visibles(){const q=$('#q').value.trim().toLowerCase();
+  return videos.filter(v=>(!filtroEst||v.estado===filtroEst)&&(!filtroFmt||v.formato===filtroFmt)&&(!q||((v.titulo||'')+' '+(v.guion||'')).toLowerCase().includes(q)))
+    .sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(a.orden||0)-(b.orden||0));}
+const nomEst=k=>(EST.find(e=>e[0]===k)||[k,k])[1];
+function pintaGrid(){const vs=visibles();$('#n-vis').textContent=vs.length;
+  $('#grid').innerHTML=vs.length?vs.map(v=>`<button type="button" class="card" data-id="${esc(v.id)}">${okId(v.poster)?`<img class="thumb" loading="lazy" alt="" src="/_blob/${v.poster}">`:'<div class="thumb"></div>'}<span class="t">${esc(v.titulo)}</span><span class="m"><span class="pill p-${esc(v.estado)}">${esc(nomEst(v.estado))}</span>${v.dur?dur(v.dur):''}${v.voz==='clonada'?' · voz clonada':v.voz==='ninguna'?' · sin voz':''}</span></button>`).join(''):'<div class="empty">No hay videos con ese filtro.</div>';}
+$('#grid').onclick=e=>{const b=e.target.closest('.card');if(b)abrir(b.dataset.id)};
+function abrir(id){abierto=id;pintaDet();const c=$('#b-cerrar');if(c)c.focus()}
+function cerrar(){abierto=null;const d=$('#det');d.hidden=true;d.innerHTML=''}
+function pintaDet(){const v=videos.find(x=>x.id===abierto);const d=$('#det');if(!v){cerrar();return}
+  const video=okId(v.archivo)?`<video controls playsinline preload="metadata" ${okId(v.poster)?`poster="/_blob/${v.poster}"`:''} src="/_blob/${v.archivo}"></video>`:'<div class="empty">El video todavía no está aquí.</div>';
+  d.innerHTML=`<div class="in" role="dialog" aria-modal="true" aria-label="${esc(v.titulo)}"><button class="close" type="button" id="b-cerrar">Cerrar</button><div>${video}</div><div>
+   <h3>${esc(v.titulo)}</h3><div class="facts"><span class="pill p-${esc(v.estado)}">${esc(nomEst(v.estado))}</span><span class="pill">${esc(v.formato||'')}</span>${v.dur?`<span class="pill">${dur(v.dur)}</span>`:''}<span class="pill">${v.voz==='real'?'tu voz':v.voz==='ninguna'?'sin voz':'voz clonada'}</span>${v.fecha?`<span class="pill">${esc(v.fecha)}</span>`:''}</div>
+   ${v.nota?`<div class="nota">${esc(v.nota)}</div>`:''}
+   <div class="acts">${okId(v.archivo)?'<button class="btn" type="button" id="b-bajar">Descargar MP4</button>':''}${v.estado!=='publicado'&&v.estado==='listo'?'<button class="btn sec" type="button" id="b-pub">Ya lo publiqué</button>':''}${v.estado==='publicado'?'<button class="btn sec" type="button" id="b-nopub">Volver a listo</button>':''}</div>
+   <div class="msg" id="m-det" role="status"></div>
+   ${v.guion?`<details open><summary class="lab">Guion</summary><div class="guion">${esc(v.guion)}</div></details>`:''}
+   ${v.fuentes?`<details><summary class="lab">Fuentes</summary><div class="guion">${esc(v.fuentes)}</div></details>`:''}
+  </div></div>`;
+  d.hidden=false;$('#b-cerrar').onclick=cerrar;
+  const pub=$('#b-pub'),nop=$('#b-nopub'),baj=$('#b-bajar');
+  if(pub)pub.onclick=()=>cambia(v,'publicado');if(nop)nop.onclick=()=>cambia(v,'listo');
+  if(baj){if(!dl)baj.hidden=true;baj.onclick=()=>bajar(v,baj)}
+}
+$('#det').onclick=e=>{if(e.target.id==='det')cerrar()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&abierto)cerrar()});
+async function cambia(v,estado){if(!db)return;try{await db.doc('videos/'+v.id).update({estado,publicado:estado==='publicado'?new Date().toISOString().slice(0,10):null})}catch(err){$('#m-det').textContent='No se pudo guardar ('+(err.code||'error')+').'}}
+async function bajar(v,b){const m=$('#m-det');b.disabled=true;m.textContent='Preparando el archivo…';
+  try{const r=await fetch('/_blob/'+v.archivo);if(!r.ok)throw{code:'http '+r.status};const blob=await r.blob();await dl.save({filename:v.id+'.mp4',data:blob});m.textContent='Listo.'}
+  catch(err){m.textContent=err&&err.code==='declined'?'':'No se pudo descargar ('+(err&&err.code||'error')+').'}finally{b.disabled=false}}
+$('#f').onsubmit=async e=>{e.preventDefault();const t=$('#idea-texto').value.trim();const m=$('#m-idea');
+  if(!t){m.textContent='Escribe la idea primero.';return}if(!db){m.textContent='La cola no está disponible en esta vista.';return}
+  const b=$('#b-cola');b.disabled=true;
+  try{await db.collection('ideas').add({texto:t,formato:fmt,voz,estado:'cola',creada:new Date().toISOString()});$('#idea-texto').value='';m.textContent='En la cola. Pide en el chat que la procese.'}
+  catch(err){m.textContent='No se pudo guardar ('+(err.code||'error')+').'}finally{b.disabled=false}};
+pintaForm();pintaLinea();pintaIdeas();pintaFiltro();pintaGrid();
+$('#grid').innerHTML='<div class="empty">Cargando la fábrica…</div>';
+(async()=>{
+  const c=window.claude;if(!c||!c.use){$('#m-db').textContent='Abre este panel en claude.ai para ver la fábrica.';$('#grid').innerHTML='';return}
+  db=await c.use('db');dl=await c.use('downloads');
+  if(!db){$('#grid').innerHTML='<div class="empty">Inicia sesión en claude.ai para ver los videos.</div>';return}
+  let listo=false;const timer=setTimeout(()=>{if(!listo)$('#m-db').textContent='Los datos tardan en llegar; puede que no estén al día.'},10000);
+  const fin=()=>{listo=true;clearTimeout(timer);$('#m-db').textContent=''};
+  let firma='';
+  db.collection('videos').onSnapshot(s=>{videos=s.docs.map(d=>Object.assign({id:d.id},d.data()));if(!s.metadata.fromCache)fin();pintaLinea();pintaFiltro();pintaGrid();
+    if(abierto){const f=JSON.stringify(videos.find(x=>x.id===abierto)||null);if(f!==firma){firma=f;pintaDet()}}},err=>{fin();$('#m-db').textContent='No se pudo leer la fábrica ('+(err.code||'error')+').'});
+  db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(d=>Object.assign({id:d.id},d.data()));pintaLinea();pintaIdeas()},()=>{});
+})();
+}
+</script>

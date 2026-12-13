@@ -1,0 +1,9 @@
+# Lo que se regenera con preparar.sh (copias del motor, la voz, las fuentes y las librerias) y las salidas
+remotion-7-tipos/public/motor/
+remotion-7-tipos/public/fuentes/
+remotion-7-tipos/public/audio.wav
+remotion-7-tipos/out/
+hyperframes-7-tipos/assets/
+hyperframes-7-tipos/.hyperframes/
+hyperframes-7-tipos/renders/
+capas/vendor/

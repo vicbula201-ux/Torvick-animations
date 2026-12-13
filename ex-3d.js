@@ -231,7 +231,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   var ESCENAS = [{
     nombre: 'Gancho',
     dur: 3,
-    vo: 'No llores más por tu ex.',
+    vo: 'Deja de llorar por tu ex.',
     C: E3.escena({
       tomas: [[0, {
         az: 18,
@@ -322,7 +322,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   }, {
     nombre: 'Cortisol',
     dur: 5,
-    vo: 'El despecho te sube el cortisol, duermes peor y comes peor: así se pierde músculo.',
+    vo: 'El despecho te sube el cortisol, duermes peor y comes peor. Por consecuencia, pierdes músculo.',
     C: E3.escena({
       tomas: [[0, {
         az: -12,
@@ -374,6 +374,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           v: clamp(info.gota * 3, 0, 1)
         }));
       },
+      ocupa: [[95, 525, 205, 995]],
       piezas: [{
         C: N.ICONOS.luna,
         s: 0.8,
@@ -414,8 +415,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   }, {
     nombre: 'Pre-entreno',
     dur: 5,
-    vo: 'Aunque dicen que acordarte de tu ex es el mejor pre-entreno que existe.',
+    vo: 'Algunas personas dicen que acordarte de tu ex es el mejor pre-entreno que existe.',
     C: E3.escena({
+      escenario: 'gym',
       tomas: [[0, {
         az: 20,
         el: 6,
@@ -555,8 +557,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   }, {
     nombre: 'Adictos al gym',
     dur: 4.6,
-    vo: 'Por algo, después de una ruptura, todos se vuelven adictos al gimnasio.',
+    vo: 'Por alguna razón, todos después de una ruptura se vuelven adictos al gimnasio.',
     C: E3.escena({
+      escenario: 'gym',
       tomas: [[0, {
         az: 14,
         el: 6,
@@ -591,6 +594,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       lienzo: function (T, f, t, pr, info) {
         return /*#__PURE__*/React.createElement("g", null, semanaGym(T, f), T > f(0.3) ? E3.brilla(T, pr, ['m:biceps:0', 'm:biceps:1'], info.k, false, 60) : null);
       },
+      ocupa: [[100, 450, 980, 840]],
       r1: {
         text: 'MODO *RUPTURA*',
         s: 1.15,
@@ -605,8 +609,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   }, {
     nombre: 'Úsalo a tu favor',
     dur: 4.8,
-    vo: 'Úsalo a tu favor: entrena con todo, pero descansa, come bien y duerme.',
+    vo: 'Usa ese dolor a tu favor, entrenando con todo, descansando bien, comiendo bien y durmiendo bien.',
     C: E3.escena({
+      escenario: 'gym',
       tomas: [[0, {
         az: -16,
         el: 6,
@@ -694,7 +699,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   }, {
     nombre: 'A entrenar',
     dur: 5.2,
-    vo: 'Y cuando veas su foto... apaga el celular, y a entrenar.',
+    vo: 'Cuando te acuerdes de él o de ella viendo sus fotos, apaga el celular y ponte a entrenar.',
     C: E3.escena({
       tomas: [[0, {
         az: 16,
@@ -776,6 +781,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           figuras: [{
             quien: 'tor',
             pose: p,
+            encuadre: sale > 0.01 ? false : true,
             musc: {
               biceps: para > 0.5 ? true : null
             },
@@ -828,13 +834,17 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   }];
   global.REELS.registrar({
     id: 'ex-3d',
+    escenario: {
+      'tipo': 'casa',
+      'noche': true
+    },
     titulo: 'No llores más por tu ex (Tor 3D)',
     estilo: 2,
     escenas: ESCENAS,
     accion: {
       dur: 4.2,
       pregunta: '¿CONOCES A UN DESPECHADO?',
-      vo: 'Mándaselo a ese amigo despechado, y guarda este video.'
+      vo: 'Mándale este video a ese amigo despechado.'
     }
   });
 })(window);

@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Los 7 errores que frenan tu progreso en el gimnasio · Entrena con Tor</title>
+<meta name="description" content="Guía ilustrada con Tor, de 24 páginas: los 7 errores que te frenan en el gimnasio, cómo darte cuenta si los cometes y cómo arreglarlos. Con un test, un plan de 4 semanas y un registro para imprimir. Precio de lanzamiento, pago único.">
+<meta property="og:title" content="Los 7 errores que frenan tu progreso en el gimnasio">
+<meta property="og:description" content="Si entrenas y no cambias, es muy probable que estés cometiendo alguno de los 7 errores más comunes. Tor te enseña a arreglarlos.">
+<meta property="og:image" content="img/errores/portada.jpg">
+<meta name="theme-color" content="#FFD400">
+<link rel="icon" href="img/tor-perfil.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<!--
+  LANDING DE LOS 7 ERRORES: la página a la que llevan los anuncios.
+  Un solo producto y un solo botón: comprar la guía. Los links de pago, los precios
+  y la medición salen de enlaces.js (la misma configuración de toda la tienda).
+  Las muestras de img/errores/ (borrosa-XX.jpg, para no adelantar el contenido) salen de las hojas reales del PDF de venta: si cambia la
+  guía, se vuelven a sacar con  node herramientas/ebook.js ebooks/7-errores.html --hojas <carpeta>
+  (ver CLAUDE.md, "Landing de la tienda").
+  El precio de lanzamiento (US$3,99) vale hasta ENLACES.lanzamiento.errores.hasta; el contador cuenta
+  hasta esa fecha y, al pasarla, la página esconde todo lo de [data-lanza] y muestra el precio normal
+  (despues, US$6,99). Ese día hay que subir el precio en Hotmart. Nada de contadores que se reinician
+  por visitante: la fecha es la misma para todos (ver CLAUDE.md, "Landing de la tienda").
+  Para los anuncios, usar el link con sus utm: 7-errores.html?utm_source=meta&utm_campaign=errores-1
+  (el origen llega solo a Hotmart en sck y en los utm).
+-->
+<style>
+  :root {
+    --ink: #14110F; --yel: #FFD400; --red: #E03A2F; --grn: #16A06A; --gry: #C9C3B8; --blanco: #ffffff;
+    --papel: #F4F1EC; --rosa: #FBE3E1; --menta: #DDF3EA;
+    --borde: 3px solid var(--ink); --sombra: 6px 6px 0 var(--ink); --radio: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--blanco); color: var(--ink); font-family: 'Barlow Semi Condensed', system-ui, sans-serif; font-weight: 500; font-size: 19px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  .envoltura { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  section { padding: 60px 0; position: relative; }
+  h1, h2, h3, .impacto { font-family: 'Archivo Black', sans-serif; font-weight: 400; letter-spacing: -0.01em; line-height: 1.04; margin: 0; }
+  h1 { font-size: clamp(34px, 7vw, 54px); }
+  h2 { font-size: clamp(30px, 6vw, 48px); }
+  h3 { font-size: 22px; }
+  p { margin: 0; }
+  [id] { scroll-margin-top: 84px; }
+
+  .rotulo { display: inline-block; background: var(--ink); color: var(--blanco); text-transform: uppercase; font-weight: 700; font-size: clamp(16px, 2.4vw, 20px); letter-spacing: 0.07em; line-height: 1.2; padding: 8px 36px 8px 16px; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); }
+  .rotulo.rojo { background: var(--red); }
+  .rotulo.verde { background: var(--grn); }
+  .resalta { position: relative; z-index: 0; white-space: nowrap; }
+  .resalta::before { content: ''; position: absolute; z-index: -1; left: -0.06em; right: -0.06em; bottom: 0.04em; height: 0.46em; background: var(--yel); transform: skew(-8deg) rotate(-1deg); transform-origin: left center; }
+  .visto .resalta::before, .hero .resalta::before { animation: subraya 0.9s 0.25s cubic-bezier(.2, .9, .3, 1) both; }
+  @keyframes subraya { from { transform: skew(-8deg) rotate(-1deg) scaleX(0); } to { transform: skew(-8deg) rotate(-1deg) scaleX(1); } }
+
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: var(--yel); color: var(--ink); text-decoration: none; text-transform: uppercase; font-family: 'Archivo Black', sans-serif; font-size: 18px; letter-spacing: 0.02em; padding: 16px 24px; border: var(--borde); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; text-align: center; }
+  .boton:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
+  .boton:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .boton:focus-visible, .muestra:focus-visible { outline: 4px solid var(--grn); outline-offset: 3px; }
+  .boton.negro { background: var(--ink); color: var(--yel); box-shadow: 4px 4px 0 var(--yel), 4px 4px 0 3px var(--ink); }
+  .boton.ancho { width: 100%; }
+  .boton.chico { padding: 9px 14px; font-size: 14px; border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); }
+  .confianza { font-size: 16px; font-weight: 600; color: #4a443e; margin-top: 12px; }
+  .confianza b { color: var(--ink); }
+  .caja { background: var(--blanco); border: var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); padding: 22px; }
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .lista li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+  .lista li img { width: 24px; margin-top: 3px; }
+  .fondo-gris { background: var(--papel); border-top: var(--borde); border-bottom: var(--borde); }
+  .titulo-seccion { text-align: center; max-width: 760px; margin: 0 auto 34px; }
+  .titulo-seccion p { margin-top: 14px; font-size: 20px; }
+
+  /* cabecera */
+  .cabecera { position: sticky; top: 0; z-index: 40; background: var(--blanco); border-bottom: var(--borde); }
+  .cabecera .envoltura { display: flex; align-items: center; justify-content: space-between; height: 62px; gap: 10px; }
+  .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .marca img { width: 38px; height: 38px; border-radius: 50%; border: var(--borde); }
+  .marca span { font-family: 'Archivo Black', sans-serif; font-size: 17px; white-space: nowrap; }
+  .cabecera .boton { white-space: nowrap; }
+  @media (max-width: 479px) { .solo-ancho { display: none; } }
+  @media (max-width: 400px) { .marca span { font-size: 14px; } }
+
+  /* portada */
+  .hero { padding: 28px 0 54px; overflow: hidden; }
+  .hero .envoltura { display: grid; gap: 26px; align-items: center; }
+  .hero h1 { margin: 16px 0 14px; }
+  .hero .bajada { font-size: 21px; max-width: 32em; }
+  .oferta { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; margin: 22px 0 16px; }
+  .precio { font-family: 'Archivo Black', sans-serif; font-size: 46px; line-height: 1; }
+  .precio small { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 16px; margin-left: 6px; }
+  .lanzamiento { display: inline-block; background: var(--red); color: var(--blanco); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; padding: 4px 10px; border-radius: 8px; transform: rotate(-3deg); }
+  [hidden] { display: none !important; }
+  .despues { font-weight: 700; font-size: 16px; color: #4a443e; line-height: 1.2; }
+  .despues s { text-decoration-thickness: 2px; text-decoration-color: var(--red); font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 20px; color: var(--ink); }
+  .contador { display: inline-grid; gap: 8px; margin: 0 0 18px; }
+  .contador-t { font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .cifras { display: flex; gap: 8px; }
+  .cifras span { display: grid; justify-items: center; min-width: 64px; background: var(--ink); color: var(--blanco); border-radius: 12px; padding: 7px 6px 5px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; box-shadow: 3px 3px 0 var(--yel); }
+  .cifras b { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 28px; line-height: 1.05; color: var(--yel); font-variant-numeric: tabular-nums; }
+  .vitrina { position: relative; width: min(100%, 460px); margin: 0 auto; aspect-ratio: 1 / 1.02; }
+  .vitrina .disco { position: absolute; left: 6%; right: 6%; top: 6%; bottom: 4%; background: var(--yel); border: var(--borde); border-radius: 50%; }
+  .vitrina .tapa, .vitrina .atras { position: absolute; border: var(--borde); border-radius: 8px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; background: var(--blanco); }
+  .vitrina .atras { width: 46%; right: 6%; top: 15%; transform: rotate(7deg); animation: flota 5s ease-in-out infinite -2s; }
+  .vitrina .tapa { width: 52%; left: 12%; top: 10%; transform: rotate(-5deg); animation: flota 4.4s ease-in-out infinite; }
+  .vitrina .tor { position: absolute; width: 30%; left: -2%; bottom: 0; animation: respira 3.2s ease-in-out infinite; }
+  .vitrina .marca-v { position: absolute; width: 18%; right: 2%; bottom: 10%; background: var(--blanco); border: var(--borde); border-radius: 50%; padding: 3.2%; box-shadow: 4px 4px 0 var(--ink); animation: flota 2.8s ease-in-out infinite -1s; }
+  @keyframes flota { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+  @keyframes respira { 0%, 100% { scale: 1; } 50% { scale: 1.02; } }
+
+  .tira { background: var(--ink); color: var(--blanco); overflow: hidden; border-top: var(--borde); border-bottom: var(--borde); }
+  .tira-pista { display: flex; gap: 30px; width: max-content; padding: 12px 0; animation: tira 24s linear infinite; font-family: 'Archivo Black', sans-serif; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .tira-pista span::after { content: '•'; color: var(--yel); margin-left: 30px; }
+  @keyframes tira { to { transform: translateX(-50%); } }
+
+  /* te suena */
+  .senales { display: grid; gap: 14px; }
+  .senal { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; background: var(--blanco); border: var(--borde); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); padding: 12px 16px; font-size: 19px; font-weight: 600; }
+  .senal img { width: 34px; }
+  .remate { margin: 28px auto 0; max-width: 680px; display: grid; grid-template-columns: 90px 1fr; gap: 14px; align-items: center; }
+  .remate img { width: 90px; }
+  .globo { background: var(--blanco); border: var(--borde); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 18px; font-size: 20px; font-weight: 600; position: relative; }
+  .globo b { background: var(--yel); padding: 0 3px; }
+
+  /* el test y las cartas bloqueadas */
+  [hidden] { display: none !important; }
+  .botones { display: flex; flex-wrap: wrap; gap: 12px; }
+  .boton.blanco { background: var(--blanco); }
+  .test { max-width: 640px; margin: 0 auto 26px; text-align: center; }
+  .test-n { font-family: 'Archivo Black', sans-serif; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; color: #6a6259; }
+  .test-q { font-size: clamp(22px, 4.6vw, 28px); font-weight: 700; line-height: 1.2; margin: 10px 0 18px; min-height: 2.4em; }
+  .test-r { display: flex; justify-content: center; gap: 14px; }
+  .test-r .boton { min-width: 120px; }
+  .test-total { font-family: 'Archivo Black', sans-serif; font-size: clamp(28px, 6vw, 40px); line-height: 1.1; margin-bottom: 10px; }
+  .test-total b { font-weight: 400; background: var(--yel); padding: 0 6px; }
+  .test-fin .botones { justify-content: center; margin-top: 18px; }
+  .cartas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .carta { position: relative; background: var(--blanco); border: var(--borde); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); padding: 14px 14px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 112px; transition: background 0.3s ease; }
+  .carta:last-child { grid-column: 1 / -1; }
+  .carta .n { font-family: 'Archivo Black', sans-serif; font-size: 34px; line-height: 1; }
+  .carta .candado { position: absolute; right: 12px; top: 12px; width: 30px; height: 34px; background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M8 15 V10 a7 7 0 0 1 14 0 V15' fill='none' stroke='%2314110F' stroke-width='3.4' stroke-linecap='round'/%3E%3Crect x='3' y='14' width='24' height='18' rx='4' fill='%23FFD400' stroke='%2314110F' stroke-width='3'/%3E%3Ccircle cx='15' cy='22' r='2.6' fill='%2314110F'/%3E%3C/svg%3E"); }
+  .carta .estado { align-self: flex-start; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; border: 2px solid var(--ink); border-radius: 999px; padding: 3px 10px; background: var(--papel); }
+  .carta.mal { background: var(--rosa); animation: sacude 0.45s ease both; }
+  .carta.mal .estado { background: var(--red); color: var(--blanco); }
+  .carta.bien { background: var(--menta); animation: pop 0.5s cubic-bezier(.34, 1.56, .64, 1) both; }
+  .carta.bien .estado { background: var(--grn); color: var(--blanco); }
+  @keyframes sacude { 0%, 100% { transform: none; } 20% { transform: translateX(-6px) rotate(-1deg); } 40% { transform: translateX(6px) rotate(1deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  .muestra { cursor: default; }
+  .muestra .hojita { position: relative; }
+  .muestra .sello { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-6deg); margin: 0; white-space: nowrap; background-color: var(--ink); color: var(--yel); font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px 8px 36px; border-radius: 10px; box-shadow: 3px 3px 0 var(--yel); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 34'%3E%3Cpath d='M8 15 V10 a7 7 0 0 1 14 0 V15' fill='none' stroke='%23FFD400' stroke-width='3.4' stroke-linecap='round'/%3E%3Crect x='3' y='14' width='24' height='18' rx='4' fill='%23FFD400'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 16px 18px; background-position: 12px center; }
+  .tapada { display: block; height: 16px; }
+  .tapada i { display: block; height: 100%; border-radius: 999px; background: var(--gry); }
+  /* los 7 errores */
+  .errores { display: grid; gap: 16px; }
+  .error { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; background: var(--blanco); border: var(--borde); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); padding: 16px; }
+  .error .n { width: 54px; height: 54px; border-radius: 50%; background: var(--red); color: var(--blanco); border: var(--borde); font-family: 'Archivo Black', sans-serif; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+  .error h3 { font-size: 21px; margin-bottom: 6px; }
+  .error p { font-size: 18px; }
+  .error p b { color: var(--grn); }
+  .cada { text-align: center; margin-top: 26px; font-size: 19px; font-weight: 600; }
+  .cada span { display: inline-block; border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px; margin: 4px 3px; background: var(--blanco); }
+
+  /* muestras */
+  .galeria { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 10px 16px 26px; margin: 0 -16px; scrollbar-width: thin; }
+  .muestra { flex: 0 0 min(72vw, 290px); scroll-snap-align: center; border: 0; padding: 0; background: none; text-align: left; }
+  .muestra .hojita { border: var(--borde); border-radius: 6px; overflow: hidden; box-shadow: 5px 5px 0 var(--ink); background: var(--blanco); transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1); }
+  .muestra:hover .hojita { transform: translateY(-4px) rotate(-1deg); }
+  .muestra span { display: block; margin-top: 12px; font-weight: 700; font-size: 17px; line-height: 1.25; }
+  .muestra span b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: #6a6259; }
+  .pista { text-align: center; font-size: 15px; font-weight: 600; color: #4a443e; }
+
+  /* herramientas */
+  .herramientas { display: grid; gap: 22px; }
+  .semana { display: grid; gap: 8px; margin-top: 14px; }
+  .dia { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center; font-size: 17px; }
+  .dia b { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; text-transform: uppercase; text-align: center; background: var(--yel); border: 2px solid var(--ink); border-radius: 8px; padding: 3px 0; }
+  .casillas { display: grid; grid-template-columns: 1fr repeat(4, 34px); gap: 6px 8px; align-items: center; margin-top: 14px; font-size: 16px; font-weight: 600; }
+  .casillas i { width: 28px; height: 28px; border: 2.5px solid var(--ink); border-radius: 6px; background: var(--blanco); justify-self: center; }
+  .casillas i.si { background: var(--grn); position: relative; }
+  .casillas i.si::after { content: ''; position: absolute; left: 8px; top: 3px; width: 7px; height: 13px; border: solid var(--blanco); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+  .casillas .sem { font-size: 12px; text-transform: uppercase; text-align: center; font-weight: 700; color: #6a6259; }
+
+  /* ciencia */
+  .datos { display: grid; gap: 18px; }
+  .dato { background: var(--blanco); border: var(--borde); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); padding: 18px; }
+  .dato .cifra { font-family: 'Archivo Black', sans-serif; font-size: 40px; line-height: 1; }
+  .dato .cifra em { font-style: normal; background: var(--yel); padding: 0 4px; }
+  .dato p { margin-top: 8px; font-size: 18px; }
+  .dato small { display: block; margin-top: 10px; font-size: 14px; font-weight: 700; color: #6a6259; }
+
+  /* compra */
+  .compra { display: grid; gap: 24px; align-items: center; background: var(--blanco); border: var(--borde); border-radius: 24px; box-shadow: 8px 8px 0 var(--ink); padding: 22px; position: relative; }
+  .compra .tapa { width: min(70%, 260px); margin: 8px auto 0; border: var(--borde); border-radius: 8px; overflow: hidden; box-shadow: 6px 6px 0 var(--ink); transform: rotate(-4deg); }
+  .compra h2 { font-size: clamp(26px, 4.6vw, 38px); }
+  .compra .lista li { font-size: 18px; }
+  .compra .pago { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; margin: 18px 0 14px; }
+  .garantia { display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: center; background: var(--menta); border: 2px solid var(--ink); border-radius: 14px; padding: 12px 14px; margin-top: 14px; font-size: 17px; }
+  .escudo { width: 70px; height: 70px; border-radius: 50%; background: var(--grn); border: var(--borde); color: var(--blanco); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Archivo Black', sans-serif; line-height: 1; }
+  .escudo b { font-size: 26px; }
+  .escudo span { font-size: 10px; letter-spacing: 0.06em; }
+
+  /* autor */
+  .autor { display: grid; gap: 22px; align-items: center; }
+  .autor .fotos { position: relative; width: min(100%, 300px); margin: 0 auto; aspect-ratio: 1; }
+  .autor .foto { position: absolute; left: 0; top: 0; width: 72%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 4px solid var(--ink); box-shadow: var(--sombra); }
+  .autor .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .autor .mini-tor { position: absolute; right: 0; bottom: 0; width: 52%; aspect-ratio: 1; border-radius: 50%; background: var(--yel); border: 4px solid var(--ink); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+  .autor .mini-tor img { width: 82%; transform: translateY(8%); }
+  .autor p + p { margin-top: 12px; }
+
+  /* preguntas */
+  .faq { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
+  .faq details { border: var(--borde); border-radius: 14px; background: var(--blanco); padding: 0 18px; }
+  .faq details[open] { box-shadow: 4px 4px 0 var(--ink); }
+  .faq summary { cursor: pointer; list-style: none; font-weight: 700; font-size: 20px; padding: 15px 30px 15px 0; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-family: 'Archivo Black', sans-serif; font-size: 26px; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { padding: 0 0 16px; }
+
+  .cierre { background: var(--yel); border-top: var(--borde); text-align: center; }
+  .cierre img { width: 130px; margin: 0 auto 10px; }
+  .cierre h2 { margin-bottom: 12px; }
+  .pie-pagina { background: var(--ink); color: var(--blanco); padding: 34px 0 120px; font-size: 16px; }
+  .pie-pagina a { color: var(--gry); }
+  .legal { display: flex; flex-wrap: wrap; gap: 14px; color: var(--gry); margin-top: 10px; }
+  .descargo { color: var(--gry); font-size: 14px; margin-top: 6px; }
+
+  /* barra de compra fija (celular) */
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--blanco); border-top: var(--borde); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; transform: translateY(110%); visibility: hidden; transition: transform 0.3s cubic-bezier(.34, 1.3, .64, 1), visibility 0s 0.3s; }
+  .barra.si { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(.34, 1.3, .64, 1); }
+  .barra .que { flex: 1; min-width: 0; line-height: 1.15; }
+  .barra .que b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 20px; }
+  .barra .que span { font-size: 14px; font-weight: 600; color: #4a443e; }
+  .barra .que .reloj { color: var(--red); font-variant-numeric: tabular-nums; }
+  .barra .boton { padding: 12px 16px; font-size: 15px; }
+
+  .entra { opacity: 0; transform: translateY(16px) scale(0.97); }
+  .entra.visto { animation: pop 0.6s cubic-bezier(.34, 1.56, .64, 1) both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+  @media (min-width: 760px) {
+    section { padding: 84px 0; }
+    .hero .envoltura { grid-template-columns: 1.08fr 0.92fr; }
+    .senales { grid-template-columns: 1fr 1fr; }
+    .errores { grid-template-columns: 1fr 1fr; }
+    .cartas { grid-template-columns: repeat(4, 1fr); }
+    .carta:last-child { grid-column: auto; }
+    .errores .error:last-child { grid-column: 1 / -1; max-width: 540px; justify-self: center; width: 100%; }
+    .galeria { margin: 0; padding: 10px 4px 26px; }
+    .herramientas, .autor { grid-template-columns: 1fr 1fr; }
+    .datos { grid-template-columns: repeat(3, 1fr); }
+    .compra { grid-template-columns: 0.8fr 1.2fr; padding: 34px; }
+    .barra { display: none; }
+    .pie-pagina { padding-bottom: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .entra { opacity: 1; transform: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body data-pagina="landing-errores">
+
+<header class="cabecera">
+  <div class="envoltura">
+    <a class="marca" href="#inicio"><img src="img/tor-perfil.png" alt=""><span>ENTRENA CON TOR</span></a>
+    <a class="boton chico" data-producto="errores" data-sin-link="#comprar" href="#comprar">Comprar<span class="solo-ancho">&nbsp;·&nbsp;<span data-precio="errores">US$3,99</span></span></a>
+  </div>
+</header>
+
+<main id="inicio">
+
+  <!-- ===================== PORTADA ===================== -->
+  <section class="hero">
+    <div class="envoltura">
+      <div>
+        <span class="rotulo">Guía ilustrada · PDF de 24 páginas</span>
+        <h1>¿Entrenas y no cambias? Probablemente cometes alguno de estos <span class="resalta">7 errores</span>.</h1>
+        <p class="bajada">Haz el test de 30 segundos y descubre cuántos cometes tú. La guía te dice cuáles son, cómo darte cuenta y cómo arreglarlos, con una hoja práctica para cada uno y un plan de 4 semanas.</p>
+        <div class="oferta">
+          <span class="lanzamiento" data-lanza>Precio de lanzamiento</span>
+          <span class="precio"><span data-precio="errores">US$3,99</span><small>pago único</small></span>
+          <span class="despues" data-lanza>Precio normal <s data-despues>US$6,99</s><br>desde el <span data-sigue>1 de enero</span></span>
+        </div>
+        <div class="contador" data-lanza>
+          <p class="contador-t">El precio de lanzamiento termina en</p>
+          <div class="cifras" data-cifras><span><b>--</b>días</span><span><b>--</b>horas</span><span><b>--</b>min</span><span><b>--</b>seg</span></div>
+        </div>
+        <div class="botones"><a class="boton negro" id="cta-hero" data-producto="errores" data-sin-link="#comprar" href="#comprar">Quiero la guía</a><a class="boton blanco" href="#test">Hacer el test</a></div>
+        <p class="confianza"><b>PDF al instante en tu correo</b> · Garantía de 7 días · Pago seguro con Hotmart</p>
+      </div>
+      <div class="vitrina" aria-hidden="true">
+        <div class="disco"></div>
+        <div class="atras"><img src="img/errores/borrosa-05.jpg" alt=""></div>
+        <div class="tapa"><img src="img/errores/portada.jpg" alt=""></div>
+        <img class="tor" src="img/tor-senala.svg" alt="">
+        <img class="marca-v" src="img/visto.svg" alt="">
+      </div>
+    </div>
+  </section>
+
+  <div class="tira" aria-hidden="true">
+    <div class="tira-pista">
+      <span>7 errores y su arreglo</span><span>Una hoja práctica por error</span><span>Plan de 4 semanas</span><span>Registro para imprimir</span><span>Evidencia científica</span><span>Explicado fácil</span>
+      <span>7 errores y su arreglo</span><span>Una hoja práctica por error</span><span>Plan de 4 semanas</span><span>Registro para imprimir</span><span>Evidencia científica</span><span>Explicado fácil</span>
+    </div>
+  </div>
+
+  <!-- ===================== TE SUENA ===================== -->
+  <section class="fondo-gris">
+    <div class="envoltura">
+      <div class="titulo-seccion entra">
+        <span class="rotulo rojo">¿Te suena?</span>
+        <h2 style="margin-top:14px">Entrenas, pero no <span class="resalta">avanzas</span></h2>
+      </div>
+      <div class="senales">
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Llevas meses levantando los mismos pesos.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Te miras al espejo y te ves igual que hace tres meses.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Sales de entrenar sin saber si lo hiciste bien.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Te esfuerzas de verdad, y la barriga no baja.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">Ves a otros avanzar más rápido haciendo menos.</p>
+        <p class="senal entra"><img src="img/tacha.svg" alt="">A las 4 semanas te dan ganas de dejarlo.</p>
+      </div>
+      <div class="remate entra">
+        <img src="img/tor-triste.svg" alt="">
+        <p class="globo">Si te pasa alguna, no es falta de ganas. Lo más probable es que estés cometiendo alguno de los 7 errores, y <b>todos tienen arreglo</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== EL TEST: LOS 7 ERRORES, BLOQUEADOS ===================== -->
+  <!-- La pagina no dice cuales son los errores ni como se arreglan (pedido del autor: "ya estas
+       dando las respuestas"), ni pistas ("tampoco quiero que salga la pista"): cada uno es una carta
+       bloqueada con su numero, y el test marca cuales comete el que lo responde. -->
+  <section id="test">
+    <div class="envoltura">
+      <div class="titulo-seccion entra">
+        <span class="rotulo">El test de 30 segundos</span>
+        <h2 style="margin-top:14px">¿Cuántos de los 7 <span class="resalta">cometes tú?</span></h2>
+        <p>Siete preguntas de sí o no. Cada respuesta enciende uno de los errores. Qué son y cómo se arreglan, eso está en la guía.</p>
+      </div>
+      <div class="test caja entra" id="test-caja" aria-live="polite">
+        <p class="test-n" id="test-n">Pregunta 1 de 7</p>
+        <p class="test-q" id="test-q"></p>
+        <div class="test-r" id="test-r">
+          <button class="boton blanco" type="button" data-r="si">Sí</button>
+          <button class="boton blanco" type="button" data-r="no">No</button>
+        </div>
+        <div class="test-fin" id="test-fin" hidden>
+          <p class="test-total" id="test-total"></p>
+          <p id="test-texto"></p>
+          <div class="botones">
+            <a class="boton negro" id="cta-test" data-producto="errores" data-sin-link="#comprar" href="#comprar"><span>Desbloquear los 7 · <span data-precio="errores">US$3,99</span></span></a>
+            <button class="boton blanco" type="button" id="test-otra">Hacerlo de nuevo</button>
+          </div>
+        </div>
+      </div>
+      <div class="cartas" id="cartas">
+        <div class="carta entra"><span class="n">#1</span><span class="candado" aria-hidden="true"></span><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#2</span><span class="candado" aria-hidden="true"></span><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#3</span><span class="candado" aria-hidden="true"></span><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#4</span><span class="candado" aria-hidden="true"></span><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#5</span><span class="candado" aria-hidden="true"></span><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#6</span><span class="candado" aria-hidden="true"></span><b class="estado">Bloqueado</b></div>
+        <div class="carta entra"><span class="n">#7</span><span class="candado" aria-hidden="true"></span><b class="estado">Bloqueado</b></div>
+      </div>
+      <p class="cada entra">En cada error: <span>por qué te frena</span><span>cómo darte cuenta</span><span>qué dice la ciencia</span><span>cómo arreglarlo</span></p>
+    </div>
+  </section>
+
+  <!-- ===================== POR DENTRO ===================== -->
+  <!-- borrosa-XX.jpg: las hojas reales achicadas y vueltas a agrandar (se ve el diseno, no se lee nada);
+       se rehacen con ffmpeg -i hoja-XX.jpg -vf "scale=46:-2:flags=area,scale=760:-2:flags=bicubic,gblur=sigma=4" -->
+  <section class="fondo-gris" id="por-dentro">
+    <div class="envoltura">
+      <div class="titulo-seccion entra">
+        <span class="rotulo">Así es por dentro</span>
+        <h2 style="margin-top:14px">Sin <span class="resalta">spoilers</span></h2>
+        <p>Son hojas reales de la guía, borrosas a propósito: lo que dicen lo descubres cuando la abras.</p>
+      </div>
+      <div class="galeria">
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-03.jpg" alt="Una hoja de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-05.jpg" alt="Una hoja de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-07.jpg" alt="Una hoja de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-11.jpg" alt="Una hoja de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-13.jpg" alt="Una hoja de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-19.jpg" alt="Una hoja de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div></div>
+        <div class="muestra"><div class="hojita"><img src="img/errores/borrosa-21.jpg" alt="Una hoja de la guía, borrosa" loading="lazy"><span class="sello">Se desbloquea con la guía</span></div></div>
+      </div>
+      <p class="pista">Desliza para ver más hojas</p>
+    </div>
+  </section>
+
+  <!-- ===================== HERRAMIENTAS ===================== -->
+  <section>
+    <div class="envoltura">
+      <div class="titulo-seccion entra">
+        <span class="rotulo verde">Para usar desde hoy</span>
+        <h2 style="margin-top:14px">No es solo para leer: es para <span class="resalta">hacer</span></h2>
+      </div>
+      <div class="herramientas">
+        <div class="caja entra">
+          <h3>Tu primera semana sin errores</h3>
+          <p style="margin-top:6px">Una sola tarea por día, ninguna te lleva más de 15 minutos fuera del entrenamiento.</p>
+          <div class="semana">
+            <p class="dia"><b>Lunes</b><span class="tapada" aria-label="Tarea oculta"><i style="width:78%"></i></span></p>
+            <p class="dia"><b>Martes</b><span class="tapada" aria-label="Tarea oculta"><i style="width:64%"></i></span></p>
+            <p class="dia"><b>Miércoles</b><span class="tapada" aria-label="Tarea oculta"><i style="width:86%"></i></span></p>
+            <p class="dia"><b>Jueves</b><span class="tapada" aria-label="Tarea oculta"><i style="width:58%"></i></span></p>
+            <p class="dia"><b>Viernes</b><span class="tapada" aria-label="Tarea oculta"><i style="width:72%"></i></span></p>
+            <p class="dia"><b>Sábado</b><span class="tapada" aria-label="Tarea oculta"><i style="width:52%"></i></span></p>
+            <p class="dia"><b>Domingo</b><span class="tapada" aria-label="Tarea oculta"><i style="width:68%"></i></span></p>
+          </div>
+          <p style="margin-top:12px;font-size:17px">Las siete tareas están en la hoja 18, y las semanas 2 a 4 en la 19.</p>
+        </div>
+        <div class="caja entra">
+          <h3>Tu checklist de 4 semanas</h3>
+          <p style="margin-top:6px">Para imprimir o llenar en el celular. Si marcas los 7 arreglos cuatro semanas seguidas, quitaste los frenos más comunes.</p>
+          <div class="casillas" aria-hidden="true">
+            <span></span><span class="sem">S1</span><span class="sem">S2</span><span class="sem">S3</span><span class="sem">S4</span>
+            <span>Arreglo #2</span><i class="si"></i><i class="si"></i><i></i><i></i>
+            <span>Arreglo #4</span><i class="si"></i><i></i><i></i><i></i>
+            <span>Arreglo #5</span><i class="si"></i><i class="si"></i><i></i><i></i>
+            <span>Arreglo #7</span><i class="si"></i><i class="si"></i><i></i><i></i>
+          </div>
+          <p style="margin-top:14px;font-size:17px">Y un <b>registro para imprimir</b>, para anotar tus pesos semana a semana.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CIENCIA ===================== -->
+  <section class="fondo-gris">
+    <div class="envoltura">
+      <div class="titulo-seccion entra">
+        <span class="rotulo">Con la ciencia detrás</span>
+        <h2 style="margin-top:14px">Nada de opiniones: <span class="resalta">evidencia científica</span></h2>
+        <p>Cada arreglo tiene su estudio detrás, y la lista completa (24 estudios) está al final de la guía. Tres datos:</p>
+      </div>
+      <div class="datos">
+        <div class="dato entra"><p class="cifra"><em>−18 %</em></p><p>baja la fabricación de músculo al día siguiente de cometer el <b>error #5</b>.</p><small>Lamon y cols., 2021</small></div>
+        <div class="dato entra"><p class="cifra"><em>6 sem.</em></p><p>haciendo lo del <b>error #6</b>, y el resultado fue el mismo que no hacerlo.</p><small>Vispute y cols., 2011</small></div>
+        <div class="dato entra"><p class="cifra"><em>49</em></p><p>estudios juntos dan la cifra que evita el <b>error #4</b>. ¿Sabes cuál es la tuya?</p><small>Morton y cols., 2018</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== COMPRA ===================== -->
+  <section id="comprar">
+    <div class="envoltura">
+      <div class="compra entra">
+        <div class="tapa"><img src="img/errores/portada.jpg" alt="Portada de la guía Los 7 errores que frenan tu progreso en el gimnasio"></div>
+        <div>
+          <span class="lanzamiento" data-lanza>Precio de lanzamiento</span>
+          <h2 style="margin-top:12px">Los 7 errores que frenan tu progreso en el gimnasio</h2>
+          <ul class="lista" style="margin-top:16px">
+            <li><img src="img/visto.svg" alt="">PDF ilustrado de 24 páginas, para el celular o para imprimir</li>
+            <li><img src="img/visto.svg" alt="">Los 7 errores: por qué te frenan, cómo darte cuenta y cómo arreglarlos</li>
+            <li><img src="img/visto.svg" alt="">Una hoja de "manos a la obra" para cada error, con su herramienta</li>
+            <li><img src="img/visto.svg" alt="">El test, tu plan de 4 semanas, la checklist y un registro para imprimir</li>
+            <li><img src="img/visto.svg" alt="">Con evidencia científica: 24 estudios citados</li>
+            <li><img src="img/visto.svg" alt=""><span>Y un <b>descuento especial</b> en tu próxima compra</span></li>
+          </ul>
+          <div class="pago">
+            <span class="precio"><span data-precio="errores">US$3,99</span><small>pago único</small></span>
+            <span class="despues" data-lanza>Precio normal <s data-despues>US$6,99</s><br>desde el <span data-sigue>1 de enero</span></span>
+          </div>
+          <div class="contador" data-lanza>
+            <p class="contador-t">El lanzamiento termina en</p>
+            <div class="cifras" data-cifras><span><b>--</b>días</span><span><b>--</b>horas</span><span><b>--</b>min</span><span><b>--</b>seg</span></div>
+          </div>
+          <div><a class="boton negro" id="cta-compra" data-producto="errores" data-sin-link="#comprar" href="#comprar">Quiero la guía</a></div>
+          <p class="confianza">Sin suscripción. Pagas con tarjeta o con los medios de pago que Hotmart ofrece en tu país, y el PDF te llega al correo.</p>
+          <div class="garantia">
+            <div class="escudo"><b>7</b><span>DÍAS</span></div>
+            <p><b>Garantía de 7 días.</b> Si no te sirve, pides el reembolso desde Hotmart y te devuelven todo. <a href="reembolsos.html" data-legal="reembolsos">Cómo pedirlo</a>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUIEN ===================== -->
+  <section class="fondo-gris">
+    <div class="envoltura autor">
+      <div class="fotos entra" aria-hidden="true">
+        <div class="foto"><img src="img/torvick.jpg" alt=""></div>
+        <div class="mini-tor"><img src="img/tor-flex.svg" alt=""></div>
+      </div>
+      <div class="entra">
+        <span class="rotulo">Quién está detrás</span>
+        <h2 style="margin-top:14px">Soy Torvick, y él es <span class="resalta">Tor</span></h2>
+        <p style="margin-top:14px">Creé a Tor para explicar el entrenamiento como me hubiera gustado que me lo explicaran: simple, con dibujos y con la ciencia detrás.</p>
+        <p>Esta guía junta los errores que más veo y que más frenan a quien entrena. Es la forma más rápida de conocer cómo explica Tor y de arreglar algo esta misma semana.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PREGUNTAS ===================== -->
+  <section>
+    <div class="envoltura">
+      <div class="titulo-seccion entra">
+        <span class="rotulo">Preguntas</span>
+        <h2 style="margin-top:14px">Antes de que decidas</h2>
+      </div>
+      <div class="faq">
+        <details class="entra"><summary>¿Cómo la recibo?</summary><p>Apenas pagas, Hotmart te manda el acceso a tu correo (revisa también la carpeta de promociones). Descargas el PDF y lo lees en el celular o lo imprimes.</p></details>
+        <details class="entra"><summary>¿Es una suscripción?</summary><p>No. Es un pago único de <span data-precio="errores">US$3,99</span> y la guía es tuya.</p></details>
+        <details class="entra" data-lanza><summary>¿Por qué cuesta tan poco?</summary><p>Es el precio de lanzamiento: vale hasta el <span data-fin>31 de diciembre</span>. Desde el <span data-sigue>1 de enero</span>, la guía cuesta <span data-despues>US$6,99</span>. Quiero que conozcas cómo explica Tor con algo que puedas aplicar desde el primer día.</p></details>
+        <details class="entra"><summary>¿Sirve si estoy empezando?</summary><p>Sí: así evitas estos errores desde el principio. Y si ya entrenas y no avanzas, es justo para ti.</p></details>
+        <details class="entra"><summary>¿Sirve si entreno en casa?</summary><p>Sí. Los 7 errores valen entrenes donde entrenes; algunos ejemplos usan ejercicios de gimnasio.</p></details>
+        <details class="entra"><summary>¿Y si después quiero un plan completo?</summary><p>Para eso está la <a href="index.html#p-rutinas">Rutina para principiantes</a>: 12 semanas, día por día. La guía te muestra qué te frena; la rutina te dice qué hacer cada día. Y por comprar la guía tienes un <b>descuento especial</b> en tu próxima compra: en la última hoja te decimos cómo usarlo.</p></details>
+        <details class="entra"><summary>¿Y si no me gusta?</summary><p>Tienes 7 días de garantía: pides el reembolso desde Hotmart y te devuelven todo.</p></details>
+        <details class="entra"><summary>¿Esto reemplaza a un médico o nutricionista?</summary><p>No. Es una guía educativa. Si tienes una lesión, dolor o una enfermedad, consulta antes con un profesional de la salud.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CIERRE ===================== -->
+  <section class="cierre">
+    <div class="envoltura">
+      <img src="img/tor-flex.svg" alt="">
+      <h2>Arregla un error esta semana</h2>
+      <p style="font-size:20px">La guía completa, una hoja práctica por error y tu plan de 4 semanas.</p>
+      <a class="boton negro" style="margin-top:20px" id="cta-cierre" data-producto="errores" data-sin-link="#comprar" href="#comprar">Quiero la guía · <span data-precio="errores">US$3,99</span></a>
+      <p class="confianza"><span data-lanza>Precio de lanzamiento hasta el <span data-fin>31 de diciembre</span> · </span>Pago único · PDF al instante · Garantía de 7 días</p>
+    </div>
+  </section>
+</main>
+
+<footer class="pie-pagina">
+  <div class="envoltura">
+    <p class="impacto" style="font-size:20px">ENTRENA CON TOR</p>
+    <p class="descargo">Contenido educativo. No reemplaza la consulta con un profesional de la salud.</p>
+    <div class="legal">
+      <a href="index.html">La tienda</a>
+      <a data-legal="terminos" href="terminos.html">Términos</a>
+      <a data-legal="privacidad" href="privacidad.html">Privacidad</a>
+      <a data-legal="reembolsos" href="reembolsos.html">Reembolsos</a>
+      <span>© <span data-anio>2026</span> Entrena con Tor · Torvick</span>
+    </div>
+  </div>
+</footer>
+
+<div class="barra" id="barra">
+  <p class="que"><b data-precio="errores">US$3,99</b><span data-lanza>Lanzamiento: termina en <span class="reloj" data-reloj>--</span></span><span data-tras-lanza hidden>Los 7 errores · PDF al instante</span></p>
+  <a class="boton negro" data-producto="errores" data-sin-link="#comprar" href="#comprar">Comprar</a>
+</div>
+
+<script src="enlaces.js"></script>
+<script src="tienda.js"></script>
+<script>
+  (function () {
+    var $ = function (s) { return document.querySelector(s); };
+    var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+    TIENDA.evento('ViewContent', { content_name: 'errores', value: TIENDA.valor('errores'), currency: 'USD' });
+
+    // entradas con rebote
+    var vistos = $$('.entra');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+      vistos.forEach(function (el) { io.observe(el); });
+      // la barra de compra aparece cuando el boton de arriba ya no se ve (y se va en la seccion de compra)
+      var arriba = true, compra = false, barra = $('#barra');
+      var pon = function () { barra.classList.toggle('si', !arriba && !compra); };
+      new IntersectionObserver(function (es) { arriba = es[0].isIntersecting; pon(); }).observe($('#cta-hero'));
+      new IntersectionObserver(function (es) { compra = es[0].isIntersecting; pon(); }, { threshold: 0.3 }).observe($('#comprar'));
+    } else { vistos.forEach(function (el) { el.classList.add('visto'); }); }
+
+    // el contador del precio de lanzamiento: la misma fecha para todos (enlaces.js)
+    // (tienda.js ya escondió lo del lanzamiento si terminó y puso las fechas; aquí solo corre el contador)
+    var L = TIENDA.lanzamiento('errores');
+    if (L && L.activo) {
+      var dos = function (n) { return (n < 10 ? '0' : '') + n; };
+      var late = function () {
+        var ms = L.fin - Date.now();
+        if (ms <= 0) { location.reload(); return; }
+        var t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sg = t % 60;
+        $$('[data-cifras]').forEach(function (c) { var b = c.querySelectorAll('b'); b[0].textContent = d; b[1].textContent = dos(h); b[2].textContent = dos(m); b[3].textContent = dos(sg); });
+        $$('[data-reloj]').forEach(function (el) { el.textContent = (d ? d + ' d ' : '') + dos(h) + ':' + dos(m) + ':' + dos(sg); });
+      };
+      late(); setInterval(late, 1000);
+    }
+
+    // el test: cada respuesta enciende su carta (lo cometes / vas bien), sin decir cual es el error
+    var PREG = [
+      ['¿Llegas a entrenar sin saber exactamente qué vas a hacer ese día?', 'si'],
+      ['¿Llevas más de un mes levantando los mismos pesos?', 'si'],
+      ['¿Alguna vez te grabaste entrenando para revisar cómo lo haces?', 'no'],
+      ['¿Sabes cuántos gramos de proteína necesitas al día?', 'no'],
+      ['¿Duermes menos de 7 horas la mayoría de las noches?', 'si'],
+      ['¿Tienes un ejercicio favorito para "quemar" la zona que más te molesta?', 'si'],
+      ['¿Anotas tus pesos o tus medidas para saber si avanzas?', 'no']
+    ];
+    var cartas = $$('.carta'), paso = 0, mal = 0;
+    function pregunta() {
+      $('#test-n').textContent = 'Pregunta ' + (paso + 1) + ' de 7';
+      $('#test-q').textContent = PREG[paso][0];
+    }
+    function fin() {
+      $('#test-r').hidden = true; $('#test-q').hidden = true; $('#test-n').textContent = 'Tu resultado';
+      $('#test-fin').hidden = false;
+      $('#test-total').innerHTML = mal ? 'Cometes <b>' + mal + ' de 7</b>' : 'No cometes ninguno... <b>o eso crees</b>';
+      $('#test-texto').textContent = mal
+        ? 'La guía te dice qué son exactamente, cómo darte cuenta y cómo arreglarlos desde esta semana.'
+        : 'La guía te dice cómo comprobarlo de verdad, con una checklist de 4 semanas.';
+      TIENDA.evento('TestErrores', { cometes: mal });
+    }
+    $$('#test-r [data-r]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var falla = b.getAttribute('data-r') === PREG[paso][1], c = cartas[paso];
+        c.classList.remove('mal', 'bien'); void c.offsetWidth;
+        c.classList.add(falla ? 'mal' : 'bien');
+        c.querySelector('.estado').textContent = falla ? 'Lo cometes' : 'Vas bien';
+        if (falla) mal++;
+        paso++;
+        if (paso < PREG.length) pregunta(); else fin();
+      });
+    });
+    $('#test-otra').addEventListener('click', function () {
+      paso = 0; mal = 0;
+      cartas.forEach(function (c) { c.classList.remove('mal', 'bien'); c.querySelector('.estado').textContent = 'Bloqueado'; });
+      $('#test-fin').hidden = true; $('#test-r').hidden = false; $('#test-q').hidden = false; pregunta();
+    });
+    pregunta();
+  })();
+</script>
+</body>
+</html>

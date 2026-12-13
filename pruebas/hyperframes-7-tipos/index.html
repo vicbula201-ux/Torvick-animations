@@ -1,0 +1,1165 @@
+<!doctype html>
+<!-- generado por armar.cjs (node armar.cjs); no editar a mano -->
+<html lang="es" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <style>
+/* Archivo Black y Barlow Semi Condensed (Google Fonts, licencia OFL), en local para render sin red */
+@font-face {
+  font-family: 'Archivo Black';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('assets/fonts/ArchivoBlack-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Archivo Black';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('assets/fonts/ArchivoBlack-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('assets/fonts/BarlowSemiCondensed-500-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url('assets/fonts/BarlowSemiCondensed-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url('assets/fonts/BarlowSemiCondensed-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url('assets/fonts/BarlowSemiCondensed-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('assets/fonts/BarlowSemiCondensed-700-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('assets/fonts/BarlowSemiCondensed-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
+  src: url('assets/fonts/BarlowSemiCondensed-800-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
+  src: url('assets/fonts/BarlowSemiCondensed-800-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #ffffff; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #ffffff; }
+      #plato { position: absolute; inset: 0; }
+      .capa { position: absolute; left: 0; width: 1080px; pointer-events: none; }
+      .fila { display: flex; justify-content: center; }
+      /* rotulo negro con punta: Barlow Semi Condensed 800, la palabra clave en amarillo, sombra dura amarilla */
+      .rot { position: relative; display: flex; align-items: center; font-family: 'Barlow Semi Condensed', sans-serif;
+             font-weight: 800; color: #ffffff; white-space: nowrap; letter-spacing: 0.02em; }
+      .rot-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .rot-txt { position: relative; line-height: 1; }
+      .rw { display: inline-block; }
+      .rw.clave { color: #FFD400; }
+      /* numeros grandes: Archivo Black con borde y sombra de tinta */
+      .g-in, .g-pulso { display: inline-block; }
+      .g-txt { display: inline-block; font-family: 'Archivo Black', sans-serif; line-height: 1; color: var(--color);
+               -webkit-text-stroke: 10px #14110F; paint-order: stroke fill; text-shadow: 8px 8px 0 #14110F; white-space: nowrap; }
+      /* subtitulos: la frase en 1 o 2 filas parejas, abajo (y 1440) */
+      .sub { top: 0; height: 1470px; display: flex; align-items: flex-end; justify-content: center; }
+      .sub-in { width: 920px; text-align: center; text-wrap: balance; font-family: 'Barlow Semi Condensed', sans-serif;
+                font-weight: 800; font-size: 80px; line-height: 1.06; }
+      .sw { display: inline-block; margin: 0 12px; }
+      .swi { display: inline-block; -webkit-text-stroke: 14px #14110F; paint-order: stroke fill; text-shadow: 5px 6px 0 #14110F; }
+    </style>
+    <script src="assets/vendor/gsap.min.js"></script>
+    <script src="assets/vendor/react.production.min.js"></script>
+    <script src="assets/vendor/react-dom.production.min.js"></script>
+    <script>
+      // el motor no dibuja el rotulo, las etiquetas, los numeros ni los subtitulos: los dibuja esta pagina
+      window.CAPAS_FUERA = true;
+      window.TORVICK_FOTO = 'assets/motor/marca/torvick.jpg';
+    </script>
+    <script src="assets/motor/motor.js"></script>
+    <script src="assets/motor/primitivas.js"></script>
+    <script src="assets/motor/cuerpo.js"></script>
+    <script src="assets/motor/perfil.js"></script>
+    <script src="assets/motor/frente.js"></script>
+    <script src="assets/motor/equipo.js"></script>
+    <script src="assets/motor/tor.js"></script>
+    <script src="assets/motor/novia.js"></script>
+    <script src="assets/motor/nutricion.js"></script>
+    <script src="assets/motor/muebles.js"></script>
+    <script src="assets/motor/marca.js"></script>
+    <script src="assets/motor/reel.js"></script>
+    <script src="assets/motor/plantillas.js"></script>
+    <script src="assets/motor/vivo.js"></script>
+    <script src="assets/motor/three.min.js"></script>
+    <script src="assets/motor/tor3d.js"></script>
+    <script src="assets/motor/escena3d.js"></script>
+    <script src="assets/motor/plano.js"></script>
+    <script src="assets/motor/plantilla.js"></script>
+    <script src="assets/motor/voces/siete-tipos.js"></script>
+    <script src="assets/motor/siete-tipos.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="75.29" data-width="1080" data-height="1920"
+         data-motion-blur="on">
+      <div id="plato" data-layout-ignore data-motion-blur="off"></div>
+      <div id="rot" class="clip capa fila" style="top:262px" data-start="0.213" data-duration="4.897" data-track-index="1" data-s="1.15">
+        <div class="rot" id="rot-in" style="height:108.1px;font-size:71.3px">
+          <svg class="rot-svg" id="rot-svg" aria-hidden="true"><path class="rot-sombra" id="rot-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="rot-w0">7</span> <span class="rw" id="rot-w1">TIPOS</span> <span class="rw" id="rot-w2">DE</span> <span class="rw clave" id="rot-w3">PERSONAS</span></div>
+        </div>
+      </div>
+      <div id="e1" class="clip capa fila" style="top:262px" data-start="5.55" data-duration="7.026" data-track-index="2" data-s="0.92">
+        <div class="rot" id="e1-in" style="height:86.48px;font-size:57.04px">
+          <svg class="rot-svg" id="e1-svg" aria-hidden="true"><path class="rot-sombra" id="e1-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="e1-w0">1</span> <span class="rw" id="e1-w1">·</span> <span class="rw" id="e1-w2">EL</span> <span class="rw" id="e1-w3">FOTÓGRAFO</span></div>
+        </div>
+      </div>
+      <div id="e2" class="clip capa fila" style="top:262px" data-start="12.909" data-duration="7.575" data-track-index="2" data-s="0.92">
+        <div class="rot" id="e2-in" style="height:86.48px;font-size:57.04px">
+          <svg class="rot-svg" id="e2-svg" aria-hidden="true"><path class="rot-sombra" id="e2-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="e2-w0">2</span> <span class="rw" id="e2-w1">·</span> <span class="rw" id="e2-w2">EL</span> <span class="rw" id="e2-w3">QUE</span> <span class="rw" id="e2-w4">DESCANSA</span></div>
+        </div>
+      </div>
+      <div id="e3" class="clip capa fila" style="top:262px" data-start="20.802" data-duration="5.865" data-track-index="2" data-s="0.92">
+        <div class="rot" id="e3-in" style="height:86.48px;font-size:57.04px">
+          <svg class="rot-svg" id="e3-svg" aria-hidden="true"><path class="rot-sombra" id="e3-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="e3-w0">3</span> <span class="rw" id="e3-w1">·</span> <span class="rw" id="e3-w2">EL</span> <span class="rw" id="e3-w3">QUE</span> <span class="rw" id="e3-w4">GRITA</span></div>
+        </div>
+      </div>
+      <div id="e4" class="clip capa fila" style="top:262px" data-start="26.905" data-duration="7.458" data-track-index="2" data-s="0.92">
+        <div class="rot" id="e4-in" style="height:86.48px;font-size:57.04px">
+          <svg class="rot-svg" id="e4-svg" aria-hidden="true"><path class="rot-sombra" id="e4-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="e4-w0">4</span> <span class="rw" id="e4-w1">·</span> <span class="rw" id="e4-w2">EL</span> <span class="rw" id="e4-w3">EXPERTO</span></div>
+        </div>
+      </div>
+      <div id="e5" class="clip capa fila" style="top:262px" data-start="34.735" data-duration="7.782" data-track-index="2" data-s="0.92">
+        <div class="rot" id="e5-in" style="height:86.48px;font-size:57.04px">
+          <svg class="rot-svg" id="e5-svg" aria-hidden="true"><path class="rot-sombra" id="e5-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="e5-w0">5</span> <span class="rw" id="e5-w1">·</span> <span class="rw" id="e5-w2">EL</span> <span class="rw" id="e5-w3">DE</span> <span class="rw" id="e5-w4">ENERO</span></div>
+        </div>
+      </div>
+      <div id="e6" class="clip capa fila" style="top:262px" data-start="42.846" data-duration="5.712" data-track-index="2" data-s="0.92">
+        <div class="rot" id="e6-in" style="height:86.48px;font-size:57.04px">
+          <svg class="rot-svg" id="e6-svg" aria-hidden="true"><path class="rot-sombra" id="e6-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="e6-w0">6</span> <span class="rw" id="e6-w1">·</span> <span class="rw" id="e6-w2">EL</span> <span class="rw" id="e6-w3">DEL</span> <span class="rw" id="e6-w4">CONCIERTO</span></div>
+        </div>
+      </div>
+      <div id="e7" class="clip capa fila" style="top:262px" data-start="48.778" data-duration="7.251" data-track-index="2" data-s="0.92">
+        <div class="rot" id="e7-in" style="height:86.48px;font-size:57.04px">
+          <svg class="rot-svg" id="e7-svg" aria-hidden="true"><path class="rot-sombra" id="e7-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="e7-w0">7</span> <span class="rw" id="e7-w1">·</span> <span class="rw" id="e7-w2">EL</span> <span class="rw" id="e7-w3">QUE</span> <span class="rw" id="e7-w4">SÍ</span> <span class="rw" id="e7-w5">ENTRENA</span></div>
+        </div>
+      </div>
+      <div id="e8" class="clip capa fila" style="top:262px" data-start="56.283" data-duration="4.713" data-track-index="2" data-s="0.92">
+        <div class="rot" id="e8-in" style="height:86.48px;font-size:57.04px">
+          <svg class="rot-svg" id="e8-svg" aria-hidden="true"><path class="rot-sombra" id="e8-sombra" fill="#FFD400"/><path class="rot-caja" fill="#14110F" stroke="#ffffff"/></svg>
+          <div class="rot-txt"><span class="rw" id="e8-w0">BONUS</span> <span class="rw" id="e8-w1">·</span> <span class="rw" id="e8-w2">EL</span> <span class="rw" id="e8-w3">DE</span> <span class="rw" id="e8-w4">ENTRE</span> <span class="rw" id="e8-w5">SERIES</span></div>
+        </div>
+      </div>
+      <div id="g0" class="clip capa fila" style="top:370.24px" data-start="6.211" data-duration="4.871" data-track-index="3">
+        <div class="g-in" id="g0-in"><div class="g-pulso" id="g0-p" style="font-size:116px;--color:#FFD400"><span class="g-txt" id="g0-txt" data-plantilla="{n} FOTOS">1 FOTOS</span></div></div>
+      </div>
+      <div id="g1" class="clip capa fila" style="top:370.24px" data-start="10.762" data-duration="2.081" data-track-index="3">
+        <div class="g-in" id="g1-in"><div class="g-pulso" id="g1-p" style="font-size:116px;--color:#16A06A"><span class="g-txt">SUBE 1</span></div></div>
+      </div>
+      <div id="g2" class="clip capa fila" style="top:370.24px" data-start="14.26" data-duration="6.521" data-track-index="3">
+        <div class="g-in" id="g2-in"><div class="g-pulso" id="g2-p" style="font-size:116px;--color:#FFD400"><span class="g-txt" id="g2-txt" data-plantilla="{n} MIN">1 MIN</span></div></div>
+      </div>
+      <div id="g3" class="clip capa fila" style="top:341px" data-start="22.435" data-duration="4.434" data-track-index="3">
+        <div class="g-in" id="g3-in"><div class="g-pulso" id="g3-p" style="font-size:150px;--color:#FFD400"><span class="g-txt">5 KG</span></div></div>
+      </div>
+      <div id="g4" class="clip capa fila" style="top:401.2px" data-start="28.078" data-duration="3.604" data-track-index="3">
+        <div class="g-in" id="g4-in"><div class="g-pulso" id="g4-p" style="font-size:80px;--color:#FFD400"><span class="g-txt">CONSEJO GRATIS</span></div></div>
+      </div>
+      <div id="g5" class="clip capa fila" style="top:401.2px" data-start="31.362" data-duration="3.292" data-track-index="3">
+        <div class="g-in" id="g5-in"><div class="g-pulso" id="g5-p" style="font-size:80px;--color:#E03A2F"><span class="g-txt">0 SENTADILLAS</span></div></div>
+      </div>
+      <div id="g6" class="clip capa fila" style="top:384px" data-start="35.962" data-duration="3.756" data-track-index="3">
+        <div class="g-in" id="g6-in"><div class="g-pulso" id="g6-p" style="font-size:100px;--color:#FFD400"><span class="g-txt">1 DE ENERO</span></div></div>
+      </div>
+      <div id="g7" class="clip capa fila" style="top:366.8px" data-start="39.562" data-duration="3.264" data-track-index="3">
+        <div class="g-in" id="g7-in"><div class="g-pulso" id="g7-p" style="font-size:120px;--color:#E03A2F"><span class="g-txt">FEBRERO</span></div></div>
+      </div>
+      <div id="g8" class="clip capa fila" style="top:366.8px" data-start="46.198" data-duration="2.554" data-track-index="3">
+        <div class="g-in" id="g8-in"><div class="g-pulso" id="g8-p" style="font-size:120px;--color:#E03A2F"><span class="g-txt">0 SERIES</span></div></div>
+      </div>
+      <div id="g9" class="clip capa fila" style="top:366.8px" data-start="53.559" data-duration="2.142" data-track-index="3">
+        <div class="g-in" id="g9-in"><div class="g-pulso" id="g9-p" style="font-size:120px;--color:#C9C3B8"><span class="g-txt">¿NOMBRE?</span></div></div>
+      </div>
+      <div id="g10" class="clip capa fila" style="top:358.2px" data-start="59.097" data-duration="2.038" data-track-index="3">
+        <div class="g-in" id="g10-in"><div class="g-pulso" id="g10-p" style="font-size:130px;--color:#FFD400"><span class="g-txt">SÍ, TÚ</span></div></div>
+      </div>
+      <div id="g11" class="clip capa fila" style="top:380.56px" data-start="61.342" data-duration="3.416" data-track-index="3">
+        <div class="g-in" id="g11-in"><div class="g-pulso" id="g11-p" style="font-size:104px;--color:#FFD400"><span class="g-txt">¿CUÁL ERES?</span></div></div>
+      </div>
+      <div id="s0" class="clip capa sub" data-start="0.02" data-duration="0.78" data-track-index="4"><div class="sub-in" id="s0-in"><span class="sw" id="s0-w0"><span class="swi" id="s0-wi0" style="color:#ffffff">EN</span></span> <span class="sw" id="s0-w1"><span class="swi" id="s0-wi1" style="color:#ffffff">TODOS</span></span> <span class="sw" id="s0-w2"><span class="swi" id="s0-wi2" style="color:#ffffff">LOS</span></span></div></div>
+      <div id="s1" class="clip capa sub" data-start="0.8" data-duration="0.92" data-track-index="4"><div class="sub-in" id="s1-in"><span class="sw" id="s1-w0"><span class="swi" id="s1-wi0" style="color:#ffffff">GIMNASIOS</span></span> <span class="sw" id="s1-w1"><span class="swi" id="s1-wi1" style="color:#ffffff">HAY</span></span></div></div>
+      <div id="s2" class="clip capa sub" data-start="1.72" data-duration="0.86" data-track-index="4"><div class="sub-in" id="s2-in"><span class="sw" id="s2-w0"><span class="swi" id="s2-wi0" style="color:#FFD400">SIETE</span></span> <span class="sw" id="s2-w1"><span class="swi" id="s2-wi1" style="color:#ffffff">TIPOS</span></span> <span class="sw" id="s2-w2"><span class="swi" id="s2-wi2" style="color:#ffffff">DE</span></span></div></div>
+      <div id="s3" class="clip capa sub" data-start="2.58" data-duration="0.46" data-track-index="4"><div class="sub-in" id="s3-in"><span class="sw" id="s3-w0"><span class="swi" id="s3-wi0" style="color:#ffffff">PERSONAS.</span></span></div></div>
+      <div id="s4" class="clip capa sub" data-start="3.04" data-duration="0.62" data-track-index="4"><div class="sub-in" id="s4-in"><span class="sw" id="s4-w0"><span class="swi" id="s4-wi0" style="color:#ffffff">Y</span></span> <span class="sw" id="s4-w1"><span class="swi" id="s4-wi1" style="color:#FFD400">TÚ,</span></span></div></div>
+      <div id="s5" class="clip capa sub" data-start="3.66" data-duration="1.73" data-track-index="4"><div class="sub-in" id="s5-in"><span class="sw" id="s5-w0"><span class="swi" id="s5-wi0" style="color:#ffffff">SEGURO,</span></span> <span class="sw" id="s5-w1"><span class="swi" id="s5-wi1" style="color:#ffffff">ERES</span></span> <span class="sw" id="s5-w2"><span class="swi" id="s5-wi2" style="color:#ffffff">UNO.</span></span></div></div>
+      <div id="s6" class="clip capa sub" data-start="5.39" data-duration="1.3" data-track-index="4"><div class="sub-in" id="s6-in"><span class="sw" id="s6-w0"><span class="swi" id="s6-wi0" style="color:#ffffff">UNO:</span></span> <span class="sw" id="s6-w1"><span class="swi" id="s6-wi1" style="color:#ffffff">EL</span></span> <span class="sw" id="s6-w2"><span class="swi" id="s6-wi2" style="color:#ffffff">FOTÓGRAFO.</span></span></div></div>
+      <div id="s7" class="clip capa sub" data-start="6.69" data-duration="1.02" data-track-index="4"><div class="sub-in" id="s7-in"><span class="sw" id="s7-w0"><span class="swi" id="s7-wi0" style="color:#ffffff">ENTRENA</span></span> <span class="sw" id="s7-w1"><span class="swi" id="s7-wi1" style="color:#ffffff">MÁS</span></span> <span class="sw" id="s7-w2"><span class="swi" id="s7-wi2" style="color:#ffffff">EL</span></span></div></div>
+      <div id="s8" class="clip capa sub" data-start="7.71" data-duration="0.64" data-track-index="4"><div class="sub-in" id="s8-in"><span class="sw" id="s8-w0"><span class="swi" id="s8-wi0" style="color:#ffffff">PULGAR</span></span> <span class="sw" id="s8-w1"><span class="swi" id="s8-wi1" style="color:#ffffff">QUE</span></span> <span class="sw" id="s8-w2"><span class="swi" id="s8-wi2" style="color:#ffffff">EL</span></span></div></div>
+      <div id="s9" class="clip capa sub" data-start="8.35" data-duration="0.62" data-track-index="4"><div class="sub-in" id="s9-in"><span class="sw" id="s9-w0"><span class="swi" id="s9-wi0" style="color:#ffffff">PECHO.</span></span></div></div>
+      <div id="s10" class="clip capa sub" data-start="8.97" data-duration="1.06" data-track-index="4"><div class="sub-in" id="s10-in"><span class="sw" id="s10-w0"><span class="swi" id="s10-wi0" style="color:#FFD400">CUARENTA</span></span> <span class="sw" id="s10-w1"><span class="swi" id="s10-wi1" style="color:#ffffff">FOTOS,</span></span></div></div>
+      <div id="s11" class="clip capa sub" data-start="10.03" data-duration="0.82" data-track-index="4"><div class="sub-in" id="s11-in"><span class="sw" id="s11-w0"><span class="swi" id="s11-wi0" style="color:#ffffff">SUBE</span></span> <span class="sw" id="s11-w1"><span class="swi" id="s11-wi1" style="color:#ffffff">UNA</span></span> <span class="sw" id="s11-w2"><span class="swi" id="s11-wi2" style="color:#ffffff">Y</span></span> <span class="sw" id="s11-w3"><span class="swi" id="s11-wi3" style="color:#ffffff">SE</span></span></div></div>
+      <div id="s12" class="clip capa sub" data-start="10.85" data-duration="1.87" data-track-index="4"><div class="sub-in" id="s12-in"><span class="sw" id="s12-w0"><span class="swi" id="s12-wi0" style="color:#ffffff">VA.</span></span></div></div>
+      <div id="s13" class="clip capa sub" data-start="12.72" data-duration="0.97" data-track-index="4"><div class="sub-in" id="s13-in"><span class="sw" id="s13-w0"><span class="swi" id="s13-wi0" style="color:#ffffff">DOS:</span></span> <span class="sw" id="s13-w1"><span class="swi" id="s13-wi1" style="color:#ffffff">EL</span></span> <span class="sw" id="s13-w2"><span class="swi" id="s13-wi2" style="color:#ffffff">QUE</span></span></div></div>
+      <div id="s14" class="clip capa sub" data-start="13.69" data-duration="0.76" data-track-index="4"><div class="sub-in" id="s14-in"><span class="sw" id="s14-w0"><span class="swi" id="s14-wi0" style="color:#ffffff">DESCANSA.</span></span></div></div>
+      <div id="s15" class="clip capa sub" data-start="14.45" data-duration="1.34" data-track-index="4"><div class="sub-in" id="s15-in"><span class="sw" id="s15-w0"><span class="swi" id="s15-wi0" style="color:#ffffff">HACE</span></span> <span class="sw" id="s15-w1"><span class="swi" id="s15-wi1" style="color:#ffffff">UNA</span></span> <span class="sw" id="s15-w2"><span class="swi" id="s15-wi2" style="color:#ffffff">SERIE,</span></span></div></div>
+      <div id="s16" class="clip capa sub" data-start="15.79" data-duration="0.72" data-track-index="4"><div class="sub-in" id="s16-in"><span class="sw" id="s16-w0"><span class="swi" id="s16-wi0" style="color:#ffffff">ABRE</span></span> <span class="sw" id="s16-w1"><span class="swi" id="s16-wi1" style="color:#ffffff">EL</span></span> <span class="sw" id="s16-w2"><span class="swi" id="s16-wi2" style="color:#ffffff">CELULAR,</span></span></div></div>
+      <div id="s17" class="clip capa sub" data-start="16.51" data-duration="1.12" data-track-index="4"><div class="sub-in" id="s17-in"><span class="sw" id="s17-w0"><span class="swi" id="s17-wi0" style="color:#ffffff">Y</span></span> <span class="sw" id="s17-w1"><span class="swi" id="s17-wi1" style="color:#FFD400">VEINTE</span></span> <span class="sw" id="s17-w2"><span class="swi" id="s17-wi2" style="color:#ffffff">MINUTOS</span></span></div></div>
+      <div id="s18" class="clip capa sub" data-start="17.63" data-duration="1.18" data-track-index="4"><div class="sub-in" id="s18-in"><span class="sw" id="s18-w0"><span class="swi" id="s18-wi0" style="color:#ffffff">DESPUÉS</span></span> <span class="sw" id="s18-w1"><span class="swi" id="s18-wi1" style="color:#ffffff">SIGUE</span></span></div></div>
+      <div id="s19" class="clip capa sub" data-start="18.81" data-duration="0.74" data-track-index="4"><div class="sub-in" id="s19-in"><span class="sw" id="s19-w0"><span class="swi" id="s19-wi0" style="color:#ffffff">SENTADO</span></span> <span class="sw" id="s19-w1"><span class="swi" id="s19-wi1" style="color:#ffffff">EN</span></span> <span class="sw" id="s19-w2"><span class="swi" id="s19-wi2" style="color:#ffffff">LA</span></span></div></div>
+      <div id="s20" class="clip capa sub" data-start="19.55" data-duration="1.11" data-track-index="4"><div class="sub-in" id="s20-in"><span class="sw" id="s20-w0"><span class="swi" id="s20-wi0" style="color:#ffffff">MÁQUINA.</span></span></div></div>
+      <div id="s21" class="clip capa sub" data-start="20.66" data-duration="1" data-track-index="4"><div class="sub-in" id="s21-in"><span class="sw" id="s21-w0"><span class="swi" id="s21-wi0" style="color:#ffffff">TRES:</span></span> <span class="sw" id="s21-w1"><span class="swi" id="s21-wi1" style="color:#ffffff">EL</span></span> <span class="sw" id="s21-w2"><span class="swi" id="s21-wi2" style="color:#ffffff">QUE</span></span></div></div>
+      <div id="s22" class="clip capa sub" data-start="21.66" data-duration="0.8" data-track-index="4"><div class="sub-in" id="s22-in"><span class="sw" id="s22-w0"><span class="swi" id="s22-wi0" style="color:#ffffff">GRITA.</span></span></div></div>
+      <div id="s23" class="clip capa sub" data-start="22.46" data-duration="0.84" data-track-index="4"><div class="sub-in" id="s23-in"><span class="sw" id="s23-w0"><span class="swi" id="s23-wi0" style="color:#ffffff">LEVANTA</span></span> <span class="sw" id="s23-w1"><span class="swi" id="s23-wi1" style="color:#FFD400">CINCO</span></span></div></div>
+      <div id="s24" class="clip capa sub" data-start="23.3" data-duration="1.2" data-track-index="4"><div class="sub-in" id="s24-in"><span class="sw" id="s24-w0"><span class="swi" id="s24-wi0" style="color:#ffffff">KILOS</span></span> <span class="sw" id="s24-w1"><span class="swi" id="s24-wi1" style="color:#ffffff">Y</span></span> <span class="sw" id="s24-w2"><span class="swi" id="s24-wi2" style="color:#ffffff">SUENA</span></span> <span class="sw" id="s24-w3"><span class="swi" id="s24-wi3" style="color:#ffffff">COMO</span></span></div></div>
+      <div id="s25" class="clip capa sub" data-start="24.5" data-duration="0.68" data-track-index="4"><div class="sub-in" id="s25-in"><span class="sw" id="s25-w0"><span class="swi" id="s25-wi0" style="color:#ffffff">SI</span></span> <span class="sw" id="s25-w1"><span class="swi" id="s25-wi1" style="color:#ffffff">ESTUVIERA</span></span></div></div>
+      <div id="s26" class="clip capa sub" data-start="25.18" data-duration="0.74" data-track-index="4"><div class="sub-in" id="s26-in"><span class="sw" id="s26-w0"><span class="swi" id="s26-wi0" style="color:#ffffff">EMPUJANDO</span></span> <span class="sw" id="s26-w1"><span class="swi" id="s26-wi1" style="color:#ffffff">UN</span></span></div></div>
+      <div id="s27" class="clip capa sub" data-start="25.92" data-duration="0.81" data-track-index="4"><div class="sub-in" id="s27-in"><span class="sw" id="s27-w0"><span class="swi" id="s27-wi0" style="color:#ffffff">CARRO.</span></span></div></div>
+      <div id="s28" class="clip capa sub" data-start="26.73" data-duration="0.84" data-track-index="4"><div class="sub-in" id="s28-in"><span class="sw" id="s28-w0"><span class="swi" id="s28-wi0" style="color:#ffffff">CUATRO:</span></span> <span class="sw" id="s28-w1"><span class="swi" id="s28-wi1" style="color:#ffffff">EL</span></span></div></div>
+      <div id="s29" class="clip capa sub" data-start="27.57" data-duration="0.92" data-track-index="4"><div class="sub-in" id="s29-in"><span class="sw" id="s29-w0"><span class="swi" id="s29-wi0" style="color:#ffffff">EXPERTO.</span></span></div></div>
+      <div id="s30" class="clip capa sub" data-start="28.49" data-duration="0.64" data-track-index="4"><div class="sub-in" id="s30-in"><span class="sw" id="s30-w0"><span class="swi" id="s30-wi0" style="color:#ffffff">TE</span></span> <span class="sw" id="s30-w1"><span class="swi" id="s30-wi1" style="color:#ffffff">CORRIGE</span></span> <span class="sw" id="s30-w2"><span class="swi" id="s30-wi2" style="color:#ffffff">LA</span></span></div></div>
+      <div id="s31" class="clip capa sub" data-start="29.13" data-duration="0.94" data-track-index="4"><div class="sub-in" id="s31-in"><span class="sw" id="s31-w0"><span class="swi" id="s31-wi0" style="color:#ffffff">TÉCNICA</span></span> <span class="sw" id="s31-w1"><span class="swi" id="s31-wi1" style="color:#ffffff">SIN</span></span> <span class="sw" id="s31-w2"><span class="swi" id="s31-wi2" style="color:#ffffff">QUE</span></span> <span class="sw" id="s31-w3"><span class="swi" id="s31-wi3" style="color:#ffffff">SE</span></span></div></div>
+      <div id="s32" class="clip capa sub" data-start="30.07" data-duration="0.42" data-track-index="4"><div class="sub-in" id="s32-in"><span class="sw" id="s32-w0"><span class="swi" id="s32-wi0" style="color:#ffffff">LO</span></span> <span class="sw" id="s32-w1"><span class="swi" id="s32-wi1" style="color:#ffffff">PIDAS...</span></span></div></div>
+      <div id="s33" class="clip capa sub" data-start="30.49" data-duration="0.98" data-track-index="4"><div class="sub-in" id="s33-in"><span class="sw" id="s33-w0"><span class="swi" id="s33-wi0" style="color:#ffffff">Y</span></span> <span class="sw" id="s33-w1"><span class="swi" id="s33-wi1" style="color:#ffffff">ÉL</span></span> <span class="sw" id="s33-w2"><span class="swi" id="s33-wi2" style="color:#ffffff">NO</span></span> <span class="sw" id="s33-w3"><span class="swi" id="s33-wi3" style="color:#ffffff">HA</span></span></div></div>
+      <div id="s34" class="clip capa sub" data-start="31.47" data-duration="0.44" data-track-index="4"><div class="sub-in" id="s34-in"><span class="sw" id="s34-w0"><span class="swi" id="s34-wi0" style="color:#ffffff">HECHO</span></span> <span class="sw" id="s34-w1"><span class="swi" id="s34-wi1" style="color:#ffffff">UNA</span></span></div></div>
+      <div id="s35" class="clip capa sub" data-start="31.91" data-duration="0.88" data-track-index="4"><div class="sub-in" id="s35-in"><span class="sw" id="s35-w0"><span class="swi" id="s35-wi0" style="color:#ffffff">SENTADILLA</span></span> <span class="sw" id="s35-w1"><span class="swi" id="s35-wi1" style="color:#ffffff">EN</span></span> <span class="sw" id="s35-w2"><span class="swi" id="s35-wi2" style="color:#ffffff">SU</span></span></div></div>
+      <div id="s36" class="clip capa sub" data-start="32.79" data-duration="1.73" data-track-index="4"><div class="sub-in" id="s36-in"><span class="sw" id="s36-w0"><span class="swi" id="s36-wi0" style="color:#ffffff">VIDA.</span></span></div></div>
+      <div id="s37" class="clip capa sub" data-start="34.52" data-duration="1.09" data-track-index="4"><div class="sub-in" id="s37-in"><span class="sw" id="s37-w0"><span class="swi" id="s37-wi0" style="color:#FFD400">CINCO:</span></span> <span class="sw" id="s37-w1"><span class="swi" id="s37-wi1" style="color:#ffffff">EL</span></span> <span class="sw" id="s37-w2"><span class="swi" id="s37-wi2" style="color:#ffffff">DE</span></span></div></div>
+      <div id="s38" class="clip capa sub" data-start="35.61" data-duration="0.72" data-track-index="4"><div class="sub-in" id="s38-in"><span class="sw" id="s38-w0"><span class="swi" id="s38-wi0" style="color:#ffffff">ENERO.</span></span></div></div>
+      <div id="s39" class="clip capa sub" data-start="36.33" data-duration="0.58" data-track-index="4"><div class="sub-in" id="s39-in"><span class="sw" id="s39-w0"><span class="swi" id="s39-wi0" style="color:#ffffff">LLEGA</span></span> <span class="sw" id="s39-w1"><span class="swi" id="s39-wi1" style="color:#ffffff">EL</span></span> <span class="sw" id="s39-w2"><span class="swi" id="s39-wi2" style="color:#ffffff">PRIMERO</span></span></div></div>
+      <div id="s40" class="clip capa sub" data-start="36.91" data-duration="1.4" data-track-index="4"><div class="sub-in" id="s40-in"><span class="sw" id="s40-w0"><span class="swi" id="s40-wi0" style="color:#ffffff">DE</span></span> <span class="sw" id="s40-w1"><span class="swi" id="s40-wi1" style="color:#ffffff">ENERO</span></span> <span class="sw" id="s40-w2"><span class="swi" id="s40-wi2" style="color:#ffffff">CON</span></span> <span class="sw" id="s40-w3"><span class="swi" id="s40-wi3" style="color:#ffffff">ROPA</span></span></div></div>
+      <div id="s41" class="clip capa sub" data-start="38.31" data-duration="1" data-track-index="4"><div class="sub-in" id="s41-in"><span class="sw" id="s41-w0"><span class="swi" id="s41-wi0" style="color:#ffffff">NUEVA</span></span> <span class="sw" id="s41-w1"><span class="swi" id="s41-wi1" style="color:#ffffff">Y</span></span> <span class="sw" id="s41-w2"><span class="swi" id="s41-wi2" style="color:#ffffff">MUCHA</span></span></div></div>
+      <div id="s42" class="clip capa sub" data-start="39.31" data-duration="1" data-track-index="4"><div class="sub-in" id="s42-in"><span class="sw" id="s42-w0"><span class="swi" id="s42-wi0" style="color:#ffffff">MOTIVACIÓN.</span></span></div></div>
+      <div id="s43" class="clip capa sub" data-start="40.31" data-duration="0.64" data-track-index="4"><div class="sub-in" id="s43-in"><span class="sw" id="s43-w0"><span class="swi" id="s43-wi0" style="color:#ffffff">EN</span></span> <span class="sw" id="s43-w1"><span class="swi" id="s43-wi1" style="color:#E03A2F">FEBRERO,</span></span></div></div>
+      <div id="s44" class="clip capa sub" data-start="40.95" data-duration="1.12" data-track-index="4"><div class="sub-in" id="s44-in"><span class="sw" id="s44-w0"><span class="swi" id="s44-wi0" style="color:#ffffff">NADIE</span></span> <span class="sw" id="s44-w1"><span class="swi" id="s44-wi1" style="color:#ffffff">LO</span></span> <span class="sw" id="s44-w2"><span class="swi" id="s44-wi2" style="color:#ffffff">VOLVIÓ</span></span> <span class="sw" id="s44-w3"><span class="swi" id="s44-wi3" style="color:#ffffff">A</span></span></div></div>
+      <div id="s45" class="clip capa sub" data-start="42.07" data-duration="0.65" data-track-index="4"><div class="sub-in" id="s45-in"><span class="sw" id="s45-w0"><span class="swi" id="s45-wi0" style="color:#ffffff">VER.</span></span></div></div>
+      <div id="s46" class="clip capa sub" data-start="42.72" data-duration="0.83" data-track-index="4"><div class="sub-in" id="s46-in"><span class="sw" id="s46-w0"><span class="swi" id="s46-wi0" style="color:#ffffff">SEIS:</span></span> <span class="sw" id="s46-w1"><span class="swi" id="s46-wi1" style="color:#ffffff">EL</span></span> <span class="sw" id="s46-w2"><span class="swi" id="s46-wi2" style="color:#ffffff">DEL</span></span></div></div>
+      <div id="s47" class="clip capa sub" data-start="43.55" data-duration="0.94" data-track-index="4"><div class="sub-in" id="s47-in"><span class="sw" id="s47-w0"><span class="swi" id="s47-wi0" style="color:#ffffff">CONCIERTO.</span></span></div></div>
+      <div id="s48" class="clip capa sub" data-start="44.49" data-duration="0.84" data-track-index="4"><div class="sub-in" id="s48-in"><span class="sw" id="s48-w0"><span class="swi" id="s48-wi0" style="color:#ffffff">CON</span></span> <span class="sw" id="s48-w1"><span class="swi" id="s48-wi1" style="color:#ffffff">LOS</span></span> <span class="sw" id="s48-w2"><span class="swi" id="s48-wi2" style="color:#ffffff">AUDÍFONOS</span></span></div></div>
+      <div id="s49" class="clip capa sub" data-start="45.33" data-duration="1.08" data-track-index="4"><div class="sub-in" id="s49-in"><span class="sw" id="s49-w0"><span class="swi" id="s49-wi0" style="color:#ffffff">PUESTOS</span></span> <span class="sw" id="s49-w1"><span class="swi" id="s49-wi1" style="color:#ffffff">CANTA,</span></span></div></div>
+      <div id="s50" class="clip capa sub" data-start="46.41" data-duration="0.36" data-track-index="4"><div class="sub-in" id="s50-in"><span class="sw" id="s50-w0"><span class="swi" id="s50-wi0" style="color:#ffffff">BAILA...</span></span></div></div>
+      <div id="s51" class="clip capa sub" data-start="46.77" data-duration="0.54" data-track-index="4"><div class="sub-in" id="s51-in"><span class="sw" id="s51-w0"><span class="swi" id="s51-wi0" style="color:#ffffff">Y</span></span> <span class="sw" id="s51-w1"><span class="swi" id="s51-wi1" style="color:#ffffff">LA</span></span> <span class="sw" id="s51-w2"><span class="swi" id="s51-wi2" style="color:#ffffff">SERIE,</span></span></div></div>
+      <div id="s52" class="clip capa sub" data-start="47.31" data-duration="1.29" data-track-index="4"><div class="sub-in" id="s52-in"><span class="sw" id="s52-w0"><span class="swi" id="s52-wi0" style="color:#ffffff">PARA</span></span> <span class="sw" id="s52-w1"><span class="swi" id="s52-wi1" style="color:#ffffff">DESPUÉS.</span></span></div></div>
+      <div id="s53" class="clip capa sub" data-start="48.6" data-duration="0.53" data-track-index="4"><div class="sub-in" id="s53-in"><span class="sw" id="s53-w0"><span class="swi" id="s53-wi0" style="color:#ffffff">Y</span></span> <span class="sw" id="s53-w1"><span class="swi" id="s53-wi1" style="color:#FFD400">SIETE:</span></span></div></div>
+      <div id="s54" class="clip capa sub" data-start="49.13" data-duration="1.56" data-track-index="4"><div class="sub-in" id="s54-in"><span class="sw" id="s54-w0"><span class="swi" id="s54-wi0" style="color:#ffffff">EL</span></span> <span class="sw" id="s54-w1"><span class="swi" id="s54-wi1" style="color:#ffffff">QUE</span></span> <span class="sw" id="s54-w2"><span class="swi" id="s54-wi2" style="color:#ffffff">SÍ</span></span> <span class="sw" id="s54-w3"><span class="swi" id="s54-wi3" style="color:#ffffff">ENTRENA.</span></span></div></div>
+      <div id="s55" class="clip capa sub" data-start="50.69" data-duration="0.84" data-track-index="4"><div class="sub-in" id="s55-in"><span class="sw" id="s55-w0"><span class="swi" id="s55-wi0" style="color:#ffffff">NO</span></span> <span class="sw" id="s55-w1"><span class="swi" id="s55-wi1" style="color:#ffffff">HABLA,</span></span></div></div>
+      <div id="s56" class="clip capa sub" data-start="51.53" data-duration="0.62" data-track-index="4"><div class="sub-in" id="s56-in"><span class="sw" id="s56-w0"><span class="swi" id="s56-wi0" style="color:#ffffff">NO</span></span> <span class="sw" id="s56-w1"><span class="swi" id="s56-wi1" style="color:#ffffff">GRABA,</span></span></div></div>
+      <div id="s57" class="clip capa sub" data-start="52.15" data-duration="0.76" data-track-index="4"><div class="sub-in" id="s57-in"><span class="sw" id="s57-w0"><span class="swi" id="s57-wi0" style="color:#ffffff">NO</span></span> <span class="sw" id="s57-w1"><span class="swi" id="s57-wi1" style="color:#ffffff">BAILA.</span></span></div></div>
+      <div id="s58" class="clip capa sub" data-start="52.91" data-duration="1.1" data-track-index="4"><div class="sub-in" id="s58-in"><span class="sw" id="s58-w0"><span class="swi" id="s58-wi0" style="color:#ffffff">HACE</span></span> <span class="sw" id="s58-w1"><span class="swi" id="s58-wi1" style="color:#ffffff">SU</span></span> <span class="sw" id="s58-w2"><span class="swi" id="s58-wi2" style="color:#ffffff">RUTINA</span></span> <span class="sw" id="s58-w3"><span class="swi" id="s58-wi3" style="color:#ffffff">Y</span></span></div></div>
+      <div id="s59" class="clip capa sub" data-start="54.01" data-duration="0.58" data-track-index="4"><div class="sub-in" id="s59-in"><span class="sw" id="s59-w0"><span class="swi" id="s59-wi0" style="color:#ffffff">SE</span></span> <span class="sw" id="s59-w1"><span class="swi" id="s59-wi1" style="color:#ffffff">VA.</span></span></div></div>
+      <div id="s60" class="clip capa sub" data-start="54.59" data-duration="0.8" data-track-index="4"><div class="sub-in" id="s60-in"><span class="sw" id="s60-w0"><span class="swi" id="s60-wi0" style="color:#ffffff">NADIE</span></span> <span class="sw" id="s60-w1"><span class="swi" id="s60-wi1" style="color:#ffffff">SABE</span></span> <span class="sw" id="s60-w2"><span class="swi" id="s60-wi2" style="color:#ffffff">SU</span></span></div></div>
+      <div id="s61" class="clip capa sub" data-start="55.39" data-duration="0.79" data-track-index="4"><div class="sub-in" id="s61-in"><span class="sw" id="s61-w0"><span class="swi" id="s61-wi0" style="color:#ffffff">NOMBRE.</span></span></div></div>
+      <div id="s62" class="clip capa sub" data-start="56.18" data-duration="1" data-track-index="4"><div class="sub-in" id="s62-in"><span class="sw" id="s62-w0"><span class="swi" id="s62-wi0" style="color:#ffffff">Y</span></span> <span class="sw" id="s62-w1"><span class="swi" id="s62-wi1" style="color:#ffffff">EL</span></span> <span class="sw" id="s62-w2"><span class="swi" id="s62-wi2" style="color:#FFD400">BONUS:</span></span></div></div>
+      <div id="s63" class="clip capa sub" data-start="57.18" data-duration="0.72" data-track-index="4"><div class="sub-in" id="s63-in"><span class="sw" id="s63-w0"><span class="swi" id="s63-wi0" style="color:#ffffff">EL</span></span> <span class="sw" id="s63-w1"><span class="swi" id="s63-wi1" style="color:#ffffff">QUE</span></span> <span class="sw" id="s63-w2"><span class="swi" id="s63-wi2" style="color:#ffffff">ESTÁ</span></span> <span class="sw" id="s63-w3"><span class="swi" id="s63-wi3" style="color:#ffffff">VIENDO</span></span></div></div>
+      <div id="s64" class="clip capa sub" data-start="57.9" data-duration="1.04" data-track-index="4"><div class="sub-in" id="s64-in"><span class="sw" id="s64-w0"><span class="swi" id="s64-wi0" style="color:#ffffff">ESTE</span></span> <span class="sw" id="s64-w1"><span class="swi" id="s64-wi1" style="color:#ffffff">VIDEO</span></span> <span class="sw" id="s64-w2"><span class="swi" id="s64-wi2" style="color:#ffffff">ENTRE</span></span></div></div>
+      <div id="s65" class="clip capa sub" data-start="58.94" data-duration="0.78" data-track-index="4"><div class="sub-in" id="s65-in"><span class="sw" id="s65-w0"><span class="swi" id="s65-wi0" style="color:#ffffff">SERIES...</span></span></div></div>
+      <div id="s66" class="clip capa sub" data-start="59.72" data-duration="1.25" data-track-index="4"><div class="sub-in" id="s66-in"><span class="sw" id="s66-w0"><span class="swi" id="s66-wi0" style="color:#ffffff">SÍ,</span></span> <span class="sw" id="s66-w1"><span class="swi" id="s66-wi1" style="color:#FFD400">TÚ.</span></span></div></div>
+      <div id="s67" class="clip capa sub" data-start="60.97" data-duration="0.82" data-track-index="4"><div class="sub-in" id="s67-in"><span class="sw" id="s67-w0"><span class="swi" id="s67-wi0" style="color:#ffffff">¿CUÁL</span></span> <span class="sw" id="s67-w1"><span class="swi" id="s67-wi1" style="color:#ffffff">DE</span></span> <span class="sw" id="s67-w2"><span class="swi" id="s67-wi2" style="color:#ffffff">TODOS</span></span></div></div>
+      <div id="s68" class="clip capa sub" data-start="61.79" data-duration="0.66" data-track-index="4"><div class="sub-in" id="s68-in"><span class="sw" id="s68-w0"><span class="swi" id="s68-wi0" style="color:#ffffff">ERES?</span></span></div></div>
+      <div id="s69" class="clip capa sub" data-start="62.45" data-duration="0.66" data-track-index="4"><div class="sub-in" id="s69-in"><span class="sw" id="s69-w0"><span class="swi" id="s69-wi0" style="color:#ffffff">TE</span></span> <span class="sw" id="s69-w1"><span class="swi" id="s69-wi1" style="color:#ffffff">LEO</span></span> <span class="sw" id="s69-w2"><span class="swi" id="s69-wi2" style="color:#ffffff">EN</span></span> <span class="sw" id="s69-w3"><span class="swi" id="s69-wi3" style="color:#ffffff">LOS</span></span></div></div>
+      <div id="s70" class="clip capa sub" data-start="63.11" data-duration="1.37" data-track-index="4"><div class="sub-in" id="s70-in"><span class="sw" id="s70-w0"><span class="swi" id="s70-wi0" style="color:#FFD400">COMENTARIOS.</span></span></div></div>
+      <audio id="voz" class="clip" src="assets/audio.wav" data-start="0" data-duration="75.29" data-track-index="5" data-volume="1"></audio>
+    </div>
+    <script>
+      (function () {
+        window.__hf = window.__hf || {};
+        window.__hf.buildReady = window.__hf.buildReady || {};
+        var h = React.createElement;
+        var def = REELS.buscar('siete-tipos');
+        var escenas = REELS.conMarca(def);
+        // las duraciones de la voz (voces/siete-tipos.js), como las pasa grabar.js --tiempos: el cierre dura su linea
+        var voz = window.VOCES && VOCES['siete-tipos'];
+        if (voz && voz.durs && voz.durs.length === escenas.length)
+          escenas = escenas.map(function (e, i) { return Object.assign({}, e, { dur: voz.durs[i] }); });
+        var CUES = {}, total = 0;
+        escenas.forEach(function (e) { CUES[e.nombre] = total; total += e.dur; });
+
+        /* ---- el plato 3D: el motor de Tor dibuja el segundo t (ReactDOM.render es sincronico) ---- */
+        var plato = document.getElementById('plato');
+        function Plato(p) {
+          return h('div', { style: { position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, background: '#ffffff', overflow: 'hidden' } },
+            h(CompositionContext.Provider, { value: { T: p.T, authoredTotal: total, CUES: CUES } },
+              h(REELS.Reel, { escenas: escenas, estilo: def.estilo, escenario: def.escenario })));
+        }
+        /* ---- la cuenta de los numeros grandes ---- */
+        var CUENTAS = [{"id":"g0-txt","plantilla":"{n} FOTOS","valores":[[1,6.211],[2,6.556],[3,6.759],[4,6.929],[5,7.081],[6,7.22],[7,7.351],[8,7.474],[9,7.592],[10,7.704],[11,7.813],[12,7.918],[13,8.02],[14,8.119],[15,8.216],[16,8.31],[17,8.403],[18,8.493],[19,8.582],[20,8.669],[21,8.754],[22,8.838],[23,8.921],[24,9.003],[25,9.083],[26,9.162],[27,9.24],[28,9.317],[29,9.394],[30,9.469],[31,9.544],[32,9.617],[33,9.69],[34,9.762],[35,9.834],[36,9.904],[37,9.974],[38,10.044],[39,10.112],[40,10.18]]},{"id":"g2-txt","plantilla":"{n} MIN","valores":[[1,14.26],[2,14.479],[3,14.697],[4,14.916],[5,15.135],[6,15.353],[7,15.572],[8,15.791],[9,16.009],[10,16.228],[11,16.447],[12,16.665],[13,16.884],[14,17.103],[15,17.321],[16,17.54],[17,17.759],[18,17.977],[19,18.196],[20,18.415]]}];
+        function cuentas(t) {
+          CUENTAS.forEach(function (c) {
+            var el = document.getElementById(c.id), n = c.valores[0][0];
+            c.valores.forEach(function (v) { if (t >= v[1]) n = v[0]; });
+            var txt = c.plantilla.replace('{n}', String(n));
+            if (el.textContent !== txt) el.textContent = txt;
+          });
+        }
+        function dibujar(t) { ReactDOM.render(h(Plato, { T: t }), plato); cuentas(t); }
+
+        /* ---- las cajas de los rotulos: se miden una vez con la fuente ya cargada ---- */
+        function cajas() {
+          document.querySelectorAll('.rot').forEach(function (rot) {
+            var s = parseFloat(rot.parentNode.getAttribute('data-s')), txt = rot.querySelector('.rot-txt');
+            var pad = 32 * s, punta = 38 * s, H = 94 * s, r = 14 * s;
+            txt.style.marginLeft = pad + 'px'; txt.style.marginRight = (pad + punta) + 'px';
+            var w = txt.offsetWidth + pad * 2, W = w + punta;
+            var forma = 'M ' + r + ' 0 L ' + w + ' 0 L ' + W + ' ' + H / 2 + ' L ' + w + ' ' + H + ' L ' + r + ' ' + H +
+              ' Q 0 ' + H + ' 0 ' + (H - r) + ' L 0 ' + r + ' Q 0 0 ' + r + ' 0 Z';
+            var svg = rot.querySelector('.rot-svg');
+            svg.setAttribute('width', W); svg.setAttribute('height', H);
+            svg.querySelectorAll('path').forEach(function (p) { p.setAttribute('d', forma); });
+            svg.querySelector('.rot-caja').setAttribute('stroke-width', 3 * s);
+          });
+        }
+
+        var listo = Promise.all([
+          document.fonts.load("800 62px 'Barlow Semi Condensed'", 'ÁÉÍÓÚÑ¿?'),
+          document.fonts.load("700 40px 'Barlow Semi Condensed'", 'ÁÉÍÓÚÑ'),
+          document.fonts.load("40px 'Archivo Black'", 'ÁÉÍÓÚÑ'),
+          new Promise(function (ok) { var im = new Image(); im.onload = im.onerror = function () { ok(); }; im.src = window.TORVICK_FOTO; })
+        ]).then(function () { return document.fonts.ready; }).then(function () {
+          cajas();
+          dibujar(0);
+          var tl = gsap.timeline({ paused: true });
+          tl.fromTo('#rot-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.62, ease: 'power4.out' }, 0.213);
+          tl.fromTo('#rot-in', { y: 18, scale: 0.94 }, { y: 0, scale: 1, duration: 0.7, ease: 'expo.out' }, 0.213);
+          tl.fromTo('#rot-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 0.313);
+          tl.fromTo('#rot-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 0.38);
+          tl.fromTo('#rot-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 0.447);
+          tl.fromTo('#rot-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 0.514);
+          tl.fromTo('#rot-sombra', { x: 0, y: 0, opacity: 0 }, { x: 11.5, y: 11.5, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 0.373);
+          tl.to('#rot-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 4.69);
+          tl.fromTo('#e1-in', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, 5.55);
+          tl.fromTo('#e1-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.42, ease: 'power3.out' }, 5.55);
+          tl.fromTo('#e1-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 5.65);
+          tl.fromTo('#e1-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 5.717);
+          tl.fromTo('#e1-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 5.784);
+          tl.fromTo('#e1-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 5.851);
+          tl.fromTo('#e1-sombra', { x: 0, y: 0, opacity: 0 }, { x: 9.2, y: 9.2, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 5.71);
+          tl.to('#e1-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 12.156);
+          tl.fromTo('#e2-in', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, 12.909);
+          tl.fromTo('#e2-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.42, ease: 'power3.out' }, 12.909);
+          tl.fromTo('#e2-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 13.009);
+          tl.fromTo('#e2-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 13.076);
+          tl.fromTo('#e2-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 13.143);
+          tl.fromTo('#e2-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 13.21);
+          tl.fromTo('#e2-w4', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 13.277);
+          tl.fromTo('#e2-sombra', { x: 0, y: 0, opacity: 0 }, { x: 9.2, y: 9.2, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 13.069);
+          tl.to('#e2-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 20.064);
+          tl.fromTo('#e3-in', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, 20.802);
+          tl.fromTo('#e3-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.42, ease: 'power3.out' }, 20.802);
+          tl.fromTo('#e3-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 20.902);
+          tl.fromTo('#e3-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 20.969);
+          tl.fromTo('#e3-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 21.036);
+          tl.fromTo('#e3-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 21.103);
+          tl.fromTo('#e3-w4', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 21.17);
+          tl.fromTo('#e3-sombra', { x: 0, y: 0, opacity: 0 }, { x: 9.2, y: 9.2, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 20.962);
+          tl.to('#e3-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 26.247);
+          tl.fromTo('#e4-in', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, 26.905);
+          tl.fromTo('#e4-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.42, ease: 'power3.out' }, 26.905);
+          tl.fromTo('#e4-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 27.005);
+          tl.fromTo('#e4-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 27.072);
+          tl.fromTo('#e4-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 27.139);
+          tl.fromTo('#e4-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 27.206);
+          tl.fromTo('#e4-sombra', { x: 0, y: 0, opacity: 0 }, { x: 9.2, y: 9.2, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 27.065);
+          tl.to('#e4-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 33.943);
+          tl.fromTo('#e5-in', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, 34.735);
+          tl.fromTo('#e5-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.42, ease: 'power3.out' }, 34.735);
+          tl.fromTo('#e5-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 34.835);
+          tl.fromTo('#e5-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 34.902);
+          tl.fromTo('#e5-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 34.969);
+          tl.fromTo('#e5-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 35.036);
+          tl.fromTo('#e5-w4', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 35.103);
+          tl.fromTo('#e5-sombra', { x: 0, y: 0, opacity: 0 }, { x: 9.2, y: 9.2, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 34.895);
+          tl.to('#e5-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 42.097);
+          tl.fromTo('#e6-in', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, 42.846);
+          tl.fromTo('#e6-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.42, ease: 'power3.out' }, 42.846);
+          tl.fromTo('#e6-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 42.946);
+          tl.fromTo('#e6-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 43.013);
+          tl.fromTo('#e6-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 43.08);
+          tl.fromTo('#e6-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 43.147);
+          tl.fromTo('#e6-w4', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 43.214);
+          tl.fromTo('#e6-sombra', { x: 0, y: 0, opacity: 0 }, { x: 9.2, y: 9.2, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 43.006);
+          tl.to('#e6-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 48.138);
+          tl.fromTo('#e7-in', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, 48.778);
+          tl.fromTo('#e7-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.42, ease: 'power3.out' }, 48.778);
+          tl.fromTo('#e7-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 48.878);
+          tl.fromTo('#e7-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 48.945);
+          tl.fromTo('#e7-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 49.012);
+          tl.fromTo('#e7-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 49.079);
+          tl.fromTo('#e7-w4', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 49.146);
+          tl.fromTo('#e7-w5', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 49.213);
+          tl.fromTo('#e7-sombra', { x: 0, y: 0, opacity: 0 }, { x: 9.2, y: 9.2, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 48.938);
+          tl.to('#e7-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 55.609);
+          tl.fromTo('#e8-in', { x: -260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: 'expo.out' }, 56.283);
+          tl.fromTo('#e8-in', { clipPath: 'inset(-30px 100% -40px -10px)' }, { clipPath: 'inset(-30px -80px -40px -10px)', duration: 0.42, ease: 'power3.out' }, 56.283);
+          tl.fromTo('#e8-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 56.383);
+          tl.fromTo('#e8-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 56.45);
+          tl.fromTo('#e8-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 56.517);
+          tl.fromTo('#e8-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 56.584);
+          tl.fromTo('#e8-w4', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 56.651);
+          tl.fromTo('#e8-w5', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.14, ease: 'power2.out' }, 56.718);
+          tl.fromTo('#e8-sombra', { x: 0, y: 0, opacity: 0 }, { x: 9.2, y: 9.2, opacity: 1, duration: 0.5, ease: 'back.out(2.2)' }, 56.443);
+          tl.to('#e8-in', { y: -40, opacity: 0, filter: 'blur(6px)', duration: 0.3, ease: 'power3.in' }, 60.576);
+          tl.fromTo('#g0-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 6.211);
+          tl.fromTo('#g0-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 6.211);
+          tl.set('#g0-p', { scale: 1 }, 0);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 6.556);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.17, ease: 'power2.out', immediateRender: false }, 6.759);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.152, ease: 'power2.out', immediateRender: false }, 6.929);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.139, ease: 'power2.out', immediateRender: false }, 7.081);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.131, ease: 'power2.out', immediateRender: false }, 7.22);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.123, ease: 'power2.out', immediateRender: false }, 7.351);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.118, ease: 'power2.out', immediateRender: false }, 7.474);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.112, ease: 'power2.out', immediateRender: false }, 7.592);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.109, ease: 'power2.out', immediateRender: false }, 7.704);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.105, ease: 'power2.out', immediateRender: false }, 7.813);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.102, ease: 'power2.out', immediateRender: false }, 7.918);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.099, ease: 'power2.out', immediateRender: false }, 8.02);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.097, ease: 'power2.out', immediateRender: false }, 8.119);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.094, ease: 'power2.out', immediateRender: false }, 8.216);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.093, ease: 'power2.out', immediateRender: false }, 8.31);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.09, ease: 'power2.out', immediateRender: false }, 8.403);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.089, ease: 'power2.out', immediateRender: false }, 8.493);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.087, ease: 'power2.out', immediateRender: false }, 8.582);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.085, ease: 'power2.out', immediateRender: false }, 8.669);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.084, ease: 'power2.out', immediateRender: false }, 8.754);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.083, ease: 'power2.out', immediateRender: false }, 8.838);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.082, ease: 'power2.out', immediateRender: false }, 8.921);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.08, ease: 'power2.out', immediateRender: false }, 9.003);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.079, ease: 'power2.out', immediateRender: false }, 9.083);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.078, ease: 'power2.out', immediateRender: false }, 9.162);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.077, ease: 'power2.out', immediateRender: false }, 9.24);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.077, ease: 'power2.out', immediateRender: false }, 9.317);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.075, ease: 'power2.out', immediateRender: false }, 9.394);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.075, ease: 'power2.out', immediateRender: false }, 9.469);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.073, ease: 'power2.out', immediateRender: false }, 9.544);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.073, ease: 'power2.out', immediateRender: false }, 9.617);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.072, ease: 'power2.out', immediateRender: false }, 9.69);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.072, ease: 'power2.out', immediateRender: false }, 9.762);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.07, ease: 'power2.out', immediateRender: false }, 9.834);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.07, ease: 'power2.out', immediateRender: false }, 9.904);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.07, ease: 'power2.out', immediateRender: false }, 9.974);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.068, ease: 'power2.out', immediateRender: false }, 10.044);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.068, ease: 'power2.out', immediateRender: false }, 10.112);
+          tl.fromTo('#g0-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 10.18);
+          tl.to('#g0-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 10.762);
+          tl.fromTo('#g1-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 10.762);
+          tl.fromTo('#g1-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 10.762);
+          tl.to('#g1-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 12.523);
+          tl.fromTo('#g2-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 14.26);
+          tl.fromTo('#g2-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 14.26);
+          tl.set('#g2-p', { scale: 1 }, 0);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 14.479);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 14.697);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 14.916);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 15.135);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 15.353);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 15.572);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 15.791);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 16.009);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 16.228);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 16.447);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 16.665);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 16.884);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 17.103);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 17.321);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 17.54);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 17.759);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 17.977);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 18.196);
+          tl.fromTo('#g2-p', { scale: 1.12 }, { scale: 1, duration: 0.2, ease: 'power2.out', immediateRender: false }, 18.415);
+          tl.set('#g2-p', { '--color': '#E03A2F' }, 18.415);
+          tl.to('#g2-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 20.461);
+          tl.fromTo('#g3-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 22.435);
+          tl.fromTo('#g3-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 22.435);
+          tl.to('#g3-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 26.549);
+          tl.fromTo('#g4-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 28.078);
+          tl.fromTo('#g4-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 28.078);
+          tl.to('#g4-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 31.362);
+          tl.fromTo('#g5-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 31.362);
+          tl.fromTo('#g5-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 31.362);
+          tl.to('#g5-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 34.334);
+          tl.fromTo('#g6-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 35.962);
+          tl.fromTo('#g6-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 35.962);
+          tl.to('#g6-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 39.398);
+          tl.fromTo('#g7-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 39.562);
+          tl.fromTo('#g7-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 39.562);
+          tl.to('#g7-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 42.506);
+          tl.fromTo('#g8-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 46.198);
+          tl.fromTo('#g8-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 46.198);
+          tl.to('#g8-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 48.432);
+          tl.fromTo('#g9-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 53.559);
+          tl.fromTo('#g9-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 53.559);
+          tl.to('#g9-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 55.381);
+          tl.fromTo('#g10-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 59.097);
+          tl.fromTo('#g10-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 59.097);
+          tl.to('#g10-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 60.815);
+          tl.fromTo('#g11-in', { opacity: 0 }, { opacity: 1, duration: 0.12, ease: 'power1.out' }, 61.342);
+          tl.fromTo('#g11-in', { scale: 0.35, y: 90, rotation: -7 }, { scale: 1, y: 0, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 61.342);
+          tl.to('#g11-in', { y: -70, scale: 0.75, opacity: 0, filter: 'blur(6px)', duration: 0.26, ease: 'power3.in' }, 64.438);
+          tl.fromTo('#s0-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 0.03);
+          tl.fromTo('#s0-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 0.03);
+          tl.fromTo('#s0-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 0.04);
+          tl.to('#s0-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 0.28);
+          tl.fromTo('#s0-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 0.27);
+          tl.fromTo('#s0-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 0.27);
+          tl.fromTo('#s0-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 0.28);
+          tl.to('#s0-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 0.52);
+          tl.fromTo('#s0-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 0.51);
+          tl.fromTo('#s0-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 0.51);
+          tl.fromTo('#s0-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 0.52);
+          tl.fromTo('#s1-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 0.8);
+          tl.fromTo('#s1-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 0.8);
+          tl.fromTo('#s1-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 0.8);
+          tl.to('#s1-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 1.36);
+          tl.fromTo('#s1-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 1.35);
+          tl.fromTo('#s1-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 1.35);
+          tl.fromTo('#s1-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 1.36);
+          tl.fromTo('#s2-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 1.72);
+          tl.fromTo('#s2-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 1.72);
+          tl.fromTo('#s2-wi0', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 1.72);
+          tl.to('#s2-wi0', { scale: 1, y: 0, color: '#FFD400', duration: 0.16, ease: 'power2.out' }, 2.04);
+          tl.fromTo('#s2-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 2.03);
+          tl.fromTo('#s2-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 2.03);
+          tl.fromTo('#s2-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 2.04);
+          tl.to('#s2-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 2.42);
+          tl.fromTo('#s2-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 2.41);
+          tl.fromTo('#s2-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 2.41);
+          tl.fromTo('#s2-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 2.42);
+          tl.fromTo('#s3-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 2.58);
+          tl.fromTo('#s3-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 2.58);
+          tl.fromTo('#s3-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 2.58);
+          tl.fromTo('#s4-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 3.04);
+          tl.fromTo('#s4-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 3.04);
+          tl.fromTo('#s4-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 3.04);
+          tl.to('#s4-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 3.4);
+          tl.fromTo('#s4-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 3.39);
+          tl.fromTo('#s4-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 3.39);
+          tl.fromTo('#s4-wi1', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 3.4);
+          tl.fromTo('#s5-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 3.66);
+          tl.fromTo('#s5-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 3.66);
+          tl.fromTo('#s5-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 3.66);
+          tl.to('#s5-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 4.22);
+          tl.fromTo('#s5-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 4.21);
+          tl.fromTo('#s5-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 4.21);
+          tl.fromTo('#s5-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 4.22);
+          tl.to('#s5-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 4.56);
+          tl.fromTo('#s5-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 4.55);
+          tl.fromTo('#s5-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 4.55);
+          tl.fromTo('#s5-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 4.56);
+          tl.fromTo('#s6-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 5.39);
+          tl.fromTo('#s6-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 5.39);
+          tl.fromTo('#s6-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 5.39);
+          tl.to('#s6-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 5.95);
+          tl.fromTo('#s6-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 5.94);
+          tl.fromTo('#s6-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 5.94);
+          tl.fromTo('#s6-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.08, ease: 'power3.out' }, 5.95);
+          tl.to('#s6-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 6.03);
+          tl.fromTo('#s6-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 6.02);
+          tl.fromTo('#s6-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 6.02);
+          tl.fromTo('#s6-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 6.03);
+          tl.fromTo('#s7-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 6.69);
+          tl.fromTo('#s7-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 6.69);
+          tl.fromTo('#s7-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 6.69);
+          tl.to('#s7-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 7.21);
+          tl.fromTo('#s7-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 7.2);
+          tl.fromTo('#s7-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 7.2);
+          tl.fromTo('#s7-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 7.21);
+          tl.to('#s7-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 7.47);
+          tl.fromTo('#s7-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 7.46);
+          tl.fromTo('#s7-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 7.46);
+          tl.fromTo('#s7-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 7.47);
+          tl.fromTo('#s8-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 7.71);
+          tl.fromTo('#s8-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 7.71);
+          tl.fromTo('#s8-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 7.71);
+          tl.to('#s8-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 8.03);
+          tl.fromTo('#s8-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 8.02);
+          tl.fromTo('#s8-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 8.02);
+          tl.fromTo('#s8-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 8.03);
+          tl.to('#s8-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 8.23);
+          tl.fromTo('#s8-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 8.22);
+          tl.fromTo('#s8-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 8.22);
+          tl.fromTo('#s8-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 8.23);
+          tl.fromTo('#s9-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 8.35);
+          tl.fromTo('#s9-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 8.35);
+          tl.fromTo('#s9-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 8.35);
+          tl.fromTo('#s10-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 8.97);
+          tl.fromTo('#s10-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 8.97);
+          tl.fromTo('#s10-wi0', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 8.97);
+          tl.to('#s10-wi0', { scale: 1, y: 0, color: '#FFD400', duration: 0.16, ease: 'power2.out' }, 9.23);
+          tl.fromTo('#s10-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 9.22);
+          tl.fromTo('#s10-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 9.22);
+          tl.fromTo('#s10-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 9.23);
+          tl.fromTo('#s11-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 10.03);
+          tl.fromTo('#s11-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 10.03);
+          tl.fromTo('#s11-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 10.03);
+          tl.to('#s11-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 10.25);
+          tl.fromTo('#s11-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 10.24);
+          tl.fromTo('#s11-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 10.24);
+          tl.fromTo('#s11-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 10.25);
+          tl.to('#s11-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 10.49);
+          tl.fromTo('#s11-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 10.48);
+          tl.fromTo('#s11-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 10.48);
+          tl.fromTo('#s11-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 10.49);
+          tl.to('#s11-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 10.71);
+          tl.fromTo('#s11-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 10.7);
+          tl.fromTo('#s11-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 10.7);
+          tl.fromTo('#s11-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 10.71);
+          tl.fromTo('#s12-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 10.85);
+          tl.fromTo('#s12-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 10.85);
+          tl.fromTo('#s12-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 10.85);
+          tl.fromTo('#s13-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 12.72);
+          tl.fromTo('#s13-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 12.72);
+          tl.fromTo('#s13-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 12.72);
+          tl.to('#s13-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 13.09);
+          tl.fromTo('#s13-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 13.08);
+          tl.fromTo('#s13-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 13.08);
+          tl.fromTo('#s13-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 13.09);
+          tl.to('#s13-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 13.53);
+          tl.fromTo('#s13-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 13.52);
+          tl.fromTo('#s13-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 13.52);
+          tl.fromTo('#s13-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 13.53);
+          tl.fromTo('#s14-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 13.69);
+          tl.fromTo('#s14-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 13.69);
+          tl.fromTo('#s14-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 13.69);
+          tl.fromTo('#s15-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 14.45);
+          tl.fromTo('#s15-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 14.45);
+          tl.fromTo('#s15-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 14.45);
+          tl.to('#s15-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 14.81);
+          tl.fromTo('#s15-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 14.8);
+          tl.fromTo('#s15-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 14.8);
+          tl.fromTo('#s15-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 14.81);
+          tl.to('#s15-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 15.03);
+          tl.fromTo('#s15-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 15.02);
+          tl.fromTo('#s15-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 15.02);
+          tl.fromTo('#s15-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 15.03);
+          tl.fromTo('#s16-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 15.79);
+          tl.fromTo('#s16-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 15.79);
+          tl.fromTo('#s16-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.1, ease: 'power3.out' }, 15.79);
+          tl.to('#s16-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 15.89);
+          tl.fromTo('#s16-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 15.88);
+          tl.fromTo('#s16-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 15.88);
+          tl.fromTo('#s16-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 15.89);
+          tl.to('#s16-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 16.07);
+          tl.fromTo('#s16-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 16.06);
+          tl.fromTo('#s16-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 16.06);
+          tl.fromTo('#s16-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 16.07);
+          tl.fromTo('#s17-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 16.51);
+          tl.fromTo('#s17-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 16.51);
+          tl.fromTo('#s17-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 16.51);
+          tl.to('#s17-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 16.95);
+          tl.fromTo('#s17-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 16.94);
+          tl.fromTo('#s17-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 16.94);
+          tl.fromTo('#s17-wi1', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 16.95);
+          tl.to('#s17-wi1', { scale: 1, y: 0, color: '#FFD400', duration: 0.16, ease: 'power2.out' }, 17.25);
+          tl.fromTo('#s17-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 17.24);
+          tl.fromTo('#s17-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 17.24);
+          tl.fromTo('#s17-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 17.25);
+          tl.fromTo('#s18-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 17.63);
+          tl.fromTo('#s18-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 17.63);
+          tl.fromTo('#s18-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 17.63);
+          tl.to('#s18-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 18.09);
+          tl.fromTo('#s18-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 18.08);
+          tl.fromTo('#s18-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 18.08);
+          tl.fromTo('#s18-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 18.09);
+          tl.fromTo('#s19-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 18.81);
+          tl.fromTo('#s19-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 18.81);
+          tl.fromTo('#s19-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 18.81);
+          tl.to('#s19-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 19.27);
+          tl.fromTo('#s19-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 19.26);
+          tl.fromTo('#s19-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 19.26);
+          tl.fromTo('#s19-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 19.27);
+          tl.to('#s19-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 19.41);
+          tl.fromTo('#s19-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 19.4);
+          tl.fromTo('#s19-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 19.4);
+          tl.fromTo('#s19-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 19.41);
+          tl.fromTo('#s20-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 19.55);
+          tl.fromTo('#s20-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 19.55);
+          tl.fromTo('#s20-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 19.55);
+          tl.fromTo('#s21-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 20.66);
+          tl.fromTo('#s21-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 20.66);
+          tl.fromTo('#s21-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 20.66);
+          tl.to('#s21-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 21.3);
+          tl.fromTo('#s21-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 21.29);
+          tl.fromTo('#s21-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 21.29);
+          tl.fromTo('#s21-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 21.3);
+          tl.to('#s21-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 21.48);
+          tl.fromTo('#s21-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 21.47);
+          tl.fromTo('#s21-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 21.47);
+          tl.fromTo('#s21-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 21.48);
+          tl.fromTo('#s22-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 21.66);
+          tl.fromTo('#s22-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 21.66);
+          tl.fromTo('#s22-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 21.66);
+          tl.fromTo('#s23-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 22.46);
+          tl.fromTo('#s23-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 22.46);
+          tl.fromTo('#s23-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 22.46);
+          tl.to('#s23-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 22.9);
+          tl.fromTo('#s23-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 22.89);
+          tl.fromTo('#s23-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 22.89);
+          tl.fromTo('#s23-wi1', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 22.9);
+          tl.fromTo('#s24-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 23.3);
+          tl.fromTo('#s24-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 23.3);
+          tl.fromTo('#s24-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 23.3);
+          tl.to('#s24-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 23.62);
+          tl.fromTo('#s24-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 23.61);
+          tl.fromTo('#s24-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 23.61);
+          tl.fromTo('#s24-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 23.62);
+          tl.to('#s24-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 23.9);
+          tl.fromTo('#s24-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 23.89);
+          tl.fromTo('#s24-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 23.89);
+          tl.fromTo('#s24-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 23.9);
+          tl.to('#s24-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 24.22);
+          tl.fromTo('#s24-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 24.21);
+          tl.fromTo('#s24-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 24.21);
+          tl.fromTo('#s24-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 24.22);
+          tl.fromTo('#s25-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 24.5);
+          tl.fromTo('#s25-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 24.5);
+          tl.fromTo('#s25-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 24.5);
+          tl.to('#s25-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 24.66);
+          tl.fromTo('#s25-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 24.65);
+          tl.fromTo('#s25-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 24.65);
+          tl.fromTo('#s25-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 24.66);
+          tl.fromTo('#s26-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 25.18);
+          tl.fromTo('#s26-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 25.18);
+          tl.fromTo('#s26-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 25.18);
+          tl.to('#s26-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 25.74);
+          tl.fromTo('#s26-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 25.73);
+          tl.fromTo('#s26-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 25.73);
+          tl.fromTo('#s26-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 25.74);
+          tl.fromTo('#s27-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 25.92);
+          tl.fromTo('#s27-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 25.92);
+          tl.fromTo('#s27-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 25.92);
+          tl.fromTo('#s28-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 26.73);
+          tl.fromTo('#s28-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 26.73);
+          tl.fromTo('#s28-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 26.73);
+          tl.to('#s28-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 27.35);
+          tl.fromTo('#s28-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 27.34);
+          tl.fromTo('#s28-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 27.34);
+          tl.fromTo('#s28-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 27.35);
+          tl.fromTo('#s29-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 27.57);
+          tl.fromTo('#s29-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 27.57);
+          tl.fromTo('#s29-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 27.57);
+          tl.fromTo('#s30-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 28.49);
+          tl.fromTo('#s30-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 28.49);
+          tl.fromTo('#s30-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.06, ease: 'power3.out' }, 28.49);
+          tl.to('#s30-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 28.55);
+          tl.fromTo('#s30-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 28.54);
+          tl.fromTo('#s30-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 28.54);
+          tl.fromTo('#s30-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 28.55);
+          tl.to('#s30-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 28.95);
+          tl.fromTo('#s30-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 28.94);
+          tl.fromTo('#s30-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 28.94);
+          tl.fromTo('#s30-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 28.95);
+          tl.fromTo('#s31-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 29.13);
+          tl.fromTo('#s31-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 29.13);
+          tl.fromTo('#s31-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 29.13);
+          tl.to('#s31-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 29.47);
+          tl.fromTo('#s31-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 29.46);
+          tl.fromTo('#s31-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 29.46);
+          tl.fromTo('#s31-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 29.47);
+          tl.to('#s31-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 29.77);
+          tl.fromTo('#s31-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 29.76);
+          tl.fromTo('#s31-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 29.76);
+          tl.fromTo('#s31-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 29.77);
+          tl.to('#s31-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 29.91);
+          tl.fromTo('#s31-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 29.9);
+          tl.fromTo('#s31-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 29.9);
+          tl.fromTo('#s31-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 29.91);
+          tl.fromTo('#s32-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 30.07);
+          tl.fromTo('#s32-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 30.07);
+          tl.fromTo('#s32-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.08, ease: 'power3.out' }, 30.07);
+          tl.to('#s32-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 30.15);
+          tl.fromTo('#s32-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 30.14);
+          tl.fromTo('#s32-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 30.14);
+          tl.fromTo('#s32-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 30.15);
+          tl.fromTo('#s33-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 30.49);
+          tl.fromTo('#s33-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 30.49);
+          tl.fromTo('#s33-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 30.49);
+          tl.to('#s33-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 30.99);
+          tl.fromTo('#s33-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 30.98);
+          tl.fromTo('#s33-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 30.98);
+          tl.fromTo('#s33-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 30.99);
+          tl.to('#s33-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 31.17);
+          tl.fromTo('#s33-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 31.16);
+          tl.fromTo('#s33-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 31.16);
+          tl.fromTo('#s33-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 31.17);
+          tl.to('#s33-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 31.37);
+          tl.fromTo('#s33-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 31.36);
+          tl.fromTo('#s33-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 31.36);
+          tl.fromTo('#s33-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 31.37);
+          tl.fromTo('#s34-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 31.47);
+          tl.fromTo('#s34-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 31.47);
+          tl.fromTo('#s34-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 31.47);
+          tl.to('#s34-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 31.71);
+          tl.fromTo('#s34-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 31.7);
+          tl.fromTo('#s34-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 31.7);
+          tl.fromTo('#s34-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 31.71);
+          tl.fromTo('#s35-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 31.91);
+          tl.fromTo('#s35-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 31.91);
+          tl.fromTo('#s35-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 31.91);
+          tl.to('#s35-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 32.49);
+          tl.fromTo('#s35-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 32.48);
+          tl.fromTo('#s35-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 32.48);
+          tl.fromTo('#s35-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 32.49);
+          tl.to('#s35-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 32.63);
+          tl.fromTo('#s35-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 32.62);
+          tl.fromTo('#s35-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 32.62);
+          tl.fromTo('#s35-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 32.63);
+          tl.fromTo('#s36-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 32.79);
+          tl.fromTo('#s36-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 32.79);
+          tl.fromTo('#s36-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 32.79);
+          tl.fromTo('#s37-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 34.52);
+          tl.fromTo('#s37-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 34.52);
+          tl.fromTo('#s37-wi0', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 34.53);
+          tl.to('#s37-wi0', { scale: 1, y: 0, color: '#FFD400', duration: 0.16, ease: 'power2.out' }, 35.27);
+          tl.fromTo('#s37-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 35.26);
+          tl.fromTo('#s37-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 35.26);
+          tl.fromTo('#s37-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.12, ease: 'power3.out' }, 35.27);
+          tl.to('#s37-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 35.39);
+          tl.fromTo('#s37-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 35.38);
+          tl.fromTo('#s37-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 35.38);
+          tl.fromTo('#s37-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 35.39);
+          tl.fromTo('#s38-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 35.61);
+          tl.fromTo('#s38-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 35.61);
+          tl.fromTo('#s38-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 35.61);
+          tl.fromTo('#s39-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 36.33);
+          tl.fromTo('#s39-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 36.33);
+          tl.fromTo('#s39-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 36.33);
+          tl.to('#s39-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 36.49);
+          tl.fromTo('#s39-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 36.48);
+          tl.fromTo('#s39-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 36.48);
+          tl.fromTo('#s39-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.1, ease: 'power3.out' }, 36.49);
+          tl.to('#s39-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 36.59);
+          tl.fromTo('#s39-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 36.58);
+          tl.fromTo('#s39-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 36.58);
+          tl.fromTo('#s39-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 36.59);
+          tl.fromTo('#s40-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 36.91);
+          tl.fromTo('#s40-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 36.91);
+          tl.fromTo('#s40-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 36.91);
+          tl.to('#s40-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 37.25);
+          tl.fromTo('#s40-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 37.24);
+          tl.fromTo('#s40-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 37.24);
+          tl.fromTo('#s40-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 37.25);
+          tl.to('#s40-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 37.65);
+          tl.fromTo('#s40-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 37.64);
+          tl.fromTo('#s40-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 37.64);
+          tl.fromTo('#s40-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 37.65);
+          tl.to('#s40-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 37.89);
+          tl.fromTo('#s40-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 37.88);
+          tl.fromTo('#s40-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 37.88);
+          tl.fromTo('#s40-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 37.89);
+          tl.fromTo('#s41-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 38.31);
+          tl.fromTo('#s41-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 38.31);
+          tl.fromTo('#s41-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 38.31);
+          tl.to('#s41-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 38.61);
+          tl.fromTo('#s41-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 38.6);
+          tl.fromTo('#s41-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 38.6);
+          tl.fromTo('#s41-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 38.61);
+          tl.to('#s41-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 38.99);
+          tl.fromTo('#s41-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 38.98);
+          tl.fromTo('#s41-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 38.98);
+          tl.fromTo('#s41-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 38.99);
+          tl.fromTo('#s42-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 39.31);
+          tl.fromTo('#s42-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 39.31);
+          tl.fromTo('#s42-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 39.31);
+          tl.fromTo('#s43-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 40.31);
+          tl.fromTo('#s43-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 40.31);
+          tl.fromTo('#s43-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 40.31);
+          tl.to('#s43-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 40.45);
+          tl.fromTo('#s43-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 40.44);
+          tl.fromTo('#s43-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 40.44);
+          tl.fromTo('#s43-wi1', { scale: 1, y: 0, color: '#E03A2F' }, { scale: 1.1, y: -6, color: '#E03A2F', duration: 0.14, ease: 'power3.out' }, 40.45);
+          tl.fromTo('#s44-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 40.95);
+          tl.fromTo('#s44-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 40.95);
+          tl.fromTo('#s44-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 40.95);
+          tl.to('#s44-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 41.41);
+          tl.fromTo('#s44-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 41.4);
+          tl.fromTo('#s44-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 41.4);
+          tl.fromTo('#s44-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 41.41);
+          tl.to('#s44-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 41.61);
+          tl.fromTo('#s44-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 41.6);
+          tl.fromTo('#s44-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 41.6);
+          tl.fromTo('#s44-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 41.61);
+          tl.to('#s44-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 41.93);
+          tl.fromTo('#s44-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 41.92);
+          tl.fromTo('#s44-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 41.92);
+          tl.fromTo('#s44-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 41.93);
+          tl.fromTo('#s45-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 42.07);
+          tl.fromTo('#s45-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 42.07);
+          tl.fromTo('#s45-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 42.07);
+          tl.fromTo('#s46-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 42.72);
+          tl.fromTo('#s46-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 42.72);
+          tl.fromTo('#s46-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 42.72);
+          tl.to('#s46-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 43.35);
+          tl.fromTo('#s46-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 43.34);
+          tl.fromTo('#s46-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 43.34);
+          tl.fromTo('#s46-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.08, ease: 'power3.out' }, 43.35);
+          tl.to('#s46-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 43.43);
+          tl.fromTo('#s46-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 43.42);
+          tl.fromTo('#s46-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 43.42);
+          tl.fromTo('#s46-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 43.43);
+          tl.fromTo('#s47-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 43.55);
+          tl.fromTo('#s47-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 43.55);
+          tl.fromTo('#s47-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 43.55);
+          tl.fromTo('#s48-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 44.49);
+          tl.fromTo('#s48-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 44.49);
+          tl.fromTo('#s48-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.06, ease: 'power3.out' }, 44.49);
+          tl.to('#s48-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 44.55);
+          tl.fromTo('#s48-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 44.54);
+          tl.fromTo('#s48-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 44.54);
+          tl.fromTo('#s48-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 44.55);
+          tl.to('#s48-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 44.71);
+          tl.fromTo('#s48-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 44.7);
+          tl.fromTo('#s48-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 44.7);
+          tl.fromTo('#s48-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 44.71);
+          tl.fromTo('#s49-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 45.33);
+          tl.fromTo('#s49-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 45.33);
+          tl.fromTo('#s49-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 45.33);
+          tl.to('#s49-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 45.79);
+          tl.fromTo('#s49-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 45.78);
+          tl.fromTo('#s49-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 45.78);
+          tl.fromTo('#s49-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 45.79);
+          tl.fromTo('#s50-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 46.41);
+          tl.fromTo('#s50-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 46.41);
+          tl.fromTo('#s50-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 46.41);
+          tl.fromTo('#s51-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 46.77);
+          tl.fromTo('#s51-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 46.77);
+          tl.fromTo('#s51-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 46.77);
+          tl.to('#s51-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 46.91);
+          tl.fromTo('#s51-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 46.9);
+          tl.fromTo('#s51-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 46.9);
+          tl.fromTo('#s51-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.12, ease: 'power3.out' }, 46.91);
+          tl.to('#s51-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 47.03);
+          tl.fromTo('#s51-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 47.02);
+          tl.fromTo('#s51-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 47.02);
+          tl.fromTo('#s51-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 47.03);
+          tl.fromTo('#s52-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 47.31);
+          tl.fromTo('#s52-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 47.31);
+          tl.fromTo('#s52-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 47.31);
+          tl.to('#s52-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 47.67);
+          tl.fromTo('#s52-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 47.66);
+          tl.fromTo('#s52-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 47.66);
+          tl.fromTo('#s52-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 47.67);
+          tl.fromTo('#s53-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 48.6);
+          tl.fromTo('#s53-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 48.6);
+          tl.fromTo('#s53-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 48.6);
+          tl.to('#s53-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 48.79);
+          tl.fromTo('#s53-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 48.78);
+          tl.fromTo('#s53-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 48.78);
+          tl.fromTo('#s53-wi1', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 48.79);
+          tl.fromTo('#s54-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 49.13);
+          tl.fromTo('#s54-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 49.13);
+          tl.fromTo('#s54-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 49.13);
+          tl.to('#s54-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 49.41);
+          tl.fromTo('#s54-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 49.4);
+          tl.fromTo('#s54-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 49.4);
+          tl.fromTo('#s54-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 49.41);
+          tl.to('#s54-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 49.55);
+          tl.fromTo('#s54-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 49.54);
+          tl.fromTo('#s54-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 49.54);
+          tl.fromTo('#s54-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 49.55);
+          tl.to('#s54-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 49.79);
+          tl.fromTo('#s54-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 49.78);
+          tl.fromTo('#s54-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 49.78);
+          tl.fromTo('#s54-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 49.79);
+          tl.fromTo('#s55-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 50.69);
+          tl.fromTo('#s55-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 50.69);
+          tl.fromTo('#s55-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 50.69);
+          tl.to('#s55-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 50.83);
+          tl.fromTo('#s55-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 50.82);
+          tl.fromTo('#s55-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 50.82);
+          tl.fromTo('#s55-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 50.83);
+          tl.fromTo('#s56-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 51.53);
+          tl.fromTo('#s56-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 51.53);
+          tl.fromTo('#s56-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.04, ease: 'power3.out' }, 51.53);
+          tl.to('#s56-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 51.57);
+          tl.fromTo('#s56-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 51.56);
+          tl.fromTo('#s56-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 51.56);
+          tl.fromTo('#s56-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 51.57);
+          tl.fromTo('#s57-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 52.15);
+          tl.fromTo('#s57-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 52.15);
+          tl.fromTo('#s57-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.1, ease: 'power3.out' }, 52.15);
+          tl.to('#s57-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 52.25);
+          tl.fromTo('#s57-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 52.24);
+          tl.fromTo('#s57-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 52.24);
+          tl.fromTo('#s57-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 52.25);
+          tl.fromTo('#s58-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 52.91);
+          tl.fromTo('#s58-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 52.91);
+          tl.fromTo('#s58-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 52.91);
+          tl.to('#s58-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 53.11);
+          tl.fromTo('#s58-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 53.1);
+          tl.fromTo('#s58-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 53.1);
+          tl.fromTo('#s58-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 53.11);
+          tl.to('#s58-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 53.37);
+          tl.fromTo('#s58-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 53.36);
+          tl.fromTo('#s58-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 53.36);
+          tl.fromTo('#s58-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 53.37);
+          tl.to('#s58-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 53.75);
+          tl.fromTo('#s58-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 53.74);
+          tl.fromTo('#s58-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 53.74);
+          tl.fromTo('#s58-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 53.75);
+          tl.fromTo('#s59-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 54.01);
+          tl.fromTo('#s59-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 54.01);
+          tl.fromTo('#s59-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.12, ease: 'power3.out' }, 54.01);
+          tl.to('#s59-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 54.13);
+          tl.fromTo('#s59-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 54.12);
+          tl.fromTo('#s59-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 54.12);
+          tl.fromTo('#s59-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 54.13);
+          tl.fromTo('#s60-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 54.59);
+          tl.fromTo('#s60-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 54.59);
+          tl.fromTo('#s60-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 54.59);
+          tl.to('#s60-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 54.87);
+          tl.fromTo('#s60-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 54.86);
+          tl.fromTo('#s60-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 54.86);
+          tl.fromTo('#s60-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 54.87);
+          tl.to('#s60-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 55.25);
+          tl.fromTo('#s60-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 55.24);
+          tl.fromTo('#s60-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 55.24);
+          tl.fromTo('#s60-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 55.25);
+          tl.fromTo('#s61-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 55.39);
+          tl.fromTo('#s61-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 55.39);
+          tl.fromTo('#s61-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 55.39);
+          tl.fromTo('#s62-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 56.18);
+          tl.fromTo('#s62-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 56.18);
+          tl.fromTo('#s62-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 56.18);
+          tl.to('#s62-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 56.38);
+          tl.fromTo('#s62-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 56.37);
+          tl.fromTo('#s62-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 56.37);
+          tl.fromTo('#s62-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 56.38);
+          tl.to('#s62-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 56.52);
+          tl.fromTo('#s62-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 56.51);
+          tl.fromTo('#s62-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 56.51);
+          tl.fromTo('#s62-wi2', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 56.52);
+          tl.fromTo('#s63-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 57.18);
+          tl.fromTo('#s63-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 57.18);
+          tl.fromTo('#s63-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.08, ease: 'power3.out' }, 57.18);
+          tl.to('#s63-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 57.26);
+          tl.fromTo('#s63-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 57.25);
+          tl.fromTo('#s63-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 57.25);
+          tl.fromTo('#s63-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.1, ease: 'power3.out' }, 57.26);
+          tl.to('#s63-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 57.36);
+          tl.fromTo('#s63-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 57.35);
+          tl.fromTo('#s63-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 57.35);
+          tl.fromTo('#s63-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 57.36);
+          tl.to('#s63-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 57.58);
+          tl.fromTo('#s63-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 57.57);
+          tl.fromTo('#s63-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 57.57);
+          tl.fromTo('#s63-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 57.58);
+          tl.fromTo('#s64-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 57.9);
+          tl.fromTo('#s64-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 57.9);
+          tl.fromTo('#s64-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 57.9);
+          tl.to('#s64-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 58.2);
+          tl.fromTo('#s64-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 58.19);
+          tl.fromTo('#s64-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 58.19);
+          tl.fromTo('#s64-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 58.2);
+          tl.to('#s64-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 58.64);
+          tl.fromTo('#s64-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 58.63);
+          tl.fromTo('#s64-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 58.63);
+          tl.fromTo('#s64-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 58.64);
+          tl.fromTo('#s65-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 58.94);
+          tl.fromTo('#s65-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 58.94);
+          tl.fromTo('#s65-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 58.94);
+          tl.fromTo('#s66-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 59.72);
+          tl.fromTo('#s66-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 59.72);
+          tl.fromTo('#s66-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 59.72);
+          tl.to('#s66-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 60.3);
+          tl.fromTo('#s66-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 60.29);
+          tl.fromTo('#s66-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 60.29);
+          tl.fromTo('#s66-wi1', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 60.3);
+          tl.fromTo('#s67-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 60.97);
+          tl.fromTo('#s67-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 60.97);
+          tl.fromTo('#s67-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 60.97);
+          tl.to('#s67-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 61.33);
+          tl.fromTo('#s67-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 61.32);
+          tl.fromTo('#s67-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 61.32);
+          tl.fromTo('#s67-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 61.33);
+          tl.to('#s67-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 61.53);
+          tl.fromTo('#s67-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 61.52);
+          tl.fromTo('#s67-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 61.52);
+          tl.fromTo('#s67-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 61.53);
+          tl.fromTo('#s68-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 61.79);
+          tl.fromTo('#s68-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 61.79);
+          tl.fromTo('#s68-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 61.79);
+          tl.fromTo('#s69-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 62.45);
+          tl.fromTo('#s69-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 62.45);
+          tl.fromTo('#s69-wi0', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 62.45);
+          tl.to('#s69-wi0', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 62.59);
+          tl.fromTo('#s69-w1', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 62.58);
+          tl.fromTo('#s69-w1', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 62.58);
+          tl.fromTo('#s69-wi1', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 62.59);
+          tl.to('#s69-wi1', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 62.87);
+          tl.fromTo('#s69-w2', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 62.86);
+          tl.fromTo('#s69-w2', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 62.86);
+          tl.fromTo('#s69-wi2', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.1, ease: 'power3.out' }, 62.87);
+          tl.to('#s69-wi2', { scale: 1, y: 0, color: '#ffffff', duration: 0.16, ease: 'power2.out' }, 62.97);
+          tl.fromTo('#s69-w3', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 62.96);
+          tl.fromTo('#s69-w3', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 62.96);
+          tl.fromTo('#s69-wi3', { scale: 1, y: 0, color: '#ffffff' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 62.97);
+          tl.fromTo('#s70-w0', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.12, ease: 'power2.out' }, 63.11);
+          tl.fromTo('#s70-w0', { scale: 0.5, y: 26 }, { scale: 1, y: 0, duration: 0.34, ease: 'back.out(2.4)' }, 63.11);
+          tl.fromTo('#s70-wi0', { scale: 1, y: 0, color: '#FFD400' }, { scale: 1.1, y: -6, color: '#FFD400', duration: 0.14, ease: 'power3.out' }, 63.11);
+          window.__timelines = window.__timelines || {};
+          window.__timelines['main'] = tl;
+        });
+        window.__hf.buildReady['motor'] = listo;
+        // el plato se dibuja solo en los instantes de cuadro (t = n / 60). El desenfoque de movimiento de HyperFrames
+        // vuelve a buscar varios instantes dentro de cada cuadro para medir lo que se mueve: si el plato se redibujara
+        // en cada uno, cada cuadro costaria varias veces el 3D (y la captura se pasaba de su tiempo).
+        var ultimo = 0;
+        window.addEventListener('hf-seek', function (e) {
+          var t = e.detail.time, fr = t * 60, n = Math.round(fr);
+          cuentas(t);
+          if (Math.abs(fr - n) > 0.02 || n === ultimo) return;
+          ultimo = n;
+          ReactDOM.render(h(Plato, { T: n / 60 }), plato);
+        });
+      })();
+    </script>
+  </body>
+</html>

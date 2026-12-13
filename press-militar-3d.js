@@ -141,7 +141,7 @@
   }, {
     nombre: 'Posición',
     dur: 5,
-    vo: 'Siéntate con la espalda recta y apoyada, y una mancuerna en cada mano a la altura de los hombros.',
+    vo: 'Siéntate en el banco con la espalda recta y apoyada y una mancuerna en cada mano a la altura de los hombros.',
     C: E3.escena({
       tomas: [[0, {
         az: 62,
@@ -260,6 +260,7 @@
       encima: function (T, f) {
         return E3.contador(T, f(0.04), f(0.96), 2, 40, 1150);
       },
+      zona: [200, 378, 1036, 1452],
       bien: [{
         x: 860,
         y: 560,
@@ -277,7 +278,7 @@
   }, {
     nombre: 'Músculos',
     dur: 4.5,
-    vo: 'Trabaja el deltoides anterior y lateral; ayudan el pecho, el serrato y el tríceps.',
+    vo: 'El músculo principal involucrado es el deltoides anterior y lateral. Con ayuda del pectoral, el serrato y el tríceps.',
     C: E3.escena({
       tomas: [[0, {
         az: 30,
@@ -332,7 +333,7 @@
   }, {
     nombre: 'Error 1',
     dur: 4.5,
-    vo: 'Error uno: encoger los hombros hacia las orejas. Bájalos y empuja.',
+    vo: 'No encojas los hombros hacia las orejas durante el recorrido. Siempre bájalos y empújalos.',
     C: E3.escena({
       tomas: [[0, {
         az: 16,
@@ -417,7 +418,7 @@
   }, {
     nombre: 'Error 2',
     dur: 4.5,
-    vo: 'Error dos: quedarte a medias. Estira los brazos arriba en cada repetición.',
+    vo: 'Evita quedarte a medias. Siempre estira los brazos hacia arriba en cada repetición.',
     C: E3.escena({
       tomas: [[0, {
         az: -16,
@@ -440,7 +441,7 @@
         })(T);
         var k = reps(T, f(0), f(1), bien < 0.5 ? 3 : 2, 0.4);
         var tope = 0.5 + 0.5 * bien;
-        return cuadro(k * tope, 0, {
+        var vt = cuadro(k * tope, 0, {
           musc: bien < 0.5 ? {
             deltoides: 'rojo'
           } : {
@@ -450,6 +451,9 @@
             boca: bien < 0.5 ? 'recta' : 'sonrisa'
           }
         });
+        var arriba = global.TOR3D.esqueleto(pose(1, 0));
+        vt.encuadreExtra = [[-0.75, arriba.manoI.y + 0.2, 0, 0.1], [0.75, arriba.manoD.y + 0.2, 0, 0.1]];
+        return vt;
       },
       lienzo: function (T, f, t, pr) {
         var arriba = global.TOR3D.esqueleto(pose(1, 0));
@@ -489,7 +493,7 @@
   }, {
     nombre: 'Cierre',
     dur: 3,
-    vo: 'Así se hace: hombros abajo y el recorrido completo.',
+    vo: 'Así se hace el press militar con mancuernas.',
     C: E3.escena({
       tomas: [[0, {
         az: -30,
