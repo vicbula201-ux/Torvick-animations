@@ -884,13 +884,13 @@
   }), p.dato(t('de 2 a 3 suscriptores', 601.5) - 0.2, t('pero si me siento', 605) + 0.2, {
     lado: 'der',
     filas: [{
-      etiqueta: 'Crecimiento',
+      etiqueta: 'Crecimiento modesto',
       valor: '2 - 3',
-      unidad: 'suscriptores al día'
+      unidad: 'suscriptores'
     }, {
-      etiqueta: 'Ritmo',
+      etiqueta: 'De a poco',
       valor: '1',
-      unidad: 'short al día'
+      unidad: 'vídeo diario'
     }]
   }), p.titular(t('un poquito estancado', 608) - 0.05, t('porque los videos', 613) - 0.2, 'Un poquito\nestancado', {
     lado: 'der',

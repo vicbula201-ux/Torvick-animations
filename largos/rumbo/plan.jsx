@@ -434,7 +434,7 @@
     }, { camara: 'pip', entra: 'zoom' }),
     p.etiqueta(t('con IA', 593) - 0.1, t('también me ha hecho', 599) - 0.2, 'HECHO CON IA', { pos: 'arribader', dir: 'der' }),
     p.dato(t('de 2 a 3 suscriptores', 601.5) - 0.2, t('pero si me siento', 605) + 0.2, {
-      lado: 'der', filas: [{ etiqueta: 'Crecimiento', valor: '2 - 3', unidad: 'suscriptores al día' }, { etiqueta: 'Ritmo', valor: '1', unidad: 'short al día' }]
+      lado: 'der', filas: [{ etiqueta: 'Crecimiento modesto', valor: '2 - 3', unidad: 'suscriptores' }, { etiqueta: 'De a poco', valor: '1', unidad: 'vídeo diario' }]
     }),
     p.titular(t('un poquito estancado', 608) - 0.05, t('porque los videos', 613) - 0.2, 'Un poquito\nestancado', { lado: 'der', pos: [1830, 470], marcadas: ['estancado'] }),
     p.imagen(t('porque los videos', 613) - 0.1, t('necesito hacer', 619.5) - 0.1, MEDIA + 'capturas/c181107.png', {
