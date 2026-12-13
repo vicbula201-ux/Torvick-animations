@@ -1,0 +1,24 @@
+{
+  "salida": "cambios/subida/media/fuente.mp4",
+  "transcripcion": "cambios/subida/transcripcion.json",
+  "tomas": {
+    "1": { "video": "cambios/subida/media/drive/subida.mov", "transcripcion": "cambios/subida/media/t/transcripcion.json" }
+  },
+  "piezas": [
+    ["1", 0.16, 16.90],
+    ["1", 27.76, 36.56],
+    ["1", 38.46, 61.12],
+    ["1", 64.00, 75.22],
+    ["1", 76.42, 89.02],
+    ["1", 92.24, 108.12],
+    ["1", 111.08, 120.32],
+    ["1", 121.16, 143.24],
+    ["1", 165.58, 182.64],
+    ["1", 226.88, 237.78],
+    ["1", 238.26, 283.02],
+    ["1", 284.08, 289.90]
+  ],
+  "congelar": 2.5,
+  "corregir": { "miramar": "Miramar", "california": "California", "Indriver": "InDriver", "Didi": "DiDi" },
+  "hdr": "auto"
+}
