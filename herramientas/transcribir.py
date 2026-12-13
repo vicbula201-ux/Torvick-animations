@@ -190,6 +190,7 @@ def main():
     ap.add_argument('--sin-whisper', action='store_true')
     ap.add_argument('--hilos', type=int, default=max(1, min(8, os.cpu_count() or 1)))
     ap.add_argument('--solo-js', action='store_true', help='rehace el .js desde un .json ya corregido a mano')
+    ap.add_argument('--crudo', help='guarda tambien las palabras de parakeet tal cual (con muletillas y arranques en falso), para cortar la grabacion cruda')
     a = ap.parse_args()
     if a.solo_js:
         escribir_js(a.out)
@@ -200,7 +201,11 @@ def main():
     dur = len(x) / SR
     pk = con_parakeet(x, os.path.join(a.modelos, 'sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8'), a.hilos)
     print('parakeet:', len(pk), 'palabras', round(time.time() - t0), 's', file=sys.stderr)
-    pal = pk
+    if a.crudo:
+        with open(a.crudo, 'w') as fh:
+            json.dump({'dur': round(dur, 3), 'palabras': [dict(w, ini=round(w['ini'], 3), fin=round(w['fin'], 3)) for w in pk]},
+                      fh, ensure_ascii=False, indent=0)
+    pal = [dict(w) for w in pk]
     dw = os.path.join(a.modelos, 'sherpa-onnx-whisper-turbo')
     if not a.sin_whisper and os.path.isdir(dw):
         wh = con_whisper(x, dw, a.hilos)

@@ -44,17 +44,18 @@ def medidas(video):
     return w, h
 
 
-def tramo(sesion, video, a, b, out, alto, ancho_src, alto_src):
+def tramo(sesion, video, a, b, out, alto, ancho_src, alto_src, off=0.0):
     h = alto
     w = int(round(ancho_src * h / alto_src / 2)) * 2
     i0, i1 = int(round(a * FPS)), int(round(b * FPS))
     faltan = [i for i in range(i0, i1 + 1) if not os.path.exists(os.path.join(out, '%06d.png' % i))]
     if not faltan:
         return 0
-    desde = max(0.0, a - PREVIO)
+    # off: el video empieza en ese segundo (un tramo suelto del corte); las mascaras se numeran igual
+    desde = max(off, a - PREVIO)
     j0 = int(round(desde * FPS))
     n = i1 - j0 + 1
-    lector = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', '%.4f' % (j0 / FPS), '-i', video, '-frames:v', str(n),
+    lector = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', '%.4f' % max(0.0, j0 / FPS - off), '-i', video, '-frames:v', str(n),
                                '-vf', 'fps=%d,scale=%d:%d:flags=area' % (FPS, w, h), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
                               stdout=subprocess.PIPE)
     escritor = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', '%dx%d' % (w, h),
@@ -87,6 +88,7 @@ def main():
     ap.add_argument('video')
     ap.add_argument('--tramos', required=True, help='a-b,c-d en segundos')
     ap.add_argument('--out', required=True)
+    ap.add_argument('--desde', type=float, default=0.0, help='el video empieza en ese segundo (tramo suelto)')
     ap.add_argument('--alto', type=int, default=720, help='alto de las mascaras (por defecto 720)')
     ap.add_argument('--modelo', default=os.path.expanduser('~/.torvick/modelos/rvm_mobilenetv3_fp32.onnx'))
     a = ap.parse_args()
@@ -100,7 +102,7 @@ def main():
     w, h = medidas(a.video)
     total = 0
     for x, y in sorted(tramos):
-        total += tramo(sesion, a.video, x, y, a.out, min(a.alto, h), w, h)
+        total += tramo(sesion, a.video, x, y, a.out, min(a.alto, h), w, h, a.desde)
         print('recorte %.2f-%.2f listo' % (x, y), file=sys.stderr)
     print('mascaras nuevas:', total)
 

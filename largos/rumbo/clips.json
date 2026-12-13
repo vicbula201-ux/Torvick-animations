@@ -1,0 +1,20 @@
+{
+  "id": "rumbo",
+  "nota": "Clips de apoyo (de los videos propios de Torvick) que se muestran dentro de telefonos o ventanas. Los genera herramientas/clips.py.",
+  "clips": [
+    {"n": "reto-premisa", "fuente": "largos/rumbo/media/apoyo/vp08.mp4", "desde": 0.0, "hasta": 5.5, "ancho": 360},
+    {"n": "reto-658", "fuente": "largos/rumbo/media/apoyo/vp08.mp4", "desde": 9.0, "hasta": 15.0, "ancho": 360},
+    {"n": "reto-meta-720", "fuente": "largos/rumbo/media/apoyo/vp09.mp4", "desde": 9.0, "hasta": 16.0, "ancho": 360},
+    {"n": "reto-flexiones", "fuente": "largos/rumbo/media/apoyo/vp09.mp4", "desde": 21.0, "hasta": 42.0, "ancho": 360},
+    {"n": "reto-cuenta", "fuente": "largos/rumbo/media/apoyo/vp09.mp4", "desde": 43.5, "hasta": 52.0, "ancho": 360},
+    {"n": "reto-cumplido", "fuente": "largos/rumbo/media/apoyo/vp09.mp4", "desde": 61.0, "hasta": 70.0, "ancho": 360},
+    {"n": "escoliosis", "fuente": "largos/rumbo/media/apoyo/vp06.mp4", "desde": 3.0, "hasta": 9.5, "ancho": 360},
+    {"n": "motivacional", "fuente": "largos/rumbo/media/apoyo/vp07.mp4", "desde": 0.0, "hasta": 14.0, "ancho": 360},
+    {"n": "podcast-1", "fuente": "largos/rumbo/media/apoyo/vp04.mp4", "desde": 720.0, "hasta": 728.0, "ancho": 640},
+    {"n": "podcast-2", "fuente": "largos/rumbo/media/apoyo/vp05.mp4", "desde": 540.0, "hasta": 548.0, "ancho": 640},
+    {"n": "disciplina", "fuente": "largos/rumbo/media/apoyo/vp10.mp4", "desde": 56.0, "hasta": 64.0, "ancho": 640},
+    {"n": "concentracion", "fuente": "largos/rumbo/media/apoyo/concentracion-720.mp4", "desde": 1196.0, "hasta": 1204.0, "ancho": 640},
+    {"n": "tor-ironman", "fuente": "largos/rumbo/media/apoyo/tor-ironman.mp4", "desde": 0.0, "hasta": 8.0, "ancho": 360},
+    {"n": "tor-dominada", "fuente": "largos/rumbo/media/apoyo/tor-primera-dominada.mp4", "desde": 0.0, "hasta": 7.0, "ancho": 360}
+  ]
+}

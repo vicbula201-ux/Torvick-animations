@@ -123,8 +123,8 @@
     var sc = (e.escala == null ? 1 : e.escala) * (props.esc || 1);
     var rot = (props.rot || 0) + (e.giro || 0);
     var ancla = props.ancla === 'izq' ? 'translate(0,-50%)' : props.ancla === 'der' ? 'translate(-100%,-50%)'
-      : props.ancla === 'arriba' ? 'translate(-50%,0)' : 'translate(-50%,-50%)';
-    var origen = props.ancla === 'izq' ? '0 50%' : props.ancla === 'der' ? '100% 50%' : '50% 50%';
+      : props.ancla === 'arriba' ? 'translate(-50%,0)' : props.ancla === 'abajo' ? 'translate(-50%,-100%)' : 'translate(-50%,-50%)';
+    var origen = props.ancla === 'izq' ? '0 50%' : props.ancla === 'der' ? '100% 50%' : props.ancla === 'abajo' ? '50% 100%' : '50% 50%';
     return (
       <div style={{
         position: 'absolute', left: props.x, top: props.y, opacity: e.opacity,
@@ -407,8 +407,14 @@
   var TARJETA = {
     der: { x: 1130, y: 110, w: 690, h: 860 },
     izq: { x: 100, y: 110, w: 690, h: 860 },
-    derchica: { x: 1290, y: 300, w: 520, h: 640 }
+    derchica: { x: 1290, y: 300, w: 520, h: 640 },
+    // pip: la cara en una esquina y la escena a pantalla completa detras (la camara va encima)
+    pip: { x: 1452, y: 596, w: 408, h: 424, radio: 48, borde: 7, pip: true },
+    pipizq: { x: 60, y: 596, w: 408, h: 424, radio: 48, borde: 7, pip: true }
   };
+  // la escena va detras de la camara (pip) o al lado (dividida)
+  function esPip(c) { return !!c && (c === 'pip' || c === 'pipizq' || (typeof c === 'object' && c.pip)); }
+  function capaDe(b) { return !b.camara ? 'full' : esPip(b.camara) ? 'pip' : 'dividida'; }
   var T_TARJETA = 0.34;  // media duracion del paso pantalla completa <-> tarjeta
 
   function estadoCamara(T, def) {
@@ -454,7 +460,7 @@
       if (k <= 0) return;
       st.tarjeta = k;
       st.rect = typeof b.camara === 'object' ? b.camara : (TARJETA[b.camara] || TARJETA.der);
-      st.focoTarjeta = b.focoCamara || [0.5, 0.42];
+      st.focoTarjeta = b.focoCamara || (esPip(b.camara) ? [0.5, 0.4] : [0.5, 0.42]);
     });
     return st;
   }
@@ -486,7 +492,9 @@
     ty = clamp(ty, R.h - vh, 0);
     tx += st.dx + (ext ? ext.dx : 0);
     ty += st.dy;
-    return { R: R, k: k, s: s, tx: tx, ty: ty };
+    var radio = 40, borde = 0;
+    if (k > 0 && st.rect) { radio = st.rect.radio == null ? 40 : st.rect.radio; borde = st.rect.borde || 0; }
+    return { R: R, k: k, s: s, tx: tx, ty: ty, radio: radio * k, borde: borde * k };
   }
 
   function filtrosCamara(st, ext) {
@@ -500,7 +508,7 @@
 
   function MarcoCamara(props) {
     var g = props.g;
-    var radio = 40 * g.k;
+    var radio = g.radio == null ? 40 * g.k : g.radio;
     return (
       <div style={{
         position: 'absolute', left: g.R.x, top: g.R.y, width: g.R.w, height: g.R.h, overflow: 'hidden',
@@ -512,6 +520,8 @@
           transform: 'translate(' + g.tx.toFixed(2) + 'px,' + g.ty.toFixed(2) + 'px) scale(' + g.s.toFixed(5) + ')',
           filter: props.filtro
         }}>{props.children}</div>
+        {g.borde > 0.3 ? <div style={{ position: 'absolute', inset: 0, borderRadius: radio,
+          boxShadow: 'inset 0 0 0 ' + g.borde.toFixed(1) + 'px ' + BLANCO }} /> : null}
       </div>
     );
   }
@@ -755,8 +765,9 @@
   function CapaEscenas(props) {
     var T = props.T, def = props.def;
     var capas = [], bandas = [];
+    var quiero = props.capa || (props.divididas ? 'dividida' : 'full');
     def.pantallas.forEach(function (b, i) {
-      if (props.divididas !== !!b.camara) return;
+      if (capaDe(b) !== quiero) return;
       var fz = faseEscena(b, T);
       if (!fz) return;
       var estilo = { position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO, overflow: 'hidden' };
@@ -809,7 +820,8 @@
         }
       }
       var C = b.C;
-      var extra = b.camara ? { dividida: true, lado: typeof b.camara === 'string' && b.camara.indexOf('izq') === 0 ? 'izq' : 'der' } : {};
+      var lado = typeof b.camara === 'string' && b.camara.indexOf('izq') >= 0 ? 'izq' : 'der';
+      var extra = quiero === 'pip' ? { pip: lado } : b.camara ? { dividida: true, lado: lado } : {};
       capas.push(
         <div key={i} style={estilo}>
           <C T={T} at={b.ini} dur={b.fin - b.ini} {...(b.props || {})} {...extra} />
@@ -2014,6 +2026,7 @@
     return (
       <div style={{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO, overflow: 'hidden', background: INK }}>
         <FondoDivididas T={T} def={def} />
+        <CapaEscenas T={T} def={def} capa="pip" />
         <Camara T={T} def={def} st={st} ext={ext} render={props.render} medioRef={props.medioRef}
           atenuar={detras.reduce(function (m, b) { return Math.max(m, Math.min(clamp((T - b.ini + 0.05) / 0.35, 0, 1), 1 - clamp((T - b.fin) / 0.4, 0, 1))); }, 0)} />
         {detras.length ? (

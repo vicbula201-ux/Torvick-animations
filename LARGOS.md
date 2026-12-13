@@ -221,6 +221,39 @@ dos), `Flecha`, `Linea`, `Check`, `Tacha`, `Tachon`, `Barra`, `Num`,
 `c` (cuándo entra) y `s` (cuándo sale, opcional). Ejemplos de escenas propias:
 `largos/disciplina/plan.jsx`.
 
+### Kit documental (`LARGOS.K`, `largo-kit.jsx`)
+
+Nació con "El rumbo del canal" (`largos/rumbo/`). Sirve para videos con clips de
+apoyo, datos reales y la cara en una esquina.
+
+- **Piezas:**
+  - `K.clip(id, nombre)` y `K.Clip`: un clip de apoyo pasado a cuadros por
+    `herramientas/clips.py`, sincronizado con `T`.
+  - `K.Telefono` y `K.Ventana`: un clip o una imagen dentro de un teléfono o de una
+    ventana de navegador.
+  - `K.Curva`: una curva de datos reales con meta, banda y número en la cabeza.
+  - `K.Meta`, `K.Boton` y `K.POSES` (flexiones).
+- **Escenas:**
+  - **Datos:** `EscCurva`, `EscMeta`, `EscVistas`, `EscRequisitos`.
+  - **Clips de apoyo:** `EscTelefonos`, `EscLinea` (la línea del año con hitos que
+    llevan miniatura o clip).
+  - **Ideas:** `EscIgualdad`, `EscPlan`, `EscSerie`, `EscCien`, `EscEquipo`,
+    `EscBalanza`, `EscBucle`, `EscSemanas`.
+  - **Cierre:** `EscFinal`, la pantalla final de YouTube con la cámara en
+    `camara: 'izq'`.
+
+  Las props de cada una están en la cabecera de `largo-kit.jsx`.
+- **La cara en una esquina:** `p.escena(a, b, K.EscAlgo, props, { camara: 'pip' })`
+  pone la cámara en un recuadro abajo a la derecha (x 1452-1860, y 596-1020). La
+  escena recibe `pip` y se acomoda a la izquierda de ese recuadro, así que no
+  dibujes nada importante ahí.
+
+**Grabación cruda:** `herramientas/cortar.py largos/<id>/cortes.json` arma el corte
+sin tocar el original. Los tramos y lo que se quita salen de `cortes.json`, y los
+bordes caen entre palabras. Deja la transcripción y la voz (-14 LUFS) en tiempo de
+corte. Con `--video liviano` hace la copia para planificar y con `--video master`
+la del export.
+
 ## Reeditar un video que ya tiene edición
 
 Fue el caso de disciplina (solo estaba el video publicado, en 720p). `tramos.py`

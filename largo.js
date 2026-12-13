@@ -178,8 +178,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       dy = (props.dy || 0) + (e.y || 0);
     var sc = (e.escala == null ? 1 : e.escala) * (props.esc || 1);
     var rot = (props.rot || 0) + (e.giro || 0);
-    var ancla = props.ancla === 'izq' ? 'translate(0,-50%)' : props.ancla === 'der' ? 'translate(-100%,-50%)' : props.ancla === 'arriba' ? 'translate(-50%,0)' : 'translate(-50%,-50%)';
-    var origen = props.ancla === 'izq' ? '0 50%' : props.ancla === 'der' ? '100% 50%' : '50% 50%';
+    var ancla = props.ancla === 'izq' ? 'translate(0,-50%)' : props.ancla === 'der' ? 'translate(-100%,-50%)' : props.ancla === 'arriba' ? 'translate(-50%,0)' : props.ancla === 'abajo' ? 'translate(-50%,-100%)' : 'translate(-50%,-50%)';
+    var origen = props.ancla === 'izq' ? '0 50%' : props.ancla === 'der' ? '100% 50%' : props.ancla === 'abajo' ? '50% 100%' : '50% 50%';
     return /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
@@ -723,8 +723,34 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       y: 300,
       w: 520,
       h: 640
+    },
+    // pip: la cara en una esquina y la escena a pantalla completa detras (la camara va encima)
+    pip: {
+      x: 1452,
+      y: 596,
+      w: 408,
+      h: 424,
+      radio: 48,
+      borde: 7,
+      pip: true
+    },
+    pipizq: {
+      x: 60,
+      y: 596,
+      w: 408,
+      h: 424,
+      radio: 48,
+      borde: 7,
+      pip: true
     }
   };
+  // la escena va detras de la camara (pip) o al lado (dividida)
+  function esPip(c) {
+    return !!c && (c === 'pip' || c === 'pipizq' || typeof c === 'object' && c.pip);
+  }
+  function capaDe(b) {
+    return !b.camara ? 'full' : esPip(b.camara) ? 'pip' : 'dividida';
+  }
   var T_TARJETA = 0.34; // media duracion del paso pantalla completa <-> tarjeta
 
   function estadoCamara(T, def) {
@@ -780,7 +806,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       if (k <= 0) return;
       st.tarjeta = k;
       st.rect = typeof b.camara === 'object' ? b.camara : TARJETA[b.camara] || TARJETA.der;
-      st.focoTarjeta = b.focoCamara || [0.5, 0.42];
+      st.focoTarjeta = b.focoCamara || (esPip(b.camara) ? [0.5, 0.4] : [0.5, 0.42]);
     });
     return st;
   }
@@ -822,12 +848,20 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     ty = clamp(ty, R.h - vh, 0);
     tx += st.dx + (ext ? ext.dx : 0);
     ty += st.dy;
+    var radio = 40,
+      borde = 0;
+    if (k > 0 && st.rect) {
+      radio = st.rect.radio == null ? 40 : st.rect.radio;
+      borde = st.rect.borde || 0;
+    }
     return {
       R: R,
       k: k,
       s: s,
       tx: tx,
-      ty: ty
+      ty: ty,
+      radio: radio * k,
+      borde: borde * k
     };
   }
   function filtrosCamara(st, ext) {
@@ -840,7 +874,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   }
   function MarcoCamara(props) {
     var g = props.g;
-    var radio = 40 * g.k;
+    var radio = g.radio == null ? 40 * g.k : g.radio;
     return /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
@@ -864,7 +898,14 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         transform: 'translate(' + g.tx.toFixed(2) + 'px,' + g.ty.toFixed(2) + 'px) scale(' + g.s.toFixed(5) + ')',
         filter: props.filtro
       }
-    }, props.children));
+    }, props.children), g.borde > 0.3 ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        borderRadius: radio,
+        boxShadow: 'inset 0 0 0 ' + g.borde.toFixed(1) + 'px ' + BLANCO
+      }
+    }) : null);
   }
   function Camara(props) {
     var st = props.st,
@@ -1260,8 +1301,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       def = props.def;
     var capas = [],
       bandas = [];
+    var quiero = props.capa || (props.divididas ? 'dividida' : 'full');
     def.pantallas.forEach(function (b, i) {
-      if (props.divididas !== !!b.camara) return;
+      if (capaDe(b) !== quiero) return;
       var fz = faseEscena(b, T);
       if (!fz) return;
       var estilo = {
@@ -1327,9 +1369,12 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         }
       }
       var C = b.C;
-      var extra = b.camara ? {
+      var lado = typeof b.camara === 'string' && b.camara.indexOf('izq') >= 0 ? 'izq' : 'der';
+      var extra = quiero === 'pip' ? {
+        pip: lado
+      } : b.camara ? {
         dividida: true,
-        lado: typeof b.camara === 'string' && b.camara.indexOf('izq') === 0 ? 'izq' : 'der'
+        lado: lado
       } : {};
       capas.push(/*#__PURE__*/React.createElement("div", {
         key: i,
@@ -3998,6 +4043,10 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     }, /*#__PURE__*/React.createElement(FondoDivididas, {
       T: T,
       def: def
+    }), /*#__PURE__*/React.createElement(CapaEscenas, {
+      T: T,
+      def: def,
+      capa: "pip"
     }), /*#__PURE__*/React.createElement(Camara, {
       T: T,
       def: def,
