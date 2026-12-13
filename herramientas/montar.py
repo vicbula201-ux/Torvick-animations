@@ -410,7 +410,7 @@ def insertar_apoyo(cfg, hablado, salida):
                 '-pix_fmt', 'yuv420p'] + (ETIQUETAS_709 if hdr else []) + [f]
         subprocess.run(cmd, check=True)
         reales = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries',
-                                     'stream=nb_read_frames', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout.strip() or 0)
+                                     'stream=nb_read_frames', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout.strip().split(',')[0] or 0)
         if reales < cuadros:
             sys.exit('apoyo: %s no alcanza (%d de %d cuadros): empieza antes ("desde") o dura menos'
                      % (ins['video'] if ins else hablado, reales, cuadros))
