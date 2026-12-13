@@ -101,7 +101,11 @@ def main():
     sesion = modelo(a.modelo)
     w, h = medidas(a.video)
     total = 0
+    dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', a.video],
+                               capture_output=True, text=True).stdout.strip() or 0)
     for x, y in sorted(tramos):
+        if dur and (y <= a.desde or x >= a.desde + dur):
+            continue  # fuera del video (un tramo suelto no lo tiene)
         total += tramo(sesion, a.video, x, y, a.out, min(a.alto, h), w, h, a.desde)
         print('recorte %.2f-%.2f listo' % (x, y), file=sys.stderr)
     print('mascaras nuevas:', total)

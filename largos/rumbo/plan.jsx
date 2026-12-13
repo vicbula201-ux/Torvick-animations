@@ -228,13 +228,13 @@
         { texto: 'Todo, solo', ico: 'engranaje', t: t('bien, bien complejo', 222) }
       ]
     }),
-    golpe(t('dilema', 228), t('a ver según mi tiempo', 229), 1.2),
-    p.detras(t('dilema', 228) - 0.05, t('a ver según mi tiempo', 229) + 0.1, 'DILEMA', { color: 'amarillo' }),
+    golpe(t('tengo este dilema', 227.9), t('según mi tiempo', 229.4), 1.2),
+    p.detras(t('tengo este dilema', 227.9) - 0.05, t('según mi tiempo', 229.4) + 0.1, 'DILEMA', { color: 'amarillo' }),
 
     /* =====================================================
        2 · CALIDAD O CANTIDAD (3:49 - 4:36)
        ===================================================== */
-    cap(2, 'Calidad o cantidad', 'a ver según mi tiempo', 229),
+    cap(2, 'Calidad o cantidad', 'según mi tiempo', 229.4),
     p.escena(t('calidad o cantidad', 235) - 0.2, t('pero al mismo tiempo', 244) - 0.1, K.EscBalanza, {
       cCalidad: t('calidad o cantidad', 235), cCantidad: t('cantidad', 236), izq: 'Calidad', der: 'Cantidad'
     }, { camara: 'pip', entra: 'barrido' }),
