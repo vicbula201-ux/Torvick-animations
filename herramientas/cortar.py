@@ -33,6 +33,8 @@ Opciones:
                       esperar el master entero (grabar-largo.js --fuente ese
                       archivo --fuente-desde a)
   --sin-voz           no rehace la voz (si ya esta)
+  (con "voz" en el json, la voz sale del microfono externo sincronizado por
+   herramientas/sincronizar-mic.py; los cortes siguen saliendo de la camara)
   --revisar           muestra cada corte con las palabras de los costados
 
 La copia de trabajo sale del original (4K HDR HLG del iPhone) con:
@@ -430,7 +432,27 @@ def main():
     # 5) voz
     voz = os.path.join(media, 'voz-corte.wav')
     if not a.sin_voz or not os.path.exists(voz):
-        y = armar_voz(x, cuadros)
+        xv = x
+        if cfg.get('voz'):
+            # microfono externo sincronizado (herramientas/sincronizar-mic.py): la voz sale de ahi,
+            # los cortes y silencios siguen saliendo del audio de la camara
+            v = cfg['voz']
+            raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', ruta(v['archivo']),
+                                  '-ac', '2', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout
+            xm = np.frombuffer(raw, np.int16).reshape(-1, 2).astype(np.float32) / 32768.0
+            # muestra t de la camara = muestra desfase + t * (1 + deriva) del mic (interpolada: la deriva
+            # son milesimas de muestra; asetrate de ffmpeg redondea la frecuencia y no la corregia)
+            xv = np.zeros_like(x)
+            d0, k = v['desfase'] * SR, 1.0 + v.get('deriva', 0.0)
+            idx = np.arange(len(xm), dtype=np.float64)
+            for c0 in range(0, len(x), SR * 60):
+                t = np.arange(c0, min(len(x), c0 + SR * 60), dtype=np.float64)
+                m = d0 + t * k
+                for ch in range(2):
+                    xv[c0:c0 + len(t), ch] = np.interp(m, idx, xm[:, ch], left=0.0, right=0.0)
+            print('voz del microfono: %s (desfase %+.4f s, deriva %.2e)' % (v['archivo'], v['desfase'], v.get('deriva', 0.0)),
+                  file=sys.stderr)
+        y = armar_voz(xv, cuadros)
         j = pulir_voz(y, voz)
         print('voz: %s (estaba en %s LUFS, pico %s dBTP)' % (voz, j['input_i'], j['input_tp']), file=sys.stderr)
     del x

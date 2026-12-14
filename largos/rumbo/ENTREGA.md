@@ -28,15 +28,27 @@ intacta y es de solo lectura.
    - los silencios largos se acortan;
    - cada corte cae entre palabras y en un cuadro exacto;
    - resultado: 24:38 → 20:58.
-3. **Voz.** Fundidos de 20 ms en cada salto, filtro de graves, reducción de ruido
-   suave, compresión y -14 LUFS.
-4. **Transcripción con el tiempo de cada palabra.** Parakeet TDT + Whisper turbo;
+3. **Voz del micrófono.** La voz sale del micrófono (`media/mic/mic-original.m4a`),
+   no del celular.
+   - `herramientas/sincronizar-mic.py` la alinea con el audio de la cámara por la
+     forma de onda: compara la envolvente de las dos en 24 ventanas.
+   - Resultado: mic = cámara + 22,2138 s, con una deriva de -16 ms en 24 minutos
+     que se corrige. El error queda por debajo de 1,5 ms en toda la grabación.
+   - Se anota en `cortes.json` (`voz`).
+   - `cortar.py` toma de ahí la voz y deja los cortes y silencios exactamente
+     donde estaban.
+   - Comprobado contra la voz del celular en el corte final: 0 a 1 ms de
+     diferencia de principio a fin.
+   - Fondo 23 dB más silencioso que el celular.
+4. **Pulido de la voz.** Fundidos de 20 ms en cada salto, filtro de graves,
+   reducción de ruido suave, compresión y -14 LUFS.
+5. **Transcripción con el tiempo de cada palabra.** Parakeet TDT + Whisper turbo;
    los errores de nombres se corrigen en `cortes.json`.
-5. **Plan.** Cada animación entra cuando dice la palabra: los tiempos salen de
+6. **Plan.** Cada animación entra cuando dice la palabra: los tiempos salen de
    `t('frase')`, nunca a ojo.
-6. **Recorte de la persona** (Robust Video Matting) solo en los tramos con palabras
+7. **Recorte de la persona** (Robust Video Matting) solo en los tramos con palabras
    detrás de él.
-7. **Render** (`herramientas/grabar-largo.js`):
+8. **Render** (`herramientas/grabar-largo.js`):
    - las capas se dibujan con React en Chromium cuadro por cuadro sobre el
      corte;
    - los cuadros sin nada encima pasan directo;

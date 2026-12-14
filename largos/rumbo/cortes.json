@@ -75,5 +75,6 @@
     {"de": 658, "a": 664, "busca": "atorzó", "pon": "demoró"},
     {"de": 0, "a": 1500, "busca": "2017", "pon": "2027"},
     {"de": 0, "a": 1500, "busca": "anciones", "pon": "animaciones"}
-  ]
+  ],
+  "voz": {"archivo": "largos/rumbo/media/mic/mic-original.m4a", "desfase": 22.21378, "deriva": -1.0771e-05, "cubre": [-22.21, 1455.08], "nota": "mic = camara * (1 + deriva) + desfase; la mide herramientas/sincronizar-mic.py"}
 }
