@@ -6,9 +6,12 @@
      --salida <carpeta>   por defecto ./videos
      --fuente <video>     el master en 4K (o el que sea) en vez del video del plan;
                           tiene que ser el MISMO corte: el plan se hizo con el liviano
+     --fuente-desde <s>   la fuente empieza en ese segundo del corte (un tramo
+                          armado con cortar.py --rango, para revisar sin el master)
      --4k                 exporta 3840x2160 (los graficos se dibujan al doble)
      --desde <s> --hasta <s>   solo un tramo (para revisar)
      --cuadros 12.5,40,61 solo esas fotos (PNG), sin video
+     --sin-recorte        no calcula las mascaras (usa las que ya esten; para revisar rapido)
      --trabajos <n>       paginas en paralelo (por defecto: nucleos - 1, hasta 6)
      --crf <n>            calidad x264 (por defecto 18; menos = mejor)
      --preset <p>         preset de x264 (por defecto fast)
@@ -175,6 +178,7 @@ function leerTranscripcion(id) {
   const info = await p0.evaluate(() => ({ total: window.LARGO.total, video: window.LARGO.video }));
   const fuente = o.fuente ? path.resolve(String(o.fuente)) : path.join(raiz, info.video);
   if (!fs.existsSync(fuente)) throw new Error('no encuentro el video: ' + fuente);
+  const off = Number(o['fuente-desde'] || 0);
   // si la fuente es mas chica que la salida, un poco de nitidez despues de agrandarla
   const altoFuente = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=height',
     '-of', 'csv=p=0', fuente]).toString().trim()) || H;
@@ -183,18 +187,18 @@ function leerTranscripcion(id) {
 
   // ---------- mascaras para los textos detras de la persona ----------
   const recorte = await p0.evaluate(() => window.LARGO.tramos().recorte || []);
-  if (recorte.length) {
+  if (recorte.length && !o['sin-recorte']) {
     console.log('recortando a la persona en', recorte.length, 'tramos…');
     execFileSync('python3', [path.join(raiz, 'herramientas', 'recortar.py'), fuente, '--tramos',
       recorte.map((r) => r[0].toFixed(2) + '-' + r[1].toFixed(2)).join(','),
-      '--out', path.join(raiz, 'largos', id, 'media', 'recorte')], { stdio: 'inherit' });
+      '--out', path.join(raiz, 'largos', id, 'media', 'recorte'), '--desde', String(off)], { stdio: 'inherit' });
   }
 
   // ---------- fotos sueltas ----------
   if (o.cuadros) {
     const ts = String(o.cuadros).split(',').map(Number);
     for (const t of ts) {
-      const jpg = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(t), '-i', fuente, '-frames:v', '1',
+      const jpg = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(Math.max(0, t - off)), '-i', fuente, '-frames:v', '1',
         '-vf', escalar, '-f', 'image2pipe', '-c:v', 'mjpeg', '-q:v', '2', '-'], { maxBuffer: 1 << 28 });
       await p0.cuadro(jpg);
       await p0.ver(t);
@@ -231,7 +235,7 @@ function leerTranscripcion(id) {
     if (i1 <= i0) return null;
     const p = await abrirPagina(browser, id, escala);
     const a = desde + i0 / FPS;
-    const lector = lectorCuadros(['-v', 'error', '-ss', a.toFixed(4), '-i', fuente, '-frames:v', String(i1 - i0),
+    const lector = lectorCuadros(['-v', 'error', '-ss', Math.max(0, a - off).toFixed(4), '-i', fuente, '-frames:v', String(i1 - i0),
       '-vf', 'fps=' + FPS + ',' + escalar, '-f', 'image2pipe', '-c:v', 'mjpeg', '-q:v', '2', '-']);
     const seg = path.join(tmp, 'tramo-' + String(k).padStart(2, '0') + '.mp4');
     const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
@@ -275,7 +279,7 @@ function leerTranscripcion(id) {
   const cuesTramo = cues.filter((c) => c.t >= desde && c.t < hasta).map((c) => Object.assign({}, c, { t: c.t - desde }));
   fs.writeFileSync(fCues, JSON.stringify(cuesTramo, null, 1));
   const voz = path.join(tmp, 'voz.wav');
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(desde), '-t', String(hasta - desde), '-i', fuente,
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(Math.max(0, desde - off)), '-t', String(hasta - desde), '-i', fuente,
     '-vn', '-ac', '2', '-ar', '48000', '-c:a', 'pcm_s16le', voz], { stdio: 'inherit' });
   const mezcla = path.join(tmp, 'mezcla.wav');
   const args = [path.join(raiz, 'herramientas', 'audio.py'), '--dur', String(hasta - desde), '--cues', fCues,

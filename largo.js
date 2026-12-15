@@ -61,6 +61,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   };
   var F = "'Inter Tight', 'Inter', 'Helvetica Neue', Arial, sans-serif";
   var F_MONO = "'IBM Plex Mono', 'Courier Prime', monospace";
+  // notas a mano (flechas y apuntes encima de las escenas) y titulares condensados
+  var F_MANO = "'Caveat', 'Comic Sans MS', cursive";
+  var F_COND = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif";
   var SOMBRA = '0 2px 4px rgba(20,17,15,0.10), 0 22px 80px rgba(20,17,15,0.22)';
   var SOMBRA_CHICA = '0 1px 3px rgba(20,17,15,0.10), 0 12px 36px rgba(20,17,15,0.16)';
   // texto blanco sobre la camara: sombra suave y ancha, sin contorno
@@ -178,8 +181,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       dy = (props.dy || 0) + (e.y || 0);
     var sc = (e.escala == null ? 1 : e.escala) * (props.esc || 1);
     var rot = (props.rot || 0) + (e.giro || 0);
-    var ancla = props.ancla === 'izq' ? 'translate(0,-50%)' : props.ancla === 'der' ? 'translate(-100%,-50%)' : props.ancla === 'arriba' ? 'translate(-50%,0)' : 'translate(-50%,-50%)';
-    var origen = props.ancla === 'izq' ? '0 50%' : props.ancla === 'der' ? '100% 50%' : '50% 50%';
+    var ancla = props.ancla === 'izq' ? 'translate(0,-50%)' : props.ancla === 'der' ? 'translate(-100%,-50%)' : props.ancla === 'arriba' ? 'translate(-50%,0)' : props.ancla === 'abajo' ? 'translate(-50%,-100%)' : 'translate(-50%,-50%)';
+    var origen = props.ancla === 'izq' ? '0 50%' : props.ancla === 'der' ? '100% 50%' : props.ancla === 'abajo' ? '50% 100%' : '50% 50%';
     return /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
@@ -218,6 +221,49 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     }).sort(function (a, b) {
       return a.t - b.t;
     });
+  }
+  // menos es mas: dos efectos encimados suenan a uno (el mas fuerte), y en una ventana de
+  // 0,6 s no suenan mas de dos (los marcados a mano con p.sonido siempre se quedan)
+  var PESO_FX = {
+    marca: 9,
+    campana: 8,
+    ding: 7,
+    error: 7,
+    golpe: 6,
+    subida: 5,
+    whoosh: 4,
+    pop: 3,
+    click: 2
+  };
+  function ralear(cues) {
+    var orden = cues.slice().sort(function (a, b) {
+      return a.t - b.t;
+    });
+    var out = [];
+    orden.forEach(function (c) {
+      var junto = out.filter(function (o) {
+        return Math.abs(o.t - c.t) < 0.14;
+      });
+      if (junto.length) {
+        var o = junto[0];
+        if ((PESO_FX[c.tipo] || 1) > (PESO_FX[o.tipo] || 1)) {
+          o.tipo = c.tipo;
+          o.t = c.t;
+        }
+        o.g = Math.max(o.g, c.g);
+        return;
+      }
+      var ventana = out.filter(function (o) {
+        return c.t - o.t < 0.6;
+      });
+      if (ventana.length >= 2 && !c.mano) return;
+      out.push({
+        tipo: c.tipo,
+        t: c.t,
+        g: c.g
+      });
+    });
+    return out;
   }
 
   /* =========================================================
@@ -723,8 +769,34 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       y: 300,
       w: 520,
       h: 640
+    },
+    // pip: la cara en una esquina y la escena a pantalla completa detras (la camara va encima)
+    pip: {
+      x: 1452,
+      y: 596,
+      w: 408,
+      h: 424,
+      radio: 48,
+      borde: 7,
+      pip: true
+    },
+    pipizq: {
+      x: 60,
+      y: 596,
+      w: 408,
+      h: 424,
+      radio: 48,
+      borde: 7,
+      pip: true
     }
   };
+  // la escena va detras de la camara (pip) o al lado (dividida)
+  function esPip(c) {
+    return !!c && (c === 'pip' || c === 'pipizq' || typeof c === 'object' && c.pip);
+  }
+  function capaDe(b) {
+    return !b.camara ? 'full' : esPip(b.camara) ? 'pip' : 'dividida';
+  }
   var T_TARJETA = 0.34; // media duracion del paso pantalla completa <-> tarjeta
 
   function estadoCamara(T, def) {
@@ -776,11 +848,14 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     def.pantallas.forEach(function (b) {
       if (!b.camara) return;
       if (T < b.ini - T_TARJETA || T > b.fin + T_TARJETA) return;
-      var k = Math.min(Easing.easeInOutCubic(clamp((T - (b.ini - T_TARJETA)) / (2 * T_TARJETA), 0, 1)), Easing.easeInOutCubic(clamp((b.fin + T_TARJETA - T) / (2 * T_TARJETA), 0, 1)));
-      if (k <= 0) return;
+      // con salida 'corte' la camara no vuelve a crecer: la escena se corta tal cual
+      var kSale = b.sale === 'corte' ? T < b.fin ? 1 : 0 : Easing.easeInOutCubic(clamp((b.fin + T_TARJETA - T) / (2 * T_TARJETA), 0, 1));
+      var k = Math.min(Easing.easeInOutCubic(clamp((T - (b.ini - T_TARJETA)) / (2 * T_TARJETA), 0, 1)), kSale);
+      // dos escenas divididas pegadas: manda la que tiene la camara mas chica (no salta a pantalla completa)
+      if (k <= 0 || k <= st.tarjeta) return;
       st.tarjeta = k;
       st.rect = typeof b.camara === 'object' ? b.camara : TARJETA[b.camara] || TARJETA.der;
-      st.focoTarjeta = b.focoCamara || [0.5, 0.42];
+      st.focoTarjeta = b.focoCamara || (esPip(b.camara) ? [0.5, 0.4] : [0.5, 0.42]);
     });
     return st;
   }
@@ -822,12 +897,20 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     ty = clamp(ty, R.h - vh, 0);
     tx += st.dx + (ext ? ext.dx : 0);
     ty += st.dy;
+    var radio = 40,
+      borde = 0;
+    if (k > 0 && st.rect) {
+      radio = st.rect.radio == null ? 40 : st.rect.radio;
+      borde = st.rect.borde || 0;
+    }
     return {
       R: R,
       k: k,
       s: s,
       tx: tx,
-      ty: ty
+      ty: ty,
+      radio: radio * k,
+      borde: borde * k
     };
   }
   function filtrosCamara(st, ext) {
@@ -840,7 +923,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   }
   function MarcoCamara(props) {
     var g = props.g;
-    var radio = 40 * g.k;
+    var radio = g.radio == null ? 40 * g.k : g.radio;
     return /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
@@ -864,7 +947,14 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         transform: 'translate(' + g.tx.toFixed(2) + 'px,' + g.ty.toFixed(2) + 'px) scale(' + g.s.toFixed(5) + ')',
         filter: props.filtro
       }
-    }, props.children));
+    }, props.children), g.borde > 0.3 ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        borderRadius: radio,
+        boxShadow: 'inset 0 0 0 ' + g.borde.toFixed(1) + 'px ' + BLANCO
+      }
+    }) : null);
   }
   function Camara(props) {
     var st = props.st,
@@ -963,6 +1053,12 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           ctx.filter = 'url(#luz-a-alfa)';
           ctx.drawImage(m, 0, 0, cv.width, cv.height);
           ctx.filter = 'none';
+          // lo que el recorte no toma como persona pero va delante (el microfono): [x0, y0, x1, y1, desde, hasta], en fraccion del cuadro
+          (def.recorteExtra || []).forEach(function (r) {
+            if (T < r[4] || T > r[5]) return;
+            ctx.fillStyle = '#000';
+            ctx.fillRect(r[0] * cv.width, r[1] * cv.height, (r[2] - r[0]) * cv.width, (r[3] - r[1]) * cv.height);
+          });
           ctx.globalCompositeOperation = 'source-in';
           ctx.drawImage(fuente, 0, 0, cv.width, cv.height);
         } catch (e) {/* video sin cuadro todavia */}
@@ -992,11 +1088,88 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     }));
   }
 
+  // contorno de tinta grueso (letras de miniatura): anillo de sombras + una sombra dura abajo
+  function contornoTexto(g, abajo) {
+    var out = [];
+    for (var i = 0; i < 16; i++) {
+      var a = i / 16 * Math.PI * 2;
+      out.push((Math.cos(a) * g).toFixed(1) + 'px ' + (Math.sin(a) * g).toFixed(1) + 'px 0 ' + INK);
+    }
+    out.push('0 ' + abajo.toFixed(1) + 'px 0 ' + INK);
+    return out.join(', ');
+  }
+
   // texto gigante detras de la persona: las letras suben desde una linea de corte
+  // fondo de miniatura "gritada": rayos que giran detras de la persona (el cuarto desaparece)
+  function FondoRayos(props) {
+    var T = props.T,
+      b = props.b;
+    var op = clamp((T - b.ini + 0.05) / 0.12, 0, 1) * (1 - clamp((T - b.fin) / 0.25, 0, 1));
+    if (op <= 0) return null;
+    var alarma = b.alarma != null && T >= b.alarma;
+    var n = 22,
+      cx = 960,
+      cy = b.yRayos || 470,
+      R = 2300;
+    var giro = (T - b.ini) * (alarma ? 34 : 9);
+    var rayos = [];
+    for (var i = 0; i < n; i += 2) {
+      var a0 = i / n * 360 + giro,
+        a1 = (i + 1) / n * 360 + giro;
+      var p = function (a) {
+        var r = a * Math.PI / 180;
+        return (cx + R * Math.cos(r)).toFixed(1) + ',' + (cy + R * Math.sin(r)).toFixed(1);
+      };
+      rayos.push(/*#__PURE__*/React.createElement("polygon", {
+        key: i,
+        points: cx + ',' + cy + ' ' + p(a0) + ' ' + p(a1),
+        fill: alarma ? INK : YEL,
+        opacity: alarma ? 0.62 : 0.5
+      }));
+    }
+    var late = alarma ? 0.1 * Math.max(0, Math.sin((T - b.alarma) * 18)) : 0;
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        opacity: op,
+        background: alarma ? RED : b.colorRayos || RED
+      }
+    }, /*#__PURE__*/React.createElement("svg", {
+      width: ANCHO,
+      height: ALTO,
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0
+      }
+    }, rayos), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        background: 'radial-gradient(ellipse 60% 60% at 50% 44%, rgba(255,212,0,' + (alarma ? 0 : 0.55) + ') 0%, rgba(255,212,0,0) 60%)'
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        background: 'radial-gradient(ellipse 75% 75% at 50% 45%, rgba(20,17,15,0) 55%, rgba(20,17,15,' + (0.5 + late).toFixed(2) + ') 100%)'
+      }
+    }));
+  }
   function DetrasBeat(props) {
     var T = props.T,
       b = props.b;
     if (T < b.ini - 0.05 || T > b.fin + 0.45) return null;
+    if (b.fondo === 'rayos') return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(FondoRayos, {
+      T: T,
+      b: b
+    }), /*#__PURE__*/React.createElement(DetrasBeat, {
+      T: T,
+      b: Object.assign({}, b, {
+        fondo: null
+      })
+    }));
     var txt = String(b.txt);
     var lineas = txt.split('\n');
     var largo = Math.max.apply(null, lineas.map(function (l) {
@@ -1039,14 +1212,15 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           key: ci,
           style: {
             display: 'inline-block',
-            fontFamily: F,
+            fontFamily: b.fuente === 'cond' ? F_COND : F,
             fontWeight: 900,
             fontSize: fs,
             color: color,
-            letterSpacing: '-0.04em',
+            letterSpacing: b.fuente === 'cond' ? '-0.01em' : '-0.04em',
             transform: 'translateY(' + ((1 - p) * 105).toFixed(2) + '%)',
             whiteSpace: 'pre',
-            textShadow: b.sombra === false ? undefined : '0 10px 60px rgba(0,0,0,0.25)'
+            fontStyle: b.italica ? 'italic' : undefined,
+            textShadow: b.contorno ? contornoTexto(fs * 0.035, fs * 0.07) : b.sombra === false ? undefined : '0 10px 60px rgba(0,0,0,0.25)'
           }
         }, ch);
       }));
@@ -1260,8 +1434,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       def = props.def;
     var capas = [],
       bandas = [];
+    var quiero = props.capa || (props.divididas ? 'dividida' : 'full');
     def.pantallas.forEach(function (b, i) {
-      if (props.divididas !== !!b.camara) return;
+      if (capaDe(b) !== quiero) return;
       var fz = faseEscena(b, T);
       if (!fz) return;
       var estilo = {
@@ -1326,10 +1501,35 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           estilo.opacity = 1 - u;
         }
       }
+      // dividida: el contenido entra cuando la camara ya se achico y se va antes de que crezca
+      // (si no, el contenido queda dibujado encima de la cara mientras la camara cambia de tamano)
+      if (quiero === 'dividida') {
+        var sigue = def.pantallas.some(function (o) {
+          return o !== b && o.camara && capaDe(o) === 'dividida' && Math.abs(o.ini - b.fin) < 0.05;
+        });
+        var vino = def.pantallas.some(function (o) {
+          return o !== b && o.camara && capaDe(o) === 'dividida' && Math.abs(o.fin - b.ini) < 0.05;
+        });
+        // pegada a otra dividida: la camara no se mueve y el contenido se funde con el de la otra
+        var ke = vino ? Easing.easeOutCubic(clamp((T - b.ini) / 0.25, 0, 1)) : Easing.easeOutCubic(clamp((T - (b.ini + 0.16)) / 0.3, 0, 1));
+        var corta = b.sale === 'corte';
+        var ks2 = corta ? 0 : sigue ? Easing.easeInCubic(clamp((T - (b.fin - 0.22)) / 0.22, 0, 1)) : Easing.easeInCubic(clamp((T - (b.fin - 0.46)) / 0.26, 0, 1));
+        sigue = sigue || corta;
+        if (ke < 1 || ks2 > 0) {
+          estilo.opacity = ke * (1 - ks2);
+          var bd = 10 * (1 - ke) + 12 * ks2;
+          if (bd > 0.2) estilo.filter = 'blur(' + bd.toFixed(1) + 'px)';
+          estilo.transform = 'translateX(' + (-30 * (1 - ke) - 40 * ks2).toFixed(1) + 'px)';
+        }
+        if (T >= b.fin - 0.2 && !sigue) return;
+      }
       var C = b.C;
-      var extra = b.camara ? {
+      var lado = typeof b.camara === 'string' && b.camara.indexOf('izq') >= 0 ? 'izq' : 'der';
+      var extra = quiero === 'pip' ? {
+        pip: lado
+      } : b.camara ? {
         dividida: true,
-        lado: typeof b.camara === 'string' && b.camara.indexOf('izq') === 0 ? 'izq' : 'der'
+        lado: lado
       } : {};
       capas.push(/*#__PURE__*/React.createElement("div", {
         key: i,
@@ -1474,7 +1674,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       blur: 6,
       dur: 0.5
     }), sale(T, props.s));
-    if (!props.mudo) sonido('click', props.c, 0.35);
+    if (!props.mudo) sonido('click', props.c, 0.2);
     var p = prog(T, props.c, 0.55, Easing.easeOutQuart);
     var clip = dir === 'der' ? 'inset(0 0 0 ' + ((1 - p) * 100).toFixed(1) + '%)' : 'inset(0 ' + ((1 - p) * 100).toFixed(1) + '% 0 0)';
     return /*#__PURE__*/React.createElement(Pos, {
@@ -2051,7 +2251,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       dur: 0.45,
       ease: suave
     }), sale(T, props.s));
-    if (!props.mudo) sonido('pop', props.c, 0.35);
+    if (!props.mudo) sonido('pop', props.c, 0.22);
     var fs = 52 * (props.tam || 1);
     var cola = props.cola || 'izq';
     return /*#__PURE__*/React.createElement(Pos, {
@@ -2996,7 +3196,13 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     var largo = Math.max.apply(null, items.map(function (it) {
       return String(it.texto).length;
     }).concat([1]));
-    var fs = Math.min(alto * 0.5, (props.dividida ? 820 : 1180) / (largo * 0.5));
+    // el renglon entero (numero + icono + texto) tiene que caber en su mitad: en una dividida
+    // no puede pasar de x 1090, donde empieza la tarjeta de la camara
+    var conIco = items.some(function (it) {
+      return it.ico;
+    });
+    var disp = (props.dividida ? 1080 : 1600) - izq - 68;
+    var fs = Math.min(alto * 0.5, disp / (1.2 + (conIco ? 1.4 : 0) + largo * 0.56));
     return /*#__PURE__*/React.createElement(Escena, {
       T: T,
       at: at,
@@ -3006,10 +3212,10 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     }, props.titulo ? /*#__PURE__*/React.createElement(Titulo, {
       T: T,
       x: izq,
-      y: 150,
+      y: props.dividida ? 185 : 150,
       c: at + 0.05,
       ancla: "izq",
-      tam: 0.8,
+      tam: props.dividida ? 0.72 : 0.8,
       marcadas: props.marcadas
     }, String(props.titulo)) : null, items.map(function (it, i) {
       var c = it.t != null ? it.t : f(0.08 + 0.6 * i / items.length);
@@ -3644,6 +3850,18 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         fin: fin
       }, o || {});
     },
+    // capa libre ENCIMA de la camara (sin escena): C recibe { T, at, dur } y sus props, y se va sola
+    // en los 0,45 s que siguen a fin (flechas, un boton de like, un sello)
+    capa: function (ini, fin, C, props) {
+      return {
+        tipo: 'capa',
+        ini: ini,
+        fin: fin,
+        C: C,
+        props: props || {},
+        sobreEscena: true
+      };
+    },
     sonido: function (t, tipo, g) {
       return {
         tipo: 'sonido',
@@ -3765,7 +3983,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
      ========================================================= */
 
   var REGISTRO = [];
-  var ENCIMA = ['texto', 'tarjeta', 'dato', 'paper', 'imagen', 'suscribete', 'meta'];
+  var ENCIMA = ['texto', 'tarjeta', 'dato', 'paper', 'imagen', 'suscribete', 'meta', 'capa'];
   function zonaDe(b) {
     if (b.tipo === 'texto') return 'texto:' + (b.estilo || 'linea') + ':' + posicion(b.pos || (b.estilo === 'titular' ? b.lado || 'izq' : 'abajo')).join(',');
     if (b.tipo === 'tarjeta' || b.tipo === 'imagen' || b.tipo === 'paper' || b.tipo === 'dato') return 'lado:' + (b.lado || anclaDe(b.pos || 'izq'));
@@ -3890,25 +4108,29 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       if (ENCIMA.indexOf(b.tipo) >= 0 && d.encima.indexOf(b) < 0) return;
       if (b.tipo === 'texto') {
         var es = b.estilo || 'linea';
-        if (es === 'titular') cue('whoosh', b.ini - 0.05, 0.35);else if (es === 'caja') cue('pop', b.ini, 0.55);else if (es === 'etiqueta') cue('click', b.ini, 0.45);else cue('pop', b.tiempos ? b.tiempos[0] : b.ini, 0.3);
-      } else if (b.tipo === 'detras') cue('golpe', b.ini, 0.45);else if (b.tipo === 'tarjeta' || b.tipo === 'imagen' || b.tipo === 'paper') cue('whoosh', b.ini - 0.05, 0.4);else if (b.tipo === 'dato') {
-        cue('whoosh', b.ini - 0.05, 0.35);
-        cue('subida', b.ini + 0.15, 0.35);
+        // las frases que acompanan a la voz van sin sonido: la voz ya las marca (pedido del autor: "esta saturado")
+        if (es === 'titular') cue('whoosh', b.ini - 0.05, 0.25);else if (es === 'caja') cue('pop', b.ini, 0.4);else if (es === 'etiqueta') cue('click', b.ini, 0.3);
+      } else if (b.tipo === 'detras') cue('golpe', b.ini, 0.4);else if (b.tipo === 'tarjeta' || b.tipo === 'imagen' || b.tipo === 'paper') cue('whoosh', b.ini - 0.05, 0.3);else if (b.tipo === 'dato') {
+        cue('whoosh', b.ini - 0.05, 0.3);
+        cue('subida', b.ini + 0.15, 0.25);
       } else if (b.tipo === 'pantalla') {
         if (b.camara) {
-          cue('whoosh', b.ini - T_TARJETA, 0.5);
-          cue('whoosh', b.fin - 0.1, 0.35);
+          cue('whoosh', b.ini - T_TARJETA, 0.35);
+          cue('whoosh', b.fin - 0.1, 0.2);
           return;
         }
         var en = b.entra || 'latigo',
           sa = b.sale || 'latigo';
-        if (en === 'barrido') cue('whoosh', b.ini - VENTANA.barrido, 0.8);else if (en === 'latigo') cue('whoosh', b.ini - VENTANA.latigo, 0.7);else if (en === 'zoom') cue('whoosh', b.ini - VENTANA.zoom, 0.5);else if (en === 'pop') cue('pop', b.ini, 0.5);
-        if (sa === 'barrido') cue('whoosh', b.fin - VENTANA.barrido, 0.6);else if (sa === 'latigo') cue('whoosh', b.fin - VENTANA.latigo, 0.55);else if (sa === 'zoom') cue('whoosh', b.fin - VENTANA.zoom, 0.4);
-      } else if (b.tipo === 'camara' && b.mov === 'golpe') cue('golpe', b.ini, 0.5);else if (b.tipo === 'suscribete') {
+        if (en === 'barrido') cue('whoosh', b.ini - VENTANA.barrido, 0.55);else if (en === 'latigo') cue('whoosh', b.ini - VENTANA.latigo, 0.5);else if (en === 'zoom') cue('whoosh', b.ini - VENTANA.zoom, 0.35);else if (en === 'pop') cue('pop', b.ini, 0.35);
+        if (sa === 'barrido') cue('whoosh', b.fin - VENTANA.barrido, 0.35);else if (sa === 'latigo') cue('whoosh', b.fin - VENTANA.latigo, 0.35);else if (sa === 'zoom') cue('whoosh', b.fin - VENTANA.zoom, 0.25);
+      } else if (b.tipo === 'camara' && b.mov === 'golpe') cue('golpe', b.ini, 0.4);else if (b.tipo === 'suscribete') {
         cue('whoosh', b.ini, 0.5);
         cue('click', b.ini + (b.fin - b.ini) * 0.42, 1);
         cue('campana', b.ini + (b.fin - b.ini) * 0.46, 0.7);
-      } else if (b.tipo === 'meta') cue('subida', b.ini + (b.fin - b.ini) * 0.2, 0.6);else if (b.tipo === 'sonido') cue(b.sfx, b.ini, b.g);else if (b.tipo === 'flash') cue('whoosh', b.ini - 0.1, 0.6);
+      } else if (b.tipo === 'meta') cue('subida', b.ini + (b.fin - b.ini) * 0.2, 0.6);else if (b.tipo === 'sonido') {
+        cue(b.sfx, b.ini, b.g);
+        d.cuesFijos[d.cuesFijos.length - 1].mano = true;
+      } else if (b.tipo === 'flash') cue('whoosh', b.ini - 0.1, 0.6);
     });
     return d;
   }
@@ -3983,6 +4205,16 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         T: T,
         b: b
       });
+      if (b.tipo === 'capa') {
+        if (T < b.ini - 0.06 || T > b.fin + 0.45) return null;
+        var C = b.C;
+        return /*#__PURE__*/React.createElement(C, _extends({
+          key: i,
+          T: T,
+          at: b.ini,
+          dur: b.fin - b.ini
+        }, b.props));
+      }
       return null;
     });
     return /*#__PURE__*/React.createElement("div", {
@@ -3998,6 +4230,10 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     }, /*#__PURE__*/React.createElement(FondoDivididas, {
       T: T,
       def: def
+    }), /*#__PURE__*/React.createElement(CapaEscenas, {
+      T: T,
+      def: def,
+      capa: "pip"
     }), /*#__PURE__*/React.createElement(Camara, {
       T: T,
       def: def,
@@ -4096,6 +4332,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           PENDIENTES.length = 0;
           setT(t);
           return cuadroListo().then(function () {
+            return document.fonts && document.fonts.ready ? document.fonts.ready : null;
+          }).then(function () {
             var imgs = Array.prototype.slice.call(document.images).filter(function (im) {
               return im.src && !im.complete;
             });
@@ -4153,9 +4391,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           });
         },
         cues: function () {
-          return def.cuesFijos.concat(listaCues()).sort(function (a, b) {
-            return a.t - b.t;
-          });
+          return ralear(def.cuesFijos.concat(listaCues()));
         },
         // '1' si el cuadro i (desde a, a fps) lleva algo encima de la camara
         ocupados: function (a, n, fps) {
@@ -4350,6 +4586,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     COLOR: COLOR,
     F: F,
     F_MONO: F_MONO,
+    F_MANO: F_MANO,
+    F_COND: F_COND,
     SOMBRA: SOMBRA,
     SOMBRA_CHICA: SOMBRA_CHICA,
     TENUE: TENUE,

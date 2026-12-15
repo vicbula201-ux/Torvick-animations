@@ -178,7 +178,8 @@ segundo buscar. `t.fin('frase')` da el final de la frase.
 | `texto(ini, fin, txt, o)` | frase clave abajo al ritmo de la voz. `o`: `marcadas` (palabras en caja amarilla; `'qué'` con tilde no marca `'que'`; `'palabra:verde'` cambia el color de la caja), `pos`, `tam`, `color`, `voz: false` (entra toda junta, sin esperar a la voz) |
 | `titular(ini, fin, txt, o)` | texto grande al costado. `lado` izq/der, `sub` (+ `cSub`: cuándo entra), `barra` (0..1), `marcadas`, `tam` |
 | `caja` · `etiqueta` | tinta sobre amarillo · la negra con flechita (`dir`, `pos`) |
-| `detras(ini, fin, txt, o)` | palabra gigante detrás de la persona. `color`, `x`, `y`, `tam`. La cabeza tapa ~300 px: mejor palabras largas y grandes, o dos palabras con espacios de más para que la cabeza caiga en el hueco (`'¿POR   QUÉ?'`) |
+| `detras(ini, fin, txt, o)` | palabra gigante detrás de la persona. `color`, `x`, `y`, `tam`. La cabeza tapa ~300 px: mejor palabras largas y grandes, o dos palabras con espacios de más para que la cabeza caiga en el hueco (`'¿POR   QUÉ?'`). Estilo miniatura "gritada": `fondo: 'rayos'` (el cuarto desaparece y gira un fondo de rayos rojo y amarillo; `alarma: t` lo pasa a rayos oscuros que giran rápido), `contorno: true`, `fuente: 'cond'`, `italica: true` |
+| `capa(ini, fin, C, props)` | un componente propio encima de la cámara, sin escena (`K.CapaLike`, `K.CapaFlechas`, `K.CapaSello`); recibe `T`, `at` y `dur` |
 | `tarjeta(ini, fin, o)` | tarjeta blanca flotante: `lado`, `etiqueta`, `titulo`, `valor` + `unidad`, `texto`, `items: [{ texto, bien, mal }]`, `barra` |
 | `dato(ini, fin, o)` | caja oscura: `filas: [{ etiqueta, valor, unidad, color }]`, `lado` |
 | `paper(ini, fin, o)` | recorte de un estudio: `fuente`, `texto`, `resaltar` (palabras), `pos` |
@@ -220,6 +221,62 @@ dos), `Flecha`, `Linea`, `Check`, `Tacha`, `Tachon`, `Barra`, `Num`,
 `Tarjeta`, `Barras`, `Grafico`, `Puntos`, `Burbuja`, `Opciones`. Reciben `T`,
 `c` (cuándo entra) y `s` (cuándo sale, opcional). Ejemplos de escenas propias:
 `largos/disciplina/plan.jsx`.
+
+### Kit documental (`LARGOS.K`, `largo-kit.jsx`)
+
+Nació con "El rumbo del canal" (`largos/rumbo/`). Sirve para videos con clips de
+apoyo, datos reales y la cara en una esquina.
+
+- **Piezas:**
+  - `K.clip(id, nombre)` y `K.Clip`: un clip de apoyo pasado a cuadros por
+    `herramientas/clips.py`, sincronizado con `T`.
+  - `K.Telefono` y `K.Ventana`: un clip o una imagen dentro de un teléfono o de una
+    ventana de navegador.
+  - `K.Curva`: una curva de datos reales con meta, banda y número en la cabeza.
+  - `K.Meta`, `K.Boton` y `K.POSES` (flexiones).
+- **Escenas:**
+  - **Datos:** `EscCurva`, `EscMeta`, `EscVistas`, `EscRequisitos`.
+  - **Clips de apoyo:** `EscTelefonos`, `EscLinea` (la línea del año con hitos que
+    llevan miniatura o clip).
+  - **Ideas:** `EscIgualdad`, `EscPlan`, `EscSerie`, `EscCien`, `EscEquipo`,
+    `EscBalanza`, `EscBucle`, `EscSemanas`.
+  - **Cierre:** `EscFinal`, la pantalla final de YouTube con la cámara en
+    `camara: 'izq'`.
+  - **Segunda tanda** (correcciones del autor al rumbo, diciembre de 2026):
+    `EscContador` (el número del canal en rodillo, con la foto, el subrayado y una
+    nota a mano), `EscTareas` (notas adhesivas que se pegan una por cosa que dice),
+    `EscRedes` (capturas de perfiles enteras dentro del cuadro, con la red, la arroba
+    y `resaltar`), `EscMente` (la mente que tira de la cuerda, la cuerda se corta y
+    llega a sus carteles), `EscIdea` (la superproducción que se apaga y la idea
+    simple que lo catapulta), `EscCiudad` (una ciudad dibujada con pin, ruta y
+    corredor; dibujo propio, sin fotos de terceros), y para `p.capa`: `CapaLike`
+    (el cursor da like, comparte y el avión de papel llega a un amigo),
+    `CapaFlechas` (flechas gordas de miniatura) y `CapaSello`. Piezas sueltas:
+    `Nota` (letra a mano, Caveat), `Sello`, `Rodillo`, `Pegatina`, `Globo`,
+    `Cerebro`.
+
+  Las props de cada una están en la cabecera de `largo-kit.jsx`.
+- **Escenas divididas pegadas** (`camara: 'der'` una tras otra): la cámara no se
+  mueve y el contenido de una se funde con el de la otra. El contenido de una
+  dividida entra cuando la cámara ya se achicó y se va antes de que crezca (nunca
+  queda dibujado encima de la cara mientras cambia de tamaño).
+- **Sonidos:** cada beat suma el suyo, pero `LARGOS.cues()` los ralea (dos en
+  menos de 0,14 s se juntan, y no suenan más de dos en 0,6 s, salvo los de
+  `p.sonido`). En los largos el whoosh y el pop son las versiones suaves de
+  `audio.py`, y `grabar-largo.js --nivel-efectos -9` los baja más.
+- **Lo que el recorte no toma** (el micrófono delante de los rayos):
+  `recorteExtra: [[x0, y0, x1, y1, desde, hasta]]` en `L.registrar`, en fracción
+  del cuadro.
+- **La cara en una esquina:** `p.escena(a, b, K.EscAlgo, props, { camara: 'pip' })`
+  pone la cámara en un recuadro abajo a la derecha (x 1452-1860, y 596-1020). La
+  escena recibe `pip` y se acomoda a la izquierda de ese recuadro, así que no
+  dibujes nada importante ahí.
+
+**Grabación cruda:** `herramientas/cortar.py largos/<id>/cortes.json` arma el corte
+sin tocar el original. Los tramos y lo que se quita salen de `cortes.json`, y los
+bordes caen entre palabras. Deja la transcripción y la voz (-14 LUFS) en tiempo de
+corte. Con `--video liviano` hace la copia para planificar y con `--video master`
+la del export.
 
 ## Reeditar un video que ya tiene edición
 
