@@ -373,6 +373,27 @@ def fx_whoosh(rng):
     return np.stack([x * izq, x * der], axis=1) * 1.414
 
 
+def fx_whoosh_suave(rng):
+    """el whoosh de los largos: mas grave y mas redondo, sin el siseo"""
+    n = seg(0.55)
+    x = pasaaltos(pasabajos(rng.standard_normal(n), 2200), 220)
+    e = np.sin(np.pi * np.linspace(0, 1, n) ** 0.8) ** 2
+    x = x * e / (np.abs(x * e).max() + 1e-9) * 0.5
+    pan = np.linspace(-0.6, 0.6, n)
+    izq, der = np.sqrt(0.5 * (1 - pan)), np.sqrt(0.5 * (1 + pan))
+    return np.stack([x * izq, x * der], axis=1) * 1.414
+
+
+def fx_pop_suave():
+    """un toque de madera corto (en vez del 'bloop' de los reels)"""
+    n = seg(0.09)
+    t = np.arange(n) / SR
+    f = 380 + 260 * np.exp(-t / 0.012)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * decae(n, 0.03)
+    x[:seg(0.002)] *= np.linspace(0, 1, seg(0.002))
+    return x / (np.abs(x).max() + 1e-9) * 0.6
+
+
 def fx_click():
     n = seg(0.03)
     t = np.arange(n) / SR
@@ -711,6 +732,9 @@ def main():
         # en los largos los efectos acompanan a la voz: quedan unos dB por debajo
         ganancia.update({'error': 0.3, 'golpe': 0.35, 'ding': 0.45, 'bien': 0.45, 'pop': 0.6, 'whoosh': 0.8,
                          'click': 0.5, 'campana': 0.45, 'subida': 0.4, 'marca': 0.5})
+        # debajo de una voz, el aire y el 'bloop' van mas suaves (sin agudos que piquen)
+        efectos['whoosh'] = fx_whoosh_suave(rng)
+        efectos['pop'] = fx_pop_suave()
     nivel = 10 ** (a.nivel_efectos / 20)
     with open(a.cues) as fh:
         cues = json.load(fh)

@@ -1,4 +1,5 @@
 /* GENERADO por compilar.js desde largo-kit.jsx — no editar a mano. */
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /* ============================================================
    LARGO-KIT — window.LARGOS.K: piezas y escenas para los videos
    largos documentales (clips de apoyo, datos reales, cara en una esquina)
@@ -786,6 +787,61 @@
       k: 'rojo',
       w: 1.4
     }]);
+    L.I.grabar = [{
+      r: [22, 56, 130, 96, 14],
+      f: 'b'
+    }, {
+      d: 'M 152 84 L 182 66 L 182 142 L 152 124 Z',
+      f: 'b'
+    }, {
+      c: [70, 104, 24],
+      f: 'n'
+    }, {
+      c: [124, 80, 8],
+      f: 'r',
+      s: 0
+    }];
+    L.I.tijeras = [{
+      c: [64, 150, 26],
+      f: 'b'
+    }, {
+      c: [136, 150, 26],
+      f: 'b'
+    }, {
+      d: 'M 80 130 L 146 28',
+      w: 1.2
+    }, {
+      d: 'M 120 130 L 54 28',
+      w: 1.2
+    }, {
+      c: [100, 100, 5],
+      f: 't',
+      s: 0
+    }];
+    L.I.dosMicros = [{
+      r: [30, 26, 46, 76, 23],
+      f: 'a'
+    }, {
+      d: 'M 53 102 L 53 156 M 32 158 L 74 158'
+    }, {
+      r: [124, 26, 46, 76, 23],
+      f: 'a'
+    }, {
+      d: 'M 147 102 L 147 156 M 126 158 L 168 158'
+    }, {
+      d: 'M 22 70 C 22 100 36 112 53 112 M 178 70 C 178 100 164 112 147 112',
+      w: 0.8
+    }];
+    L.I.exportar = [{
+      d: 'M 36 104 L 36 172 L 164 172 L 164 104',
+      f: 'n'
+    }, {
+      d: 'M 100 138 L 100 28',
+      w: 1.2
+    }, {
+      d: 'M 64 62 L 100 26 L 136 62',
+      w: 1.2
+    }];
     L.I.suscriptor = [{
       c: [100, 70, 34],
       f: 'b'
@@ -2477,6 +2533,1982 @@
       }
     }, "@eltorvick"))));
   }
+
+  /* =========================================================
+     SEGUNDA PASADA (correcciones del autor a "El rumbo"): notas a mano,
+     contador de suscriptores, pegatinas, redes enmarcadas, la mente que
+     se resiste, like y compartir, la idea simple y la ciudad dibujada
+     ========================================================= */
+
+  var F_MANO = L.F_MANO || "'Caveat', cursive",
+    F_COND = L.F_COND || "'Barlow Semi Condensed', sans-serif";
+  function tono(c, def) {
+    return L.COLOR && L.COLOR[c] || c || def;
+  }
+
+  // nota escrita a mano: cada renglon se escribe de izquierda a derecha y queda derivando
+  function Nota(props) {
+    var T = props.T,
+      c = props.c;
+    if (c == null || T < c) return null;
+    var txt = String(props.children);
+    var lineas = txt.split('\n');
+    var largo = Math.max.apply(null, lineas.map(function (l) {
+      return l.length;
+    }));
+    var dEsc = props.dur || clamp(largo * 0.05, 0.3, 0.85);
+    var e = junta({
+      p: 1,
+      opacity: clamp((T - c) / 0.06, 0, 1),
+      x: 0,
+      y: 0,
+      escala: 1,
+      blur: 0
+    }, sale(T, props.s));
+    if (e.opacity <= 0.002) return null;
+    var fs = 64 * (props.tam || 1);
+    var color = tono(props.color, INK);
+    return /*#__PURE__*/React.createElement(E.Pos, {
+      x: props.x,
+      y: props.y,
+      e: e,
+      rot: props.rot == null ? -4 : props.rot,
+      ancla: props.ancla || 'izq',
+      dy: deriva(T, hash(txt), 2)
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: props.alinear === 'centro' ? 'center' : props.alinear === 'der' ? 'flex-end' : 'flex-start'
+      }
+    }, lineas.map(function (ln, i) {
+      var pi = prog(T, c + i * dEsc * 0.85, dEsc, Easing.easeInOutSine);
+      return /*#__PURE__*/React.createElement("div", {
+        key: i,
+        style: {
+          clipPath: 'inset(0 ' + ((1 - pi) * 100).toFixed(1) + '% 0 0)',
+          padding: '0.06em 0.12em 0.1em 0.04em'
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontFamily: F_MANO,
+          fontWeight: 700,
+          fontSize: fs,
+          lineHeight: 0.92,
+          color: color,
+          whiteSpace: 'nowrap',
+          textShadow: props.borde ? '0 0 10px ' + tono(props.borde, INK) + ', 0 2px 0 ' + tono(props.borde, INK) : undefined
+        }
+      }, ln));
+    })));
+  }
+
+  // sello de goma: entra grande y se estampa (golpe suave)
+  function Sello(props) {
+    var T = props.T,
+      c = props.c;
+    if (c == null || T < c) return null;
+    var k = clamp((T - c) / 0.2, 0, 1);
+    var e = junta({
+      p: k,
+      opacity: k,
+      x: 0,
+      y: 0,
+      escala: 1.8 - 0.8 * Easing.easeOutCubic(k),
+      blur: (1 - k) * 8
+    }, sale(T, props.s));
+    if (!props.mudo) sonido('golpe', c + 0.18, 0.3);
+    var color = tono(props.color, RED);
+    var fs = 72 * (props.tam || 1);
+    return /*#__PURE__*/React.createElement(E.Pos, {
+      x: props.x,
+      y: props.y,
+      e: e,
+      rot: props.rot == null ? -9 : props.rot,
+      dx: M_vibra(T, c + 0.2)
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        border: (fs * 0.12).toFixed(1) + 'px solid ' + color,
+        borderRadius: fs * 0.24,
+        padding: fs * 0.14 + 'px ' + fs * 0.4 + 'px ' + fs * 0.2 + 'px',
+        color: props.relleno ? BLANCO : color,
+        background: props.relleno ? color : 'rgba(255,255,255,0.9)',
+        fontFamily: F_COND,
+        fontWeight: 900,
+        fontSize: fs,
+        letterSpacing: '0.02em',
+        textTransform: 'uppercase',
+        whiteSpace: 'nowrap',
+        lineHeight: 1,
+        boxShadow: SOMBRA_CHICA
+      }
+    }, props.children));
+  }
+  function M_vibra(T, c) {
+    var a = clamp(1 - (T - c) / 0.3, 0, 1);
+    return a > 0 ? Math.sin(T * 190) * 6 * a : 0;
+  }
+
+  /* ---------------- contador de suscriptores (rodillo) ---------------- */
+
+  // cada cifra es una tira 0..9 que gira; las de arriba giran cuando la de abajo pasa de 9 a 0
+  function Rodillo(props) {
+    var v = Math.max(0, props.v),
+      fs = props.fs,
+      n = props.cifras || 4;
+    var w = fs * 0.6,
+      h = fs * 1.02;
+    var mil = clamp(v - 999, 0, 1);
+    var dPunto = fs * 0.22;
+    var cols = [],
+      oculto = (1 - mil) * dPunto;
+    for (var i = n - 1; i >= 0; i--) {
+      var p10 = Math.pow(10, i);
+      var ent = Math.floor(v / p10);
+      var resto = v - ent * p10;
+      var frac = i === 0 ? resto : Math.max(0, resto - (p10 - 1));
+      // sin ceros a la izquierda: la columna aparece cuando el numero llega a ella
+      var vis = i === 0 ? 1 : clamp(v - (p10 - 1), 0, 1);
+      oculto += (1 - vis) * w;
+      cols.push({
+        i: i,
+        pos: ent % 10 + frac,
+        vis: vis
+      });
+    }
+    var digito = {
+      height: h,
+      lineHeight: h + 'px',
+      textAlign: 'center'
+    };
+    var blur = Math.min(9, (props.vel || 0) * 0.012);
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'flex-end',
+        transform: 'translateX(' + (-oculto / 2).toFixed(1) + 'px)',
+        fontFamily: F,
+        fontWeight: 900,
+        fontSize: fs,
+        color: props.color || BLANCO,
+        letterSpacing: 0,
+        fontVariantNumeric: 'tabular-nums'
+      }
+    }, cols.map(function (cl, j) {
+      var op = cl.vis;
+      var tira = [];
+      for (var d = 0; d <= 10; d++) tira.push(/*#__PURE__*/React.createElement("div", {
+        key: d,
+        style: digito
+      }, d % 10));
+      return /*#__PURE__*/React.createElement(React.Fragment, {
+        key: j
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          width: w,
+          height: h,
+          overflow: 'hidden',
+          position: 'relative',
+          opacity: op
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          transform: 'translateY(' + (-cl.pos * h).toFixed(2) + 'px)',
+          filter: cl.i <= 1 && blur > 0.3 ? 'blur(' + (blur * (cl.i === 0 ? 1 : 0.5)).toFixed(1) + 'px)' : undefined
+        }
+      }, tira)), cl.i === 3 ? /*#__PURE__*/React.createElement("div", {
+        style: {
+          width: dPunto,
+          opacity: mil,
+          height: h,
+          lineHeight: h + 'px',
+          textAlign: 'center'
+        }
+      }, ".") : null);
+    }));
+  }
+
+  // el numero del canal que sube hasta hoy, con la nota a mano de cuanto crecio
+  function EscContador(props) {
+    var T = props.T,
+      at = props.at;
+    var c = props.cCuenta == null ? at + 0.5 : props.cCuenta,
+      d = props.durCuenta || 1.3;
+    var val = function (t) {
+      return lerp(props.desde, props.valor, Easing.easeOutCubic(clamp((t - c) / d, 0, 1)));
+    };
+    var v = val(T),
+      vel = Math.abs(val(T + 0.02) - val(T - 0.02)) / 0.04;
+    if (!props.mudo) {
+      sonido('subida', c, 0.28);
+      sonido('ding', c + d, 0.45);
+    }
+    var cx = props.pip ? 790 : 960;
+    var fin = c + d;
+    var pr = prog(T, fin + 0.05, 0.45, Easing.easeInOutCubic);
+    return /*#__PURE__*/React.createElement(Marco, {
+      p: props,
+      fondo: "oscuro"
+    }, /*#__PURE__*/React.createElement(Encabezado, {
+      T: T,
+      c: at + 0.1,
+      txt: props.encabezado || 'Suscriptores',
+      sub: props.fuente,
+      oscuro: true
+    }), /*#__PURE__*/React.createElement(E.Pos, {
+      x: cx,
+      y: 232,
+      e: entra(T, at + 0.15, {
+        dy: 30,
+        blur: 8
+      }),
+      dy: deriva(T, 0.3, 2)
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 14
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 128,
+        height: 128,
+        borderRadius: '50%',
+        overflow: 'hidden',
+        boxShadow: '0 0 0 6px ' + BLANCO + ', 0 12px 40px rgba(0,0,0,0.45)'
+      }
+    }, /*#__PURE__*/React.createElement("img", {
+      src: props.foto,
+      alt: "",
+      style: {
+        display: 'block',
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover'
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F,
+        fontWeight: 800,
+        fontSize: 36,
+        color: BLANCO
+      }
+    }, props.nombre || 'Torvick'))), /*#__PURE__*/React.createElement(E.Pos, {
+      x: cx,
+      y: 560,
+      e: entra(T, c - 0.2, {
+        dy: 40,
+        blur: 12,
+        dur: 0.5
+      }),
+      dy: deriva(T, 0.5, 2)
+    }, /*#__PURE__*/React.createElement(Rodillo, {
+      v: v,
+      fs: 300,
+      vel: vel
+    })), pr > 0 ? /*#__PURE__*/React.createElement("svg", {
+      width: ANCHO,
+      height: ALTO,
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement("path", {
+      d: 'M ' + (cx - 370) + ' 722 C ' + (cx - 150) + ' 708 ' + (cx + 120) + ' 730 ' + (cx + 380) + ' 712',
+      fill: "none",
+      stroke: YEL,
+      strokeWidth: "16",
+      strokeLinecap: "round",
+      pathLength: 1,
+      strokeDasharray: "1 1",
+      strokeDashoffset: 1 - pr
+    })) : null, /*#__PURE__*/React.createElement(E.Pos, {
+      x: cx,
+      y: 800,
+      e: entra(T, props.cEtiqueta == null ? fin : props.cEtiqueta, {
+        dy: 20,
+        blur: 6
+      })
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F,
+        fontWeight: 700,
+        fontSize: 50,
+        color: 'rgba(255,255,255,0.75)',
+        letterSpacing: '0.01em'
+      }
+    }, props.unidad || 'suscriptores')), props.nota ? /*#__PURE__*/React.createElement(Nota, {
+      T: T,
+      c: props.cNota,
+      x: props.xNota || 1235,
+      y: props.yNota || 300,
+      color: "amarillo",
+      tam: 1.9,
+      rot: -7
+    }, props.nota) : null, props.nota2 ? /*#__PURE__*/React.createElement(Nota, {
+      T: T,
+      c: props.cNota + 0.3,
+      x: (props.xNota || 1235) + 6,
+      y: (props.yNota || 300) + 98,
+      color: "amarillo",
+      tam: 0.95,
+      rot: -7
+    }, props.nota2) : null, props.nota ? /*#__PURE__*/React.createElement(E.Flecha, {
+      T: T,
+      de: [(props.xNota || 1235) + 40, (props.yNota || 300) + 150],
+      a: [cx + 400, 470],
+      c: props.cNota + 0.55,
+      curva: -40,
+      color: "amarillo",
+      grosor: 7
+    }) : null, props.fecha ? /*#__PURE__*/React.createElement(E.Pos, {
+      x: 110,
+      y: 985,
+      ancla: "izq",
+      e: entra(T, props.cFecha, {
+        dy: 16,
+        blur: 6
+      })
+    }, /*#__PURE__*/React.createElement(E.Etiqueta, {
+      tam: 0.85,
+      dir: "ninguna",
+      fondo: "amarillo"
+    }, props.fecha)) : null);
+  }
+
+  /* ---------------- pegatinas: tareas que se acumulan ---------------- */
+
+  function Pegatina(props) {
+    var T = props.T,
+      c = props.c;
+    var k = clamp((T - c) / 0.42, 0, 1);
+    if (k <= 0) return null;
+    var kb = Easing.easeOutBack(k);
+    var e = junta({
+      p: k,
+      opacity: clamp(k / 0.2, 0, 1),
+      x: 0,
+      y: (1 - kb) * -80,
+      escala: 1 + 0.2 * (1 - Easing.easeOutCubic(k)),
+      blur: (1 - clamp(k / 0.45, 0, 1)) * 6
+    }, sale(T, props.s));
+    if (!props.mudo) sonido('pop', c + 0.14, 0.16);
+    var w = props.w || 210,
+      h = props.h || 172;
+    return /*#__PURE__*/React.createElement(E.Pos, {
+      x: props.x,
+      y: props.y,
+      e: e,
+      rot: props.rot,
+      dy: deriva(T, hash(props.txt), 2)
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: w,
+        height: h,
+        background: tono(props.fondo, YEL),
+        borderRadius: 6,
+        position: 'relative',
+        boxShadow: '0 2px 3px rgba(20,17,15,0.18), 0 18px 34px rgba(20,17,15,0.24)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: '50%',
+        top: -13,
+        width: 86,
+        height: 26,
+        marginLeft: -43,
+        background: 'rgba(255,255,255,0.62)',
+        transform: 'rotate(' + (-(props.rot || 0) * 0.9).toFixed(1) + 'deg)',
+        boxShadow: '0 1px 2px rgba(20,17,15,0.14)'
+      }
+    }), /*#__PURE__*/React.createElement(E.Ico, {
+      n: props.ico,
+      T: T,
+      c: c + 0.12,
+      tam: 88,
+      grosor: 8,
+      acento: BLANCO
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F_COND,
+        fontWeight: 800,
+        fontSize: Math.min(31, (w - 24) / (String(props.txt).length * 0.5)),
+        lineHeight: 1,
+        color: INK,
+        textTransform: 'uppercase',
+        textAlign: 'center',
+        padding: '0 10px',
+        whiteSpace: 'nowrap'
+      }
+    }, props.txt)));
+  }
+
+  // la ventana del podcast, la nota a mano y las tareas que se pegan una tras otra
+  function EscTareas(props) {
+    var T = props.T;
+    var tareas = props.tareas || [];
+    var cols = props.columnas || 4;
+    var w = 210,
+      h = 172,
+      gx = 30,
+      gy = 44;
+    var x0 = props.x0 || 112,
+      y0 = props.y0 || 520;
+    var ROT = [-4, 3, -2, 5, 2, -5, 4, -3];
+    var vn = props.ventana,
+      nt = props.nota;
+    return /*#__PURE__*/React.createElement(Marco, {
+      p: props
+    }, vn ? /*#__PURE__*/React.createElement(Ventana, {
+      T: T,
+      x: vn.x,
+      y: vn.y,
+      w: vn.w,
+      c: vn.c,
+      clip: vn.clip,
+      bucle: true,
+      titulo: vn.titulo,
+      rot: -1.5
+    }) : null, nt ? /*#__PURE__*/React.createElement(Nota, {
+      T: T,
+      c: nt.c,
+      x: nt.x,
+      y: nt.y,
+      tam: nt.tam || 1.35,
+      rot: -5
+    }, nt.txt) : null, nt && nt.flecha ? /*#__PURE__*/React.createElement(E.Flecha, {
+      T: T,
+      de: nt.flecha[0],
+      a: nt.flecha[1],
+      c: nt.c + 0.4,
+      curva: nt.curva || 40,
+      grosor: 6
+    }) : null, tareas.map(function (tr, i) {
+      var cl = i % cols,
+        fila = Math.floor(i / cols);
+      return /*#__PURE__*/React.createElement(Pegatina, {
+        key: i,
+        T: T,
+        x: x0 + w / 2 + cl * (w + gx),
+        y: y0 + h / 2 + fila * (h + gy),
+        rot: ROT[i % ROT.length],
+        c: tr.c,
+        ico: tr.ico,
+        txt: tr.txt
+      });
+    }), props.sello ? /*#__PURE__*/React.createElement(Sello, {
+      T: T,
+      c: props.sello.c,
+      x: props.sello.x,
+      y: props.sello.y,
+      rot: -8,
+      tam: props.sello.tam
+    }, props.sello.txt) : null);
+  }
+
+  /* ---------------- capturas de redes, enteras dentro del cuadro ---------------- */
+
+  // items: [{ src, alto (alto/ancho de la captura), x, y, w, c, red, etiqueta, arroba, titulo, resaltar: [{x,y,w,h,c}] }]
+  function EscRedes(props) {
+    var T = props.T;
+    var items = props.items || [];
+    var MARCA = global.MARCA;
+    return /*#__PURE__*/React.createElement(Marco, {
+      p: props
+    }, items.map(function (it, i) {
+      var atras = 0;
+      items.forEach(function (o, j) {
+        if (j > i) atras = Math.max(atras, Easing.easeInOutCubic(clamp((T - o.c) / 0.5, 0, 1)));
+      });
+      var hImg = it.w * it.alto,
+        h = hImg + 44;
+      var x0 = it.x - it.w / 2,
+        y0 = it.y - h / 2;
+      return /*#__PURE__*/React.createElement("div", {
+        key: i,
+        style: {
+          position: 'absolute',
+          inset: 0,
+          transformOrigin: it.x + 'px ' + it.y + 'px',
+          transform: 'translate(' + (-24 * atras).toFixed(1) + 'px,' + (-22 * atras).toFixed(1) + 'px) scale(' + (1 - 0.06 * atras).toFixed(4) + ')',
+          filter: atras > 0.01 ? 'brightness(' + (1 - 0.12 * atras).toFixed(3) + ')' : undefined
+        }
+      }, /*#__PURE__*/React.createElement(Ventana, {
+        T: T,
+        x: it.x,
+        y: it.y,
+        w: it.w,
+        h: h,
+        c: it.c,
+        src: it.src,
+        titulo: it.titulo,
+        rot: it.rot || 0,
+        giroY: -4
+      }, (it.resaltar || []).map(function (r, j) {
+        var pr = prog(T, r.c, 0.35, Easing.easeOutQuart);
+        if (pr <= 0) return null;
+        return /*#__PURE__*/React.createElement("div", {
+          key: j,
+          style: {
+            position: 'absolute',
+            left: r.x * it.w - 4,
+            top: r.y * hImg - 3,
+            width: (r.w * it.w + 8) * pr,
+            height: r.h * hImg + 6,
+            background: YEL,
+            mixBlendMode: 'multiply',
+            borderRadius: 4
+          }
+        });
+      })), /*#__PURE__*/React.createElement(E.Pos, {
+        x: x0 - 14,
+        y: y0 - 6,
+        ancla: "izq",
+        e: entra(T, it.c + 0.25, {
+          dx: -30,
+          dy: 0,
+          blur: 6,
+          dur: 0.5
+        }),
+        rot: -3
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          background: INK,
+          borderRadius: 18,
+          padding: '8px 24px 10px 12px',
+          boxShadow: SOMBRA_CHICA
+        }
+      }, MARCA && it.red ? /*#__PURE__*/React.createElement(MARCA.Red, {
+        red: it.red,
+        s: 0.24
+      }) : null, /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontFamily: F,
+          fontWeight: 900,
+          fontSize: 38,
+          color: BLANCO,
+          letterSpacing: '0.03em',
+          whiteSpace: 'nowrap'
+        }
+      }, it.etiqueta))), it.arroba ? /*#__PURE__*/React.createElement(Nota, {
+        T: T,
+        c: it.c + 0.5,
+        x: it.xArroba == null ? x0 + it.w - 30 : it.xArroba,
+        y: it.yArroba == null ? y0 - 18 : it.yArroba,
+        ancla: "der",
+        color: it.colorArroba || 'tinta',
+        tam: 0.95,
+        rot: -3
+      }, it.arroba) : null);
+    }), (props.notas || []).map(function (n, i) {
+      return /*#__PURE__*/React.createElement(Nota, {
+        key: i,
+        T: T,
+        c: n.c,
+        x: n.x,
+        y: n.y,
+        tam: n.tam || 1.1,
+        color: n.color,
+        rot: n.rot,
+        ancla: n.ancla
+      }, n.txt);
+    }));
+  }
+
+  /* ---------------- la mente que se resiste ---------------- */
+
+  // el cerebro con cejas de enojo (x, y = centro)
+  function Cerebro(props) {
+    var s = props.s || 1;
+    var e = props.enojo || 0;
+    return /*#__PURE__*/React.createElement("svg", {
+      width: 300 * s,
+      height: 240 * s,
+      viewBox: "-150 -120 300 240",
+      style: {
+        display: 'block',
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M -100 20 C -132 8 -126 -42 -95 -50 C -102 -86 -56 -102 -35 -80 C -24 -112 26 -112 36 -80 C 58 -102 102 -86 95 -50 C 126 -42 132 8 100 20 C 116 56 74 86 45 70 C 30 96 -30 96 -45 70 C -76 86 -116 56 -100 20 Z",
+      fill: BLANCO,
+      stroke: INK,
+      strokeWidth: "7",
+      strokeLinejoin: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M -62 -44 C -46 -32 -52 -12 -36 -2 M 0 -74 C -10 -48 10 -36 0 -14 M 58 -40 C 42 -24 52 -4 36 12 M -78 34 C -58 28 -48 48 -26 44 M 76 38 C 58 30 50 52 30 48",
+      fill: "none",
+      stroke: GRY,
+      strokeWidth: "6",
+      strokeLinecap: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: 'M -50 ' + (-8 - 6 * e) + ' L -14 ' + (6 + 4 * e) + ' M 50 ' + (-8 - 6 * e) + ' L 14 ' + (6 + 4 * e),
+      stroke: e > 0.5 ? RED : INK,
+      strokeWidth: "8",
+      strokeLinecap: "round"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "-30",
+      cy: "22",
+      r: "8",
+      fill: INK
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "30",
+      cy: "22",
+      r: "8",
+      fill: INK
+    }), /*#__PURE__*/React.createElement("path", {
+      d: 'M -22 ' + (52 + 4 * e) + ' Q 0 ' + (40 - 6 * e) + ' 22 ' + (52 + 4 * e),
+      fill: "none",
+      stroke: INK,
+      strokeWidth: "7",
+      strokeLinecap: "round"
+    }));
+  }
+
+  // globo de dialogo con cola hacia abajo (izq o der)
+  function Globo(props) {
+    var T = props.T;
+    var e = junta(entra(T, props.c, {
+      dy: 18,
+      desde: 0.2,
+      blur: 6,
+      dur: 0.4,
+      ease: mov.suave
+    }), sale(T, props.s));
+    if (e.opacity <= 0.002) return null;
+    if (!props.mudo) sonido('pop', props.c, 0.2);
+    var fs = 46 * (props.tam || 1);
+    var der = props.cola === 'der';
+    return /*#__PURE__*/React.createElement(E.Pos, {
+      x: props.x,
+      y: props.y,
+      e: e,
+      dy: deriva(T, hash(props.children), 2),
+      dx: props.tiembla ? Math.sin(T * 60) * 3 : 0
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'relative'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        background: BLANCO,
+        border: '6px solid ' + INK,
+        borderRadius: fs * 0.55,
+        padding: fs * 0.32 + 'px ' + fs * 0.5 + 'px ' + fs * 0.38 + 'px',
+        fontFamily: F_COND,
+        fontWeight: 900,
+        fontSize: fs,
+        color: tono(props.color, INK),
+        whiteSpace: 'nowrap',
+        lineHeight: 1,
+        textTransform: 'uppercase',
+        boxShadow: SOMBRA_CHICA
+      }
+    }, props.children), /*#__PURE__*/React.createElement("svg", {
+      width: "56",
+      height: "44",
+      viewBox: "0 0 56 44",
+      style: {
+        position: 'absolute',
+        bottom: -38,
+        left: der ? undefined : '22%',
+        right: der ? '22%' : undefined,
+        transform: der ? 'scaleX(-1)' : undefined,
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M 2 0 L 46 0 L 6 40 Z",
+      fill: BLANCO
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 2 -1 L 6 40 L 46 -1",
+      fill: "none",
+      stroke: INK,
+      strokeWidth: "6",
+      strokeLinejoin: "round"
+    }))));
+  }
+
+  // monigote tirando de una cuerda hacia la derecha (manos atras, cuerpo hacia adelante)
+  var POSE_TIRA = {
+    cab: [134, 64],
+    cue: [122, 94],
+    cad: [96, 180],
+    ci: [96, 126],
+    mi: [58, 150],
+    cd: [100, 132],
+    md: [62, 158],
+    ri: [128, 232],
+    pi: [152, 288],
+    rd: [78, 236],
+    pd: [54, 288]
+  };
+
+  // la mente dice "no lo hagas", el tira, la cuerda se corta y llega a su cartel (progresar, avanzar, buen contenido)
+  function EscMente(props) {
+    var T = props.T,
+      at = props.at;
+    var cNo = props.cNo,
+      cHay = props.cHay,
+      cCorta = props.cCorta,
+      cCamina = props.cCamina;
+    var suelo = 800,
+      tam = 330,
+      s = tam / 300;
+    var bx = 240,
+      by = 600;
+    // el tira y afloja: antes del "no lo hagas" casi quieto, con el "no" lo arrastra un poco, con el "hay que hacerlo" gana
+    var lucha = T < cNo ? 0 : clamp((T - cNo) / 1.4, 0, 1);
+    var gana = cHay != null ? Easing.easeOutCubic(clamp((T - cHay) / 0.9, 0, 1)) : 0;
+    var corto = T >= cCorta;
+    var paseo = Easing.easeInOutSine(clamp((T - cCamina) / 1.8, 0, 1));
+    var mx = 650 - 46 * lucha * (1 - gana) + 40 * gana + 105 * paseo + (corto ? 0 : Math.sin(T * 11) * 5 * (0.4 + lucha));
+    var anda = T > cCamina && paseo < 1;
+    var festeja = props.cFin != null && T >= props.cFin;
+    var pose = corto ? anda ? 'camina' : festeja ? 'brazos' : 'depie' : POSE_TIRA;
+    var hx = mx + (60 - 100) * s,
+      hy = suelo - tam + 154 * s;
+    // cerebro: tiembla mientras tira y, cortada la cuerda, sale volando hacia atras
+    var vuela = corto ? Easing.easeInCubic(clamp((T - cCorta) / 0.7, 0, 1)) : 0;
+    var cbx = bx - 260 * vuela,
+      cby = by - 120 * vuela + 300 * vuela * vuela;
+    var cbRot = -50 * vuela;
+    var ent = prog(T, at + 0.2, 0.6, Easing.easeOutQuart);
+    var enojo = T < cNo - 0.3 ? 0.3 : 1;
+    var cuerdaA = [bx + 105, by + 8];
+    var tension = corto ? 0 : 1;
+    var midX = (cuerdaA[0] + hx) / 2,
+      midY = (cuerdaA[1] + hy) / 2 + 26 * (1 - lucha);
+    var rec = corto ? Easing.easeOutCubic(clamp((T - cCorta) / 0.35, 0, 1)) : 0;
+    var carteles = props.carteles || [];
+    var px = 980;
+    return /*#__PURE__*/React.createElement(Marco, {
+      p: props
+    }, props.titulo ? /*#__PURE__*/React.createElement(E.Titulo, {
+      T: T,
+      x: 110,
+      y: 175,
+      c: props.cTitulo,
+      ancla: "izq",
+      tam: 0.72,
+      marcadas: props.marcadas
+    }, props.titulo) : null, /*#__PURE__*/React.createElement(E.Linea, {
+      T: T,
+      de: [90, suelo],
+      a: [1075, suelo],
+      c: at + 0.1,
+      grosor: 6
+    }), /*#__PURE__*/React.createElement("svg", {
+      width: ANCHO,
+      height: ALTO,
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        overflow: 'visible',
+        opacity: prog(T, props.cCartel, 0.5)
+      }
+    }, /*#__PURE__*/React.createElement("line", {
+      x1: px,
+      x2: px,
+      y1: suelo,
+      y2: suelo - 430 * prog(T, props.cCartel, 0.6, Easing.easeOutQuart),
+      stroke: INK,
+      strokeWidth: "12",
+      strokeLinecap: "round"
+    })), carteles.map(function (ct, i) {
+      var y = suelo - 380 + i * 84;
+      var c = props.cCartel + 0.25 + i * 0.22;
+      var on = ct.c != null && T >= ct.c;
+      var kOn = on ? Easing.easeOutBack(clamp((T - ct.c) / 0.35, 0, 1)) : 0;
+      if (on) sonido('ding', ct.c, 0.35);
+      return /*#__PURE__*/React.createElement(E.Pos, {
+        key: i,
+        x: px,
+        y: y,
+        e: entra(T, c, {
+          dy: 0,
+          dx: 30,
+          blur: 6,
+          dur: 0.45
+        }),
+        rot: i % 2 ? 2 : -2,
+        esc: 1 + 0.06 * kOn * (1 - clamp((T - ct.c - 0.35) / 0.3, 0, 1))
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          width: 236,
+          height: 64,
+          borderRadius: 10,
+          border: '6px solid ' + INK,
+          background: on ? GRN : BLANCO,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 10,
+          fontFamily: F_COND,
+          fontWeight: 900,
+          fontSize: 30,
+          letterSpacing: '0.02em',
+          color: on ? BLANCO : INK,
+          textTransform: 'uppercase',
+          boxShadow: SOMBRA_CHICA,
+          whiteSpace: 'nowrap'
+        }
+      }, on ? /*#__PURE__*/React.createElement("svg", {
+        width: "30",
+        height: "30",
+        viewBox: "0 0 120 120"
+      }, /*#__PURE__*/React.createElement("path", {
+        d: "M 26 64 L 50 88 L 96 36",
+        fill: "none",
+        stroke: BLANCO,
+        strokeWidth: "18",
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        pathLength: 1,
+        strokeDasharray: "1 1",
+        strokeDashoffset: 1 - clamp((T - ct.c) / 0.3, 0, 1)
+      })) : null, ct.txt));
+    }), /*#__PURE__*/React.createElement("svg", {
+      width: ANCHO,
+      height: ALTO,
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        overflow: 'visible',
+        opacity: ent
+      }
+    }, !corto ? /*#__PURE__*/React.createElement("path", {
+      d: 'M ' + cuerdaA[0] + ' ' + cuerdaA[1] + ' Q ' + midX + ' ' + midY + ' ' + hx + ' ' + hy,
+      fill: "none",
+      stroke: INK,
+      strokeWidth: 7,
+      strokeLinecap: "round",
+      strokeDasharray: tension ? undefined : '1 0'
+    }) : rec < 1 ? /*#__PURE__*/React.createElement("g", {
+      opacity: 1 - rec
+    }, /*#__PURE__*/React.createElement("path", {
+      d: 'M ' + cbx + ' ' + (cby + 8) + ' L ' + (cuerdaA[0] + (midX - cuerdaA[0]) * (1 - rec) - 260 * vuela) + ' ' + (midY + 60 * rec),
+      stroke: INK,
+      strokeWidth: "7",
+      strokeLinecap: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: 'M ' + hx + ' ' + hy + ' L ' + (hx - (hx - midX) * (1 - rec)) + ' ' + (midY + 70 * rec),
+      stroke: INK,
+      strokeWidth: "7",
+      strokeLinecap: "round"
+    })) : null, corto && T < cCorta + 0.5 ? function () {
+      var u = clamp((T - cCorta) / 0.5, 0, 1);
+      return [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
+        var a = i / 8 * Math.PI * 2;
+        return /*#__PURE__*/React.createElement("line", {
+          key: i,
+          x1: midX + Math.cos(a) * (20 + 60 * u),
+          y1: midY + Math.sin(a) * (20 + 60 * u),
+          x2: midX + Math.cos(a) * (40 + 90 * u),
+          y2: midY + Math.sin(a) * (40 + 90 * u),
+          stroke: YEL,
+          strokeWidth: "8",
+          strokeLinecap: "round",
+          opacity: 1 - u
+        });
+      });
+    }() : null), vuela < 1 ? /*#__PURE__*/React.createElement(E.Pos, {
+      x: cbx,
+      y: cby,
+      e: junta(entra(T, at + 0.15, {
+        dy: 30,
+        blur: 8
+      }), {
+        p: 1,
+        opacity: 1 - vuela,
+        x: 0,
+        y: 0,
+        escala: 1 - 0.4 * vuela,
+        blur: 0
+      }),
+      rot: cbRot,
+      dx: !corto && T >= cNo ? Math.sin(T * 47) * 4 : 0
+    }, /*#__PURE__*/React.createElement(Cerebro, {
+      s: 0.82,
+      enojo: enojo
+    })) : null, props.cMente != null && !corto ? /*#__PURE__*/React.createElement(E.Pos, {
+      x: bx,
+      y: by + 128,
+      e: entra(T, props.cMente, {
+        dy: 14,
+        blur: 4
+      })
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F_COND,
+        fontWeight: 800,
+        fontSize: 32,
+        letterSpacing: '0.08em',
+        color: 'rgba(20,17,15,0.55)',
+        whiteSpace: 'nowrap'
+      }
+    }, props.txtMente || 'TU MENTE')) : null, /*#__PURE__*/React.createElement(Globo, {
+      T: T,
+      c: cNo,
+      s: cHay != null ? cHay - 0.1 : cCorta - 0.3,
+      x: bx + 70,
+      y: by - 190,
+      color: "rojo",
+      tiembla: true
+    }, props.no || '¡No lo hagas!'), cHay != null ? /*#__PURE__*/React.createElement(Globo, {
+      T: T,
+      c: cHay,
+      s: cCorta - 0.15,
+      x: mx - 130,
+      y: suelo - tam - 70,
+      color: "verde",
+      cola: "der"
+    }, props.si || '¡Hay que hacerlo!') : null, /*#__PURE__*/React.createElement(E.Figura, {
+      T: T,
+      x: mx,
+      y: suelo,
+      c: at + 0.2,
+      tam: tam,
+      pose: pose,
+      fase: (T - cCamina) * 1.7,
+      grosor: 9
+    }), props.sello ? /*#__PURE__*/React.createElement(Sello, {
+      T: T,
+      c: cCorta,
+      s: props.sello.s,
+      x: props.sello.x || 560,
+      y: props.sello.y || 330,
+      rot: -6,
+      relleno: true,
+      color: "negro",
+      tam: 0.9
+    }, props.sello.txt) : null, (props.notas || []).map(function (n, i) {
+      return /*#__PURE__*/React.createElement(Nota, {
+        key: i,
+        T: T,
+        c: n.c,
+        s: n.s,
+        x: n.x,
+        y: n.y,
+        tam: n.tam || 1,
+        color: n.color || 'verde',
+        rot: n.rot
+      }, n.txt);
+    }));
+  }
+
+  /* ---------------- like y compartir (encima de la camara, con p.capa) ---------------- */
+
+  function Pulgar(props) {
+    var lleno = props.lleno || 0;
+    return /*#__PURE__*/React.createElement("svg", {
+      width: props.tam,
+      height: props.tam,
+      viewBox: "0 0 200 200",
+      style: {
+        display: 'block',
+        overflow: 'visible',
+        transform: props.abajo ? 'scaleY(-1)' : undefined
+      }
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: "18",
+      y: "92",
+      width: "34",
+      height: "82",
+      rx: "6",
+      fill: lleno > 0.5 ? INK : BLANCO,
+      stroke: INK,
+      strokeWidth: "12",
+      strokeLinejoin: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 52 96 L 84 34 C 98 30 106 42 102 58 L 96 84 L 156 84 C 172 84 178 98 170 110 L 154 160 C 150 170 142 174 132 174 L 52 174 Z",
+      fill: lleno > 0.5 ? YEL : BLANCO,
+      stroke: INK,
+      strokeWidth: "12",
+      strokeLinejoin: "round"
+    }));
+  }
+  function Avion(props) {
+    return /*#__PURE__*/React.createElement("svg", {
+      width: props.tam,
+      height: props.tam,
+      viewBox: "0 0 200 200",
+      style: {
+        display: 'block',
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M 16 96 L 186 22 L 128 184 L 98 122 Z",
+      fill: BLANCO,
+      stroke: INK,
+      strokeWidth: "11",
+      strokeLinejoin: "round"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 98 122 L 186 22",
+      fill: "none",
+      stroke: INK,
+      strokeWidth: "9",
+      strokeLinecap: "round"
+    }));
+  }
+  function CabezaAmigo(props) {
+    return /*#__PURE__*/React.createElement("svg", {
+      width: props.tam,
+      height: props.tam,
+      viewBox: "0 0 120 120",
+      style: {
+        display: 'block',
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: "60",
+      cy: "60",
+      r: "54",
+      fill: props.on ? YEL : '#EDEBE7',
+      stroke: INK,
+      strokeWidth: "6"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "60",
+      cy: "48",
+      r: "17",
+      fill: BLANCO,
+      stroke: INK,
+      strokeWidth: "6"
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 30 96 C 34 76 46 70 60 70 C 74 70 86 76 90 96",
+      fill: BLANCO,
+      stroke: INK,
+      strokeWidth: "6",
+      strokeLinejoin: "round"
+    }));
+  }
+
+  // la barra de acciones de YouTube: el cursor da like y comparte; el avion de papel llega a un amigo
+  function CapaLike(props) {
+    var T = props.T,
+      at = props.at,
+      dur = props.dur;
+    var cLike = props.cLike,
+      cComp = props.cCompartir,
+      cAmigo = props.cAmigo;
+    var sal = sale(T, at + dur, 0.35);
+    var e = junta(entra(T, at, {
+      dy: 70,
+      blur: 10,
+      dur: 0.5,
+      ease: mov.suave
+    }), sal);
+    if (e.opacity <= 0.002) return null;
+    var bx = 960,
+      by = 930;
+    var pLike = [bx - 205, by],
+      pComp = [bx + 150, by];
+    // cursor: entra desde abajo a la derecha, va al like, toca, va a compartir, toca
+    var cur;
+    var mover = function (a, b, t0, t1) {
+      var k = Easing.easeInOutCubic(clamp((T - t0) / (t1 - t0), 0, 1));
+      return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+    };
+    if (T < cLike) cur = mover([1500, 1150], [pLike[0] + 10, pLike[1] + 12], at + 0.1, cLike - 0.05);else cur = mover([pLike[0] + 10, pLike[1] + 12], [pComp[0] + 30, pComp[1] + 12], cLike + 0.3, cComp - 0.05);
+    var toque = function (c) {
+      var u = (T - c) / 0.18;
+      return u >= 0 && u < 1 ? Math.sin(u * Math.PI) : 0;
+    };
+    var tq = Math.max(toque(cLike), toque(cComp));
+    var liked = T >= cLike;
+    var kL = liked ? Easing.easeOutBack(clamp((T - cLike) / 0.35, 0, 1)) : 0;
+    var shared = T >= cComp;
+    if (!props.mudo) {
+      sonido('click', cLike, 0.5);
+      sonido('pop', cLike + 0.03, 0.35);
+      sonido('click', cComp, 0.5);
+      sonido('whoosh', cComp + 0.25, 0.3);
+      sonido('ding', cAmigo + 0.1, 0.4);
+    }
+    // hoja de compartir y el avion
+    var eHoja = junta(entra(T, cComp + 0.08, {
+      dy: 30,
+      blur: 6,
+      desde: 0.2,
+      dur: 0.4,
+      ease: mov.suave
+    }), sal);
+    var hx = 1300,
+      hy = 700;
+    var amigos = [[hx - 120, hy + 20], [hx, hy + 20], [hx + 120, hy + 20]];
+    var vA = clamp((T - (cComp + 0.25)) / Math.max(0.3, cAmigo - cComp - 0.25), 0, 1);
+    var kv = Easing.easeInOutCubic(vA);
+    var p0 = [pComp[0] + 40, pComp[1] - 40],
+      p2 = amigos[1],
+      p1 = [lerp(p0[0], p2[0], 0.3) - 80, Math.min(p0[1], p2[1]) - 260];
+    var av = [(1 - kv) * (1 - kv) * p0[0] + 2 * (1 - kv) * kv * p1[0] + kv * kv * p2[0], (1 - kv) * (1 - kv) * p0[1] + 2 * (1 - kv) * kv * p1[1] + kv * kv * p2[1]];
+    var dx = 2 * (1 - kv) * (p1[0] - p0[0]) + 2 * kv * (p2[0] - p1[0]),
+      dy = 2 * (1 - kv) * (p1[1] - p0[1]) + 2 * kv * (p2[1] - p1[1]);
+    var angAv = Math.atan2(dy, dx) * 180 / Math.PI + 22;
+    var llego = T >= cAmigo;
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0
+      }
+    }, /*#__PURE__*/React.createElement(E.Pos, {
+      x: bx,
+      y: by,
+      e: e,
+      dy: deriva(T, 0.4, 2)
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 0,
+        background: BLANCO,
+        borderRadius: 70,
+        boxShadow: SOMBRA,
+        padding: '18px 34px',
+        fontFamily: F,
+        fontWeight: 800,
+        fontSize: 40,
+        color: INK
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        padding: '0 26px 0 6px',
+        transform: 'scale(' + (1 + 0.12 * kL * (1 - clamp((T - cLike - 0.35) / 0.3, 0, 1))).toFixed(3) + ')'
+      }
+    }, /*#__PURE__*/React.createElement(Pulgar, {
+      tam: 70,
+      lleno: liked ? 1 : 0
+    }), /*#__PURE__*/React.createElement("span", null, liked ? 'Te gusta' : 'Me gusta')), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 3,
+        height: 64,
+        background: 'rgba(20,17,15,0.15)'
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        padding: '0 30px'
+      }
+    }, /*#__PURE__*/React.createElement(Pulgar, {
+      tam: 70,
+      abajo: true
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 3,
+        height: 64,
+        background: 'rgba(20,17,15,0.15)'
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 14,
+        padding: '0 6px 0 26px',
+        color: shared ? GRN : INK
+      }
+    }, /*#__PURE__*/React.createElement("svg", {
+      width: "66",
+      height: "66",
+      viewBox: "0 0 200 200",
+      style: {
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M 112 40 L 184 104 L 112 166 L 112 130 C 66 128 38 142 16 176 C 22 116 54 80 112 76 Z",
+      fill: shared ? GRN : BLANCO,
+      stroke: INK,
+      strokeWidth: "12",
+      strokeLinejoin: "round"
+    })), /*#__PURE__*/React.createElement("span", null, "Compartir")))), liked && T < cLike + 0.6 ? function () {
+      var u = clamp((T - cLike) / 0.6, 0, 1);
+      return /*#__PURE__*/React.createElement("svg", {
+        width: ANCHO,
+        height: ALTO,
+        style: {
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          overflow: 'visible'
+        }
+      }, /*#__PURE__*/React.createElement("circle", {
+        cx: pLike[0] - 30,
+        cy: pLike[1] - 4,
+        r: 30 + 70 * Easing.easeOutCubic(u),
+        fill: "none",
+        stroke: YEL,
+        strokeWidth: 10 * (1 - u)
+      }), [0, 1, 2, 3, 4, 5].map(function (i) {
+        var a = -Math.PI / 2 + (i - 2.5) * 0.5;
+        return /*#__PURE__*/React.createElement("circle", {
+          key: i,
+          cx: pLike[0] - 30 + Math.cos(a) * (50 + 80 * u),
+          cy: pLike[1] - 4 + Math.sin(a) * (50 + 80 * u),
+          r: 9 * (1 - u),
+          fill: i % 2 ? RED : YEL
+        });
+      }));
+    }() : null, shared ? /*#__PURE__*/React.createElement(E.Pos, {
+      x: hx,
+      y: hy,
+      e: eHoja,
+      dy: deriva(T, 0.8, 2)
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 430,
+        background: BLANCO,
+        borderRadius: 26,
+        boxShadow: SOMBRA,
+        padding: '22px 26px 26px'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F,
+        fontWeight: 800,
+        fontSize: 30,
+        color: INK,
+        marginBottom: 16
+      }
+    }, props.txtHoja || 'Compartir con…'), /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        padding: '0 8px'
+      }
+    }, [0, 1, 2].map(function (i) {
+      var on = llego && i === 1;
+      var kOn = on ? Easing.easeOutBack(clamp((T - cAmigo) / 0.3, 0, 1)) : 0;
+      return /*#__PURE__*/React.createElement("div", {
+        key: i,
+        style: {
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 6,
+          transform: 'scale(' + (1 + 0.15 * kOn) + ')'
+        }
+      }, /*#__PURE__*/React.createElement(CabezaAmigo, {
+        tam: 96,
+        on: on
+      }), /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontFamily: F_COND,
+          fontWeight: 800,
+          fontSize: 24,
+          color: on ? INK : 'rgba(20,17,15,0.4)',
+          letterSpacing: '0.04em',
+          textTransform: 'uppercase'
+        }
+      }, i === 1 ? props.amigo || 'un amigo' : '·  ·  ·'));
+    })))) : null, shared && vA > 0 && !llego ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: av[0],
+        top: av[1],
+        transform: 'translate(-50%,-50%) rotate(' + angAv.toFixed(1) + 'deg)'
+      }
+    }, /*#__PURE__*/React.createElement(Avion, {
+      tam: 86
+    })) : null, llego && T < cAmigo + 0.5 ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: amigos[1][0] + 40,
+        top: amigos[1][1] - 70,
+        opacity: 1 - clamp((T - cAmigo) / 0.5, 0, 1)
+      }
+    }, /*#__PURE__*/React.createElement("svg", {
+      width: "70",
+      height: "70",
+      viewBox: "0 0 120 120"
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: "60",
+      cy: "60",
+      r: "54",
+      fill: GRN
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 34 62 L 52 80 L 88 42",
+      fill: "none",
+      stroke: BLANCO,
+      strokeWidth: "13",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }))) : null, e.opacity > 0.05 ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: cur[0],
+        top: cur[1],
+        opacity: e.opacity,
+        transform: 'scale(' + (1 - 0.15 * tq).toFixed(3) + ')',
+        transformOrigin: '4px 4px'
+      }
+    }, /*#__PURE__*/React.createElement(Cursor, {
+      s: 1.35
+    })) : null);
+  }
+
+  /* ---------------- la superproduccion contra la idea simple ---------------- */
+
+  function EscIdea(props) {
+    var T = props.T,
+      at = props.at;
+    var pasos = props.pasos || [];
+    var cS = props.cSimple,
+      cCat = props.cCatapulta;
+    var apaga = Easing.easeInOutCubic(clamp((T - cS) / 0.6, 0, 1));
+    var nodos = pasos.map(function (ps, i) {
+      return [190 + i * 214, 455 + (i % 2 ? 70 : -10)];
+    });
+    var c0 = props.cPasos,
+      paso = props.paso || 0.42;
+    // el punto que recorre la linea: va lento y no llega
+    var u = clamp((T - (c0 + 0.6)) / Math.max(1, cS - c0), 0, 1);
+    var tramo = u * (pasos.length - 1) * 0.55;
+    var iA = Math.floor(tramo),
+      fA = tramo - iA;
+    var bola = nodos.length > 1 ? [lerp(nodos[iA][0], nodos[Math.min(iA + 1, nodos.length - 1)][0], fA), lerp(nodos[iA][1], nodos[Math.min(iA + 1, nodos.length - 1)][1], fA)] : [0, 0];
+    var catap = cCat != null ? Easing.easeOutBack(clamp((T - cCat) / 0.5, 0, 1)) : 0;
+    if (cCat != null && !props.mudo) {
+      sonido('subida', cCat - 0.1, 0.3);
+      sonido('whoosh', cCat, 0.4);
+    }
+    var pf = Easing.easeInOutCubic(clamp((T - cS - 0.1) / 0.5, 0, 1));
+    var kF = T > cS + 0.4 ? kFlexion((T - cS - 0.4) / 0.9) : 0;
+    return /*#__PURE__*/React.createElement(Marco, {
+      p: props
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        transformOrigin: '100px 120px',
+        transform: 'scale(' + (1 - 0.28 * apaga).toFixed(4) + ')',
+        opacity: 1 - 0.6 * apaga,
+        filter: apaga > 0.01 ? 'grayscale(' + apaga.toFixed(2) + ')' : undefined
+      }
+    }, /*#__PURE__*/React.createElement(E.Titulo, {
+      T: T,
+      x: 110,
+      y: 190,
+      c: at + 0.1,
+      ancla: "izq",
+      tam: 0.8,
+      marcadas: props.marcadas
+    }, props.tituloPlan || 'La superproducción'), /*#__PURE__*/React.createElement("svg", {
+      width: ANCHO,
+      height: ALTO,
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        overflow: 'visible'
+      }
+    }, nodos.slice(1).map(function (q, i) {
+      var a = nodos[i],
+        pr = prog(T, c0 + (i + 0.6) * paso, paso, Easing.easeInOutCubic);
+      if (pr <= 0) return null;
+      return /*#__PURE__*/React.createElement("line", {
+        key: i,
+        x1: a[0],
+        y1: a[1],
+        x2: lerp(a[0], q[0], pr),
+        y2: lerp(a[1], q[1], pr),
+        stroke: INK,
+        strokeWidth: "6",
+        strokeDasharray: "4 16",
+        strokeLinecap: "round"
+      });
+    })), pasos.map(function (ps, i) {
+      var c = c0 + i * paso,
+        q = nodos[i];
+      return /*#__PURE__*/React.createElement(React.Fragment, {
+        key: i
+      }, /*#__PURE__*/React.createElement(E.Pos, {
+        x: q[0],
+        y: q[1],
+        e: entra(T, c, {
+          dy: 30,
+          blur: 8,
+          desde: 0.3,
+          dur: 0.45,
+          ease: mov.suave
+        }),
+        dy: deriva(T, i * 0.7, 3)
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          width: 150,
+          height: 150,
+          borderRadius: '50%',
+          background: BLANCO,
+          border: '7px solid ' + INK,
+          boxShadow: SOMBRA_CHICA,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }
+      }, /*#__PURE__*/React.createElement(E.Ico, {
+        n: ps.ico,
+        T: T,
+        c: c + 0.1,
+        tam: 96,
+        grosor: 8
+      }))), /*#__PURE__*/React.createElement(E.Pos, {
+        x: q[0],
+        y: q[1] + 112,
+        e: entra(T, c + 0.12, {
+          dy: 14,
+          blur: 4
+        })
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          fontFamily: F_COND,
+          fontWeight: 800,
+          fontSize: 32,
+          textTransform: 'uppercase',
+          color: INK,
+          whiteSpace: 'nowrap',
+          letterSpacing: '0.02em'
+        }
+      }, ps.txt)));
+    }), T > c0 + 0.6 ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: bola[0] - 20,
+        top: bola[1] - 92,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        background: YEL,
+        border: '6px solid ' + INK,
+        boxShadow: SOMBRA_CHICA
+      }
+    }) : null, (props.notas || []).map(function (n, i) {
+      return /*#__PURE__*/React.createElement(Nota, {
+        key: i,
+        T: T,
+        c: n.c,
+        x: n.x,
+        y: n.y,
+        tam: n.tam || 1,
+        rot: n.rot,
+        color: n.color
+      }, n.txt);
+    })), T >= cS - 0.05 ? /*#__PURE__*/React.createElement(E.Pos, {
+      x: props.xSimple || 760,
+      y: (props.ySimple || 660) - 60 * catap,
+      e: entra(T, cS, {
+        dy: 120,
+        blur: 12,
+        desde: 0.1,
+        dur: 0.6,
+        ease: mov.suave
+      }),
+      dy: deriva(T, 0.7, 4),
+      rot: -3 + 2 * catap
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 760,
+        background: YEL,
+        borderRadius: 30,
+        boxShadow: SOMBRA,
+        padding: '34px 44px 40px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 34
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 230,
+        height: 150,
+        position: 'relative',
+        flex: 'none'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: -6,
+        top: 146 - 288 * 0.85
+      }
+    }, /*#__PURE__*/React.createElement(E.Monigote, {
+      tam: 300 * 0.85,
+      pose: {
+        de: POSES.arriba,
+        a: POSES.abajo,
+        k: kF
+      },
+      p: pf,
+      grosor: 8
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        top: 146,
+        height: 7,
+        borderRadius: 4,
+        background: 'rgba(20,17,15,0.3)'
+      }
+    })), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F_MONO,
+        fontWeight: 600,
+        fontSize: 24,
+        letterSpacing: '0.12em',
+        color: INK,
+        marginBottom: 12
+      }
+    }, props.tituloSimple || 'LA IDEA SIMPLE'), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F,
+        fontWeight: 900,
+        fontSize: 66,
+        lineHeight: 1,
+        letterSpacing: '-0.035em',
+        color: INK,
+        whiteSpace: 'pre'
+      }
+    }, props.simple), props.subSimple ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        marginTop: 16
+      }
+    }, /*#__PURE__*/React.createElement(E.Ico, {
+      n: "celular",
+      T: T,
+      c: cS + 0.3,
+      tam: 46,
+      grosor: 9,
+      acento: BLANCO
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F,
+        fontWeight: 700,
+        fontSize: 32,
+        color: INK
+      }
+    }, props.subSimple)) : null))) : null, cCat != null && T >= cCat ? function () {
+      var pr = prog(T, cCat, 0.5, Easing.easeOutQuart);
+      var x = (props.xSimple || 760) + 430,
+        y0 = (props.ySimple || 660) - 40;
+      return /*#__PURE__*/React.createElement("svg", {
+        width: ANCHO,
+        height: ALTO,
+        style: {
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          overflow: 'visible'
+        }
+      }, /*#__PURE__*/React.createElement("path", {
+        d: 'M ' + x + ' ' + y0 + ' C ' + (x + 20) + ' ' + (y0 - 160) + ' ' + (x + 90) + ' ' + (y0 - 260) + ' ' + (x + 170) + ' ' + (y0 - 330),
+        fill: "none",
+        stroke: GRN,
+        strokeWidth: "16",
+        strokeLinecap: "round",
+        pathLength: 1,
+        strokeDasharray: "1 1",
+        strokeDashoffset: 1 - pr
+      }), pr > 0.85 ? /*#__PURE__*/React.createElement("path", {
+        d: 'M ' + (x + 110) + ' ' + (y0 - 330) + ' L ' + (x + 172) + ' ' + (y0 - 332) + ' L ' + (x + 160) + ' ' + (y0 - 270),
+        fill: "none",
+        stroke: GRN,
+        strokeWidth: "16",
+        strokeLinecap: "round",
+        strokeLinejoin: "round"
+      }) : null);
+    }() : null, props.notaCatapulta ? /*#__PURE__*/React.createElement(Nota, {
+      T: T,
+      c: cCat + 0.25,
+      x: props.xNotaCat || 1250,
+      y: props.yNotaCat || 250,
+      color: "verde",
+      tam: 1.3,
+      rot: -8
+    }, props.notaCatapulta) : null);
+  }
+
+  /* ---------------- la ciudad dibujada (vlogs en Barranquilla) ---------------- */
+
+  // dibujo de linea original: rio con olas, un puente atirantado, un monumento alto con
+  // mosaico de triangulos, palmeras y un corredor por el malecon. x0 = borde izquierdo
+  function Ciudad(props) {
+    var T = props.T,
+      c = props.c,
+      x0 = props.x0 || 860;
+    var pd = function (k, d) {
+      return prog(T, c + k, d || 0.9, Easing.easeInOutCubic);
+    };
+    var trazo = function (k) {
+      return {
+        pathLength: 1,
+        strokeDasharray: '1 1',
+        strokeDashoffset: 1 - pd(k)
+      };
+    };
+    var X = function (x) {
+      return x0 + x;
+    };
+    var olas = [0, 1, 2].map(function (i) {
+      var y = 790 + i * 46,
+        d = '';
+      for (var x = 0; x <= 960; x += 20) d += (x ? ' L ' : 'M ') + X(x) + ' ' + (y + Math.sin(x / 60 + T * 2 + i) * 7).toFixed(1);
+      return /*#__PURE__*/React.createElement("path", {
+        key: i,
+        d: d,
+        fill: "none",
+        stroke: i ? GRY : INK,
+        strokeWidth: i ? 5 : 6,
+        strokeLinecap: "round",
+        style: {
+          opacity: pd(0.1 + i * 0.1, 0.5)
+        }
+      });
+    });
+    var tri = [];
+    var cols = [YEL, RED, GRN, INK, YEL, GRN, RED];
+    for (var j = 0; j < 7; j++) {
+      var yy = 420 + j * 48;
+      tri.push(/*#__PURE__*/React.createElement("path", {
+        key: 'a' + j,
+        d: 'M ' + X(150) + ' ' + yy + ' L ' + X(178) + ' ' + (yy + 24) + ' L ' + X(150) + ' ' + (yy + 48) + ' Z',
+        fill: cols[j]
+      }));
+      tri.push(/*#__PURE__*/React.createElement("path", {
+        key: 'b' + j,
+        d: 'M ' + X(262) + ' ' + yy + ' L ' + X(234) + ' ' + (yy + 24) + ' L ' + X(262) + ' ' + (yy + 48) + ' Z',
+        fill: cols[(j + 3) % 7]
+      }));
+    }
+    var pm = pd(0.55, 0.6);
+    var palmera = function (x, h, k) {
+      var tope = [X(x) + 18, 770 - h];
+      return /*#__PURE__*/React.createElement("g", {
+        style: {
+          opacity: pd(k, 0.4)
+        }
+      }, /*#__PURE__*/React.createElement("path", _extends({
+        d: 'M ' + X(x) + ' 772 Q ' + (X(x) - 6) + ' ' + (772 - h / 2) + ' ' + tope[0] + ' ' + tope[1],
+        fill: "none",
+        stroke: INK,
+        strokeWidth: "9",
+        strokeLinecap: "round"
+      }, trazo(k))), [-150, -110, -60, -20, 25].map(function (a, i) {
+        var r = a * Math.PI / 180,
+          L = 70 + i % 2 * 14 + Math.sin(T * 1.6 + i) * 3;
+        return /*#__PURE__*/React.createElement("path", _extends({
+          key: i,
+          d: 'M ' + tope[0] + ' ' + tope[1] + ' Q ' + (tope[0] + Math.cos(r) * L * 0.6) + ' ' + (tope[1] + Math.sin(r) * L * 0.6 - 16) + ' ' + (tope[0] + Math.cos(r) * L) + ' ' + (tope[1] + Math.sin(r) * L + 18),
+          fill: "none",
+          stroke: GRN,
+          strokeWidth: "10",
+          strokeLinecap: "round"
+        }, trazo(k + 0.25)));
+      }));
+    };
+    return /*#__PURE__*/React.createElement("svg", {
+      width: ANCHO,
+      height: ALTO,
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: X(860),
+      cy: 235,
+      r: 58 + 3 * Math.sin(T * 2),
+      fill: YEL,
+      stroke: INK,
+      strokeWidth: "6",
+      style: {
+        opacity: pd(0, 0.5)
+      }
+    }), /*#__PURE__*/React.createElement("path", _extends({
+      d: 'M ' + X(130) + ' 772 L ' + X(150) + ' 392 L ' + X(262) + ' 392 L ' + X(282) + ' 772',
+      fill: "none",
+      stroke: INK,
+      strokeWidth: "8",
+      strokeLinejoin: "round"
+    }, trazo(0.15))), /*#__PURE__*/React.createElement("g", {
+      style: {
+        opacity: pm
+      }
+    }, tri), /*#__PURE__*/React.createElement("rect", {
+      x: X(178),
+      y: 430,
+      width: 56,
+      height: 260,
+      rx: 6,
+      fill: BLANCO,
+      stroke: INK,
+      strokeWidth: "6",
+      style: {
+        opacity: pm
+      }
+    }), /*#__PURE__*/React.createElement("path", _extends({
+      d: 'M ' + X(380) + ' 742 L ' + X(960) + ' 742',
+      fill: "none",
+      stroke: INK,
+      strokeWidth: "10",
+      strokeLinecap: "round"
+    }, trazo(0.3))), [560, 800].map(function (px, i) {
+      return /*#__PURE__*/React.createElement("g", {
+        key: i
+      }, /*#__PURE__*/React.createElement("path", _extends({
+        d: 'M ' + X(px) + ' 800 L ' + X(px) + ' 500',
+        stroke: INK,
+        strokeWidth: "12",
+        strokeLinecap: "round"
+      }, trazo(0.4 + i * 0.1))), [-1, 1].map(function (sg) {
+        return [0, 1, 2, 3].map(function (k) {
+          return /*#__PURE__*/React.createElement("path", _extends({
+            key: sg + ':' + k,
+            d: 'M ' + X(px) + ' ' + (515 + k * 22) + ' L ' + X(px + sg * (70 + k * 40)) + ' 742',
+            stroke: INK,
+            strokeWidth: "3.5"
+          }, trazo(0.6 + k * 0.05 + i * 0.1)));
+        });
+      }));
+    }), palmera(40, 240, 0.35), palmera(318, 190, 0.5), olas);
+  }
+  function EscCiudad(props) {
+    var T = props.T,
+      at = props.at;
+    var x0 = props.x0 || 860;
+    var cPin = props.cCiudad;
+    var kPin = T >= cPin ? Easing.easeOutBounce ? Easing.easeOutBounce(clamp((T - cPin) / 0.5, 0, 1)) : Easing.easeOutBack(clamp((T - cPin) / 0.5, 0, 1)) : 0;
+    var pinX = x0 + 206,
+      pinY = 382;
+    var corre = props.cDeporte != null ? clamp((T - props.cDeporte) / 2.6, 0, 1) : 0;
+    if (!props.mudo && cPin != null) sonido('pop', cPin + 0.3, 0.3);
+    return /*#__PURE__*/React.createElement(Marco, {
+      p: props
+    }, /*#__PURE__*/React.createElement(E.Titulo, {
+      T: T,
+      x: x0,
+      y: 165,
+      ancla: "izq",
+      tam: 0.8,
+      tiempos: props.tiempos,
+      c: at + 0.1,
+      marcadas: props.marcadas
+    }, props.titulo), props.cVlog != null ? /*#__PURE__*/React.createElement(E.Pos, {
+      x: x0 + 250,
+      y: 170,
+      ancla: "izq",
+      e: entra(T, props.cVlog, {
+        dy: 16,
+        blur: 6
+      }),
+      rot: -3
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        background: RED,
+        color: BLANCO,
+        borderRadius: 14,
+        padding: '8px 20px 10px',
+        fontFamily: F_COND,
+        fontWeight: 900,
+        fontSize: 34,
+        letterSpacing: '0.06em'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        background: BLANCO,
+        opacity: 0.5 + 0.5 * Math.abs(Math.sin(T * 4))
+      }
+    }), "REC \xB7 VLOG")) : null, /*#__PURE__*/React.createElement(Ciudad, {
+      T: T,
+      c: cPin - 0.3,
+      x0: x0
+    }), T >= cPin ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: pinX,
+        top: pinY - 300 * (1 - kPin),
+        transform: 'translate(-50%,-100%)'
+      }
+    }, /*#__PURE__*/React.createElement("svg", {
+      width: "90",
+      height: "120",
+      viewBox: "0 0 90 120"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M 45 116 C 45 116 6 66 6 42 C 6 20 24 4 45 4 C 66 4 84 20 84 42 C 84 66 45 116 45 116 Z",
+      fill: RED,
+      stroke: INK,
+      strokeWidth: "6"
+    }), /*#__PURE__*/React.createElement("circle", {
+      cx: "45",
+      cy: "42",
+      r: "15",
+      fill: BLANCO,
+      stroke: INK,
+      strokeWidth: "5"
+    }))) : null, props.txtPin ? /*#__PURE__*/React.createElement(E.Rot, {
+      T: T,
+      x: pinX + 52,
+      y: pinY - 70,
+      c: cPin + 0.45,
+      dir: "izq",
+      ancla: "izq",
+      tam: 0.95
+    }, props.txtPin) : null, props.cOtras != null ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("svg", {
+      width: ANCHO,
+      height: ALTO,
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement("path", {
+      d: 'M ' + (pinX + 20) + ' ' + (pinY - 50) + ' C ' + (pinX + 260) + ' ' + (pinY - 160) + ' ' + (pinX + 520) + ' ' + (pinY - 120) + ' ' + (x0 + 780) + ' ' + (pinY - 30),
+      fill: "none",
+      stroke: INK,
+      strokeWidth: "6",
+      strokeDasharray: "2 18",
+      strokeLinecap: "round",
+      style: {
+        clipPath: 'inset(0 ' + ((1 - prog(T, props.cOtras, 0.8, Easing.easeInOutCubic)) * 100).toFixed(1) + '% 0 0)'
+      }
+    }), [[x0 + 600, pinY - 112], [x0 + 780, pinY - 30]].map(function (q, i) {
+      var k = prog(T, props.cOtras + 0.4 + i * 0.25, 0.35, Easing.easeOutBack);
+      return k > 0 ? /*#__PURE__*/React.createElement("circle", {
+        key: i,
+        cx: q[0],
+        cy: q[1],
+        r: 14 * k,
+        fill: YEL,
+        stroke: INK,
+        strokeWidth: "5"
+      }) : null;
+    })), /*#__PURE__*/React.createElement(Nota, {
+      T: T,
+      c: props.cOtras + 0.2,
+      x: x0 + 450,
+      y: pinY + 28,
+      tam: 1.05,
+      rot: -4
+    }, props.txtOtras || 'y otras ciudades…')) : null, corre > 0 && corre < 1 ? /*#__PURE__*/React.createElement(E.Figura, {
+      T: T,
+      x: x0 + 40 + 880 * corre,
+      y: 742,
+      c: props.cDeporte - 0.4,
+      tam: 150,
+      pose: "corre",
+      fase: (T - props.cDeporte) * 2.4,
+      grosor: 6
+    }) : null, props.txtDeporte ? /*#__PURE__*/React.createElement(E.Rot, {
+      T: T,
+      x: x0 + 480,
+      y: 985,
+      c: props.cDeporte,
+      dir: "arriba",
+      tam: 1.05,
+      fondo: "amarillo"
+    }, props.txtDeporte) : null);
+  }
+
+  /* ---------------- flechas gordas de miniatura (encima de la camara, con p.capa) ---------------- */
+
+  function CapaFlechas(props) {
+    var T = props.T,
+      at = props.at,
+      dur = props.dur;
+    var sal = sale(T, at + dur, 0.25);
+    if (sal.opacity <= 0.002) return null;
+    return /*#__PURE__*/React.createElement("svg", {
+      width: ANCHO,
+      height: ALTO,
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        overflow: 'visible',
+        opacity: sal.opacity
+      }
+    }, (props.flechas || []).map(function (f, i) {
+      var c = f.c == null ? at : f.c;
+      var pr = prog(T, c, 0.28, Easing.easeOutCubic);
+      if (pr <= 0) return null;
+      var a = f.de,
+        b = f.a;
+      var ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      var lat = Math.sin((T - c) * 11) * 10 * pr;
+      var bx = b[0] - Math.cos(ang) * lat,
+        by = b[1] - Math.sin(ang) * lat;
+      var ex = lerp(a[0], bx, pr),
+        ey = lerp(a[1], by, pr);
+      var cab = 92;
+      var h1 = [ex - cab * Math.cos(ang - 0.6), ey - cab * Math.sin(ang - 0.6)],
+        h2 = [ex - cab * Math.cos(ang + 0.6), ey - cab * Math.sin(ang + 0.6)];
+      var cuerpo = 'M ' + a[0] + ' ' + a[1] + ' L ' + (ex - Math.cos(ang) * 30) + ' ' + (ey - Math.sin(ang) * 30);
+      var punta = 'M ' + ex + ' ' + ey + ' L ' + h1[0] + ' ' + h1[1] + ' L ' + h2[0] + ' ' + h2[1] + ' Z';
+      return /*#__PURE__*/React.createElement("g", {
+        key: i
+      }, /*#__PURE__*/React.createElement("path", {
+        d: cuerpo,
+        stroke: INK,
+        strokeWidth: "62",
+        strokeLinecap: "round",
+        fill: "none"
+      }), /*#__PURE__*/React.createElement("path", {
+        d: punta,
+        fill: INK,
+        stroke: INK,
+        strokeWidth: "20",
+        strokeLinejoin: "round"
+      }), /*#__PURE__*/React.createElement("path", {
+        d: cuerpo,
+        stroke: tono(f.color, RED),
+        strokeWidth: "40",
+        strokeLinecap: "round",
+        fill: "none"
+      }), /*#__PURE__*/React.createElement("path", {
+        d: punta,
+        fill: tono(f.color, RED)
+      }));
+    }));
+  }
+
+  // un sello suelto encima de la camara (con p.capa)
+  function CapaSello(props) {
+    var T = props.T,
+      at = props.at,
+      dur = props.dur;
+    return /*#__PURE__*/React.createElement(Sello, {
+      T: T,
+      c: at,
+      s: at + dur,
+      x: props.x,
+      y: props.y,
+      rot: props.rot,
+      color: props.color,
+      relleno: props.relleno,
+      tam: props.tam
+    }, props.txt);
+  }
   global.LARGOS.K = {
     clip: clip,
     Clip: Clip,
@@ -2505,6 +4537,24 @@
     EscBucle: EscBucle,
     EscRequisitos: EscRequisitos,
     EscSemanas: EscSemanas,
-    EscFinal: EscFinal
+    EscFinal: EscFinal,
+    Nota: Nota,
+    Sello: Sello,
+    Rodillo: Rodillo,
+    Pegatina: Pegatina,
+    Cerebro: Cerebro,
+    Globo: Globo,
+    Pulgar: Pulgar,
+    Avion: Avion,
+    Ciudad: Ciudad,
+    EscContador: EscContador,
+    EscTareas: EscTareas,
+    EscRedes: EscRedes,
+    EscMente: EscMente,
+    EscIdea: EscIdea,
+    EscCiudad: EscCiudad,
+    CapaLike: CapaLike,
+    CapaFlechas: CapaFlechas,
+    CapaSello: CapaSello
   };
 })(window);

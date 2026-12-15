@@ -193,9 +193,15 @@
     /* =====================================================
        LOS NUMEROS (2:05 - 3:01)
        ===================================================== */
-    p.dato(t('mil 173 suscriptores', 132) - 0.2, t('a la hora que grabo', 138) + 1.4, {
-      lado: 'der', filas: [{ etiqueta: 'Suscriptores · 11 dic 2026', valor: 1173 }]
-    }),
+    // "ahora mismo estamos en mil 173 suscriptores a la hora que grabo este video"
+    // el contador sube hasta 1.173 (captura de YouTube Studio); +588 desde el 1 ene 2026 (585 ese dia, en la misma captura)
+    p.escena(t('ahora mismo estamos', 137) - 0.25, t('como empecé el año', 143) - 0.1, K.EscContador, {
+      desde: 0, valor: 1173, cCuenta: t('mil 173', 138) - 0.15, durCuenta: 1.7, pip: true,
+      foto: 'largos/perfil.jpg', nombre: 'Torvick', encabezado: 'Suscriptores del canal', fuente: FUENTE_CURVA,
+      unidad: 'suscriptores', cEtiqueta: t('suscriptores', 140) - 0.1,
+      fecha: 'HOY · 11 DIC 2026', cFecha: t('a la hora que grabo', 140.5),
+      nota: '+588', nota2: 'desde el 1 de enero', cNota: t('lo cual pues', 142.5), xNota: 1250, yNota: 250
+    }, { camara: 'pip', entra: 'zoom' }),
     p.escena(t('como empecé el año', 143) - 0.1, t('no de la manera', 150) - 0.1, K.EscCurva, con(CURVA_BASE, {
       titulo: 'Objetivo cumplido', marcadas: ['cumplido'], cTitulo: t('conseguí mi gran objetivo', 145),
       avance: [[t('como empecé el año', 143) + 0.2, -20], [t('llegar a mil', 147) + 0.6, 364]],
@@ -261,20 +267,22 @@
     }, { camara: 'pip', entra: 'barrido' }),
     dice('volví a tomar invitados', 305, 2.6, { marcadas: ['invitados'] }),
     p.titular(t('grabo una hora', 312) - 0.1, t('pero', 317) + 0.6, 'Grabo 1 hora\ny saco clips', { lado: 'der', pos: [1830, 470], marcadas: ['clips'] }),
-    p.escena(t('el trabajo no era tan', 319) - 0.2, t('y veía que bueno', 338) - 0.2, K.EscTelefonos, {
-      cx: 600, w: 400, telefonos: [],
-      extra: function (T) {
-        var c0 = t('el trabajo no era tan', 319);
-        return (
-          <React.Fragment>
-            <K.Ventana T={T} x={560} y={410} w={820} c={c0} clip={clip('podcast-1')} bucle titulo="Aprendiendo a Ser Humano · podcast" />
-            {[['Logística', t('mucha logística', 322), 110, 800], ['Buen lugar', t('un buen lugar', 326), 420, 800], ['Buen sonido', t('buen sonido', 327), 750, 800],
-              ['Dos micrófonos', t('los dos micrófonos', 328), 110, 910], ['Cortar', t('cortarlo', 334), 560, 910], ['Exportar', t('exportarlo', 335), 820, 910]].map(function (it, i) {
-              return <E.Rot key={i} T={T} x={it[2]} y={it[3]} c={it[1]} dir="izq" ancla="izq" tam={0.95}>{it[0]}</E.Rot>;
-            })}
-          </React.Fragment>
-        );
-      }
+    // "el trabajo no era tan facil... mucha logistica, el celular, grabar, un buen lugar, buen sonido, los dos microfonos...
+    // despues coger el video, cortarlo, exportarlo... era tambien un trabajo"
+    p.escena(t('el trabajo no era tan', 319) - 0.2, t('y veía que bueno', 338) - 0.2, K.EscTareas, {
+      ventana: { x: 430, y: 290, w: 600, c: t('el trabajo no era tan', 319), clip: clip('podcast-1'), titulo: 'Aprendiendo a Ser Humano · podcast' },
+      nota: { txt: 'no era tan fácil…', c: t('no era tan', 320) - 0.1, x: 752, y: 150, tam: 1.0, flecha: [[900, 235], [770, 330]], curva: 50 },
+      tareas: [
+        { txt: 'Logística', ico: 'lista', c: t('mucha logística', 323) + 0.2 },
+        { txt: 'El celular', ico: 'celular', c: t('el celular', 324.5) },
+        { txt: 'Grabar', ico: 'grabar', c: t('grabar', 325.5) - 0.05 },
+        { txt: 'Buen lugar', ico: 'casa', c: t('un buen lugar', 326) + 0.2 },
+        { txt: 'Buen sonido', ico: 'auriculares', c: t('buen sonido', 327.5) - 0.05 },
+        { txt: '2 micrófonos', ico: 'dosMicros', c: t('los dos micrófonos', 328.5) + 0.15 },
+        { txt: 'Cortar', ico: 'tijeras', c: t('cortarlo', 334) - 0.05 },
+        { txt: 'Exportar', ico: 'exportar', c: t('exportarlo', 335) - 0.05 }
+      ],
+      sello: { txt: 'UN TRABAJO', c: t('en un trabajo', 337.5) - 0.05, x: 880, y: 420, tam: 0.95 }
     }, { camara: 'der', entra: 'latigo' }),
     p.texto(t('el resultado no era', 342) - 0.05, t('deje de hacer', 344) + 0.2, 'el resultado no era el que yo esperaba', { marcadas: ['esperaba'] }),
     p.escena(t('en paralelo', 348) - 0.2, t('y medianamente bien', 356) - 0.1, K.EscTelefonos, {
@@ -364,13 +372,17 @@
     suave(t('el choque', 418), t('yo tenía en mente', 420), 1.16),
 
     // "yo tenia en mente una lista de videos... con esta produccion. Pero la idea mas sencilla fue la que me catapulto"
-    p.escena(t('como que una lista', 423) - 0.15, t('lo cual bueno', 437) - 0.25, K.EscPlan, {
-      items: ['Idea', 'Guion', 'Grabar', 'Tomas de apoyo', 'Edición', 'Miniatura'],
-      cItems: t('lista de vídeos', 424), pasoItems: 0.42,
-      tituloPlan: 'LA SUPERPRODUCCIÓN', tituloSimple: 'LA IDEA SIMPLE',
-      simple: '1 suscriptor = 1 flexión', subSimple: 'grabado con el celular',
-      cSimple: t('la idea más sencilla', 430)
-    }, { entra: 'latigo' }),
+    p.escena(t('como que una lista', 423) - 0.15, t('lo cual bueno', 437) - 0.25, K.EscIdea, {
+      tituloPlan: 'La superproducción', marcadas: ['superproducción'],
+      pasos: [{ txt: 'Idea', ico: 'bombillo' }, { txt: 'Guion', ico: 'lista' }, { txt: 'Grabar', ico: 'grabar' },
+        { txt: 'Tomas', ico: 'capas' }, { txt: 'Edición', ico: 'tijeras' }, { txt: 'Miniatura', ico: 'tv' }],
+      cPasos: t('lista de vídeos', 424) - 0.2, paso: 0.5,
+      notas: [{ txt: 'quiero hacer esto…', c: t('quiero hacer esto', 429), x: 960, y: 230, tam: 1.05, rot: -4 },
+        { txt: '…y lo otro', c: t('quiero hacer lo otro', 429.8), x: 1200, y: 320, tam: 1.05, rot: 3 }],
+      cSimple: t('la idea más sencilla', 432), tituloSimple: 'LA IDEA SIMPLE', simple: '1 suscriptor\n= 1 flexión', subSimple: 'grabado con el celular',
+      xSimple: 700, ySimple: 720,
+      cCatapulta: t('me catapultó', 435) - 0.1, notaCatapulta: '¡me catapultó!', xNotaCat: 1120, yNotaCat: 230
+    }, { camara: 'pip', entra: 'latigo' }),
 
     // "mi objetivo al final de este año si o si era llegar a los mil suscriptores"
     p.titular(t('mi objetivo al final', 439) - 0.05, t('lo cual ya', 443) - 0.15, 'Meta 2026', { lado: 'der', pos: [1830, 470], tam: 0.95, marcadas: ['2026'], sub: '1.000 suscriptores' }),
@@ -395,8 +407,15 @@
     p.escena(t('un vídeo semanal de youtube', 463) - 0.3, t('que sea perfecto', 468) - 0.1, K.EscSemanas, {
       titulo: '1 vídeo semanal', cLlena: t('un vídeo semanal de youtube', 463) + 0.4, paso: 0.045
     }, { camara: 'pip', entra: 'barrido' }),
-    p.caja(t('sí o sí', 472) - 0.05, t('me gustaría hacer', 476) - 0.1, 'SÍ O SÍ: 1 POR SEMANA'),
-    p.titular(t('me gustaría hacer', 476.5) - 0.05, t('porque bueno yo', 486) - 0.1, 'Vlogs en\nBarranquilla', { lado: 'der', pos: [1830, 470], marcadas: ['Barranquilla'] }),
+    p.caja(t('sí o sí', 472) - 0.05, t('me gustaría hacer', 476) - 0.4, 'SÍ O SÍ: 1 POR SEMANA'),
+    // "me gustaria hacer vlogs... en mi ciudad, Barranquilla, en otras ciudades, incluso mas relacionado con mi contenido deportivo"
+    // la ciudad es un dibujo propio (sin fotos de terceros)
+    p.escena(t('me gustaría hacer', 476.5) - 0.2, t('porque bueno yo', 486) - 0.1, K.EscCiudad, {
+      titulo: 'Vlogs', marcadas: ['Vlogs'], cVlog: t('vlogs', 477.5) - 0.05,
+      cCiudad: t('barranquilla', 481) - 0.2, txtPin: 'Barranquilla',
+      cOtras: t('en otras ciudades', 482) - 0.05, txtOtras: 'y otras ciudades…',
+      cDeporte: t('más relacionado', 484) - 0.1, txtDeporte: 'Contenido deportivo'
+    }, { camara: 'izq', entra: 'barrido' }),
     dice('grabados desde hace mucho tiempo', 492, 2.6, { marcadas: ['mucho'] }),
     p.escena(t('uno es el de cómo', 506) - 0.2, t('no le fue bien', 520) - 0.1, K.EscVistas, {
       fuente: FUENTE_VISTAS, encabezado: 'Vistas por vídeo',
@@ -427,8 +446,15 @@
         { clip: clip('tor-dominada'), bucle: true }
       ]
     }, { camara: 'der', entra: 'barrido' }),
-    p.imagen(t('también tengo instagram', 575) - 0.1, t('pero la animación', 579) + 0.2, MEDIA + 'capturas/c180707.png', { pos: [110, 470], ancho: 860, rot: -2 }),
-    p.imagen(t('y tiktok', 576.5) - 0.1, t('pero la animación', 579) + 0.2, MEDIA + 'capturas/c180814.png', { pos: [1810, 560], ancho: 860, rot: 2 }),
+    // "tambien tengo instagram y tiktok de estas animaciones" (capturas de los perfiles)
+    p.escena(t('también tengo instagram', 575) - 0.1, t('pero la animación', 579) + 0.1, K.EscRedes, {
+      items: [
+        { src: MEDIA + 'capturas/c180707.png', alto: 831 / 1451, x: 545, y: 372, w: 820, c: t('también tengo instagram', 575) + 0.05, red: 'instagram', etiqueta: 'Instagram',
+          arroba: '@entrenacontor', titulo: 'instagram.com/entrenacontor', rot: -1.5 },
+        { src: MEDIA + 'capturas/c180814.png', alto: 733 / 1572, x: 575, y: 772, w: 820, c: t('y tiktok', 576.8) - 0.05, red: 'tiktok', etiqueta: 'TikTok',
+          arroba: '@entrenacontor', titulo: 'tiktok.com/@entrenacontor', rot: 1 }
+      ]
+    }, { camara: 'der' }),
     p.escena(t('un avatar en 2D', 585) - 0.2, t('y las he subido aquí', 590) + 0.2, EscTor2D3D, {
       c2D: t('un avatar en 2D', 585) - 0.1, c3D: t('luego en 3D', 586.8)
     }, { camara: 'pip', entra: 'zoom' }),
@@ -437,10 +463,16 @@
       lado: 'der', filas: [{ etiqueta: 'Crecimiento modesto', valor: '2 - 3', unidad: 'suscriptores' }, { etiqueta: 'De a poco', valor: '1', unidad: 'vídeo diario' }]
     }),
     p.titular(t('un poquito estancado', 608) - 0.05, t('porque los videos', 613) - 0.2, 'Un poquito\nestancado', { lado: 'der', pos: [1830, 470], marcadas: ['estancado'] }),
-    p.imagen(t('porque los videos', 613) - 0.1, t('necesito hacer', 619.5) - 0.1, MEDIA + 'capturas/c181107.png', {
-      pos: [1810, 520], ancho: 900, rot: 1.5,
-      resaltar: [{ x: 0.0, y: 0.455, w: 1, h: 0.05, c: t('mil visitas', 616.5) }]
-    }),
+    // "los videos de youtube tampoco me despegan con mucho mas de mil visitas, 2000" (captura de la grilla de Shorts)
+    p.escena(t('porque los videos', 613) - 0.15, t('necesito hacer', 619.5) - 0.1, K.EscRedes, {
+      items: [{ src: MEDIA + 'capturas/c181107.png', alto: 503 / 865, x: 560, y: 560, w: 900, c: t('porque los videos', 613) + 0.1, red: 'youtube', etiqueta: 'YouTube',
+        titulo: 'youtube.com/@Eltorvick · Shorts', rot: -1,
+        // las vistas de 1.000 o mas, una tras otra
+        resaltar: [[0, 0], [1, 0], [2, 0], [4, 0], [5, 0], [0, 1], [2, 1], [4, 1], [5, 1]].map(function (q, i) {
+          return { x: (68 + 133 * q[0]) / 865 - 0.004, y: q[1] ? 0.962 : 0.469, w: 0.078, h: 0.032, c: t('mucho más de mil', 616) + 0.15 + i * 0.09 };
+        }) }],
+      notas: [{ txt: '1.000 – 2.000 visitas', c: t('2000', 617.5) - 0.1, x: 560, y: 210, tam: 1.2, color: 'rojo', rot: -3 }]
+    }, { camara: 'der', entra: 'barrido' }),
     p.lista(t('volver quizás al tema', 621.5) - 0.2, t('porque como dije', 630) - 0.2, {
       titulo: 'Volver al origen', marcadas: ['origen'], camara: 'der', entra: 'barrido',
       items: [
@@ -461,11 +493,20 @@
     // la parodia del video "gritado"
     cam(t('estos son los tres pasos', 673.5) - 0.05, t('como que todo eso', 681), { zoom: 1.38, foco: [CARA[0], 0.42], mov: 'golpe' }),
     p.flash(t('estos son los tres pasos', 673.5) - 0.05),
+    p.detras(t('estos son los tres pasos', 673.5) - 0.05, t('y si no lo haces', 678) - 0.05, '3 PASOS', {
+      fondo: 'rayos', color: 'amarillo', contorno: true, fuente: 'cond', italica: true, y: 300, tam: 400
+    }),
     p.sacudida(t('tres pasos', 674.5), 16),
     p.sonido(t('tres pasos', 674.5), 'golpe', 0.7),
-    p.caja(t('tres pasos', 674.5), t('y si no lo haces', 678) - 0.1, '3 PASOS PARA BAJAR DE PESO', { fondo: 'rojo', color: 'blanco', rot: -3, pos: [960, 860] }),
-    p.sacudida(t('y si no lo haces', 678), 12),
-    p.caja(t('y si no lo haces', 678), t('como que todo eso', 681) - 0.05, '¡¡SI NO LO HACES…!!', { fondo: 'amarillo', rot: 3, pos: [960, 860] }),
+    p.capa(t('tres pasos', 674.5) + 0.3, t('y si no lo haces', 678) - 0.1, K.CapaFlechas, {
+      flechas: [{ de: [250, 900], a: [600, 640], c: t('tres pasos', 674.5) + 0.35 }, { de: [1670, 900], a: [1320, 640], c: t('tres pasos', 674.5) + 0.5 }]
+    }),
+    p.caja(t('para bajar de peso', 676.5) - 0.15, t('y si no lo haces', 678) - 0.1, 'PARA BAJAR DE PESO', { fondo: 'blanco', rot: -3, pos: [960, 900] }),
+    p.sacudida(t('y si no lo haces', 678), 14),
+    p.detras(t('y si no lo haces', 678) - 0.05, t('como que todo eso', 681) - 0.05, '¡¡SI NO LO HACES!!', {
+      fondo: 'rayos', alarma: t('y si no lo haces', 678) - 0.05, color: 'blanco', contorno: true, fuente: 'cond', italica: true, y: 165, tam: 200
+    }),
+    p.capa(t('las consecuencias', 680) - 0.15, t('como que todo eso', 681) - 0.05, K.CapaSello, { txt: '¡CONSECUENCIAS!', x: 960, y: 880, rot: -7, tam: 1.3 }),
     p.sonido(t('como que todo eso', 681), 'whoosh', 0.5),
     p.titular(t('no es mi yo natural', 685.5) - 0.05, t('igual en los videos', 696) - 0.1, 'Mi yo natural', {
       lado: 'der', pos: [1830, 470], marcadas: ['natural'], sub: 'reflexivo · pausado', cSub: t('reflexivo', 689)
@@ -546,11 +587,20 @@
     empuje(t('quién sabe', 1063.5), t('pero lo que sí siento', 1076), 0.06),
     p.titular(t('quiero tener disciplina', 1084) - 0.05, t('porque tengo la concepción', 1087.5) + 0.6, 'Más disciplina\nde la normal', { lado: 'der', pos: [1830, 470], marcadas: ['disciplina'] }),
     dice('siempre se puede ser mejor', 1103, 2.4, { marcadas: ['mejor'] }),
-    dice('tu mente te va a decir no lo hagas', 1118.5, 2.4, { marcadas: ['hagas'] }),
-    golpe(t('punto y final', 1123), t('y ahí está el crecimiento', 1124.3), 1.24),
-    p.caja(t('punto y final', 1123) - 0.05, t('y ahí está el crecimiento', 1124.3), 'PUNTO Y FINAL'),
-    p.sonido(t('punto y final', 1123), 'golpe', 0.6),
-    dice('ahí está el crecimiento ahí está el avance', 1124.5, 3.0, { marcadas: ['crecimiento', 'avance'] })
+    // "hay cosas en las que uno tiene ciertas resistencias mentales... tu mente te va a decir no lo hagas, pero hay que hacerlo,
+    // ya esta, punto y final, y ahi esta el crecimiento, ahi esta el avance": el tira y afloja con la mente, la cuerda se corta
+    // y llega a su cartel (progresar, avanzar, buen contenido)
+    p.escena(t('ciertas resistencias', 1110) - 0.25, t('bueno', 1129.5) - 0.6, K.EscMente, {
+      titulo: 'Resistencias mentales', marcadas: ['mentales'], cTitulo: t('ciertas resistencias', 1110),
+      cCartel: t('no es más que hacer', 1112) + 0.2,
+      carteles: [{ txt: 'Progresar', c: t('el crecimiento', 1125) + 0.1 }, { txt: 'Avanzar', c: t('el avance', 1126) + 0.2 }, { txt: 'Buen contenido', c: t('el avance', 1126) + 0.75 }],
+      notas: [{ txt: 'te va a costar…', c: t('te va a costar', 1117.5), s: t('tu mente', 1118.8) + 0.4, x: 560, y: 300, color: 'rojo', tam: 1.1, rot: -4 }],
+      cMente: t('tu mente', 1118.8), txtMente: 'TU MENTE',
+      cNo: t('no lo hagas', 1119.8) - 0.15, no: '¡No lo hagas!',
+      cHay: t('pero hay que hacerlo', 1121.4), si: '¡Hay que hacerlo!',
+      cCorta: t('punto y final', 1123.3) - 0.05, sello: { txt: 'PUNTO Y FINAL', s: t('y ahí está el crecimiento', 1124.4) + 0.5, x: 560, y: 330 },
+      cCamina: t('y ahí está el crecimiento', 1124.4), cFin: t('el avance', 1126) + 0.8
+    }, { camara: 'der', entra: 'barrido' })
   );
 
   var cierre = [].concat(
@@ -588,7 +638,10 @@
     p.texto(t('transparente honesto', 1189) - 0.05, t('sobre mis miedo', 1195.5), 'transparente, honesto, sin guión ni nada', { marcadas: ['honesto'] }),
     p.suscribete(t('suscríbete a', 1204.8) - 0.6, t('me apoyarías', 1207) + 2.2),
     dice('la constancia y disciplina', 1223.5, 2.6, { marcadas: ['constancia', 'disciplina'] }),
-    p.etiqueta(t('dale like', 1230) - 0.1, t('y estate atento', 1233) - 0.1, 'LIKE · COMPARTIR CON UN AMIGO', { pos: 'arribader', dir: 'der' }),
+    // "dale like, compartelo con un amigo": el cursor da like, comparte y el avion de papel llega a un amigo
+    p.capa(t('dale like', 1230) - 0.45, t('y estate atento', 1233) + 0.2, K.CapaLike, {
+      cLike: t('like', 1230.4) + 0.02, cCompartir: t('compártelo', 1231) + 0.05, cAmigo: t('un amigo', 1232) + 0.15, amigo: 'un amigo'
+    }),
     p.escena(t('contenido afina', 1239.4) - 0.1, FIN, K.EscFinal, {}, { camara: 'izq', entra: 'barrido', sale: 'corte' })
   );
 
@@ -599,6 +652,8 @@
     id: 'rumbo',
     titulo: 'El rumbo del canal',
     video: 'largos/rumbo/media/fuente.mp4',
+    // el microfono va delante de los rayos de la parodia (el recorte de la persona no lo toma)
+    recorteExtra: [[0.443, 0.635, 0.532, 1, 673.9, 682.1], [0.45, 0.88, 0.575, 1, 673.9, 682.1]],
     plan: plan
   });
 })(window);

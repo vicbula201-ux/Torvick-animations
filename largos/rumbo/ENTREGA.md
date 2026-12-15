@@ -19,6 +19,23 @@
 Los medios pesados están en `largos/rumbo/media/`. La grabación original está
 intacta y es de solo lectura.
 
+## Versión 2 (correcciones del autor, diciembre de 2026)
+
+| Lo que pidió | Lo que se hizo |
+|---|---|
+| Los sonidos de las palabras, saturados | Las frases ya no suenan; el resto de los sonidos es más suave (whoosh y pop nuevos), se ralean (no más de dos en 0,6 s) y van 3 dB más bajos (`--nivel-efectos -9`) |
+| La animación de los 1.173 suscriptores | `K.EscContador`: el número sube en rodillo hasta 1.173, con su foto, el subrayado y "+588 desde el 1 de enero" a mano (585 el 1 ene 2026 en la misma captura de YouTube Studio) |
+| La gráfica de crecimiento y la balanza | Se quedan igual |
+| Los puntos del podcast (logística, buen lugar…) | `K.EscTareas`: una nota adhesiva por cada cosa que nombra, con su ícono, y el sello "UN TRABAJO" |
+| Instagram y TikTok fuera del cuadro | `K.EscRedes`: las dos capturas enteras dentro del cuadro, con la red y la arroba; lo mismo con la grilla de Shorts (las vistas de 1.000 o más se marcan) |
+| El "sin micrófono" de 6:59 y el micrófono que seguía en la transición | El motor: el contenido de una escena dividida entra cuando la cámara ya se achicó y sale antes de que crezca; dos divididas pegadas se funden sin mover la cámara |
+| "Ultra ñoño" y "En este canal" encima de la cámara | El tamaño de la letra de las listas mide también el número y el ícono |
+| "3 pasos para bajar de peso" | Miniatura gritada: el cuarto se vuelve rayos rojos y amarillos que giran, "3 PASOS" detrás de él con contorno, flechas rojas a la cara, "PARA BAJAR DE PESO", y en "¡si no lo haces!" los rayos se oscurecen y aparece el sello "¡CONSECUENCIAS!" (el micrófono queda delante) |
+| La mente que se resiste | `K.EscMente`: su mente tira de la cuerda ("¡No lo hagas!"), él tira ("¡Hay que hacerlo!"), la cuerda se corta en "punto y final" y llega a los carteles PROGRESAR, AVANZAR y BUEN CONTENIDO |
+| "Dale like y compártelo con un amigo" | `K.CapaLike`: el cursor da like, comparte y un avión de papel llega a un amigo |
+| La idea simple | `K.EscIdea`: la superproducción se apaga y la idea simple (1 suscriptor = 1 flexión) lo catapulta |
+| Barranquilla | `K.EscCiudad`: una ciudad dibujada (monumento, puente, palmeras, río), sin fotos de terceros; si mandás tus fotos o videos de la ciudad, se ponen en su lugar |
+
 ## Cómo se hizo
 
 1. **Copia de trabajo.** Sale del original (iPhone, 4K HEVC HLG 60 fps): HDR → SDR
@@ -106,6 +123,8 @@ intacta y es de solo lectura.
 | Vistas por video: Masa muscular 7,2 K, Creatina 11 K, Disciplina 121, Concentración 46 | capturas de YouTube |
 | Fechas del video de escoliosis (31 ene 2026) y del podcast (feb–abr 2026) | lista de videos del canal |
 | "2 a 3 suscriptores, de a poco, un video diario" y los Shorts con 1-1,4 K vistas | sus palabras y la captura de Shorts |
+| +588 suscriptores desde el 1 de enero | la misma captura de YouTube Studio: 585 el 1 ene 2026 y 1.173 el 11 dic 2026 |
+| Perfiles @entrenacontor de Instagram y TikTok | capturas de los perfiles |
 | 5.000 suscriptores y 4.000 horas | lo que dice él: 5.000 es su objetivo y las 4.000 horas son para monetizar |
 
 No se inventó ninguna cifra ni se citó ningún estudio. Los clips de apoyo son todos
