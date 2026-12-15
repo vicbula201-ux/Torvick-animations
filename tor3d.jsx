@@ -2225,6 +2225,48 @@
     var asa = caja(0.2, 0.05, 0.01, tonoEsc(0x8A6A4E, 0x6E5440), 0); asa.position.set(0, 0.42, 0.281); g.add(asa);
     [-1, 1].forEach(function (s) { var f = caja(0.75, 0.035, 0.012, maderaOscura(), 0); f.position.set(0, 0.3 + s * 0.27, 0.28); g.add(f); });
   });
+  // un pollo asado de caricatura (Apocalipsis fit, cap. 2): p es la base, el cuerpo a lo largo de x con los
+  // muslos hacia +x y los huesitos blancos en la punta
+  OBJ.pollo = chico(function (g, m) {
+    var dorado = tonoEsc(0xE0A33B, 0xB5782A), tostado = tonoEsc(0xC9822E, 0x9C6222);
+    var cuerpo = elipsoide(0.15, 0.1, 0.12, dorado, 0.012); cuerpo.position.y = 0.1; g.add(cuerpo);
+    var lomo = elipsoide(0.1, 0.035, 0.07, tostado, 0); lomo.position.set(-0.01, 0.185, 0); g.add(lomo);
+    [-1, 1].forEach(function (s) {
+      var muslo = elipsoide(0.075, 0.055, 0.06, dorado, 0.01); muslo.position.set(0.1, 0.14, s * 0.07); muslo.rotation.z = 0.55; g.add(muslo);
+      var hueso = cilindro(0.012, 0.07, 10, m.blanco, 0.006); hueso.position.set(0.18, 0.2, s * 0.075); hueso.rotation.z = -0.95; g.add(hueso);
+      [-1, 1].forEach(function (t) { var bo = elipsoide(0.016, 0.016, 0.016, m.blanco, 0.006); bo.position.set(0.21, 0.225, s * 0.075 + t * 0.012); g.add(bo); });
+      var ala = elipsoide(0.06, 0.035, 0.04, dorado, 0.01); ala.position.set(-0.06, 0.1, s * 0.115); ala.rotation.y = s * 0.4; g.add(ala);
+    });
+  });
+  // un bloque de escombro (concreto del techo, con fierros y grietas): ancho (x) x alto x fondo (z); p es la base
+  OBJ.escombro = function () {
+    var THREE = global.THREE, m = MOTOR.mat, g = new THREE.Group(), hecho = null;
+    return { g: g, poner: function (o) {
+      var w = o.ancho || 1.3, h = o.alto || 0.4, d = o.fondo || 0.75, k = w + 'x' + h + 'x' + d;
+      if (hecho !== k) {
+        while (g.children.length) g.remove(g.children[0]);
+        var gris = tonoEsc(0xB7AFA2, 0x9C958A), oscuro = tonoEsc(0x9C958A, 0x857E73);
+        var bl = caja(w, h, d, gris, 0.02); bl.position.y = h / 2; g.add(bl);
+        // pedazos sueltos arriba y una esquina mordida
+        [[-0.3, 0.2, 0.18], [0.25, -0.15, 0.13], [0.05, 0.28, 0.1]].forEach(function (q, i) {
+          var pe = caja(q[2] * 1.4, q[2] * 0.7, q[2], i % 2 ? oscuro : gris, 0.012); pe.position.set(q[0] * w, h + q[2] * 0.3, q[1] * d); pe.rotation.set(0.2 * i, 0.6 * i + 0.3, 0.15); g.add(pe);
+        });
+        // los fierros que salen por los costados
+        [[-1, 0.3, 0.12], [-1, 0.6, -0.2], [1, 0.5, 0.15], [1, 0.3, -0.25]].forEach(function (q) {
+          var x0 = q[0] * w / 2, y0 = h * q[1], z0 = q[2] * d;
+          g.add(trazo([[x0 - q[0] * 0.05, y0, z0], [x0 + q[0] * 0.14, y0 + 0.04, z0 + 0.03], [x0 + q[0] * 0.2, y0 + 0.12, z0 - 0.02]], 0.012, m.oscuro));
+        });
+        // grietas en la cara de arriba y en la de adelante
+        g.add(trazo([[-w * 0.35, h + 0.004, -d * 0.1], [-w * 0.15, h + 0.004, d * 0.05], [-w * 0.05, h + 0.004, -d * 0.2], [w * 0.12, h + 0.004, -d * 0.12]], 0.008, m.tinta));
+        g.add(trazo([[w * 0.2, h * 0.95, d / 2 + 0.004], [w * 0.15, h * 0.6, d / 2 + 0.004], [w * 0.24, h * 0.35, d / 2 + 0.004]], 0.008, m.tinta));
+        g.add(trazo([[-w * 0.3, h * 0.9, -d / 2 - 0.004], [-w * 0.22, h * 0.5, -d / 2 - 0.004], [-w * 0.3, h * 0.2, -d / 2 - 0.004]], 0.008, m.tinta));
+        hecho = k;
+      }
+      ubicar(g, o);
+      g.rotation.set((o.inclina || 0) * RAD, (o.giro || 0) * RAD, (o.ladea || 0) * RAD, 'YXZ');
+      var s = o.s || 1; g.scale.set(s, s, s);
+    } };
+  };
 
   function objeto(o, i) {
     var clave = o.id || (o.tipo + '#' + i);

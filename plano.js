@@ -1130,9 +1130,12 @@
       });
       if (a.f.pose.hombros) a.suma.hombros = [a.f.pose.hombros.sube || 0, a.f.pose.hombros.junta || 0];
     });
+    var cs = cortesEn(def, b),
+      tT = tramo(cs, T);
     ATRAS.forEach(function (q) {
       var Tq = T - q[0];
       if (Tq < 0) return;
+      if (cs.length && tramo(cs, Tq) !== tT) return; // el fundido no cruza un corte (otra toma, otro lugar)
       var o = def.vista(Tq, b, cam, ex) || {};
       (o.figuras || []).forEach(function (f, i) {
         var a = acc[i];
