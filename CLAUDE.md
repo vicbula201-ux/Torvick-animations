@@ -152,6 +152,7 @@ largo.html        videos largos de YouTube (16:9): el video con cortes + capas e
 largo.jsx         window.LARGOS: cámara, texto detrás de la persona, escenas, textos, tarjetas, CTA, sonidos
 largo-iconos.jsx  LARGOS.I: íconos de línea de los largos (prueba-largos.html los muestra)
 largo-plantillas.jsx  LARGOS.X: escenas armadas con datos para los largos
+largo-vertical.jsx    LARGOS.vertical: clips 9:16 de un largo (largos/<id>/verticales.jsx; ver LARGOS.md)
 largos/<id>/      un video largo: plan.jsx + transcripcion.* (+ media/, fuera de git)
 largos/perfil.jpg     foto de perfil del botón de suscripción
 LARGOS.md         guía de estilo y flujo de los videos largos
@@ -169,6 +170,7 @@ herramientas/     grabar.js (exporta MP4 con música y efectos; --voz dobla; --t
                   (sintetiza la música y los efectos), imagenes.js (exporta
                   los PNG de identidad.html) y las de los largos: transcribir.py,
                   recortar.py, revisar-largo.js, grabar-largo.js, tramos.py,
+                  seguir-cara.py y grabar-vertical.js (los clips verticales),
                   sincronizar-mic.py (la voz de un micrófono aparte, alineada con la cámara);
                   no son parte de la app
 ```

@@ -1346,8 +1346,12 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     });
     return ext;
   }
+
+  // en los clips verticales el papel claro lo pone el panel (una sola textura, sin costuras)
+  var FONDO_PLANO = false;
   function Fondo(props) {
     var tipo = props.tipo || 'claro';
+    if (FONDO_PLANO && (tipo === 'claro' || tipo === 'blanco')) return null;
     if (tipo === 'oscuro') {
       return /*#__PURE__*/React.createElement("div", {
         style: {
@@ -4524,6 +4528,14 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   function leerHash() {
     var h = String(global.location.hash || '').replace(/^#/, '');
     var partes = h.split('/');
+    // #<id>/vertical/<n>[/render]: un clip vertical (largo-vertical.jsx)
+    if (partes[1] === 'vertical') {
+      return {
+        id: partes[0] || REGISTRO[0] && REGISTRO[0].id,
+        vertical: Number(partes[2]) || 1,
+        render: partes[3] === 'render'
+      };
+    }
     return {
       id: partes[0] || REGISTRO[0] && REGISTRO[0].id,
       render: partes[1] === 'render'
@@ -4550,6 +4562,15 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       }
     }, "No hay videos largos registrados.");
     var def = preparados[crudo.id] || (preparados[crudo.id] = preparar(crudo));
+    if (ruta.vertical && global.LARGOS.Vertical) {
+      var V = global.LARGOS.Vertical;
+      return /*#__PURE__*/React.createElement(V, {
+        key: def.id + ':v' + ruta.vertical + (ruta.render ? ':r' : ''),
+        def: def,
+        n: ruta.vertical,
+        render: ruta.render
+      });
+    }
     if (ruta.render) return /*#__PURE__*/React.createElement(Vista, {
       key: def.id + ':r',
       def: def,
@@ -4569,6 +4590,11 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         href: '#' + d.id,
         className: d.id === def.id ? 'actual' : ''
       }, d.titulo);
+    }), (global.LARGOS.verticales ? global.LARGOS.verticales(def.id) : []).map(function (v) {
+      return /*#__PURE__*/React.createElement("a", {
+        key: 'v' + v.n,
+        href: '#' + def.id + '/vertical/' + v.n
+      }, '9:16 · ' + v.titulo);
     })), /*#__PURE__*/React.createElement("div", {
       className: "sub"
     }, "video largo 1920\xD71080 (exporta en 4K) \xB7 el video manda el tiempo \xB7 amarillo = escenas")), /*#__PURE__*/React.createElement(Vista, {
@@ -4580,7 +4606,38 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
   }
   var PERFIL = 'largos/perfil.jpg';
+
+  // el plan ya preparado de un video (el mismo que usa la pagina)
+  function definicion(id) {
+    var crudo = buscar(id);
+    return crudo ? preparados[crudo.id] || (preparados[crudo.id] = preparar(crudo)) : null;
+  }
   global.LARGOS = Object.assign(global.LARGOS || {}, {
+    // piezas internas para largo-vertical.jsx (los clips 9:16 rearman las mismas capas)
+    interno: {
+      definicion: definicion,
+      estadoCamara: estadoCamara,
+      faseEscena: faseEscena,
+      capaDe: capaDe,
+      esPip: esPip,
+      T_TARJETA: T_TARJETA,
+      VENTANA: VENTANA,
+      PENDIENTES: PENDIENTES,
+      PERFIL: PERFIL,
+      cuadroListo: cuadroListo,
+      listaCues: listaCues,
+      ralear: ralear,
+      transcripcion: transcripcion,
+      norm: norm,
+      claveMarca: claveMarca,
+      Fondo: Fondo,
+      fondoPlano: function (v) {
+        FONDO_PLANO = !!v;
+      },
+      fmt: fmt,
+      SOMBRA_TX: SOMBRA_TX,
+      PAPEL: PAPEL
+    },
     ANCHO: ANCHO,
     ALTO: ALTO,
     COLOR: COLOR,

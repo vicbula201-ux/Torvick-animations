@@ -792,8 +792,11 @@
     return ext;
   }
 
+  // en los clips verticales el papel claro lo pone el panel (una sola textura, sin costuras)
+  var FONDO_PLANO = false;
   function Fondo(props) {
     var tipo = props.tipo || 'claro';
+    if (FONDO_PLANO && (tipo === 'claro' || tipo === 'blanco')) return null;
     if (tipo === 'oscuro') {
       return (
         <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 42%, #2A2522 0%, ' + INK + ' 70%)' }}>
@@ -2299,6 +2302,10 @@
   function leerHash() {
     var h = String(global.location.hash || '').replace(/^#/, '');
     var partes = h.split('/');
+    // #<id>/vertical/<n>[/render]: un clip vertical (largo-vertical.jsx)
+    if (partes[1] === 'vertical') {
+      return { id: partes[0] || (REGISTRO[0] && REGISTRO[0].id), vertical: Number(partes[2]) || 1, render: partes[3] === 'render' };
+    }
     return { id: partes[0] || (REGISTRO[0] && REGISTRO[0].id), render: partes[1] === 'render' };
   }
 
@@ -2314,6 +2321,10 @@
     var crudo = buscar(ruta.id);
     if (!crudo) return <p style={{ padding: 24 }}>No hay videos largos registrados.</p>;
     var def = preparados[crudo.id] || (preparados[crudo.id] = preparar(crudo));
+    if (ruta.vertical && global.LARGOS.Vertical) {
+      var V = global.LARGOS.Vertical;
+      return <V key={def.id + ':v' + ruta.vertical + (ruta.render ? ':r' : '')} def={def} n={ruta.vertical} render={ruta.render} />;
+    }
     if (ruta.render) return <Vista key={def.id + ':r'} def={def} render />;
     return (
       <div className="largo">
@@ -2322,6 +2333,9 @@
           <nav className="videos">
             {REGISTRO.map(function (d) {
               return <a key={d.id} href={'#' + d.id} className={d.id === def.id ? 'actual' : ''}>{d.titulo}</a>;
+            })}
+            {(global.LARGOS.verticales ? global.LARGOS.verticales(def.id) : []).map(function (v) {
+              return <a key={'v' + v.n} href={'#' + def.id + '/vertical/' + v.n}>{'9:16 · ' + v.titulo}</a>;
             })}
           </nav>
           <div className="sub">video largo 1920×1080 (exporta en 4K) · el video manda el tiempo · amarillo = escenas</div>
@@ -2337,7 +2351,20 @@
 
   var PERFIL = 'largos/perfil.jpg';
 
+  // el plan ya preparado de un video (el mismo que usa la pagina)
+  function definicion(id) {
+    var crudo = buscar(id);
+    return crudo ? (preparados[crudo.id] || (preparados[crudo.id] = preparar(crudo))) : null;
+  }
+
   global.LARGOS = Object.assign(global.LARGOS || {}, {
+    // piezas internas para largo-vertical.jsx (los clips 9:16 rearman las mismas capas)
+    interno: {
+      definicion: definicion, estadoCamara: estadoCamara, faseEscena: faseEscena, capaDe: capaDe, esPip: esPip,
+      T_TARJETA: T_TARJETA, VENTANA: VENTANA, PENDIENTES: PENDIENTES, PERFIL: PERFIL, cuadroListo: cuadroListo,
+      listaCues: listaCues, ralear: ralear, transcripcion: transcripcion, norm: norm, claveMarca: claveMarca,
+      Fondo: Fondo, fondoPlano: function (v) { FONDO_PLANO = !!v; }, fmt: fmt, SOMBRA_TX: SOMBRA_TX, PAPEL: PAPEL
+    },
     ANCHO: ANCHO, ALTO: ALTO, COLOR: COLOR, F: F, F_MONO: F_MONO, F_MANO: F_MANO, F_COND: F_COND, SOMBRA: SOMBRA, SOMBRA_CHICA: SOMBRA_CHICA, TENUE: TENUE,
     registrar: registrar, buscar: buscar, montar: montar, lista: function () { return REGISTRO.slice(); },
     plan: plan, buscador: buscador, sonido: sonido, POSES: POSES,
