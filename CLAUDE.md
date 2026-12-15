@@ -107,8 +107,9 @@ tor-passa.jsx                    colaboración con Passa Trainer (Edgar Martíne
                                  Tor y Passa discuten sobre los BCAA, dos personajes y dos voces
 zombis.jsx                       window.ZB: las piezas de la serie APOCALIPSIS FIT (zombis con Passa)
 zombis-1.jsx, zombis-2.jsx,
-zombis-3.jsx                     sus 3 capítulos (la calle, el súper y el gimnasio abandonados); el 2 y
-                                 el 3 en dos versiones (zombis-2b, zombis-3b) según lo que decidió el público
+zombis-3.jsx                     sus 3 capítulos (la calle, el súper y el gimnasio abandonados); el 3 en dos
+                                 versiones (zombis-3b) según lo que decidió el público; el 2 ya va en su versión 3
+                                 (el capítulo 1 llegó a los 50 likes)
 plantilla.jsx                    window.PT: la plantilla de concepto de la fábrica (PT.concepto: un plano
                                  secuencia entero a partir de una lista de líneas, sin escribir escenas)
 frecuencia.jsx                   el primer video hecho solo con datos (PT.concepto): ¿basta con una vez por semana?
@@ -785,7 +786,8 @@ gimnasio abandonado). Las reglas de la serie:
   meta de likes, o comentar una palabra: ABRIR o HUIR) y el siguiente abre con `ZB.Anterior` ("en el
   capítulo anterior" + lo que ganó). Por eso el 2 y el 3 salen en **dos versiones** del mismo archivo
   (`variante 'a'` / `'b'`, ids `zombis-2` / `zombis-2b`): misma voz (`voz: 'zombis-2'`) y misma animación,
-  solo cambia esa tarjeta; se sube la que corresponda a lo que pasó.
+  solo cambia esa tarjeta; se sube la que corresponda a lo que pasó. Cuando ya se sabe lo que decidió el
+  público, el capítulo se reescribe para eso y queda una sola versión (el 2, desde la versión 3).
 - **Ganchos que rompen el molde:** un zombi que golpea la pantalla desde adentro, un zombi haciendo press de
   banca, la flecha que le da a la cámara (`Grieta`: el vidrio roto en un punto fijo de la pantalla; un punto
   3D cerca de la cámara se mueve con el temblor). La cuarta pared, siempre que se pueda.
@@ -813,6 +815,20 @@ gimnasio abandonado). Las reglas de la serie:
   borró (tenía la voz clonada vieja) y vuelve a armarse con esa grabación. Edgar pidió además, para el capítulo 2,
   la parte de comida: proteína para no perder músculo, carbohidratos para la energía, grasas como reserva y que Tor
   mencione su video anterior de nutrición.
+- **Capítulo 2, versión 3** (diciembre de 2026, con las notas de Edgar; el capítulo 1 llegó a los 50 likes): 17
+  líneas en tres tomas con `cortes`. (1) La calle: sigue donde terminó el 1, Tor arriba del muro sube a Passa de la
+  mano ("¡llegamos a los cincuenta likes!", el corazón que cuenta de 47 a 50 y el confeti) y saltan al otro lado
+  (`subeMuro` y `salto`, aparte de `trepa`, que es para la estantería de 2,13 m). (2) El súper: el gancho de la
+  estantería con la espalda redonda, la bisagra de cadera con el bidón y su lanzamiento, el **pollo asado** (en vez
+  del atún, pedido de Edgar: "consume proteína para que no pierdas músculo") que Passa le tira a Tor y de pasada
+  tumba a un zombi, Longland 2016, la horda, el agarre con Leong 2015 (tres íconos dibujados), carbohidratos y
+  grasas (4 y 9 kcal/g) y Tor que manda a sus videos de grasas y carbohidratos (dos portadas). (3) El escombro:
+  un bloque del techo atrapa a Tor; Passa se coloca con la misma bisagra y, en "empujo con las piernas", **la
+  imagen se congela** (la vista y la cámara se quedan en ese instante: `quieto(T)` y la deriva deshecha; todo el
+  3D en gris con un `div` `mixBlendMode: 'saturation'` al comienzo de `encima`, las tarjetas y los subtítulos en
+  color encima) y vota el público: 60 likes y Passa lo levanta. Objetos nuevos: `pollo` (dorado, con los huesitos
+  de los muslos; `p` es la base) y `escombro` (bloque de concreto con pedazos, varillas y grietas: `ancho`, `alto`,
+  `fondo`). Con `cortes`, el fundido de poses de `vistaSuave` ya no cruza un corte (otra toma, otro lugar).
 - **Las voces:** borrador con las voces clonadas de los dos (`voz.py ... --voces passa=...`); se publica
   así solo con el permiso de Edgar y marcado como hecho con IA, o se graba con las voces reales y se
   sincroniza (como `tor-passa.jsx`).
