@@ -1,0 +1,110 @@
+{
+ "salida": "cambios/arcelio/media/fuente.mp4",
+ "transcripcion": "cambios/arcelio/transcripcion.json",
+ "tomas": {
+  "E": {
+   "video": "cambios/arcelio/media/drive/entrevista.mp4",
+   "transcripcion": "cambios/arcelio/media/t/transcripcion.json"
+  }
+ },
+ "piezas": [
+  [
+   "E",
+   4.64,
+   7.12
+  ],
+  [
+   "E",
+   9.7,
+   36.36
+  ],
+  [
+   "E",
+   36.54,
+   43.46
+  ],
+  [
+   "E",
+   45.26,
+   48.22
+  ],
+  [
+   "E",
+   51.84,
+   54.56
+  ],
+  [
+   "E",
+   54.6,
+   57.48
+  ],
+  [
+   "E",
+   59.16,
+   73.6
+  ],
+  [
+   "E",
+   77.44,
+   87.26
+  ],
+  [
+   "E",
+   88.86,
+   102.08
+  ],
+  [
+   "E",
+   103.42,
+   109.02
+  ]
+ ],
+ "congelar": 2.5,
+ "corregir": {
+  "poseo": "boxeo",
+  "Mesaje": "Mensaje",
+  "Practica": "practicar"
+ },
+ "hdr": "auto",
+ "apoyo": [
+  {
+   "video": "cambios/arcelio/media/apoyo/pelea-intro.mp4",
+   "desde": 0.0,
+   "ini": 0.0,
+   "hasta": "díaz",
+   "despues": 0.2
+  },
+  {
+   "video": "cambios/arcelio/media/apoyo/guantes.mp4",
+   "desde": 0.0,
+   "frase": "fui boxeador",
+   "antes": 0.32,
+   "hasta": "amateur profesional",
+   "despues": 0.15
+  },
+  {
+   "video": "cambios/arcelio/media/apoyo/pelea-record.mp4",
+   "desde": 0.0,
+   "frase": "67 peleas",
+   "antes": 0.08,
+   "hasta": "deportista toda la vida",
+   "despues": 0.02
+  },
+  {
+   "video": "cambios/arcelio/media/apoyo/afiche.mp4",
+   "desde": 0.0,
+   "frase": "toda la vida desde",
+   "antes": 0.4,
+   "hasta": "comencé",
+   "despues": 0.25
+  },
+  {
+   "video": "cambios/arcelio/media/apoyo/pelea-papa.mp4",
+   "desde": 0.0,
+   "frase": "mi papá",
+   "antes": 0.1,
+   "hasta": "el boxeo",
+   "despues": 0.02
+  }
+ ]
+}

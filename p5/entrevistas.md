@@ -288,3 +288,16 @@ los dos, el primer plano de quien habla centrado con `mira`); **tomas del entrev
 (de su Instagram) encima de su voz; **énfasis en su mensaje final** en grande y las
 redes al cierre (con el último cuadro quieto). Las preguntas del autor van sin la caja
 amarilla (`subs.sinCaja`); las respuestas, con la caja.
+
+## Arcelio Díaz Zúñiga, exboxeador (diciembre de 2026)
+
+`cambios/arcelio/`. Lo mismo que la de Marco, más lo que el autor juntó de él: dos fotos y
+el último round de una pelea de 2000 (televisión, 480x360). Como nada es vertical ni de
+buena resolución, cada toma de apoyo va en una **tarjeta sobre el mismo material
+desenfocado, con un zoom lento** (`herramientas/tarjetas.py`, salen a `media/apoyo/` y
+entran por `"apoyo"` en `corte.json`). La foto venía recortada en círculo: se rellenaron
+las esquinas con la pared y se cortó arriba del piso. El video arranca con la pelea y su
+nombre; **datos animados**: los torneos que nombra (`p.lista`, cada uno cuando lo dice) y
+su récord de BoxRec (`p.tabla` con `encabezado`, encima de la pelea). Ojo: él dice 67
+peleas y BoxRec registra 53; la tabla muestra victorias, nocauts, derrotas y empates, sin
+el total. Los clips de televisión son de terceros: pocos segundos y avisarle al autor.
