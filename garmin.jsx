@@ -235,6 +235,7 @@
       Forerunner: 'amarillo', Venu: 'amarillo', Vivoactive: 'amarillo', Fenix: 'amarillo', Instinct: 'amarillo', AMOLED: 'amarillo', MIP: 'verde',
       calorías: 'rojo', ningún: 'rojo', banda: 'verde', pecho: 'verde', comentarios: 'amarillo' },
     lineas: LINEAS,
-    accion: { dur: 3.6, pregunta: '¿QUIÉN QUIERE UN GARMIN?', vo: '' }
+    accion: { dur: 3.6, pregunta: '¿QUIÉN QUIERE UN GARMIN?', vo: 'Mándaselo a quien quiera un Garmin.' },
+    cierreVo: 'Sígueme para más contenido.'
   });
 })(window);

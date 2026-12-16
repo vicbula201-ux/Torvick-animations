@@ -676,7 +676,8 @@
     accion: {
       dur: 3.6,
       pregunta: '¿A QUIÉN SE LO MANDAS?',
-      vo: ''
-    }
+      vo: 'Mándaselo a quien no se decide.'
+    },
+    cierreVo: 'Sígueme para más contenido.'
   });
 })(window);

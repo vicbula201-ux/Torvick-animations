@@ -254,6 +254,7 @@
       calorías: 'rojo', ninguna: 'rojo', comentarios: 'amarillo' },
     lineas: LINEAS,
     encima: function (T, b) { return <Marcador T={T} b={b} />; },
-    accion: { dur: 3.6, pregunta: '¿A QUIÉN SE LO MANDAS?', vo: '' }
+    accion: { dur: 3.6, pregunta: '¿A QUIÉN SE LO MANDAS?', vo: 'Mándaselo a quien no se decide.' },
+    cierreVo: 'Sígueme para más contenido.'
   });
 })(window);

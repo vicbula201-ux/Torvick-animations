@@ -653,7 +653,8 @@
     accion: {
       dur: 3.6,
       pregunta: '¿QUIÉN QUIERE UN GARMIN?',
-      vo: ''
-    }
+      vo: 'Mándaselo a quien quiera un Garmin.'
+    },
+    cierreVo: 'Sígueme para más contenido.'
   });
 })(window);
