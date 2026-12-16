@@ -240,8 +240,8 @@
     { vo: 'Eso sí: en esa revisión, ninguna marca midió bien las calorías.', nombre: 'Calorías', marca: 'x', cara: 'sorpresa',
       tarjeta: { tipo: 'estudio', autor: 'Fuller y col., 2020', detalle: '158 estudios · calorías: ninguna marca acertó', etiqueta: 'REVISIÓN', sombra: 'rojo' },
       vista: function (T, u, r) { mostrar(r, sube(u, 0.5, 0.12) * (1 - sube(u, 0.94, 0.06))); } },
-    { vo: '¿Team Apple o team Garmin? Te leo en los comentarios.', nombre: 'Debate',
-      tarjeta: { tipo: 'encuesta', pregunta: '¿CUÁL ES TU TEAM?', a: { text: 'APPLE', color: 'amarillo' }, b: { text: 'GARMIN', color: 'verde' } } }
+    { vo: '¿Y tú, Apple o Garmin? Te leo en los comentarios.', nombre: 'Debate',
+      tarjeta: { tipo: 'encuesta', pregunta: '¿CUÁL ELIGES?', a: { text: 'APPLE', color: 'amarillo' }, b: { text: 'GARMIN', color: 'verde' } } }
   ];
 
   global.PT.concepto({

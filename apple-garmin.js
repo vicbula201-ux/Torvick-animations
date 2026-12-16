@@ -621,11 +621,11 @@
       mostrar(r, sube(u, 0.5, 0.12) * (1 - sube(u, 0.94, 0.06)));
     }
   }, {
-    vo: '¿Team Apple o team Garmin? Te leo en los comentarios.',
+    vo: '¿Y tú, Apple o Garmin? Te leo en los comentarios.',
     nombre: 'Debate',
     tarjeta: {
       tipo: 'encuesta',
-      pregunta: '¿CUÁL ES TU TEAM?',
+      pregunta: '¿CUÁL ELIGES?',
       a: {
         text: 'APPLE',
         color: 'amarillo'
