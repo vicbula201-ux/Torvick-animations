@@ -370,6 +370,17 @@
       var pasa = caja(0.03, 0.05, 0.012, m.oscuro, 0.005); pasa.position.set(0, 0, rb * EZ + 0.02); p.cinto.add(pasa);
       p.cinto.visible = false; p.torso.add(p.cinto);
     })();
+    // la banda de pecho del pulsometro (f.banda): una cinta negra fina justo debajo del pecho, con el sensor
+    // adelante (los videos de los relojes, diciembre de 2026: "en pesas, la banda de pecho mide mejor el pulso")
+    (function () {
+      var hb = 0.034, yb = 0.425, gb = G * 0.6, rb = radioEn(TOR, yb) + 0.012;
+      p.banda = conBorde(new THREE.CylinderGeometry(rb, rb, hb, 44, 1, true), new THREE.CylinderGeometry(rb + gb, rb + gb, hb + gb * 1.6, 44, 1, true),
+        m.oscuro, [1, 1, EZ], [1, 1, EZ]);
+      p.banda.position.y = yb;
+      var sensor = elipsoide(0.07, 0.032, 0.016, m.oscuro, 0.006); sensor.position.set(0, 0, rb * EZ + 0.01); p.banda.add(sensor);
+      var luz = elipsoide(0.012, 0.012, 0.006, m.amarillo, 0.003); luz.position.set(0.035, 0.004, rb * EZ + 0.026); p.banda.add(luz);
+      p.banda.visible = false; p.torso.add(p.banda);
+    })();
     // la panza que crece (panza 0..1): un ovalo blanco al frente
     p.panza = elipsoide(0.2, 0.17, 0.12, mats.piel); p.panza.position.set(0, 0.2, surf(0, 0.2, 1) * 0.55); p.panza.visible = false; p.torso.add(p.panza);
     var ab = parche('abdomen', 0.095, 0.16, 0.04);
@@ -588,6 +599,29 @@
         var rw = radioMiembro(D.ante, 0.78), yw = -0.195 + 0.39 * 0.78;
         var correa = cilindro(rw + 0.006, 0.034, 24, m.oscuro, 0.007); correa.position.y = yw; p['ante' + L].add(correa);
         var pant = caja(0.016, 0.05, 0.044, m.oscuro, 0.007); pant.position.set(-(rw + 0.014), yw, 0); p['ante' + L].add(pant);
+      }
+      if (quien !== 'novia') {
+        // los relojes deportivos (f.relojes = { I, D }: 'redondo' o 'cuadrado'; los videos de los relojes, diciembre
+        // de 2026). Dibujos genericos, sin logos: el redondo con sus cinco botones (como un reloj de entrenamiento)
+        // y el cuadrado con la corona (como un reloj inteligente). La cara mira hacia +x del grupo; posarFigura
+        // gira el grupo alrededor del antebrazo para que la cara quede hacia afuera y arriba.
+        var rr = radioMiembro(D.ante, 0.8), yr = -0.195 + 0.39 * 0.8;
+        var redondo = new THREE.Group(); redondo.position.y = yr;
+        var corR = cilindro(rr + 0.005, 0.042, 24, m.oscuro, 0.006); redondo.add(corR);
+        var cajaR = cilindro(0.04, 0.02, 32, m.oscuro, 0.007); cajaR.rotation.z = Math.PI / 2; cajaR.position.x = rr + 0.012; redondo.add(cajaR);
+        var pantR = cilindro(0.031, 0.004, 32, m.tinta, 0); pantR.rotation.z = Math.PI / 2; pantR.position.x = rr + 0.023; redondo.add(pantR);
+        var aro = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0035, 8, 40, Math.PI * 1.5), m.amarillo); aro.rotation.y = Math.PI / 2; aro.position.x = rr + 0.026; redondo.add(aro);
+        [[-0.022, 1], [0.0, 1], [0.022, 1], [-0.014, -1], [0.014, -1]].forEach(function (bq) {
+          var bo = caja(0.008, 0.01, 0.01, m.gris, 0.003); bo.position.set(rr + 0.012, bq[0] * 0.9 + 0.001, bq[1] * 0.041); redondo.add(bo);
+        });
+        redondo.visible = false; p['ante' + L].add(redondo); p['relojR' + L] = redondo;
+        var cuadrado = new THREE.Group(); cuadrado.position.y = yr;
+        var corC = cilindro(rr + 0.005, 0.04, 24, m.gris, 0.006); cuadrado.add(corC);
+        var cajaC = caja(0.016, 0.07, 0.056, m.gris, 0.007); cajaC.position.x = rr + 0.01; cuadrado.add(cajaC);
+        var pantC = caja(0.003, 0.058, 0.044, m.tinta, 0); pantC.position.x = rr + 0.0185; cuadrado.add(pantC);
+        var aroC = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0032, 8, 32), m.verde); aroC.rotation.y = Math.PI / 2; aroC.position.x = rr + 0.021; cuadrado.add(aroC);
+        var corona = cilindro(0.007, 0.008, 16, m.gris, 0.003); corona.position.set(rr + 0.01, 0.014, 0.032); corona.rotation.x = Math.PI / 2; cuadrado.add(corona);
+        cuadrado.visible = false; p['ante' + L].add(cuadrado); p['relojC' + L] = cuadrado;
       }
       p['mano' + L] = elipsoide(D.mano, D.mano * 1.03, D.mano, quien === 'passa' ? m.oscuro : mats.piel); raiz.add(p['mano' + L]);   // Passa: guantes
       p['muslo' + L] = miembro(D.muslo, 0.43, mats.pierna); raiz.add(p['muslo' + L]);
@@ -1203,6 +1237,20 @@
       entre(p['brazo' + L], J['hombro' + L], J['codo' + L], anteDir.clone().add(J.fr.clone().multiplyScalar(0.6)));
       entre(p['manga' + L], J['hombro' + L].clone().lerp(J['codo' + L], pij ? -0.06 : -0.02), J['hombro' + L].clone().lerp(J['codo' + L], 0.4));
       entre(p['ante' + L], J['codo' + L], J['mano' + L], J.fr);
+      if (p['relojR' + L]) {
+        // el reloj de esa muneca (f.relojes): la cara hacia afuera, arriba y un poco adelante (con el brazo
+        // colgando se ve de frente; con el antebrazo cruzado delante del pecho, mira hacia arriba, a los ojos)
+        var tipoR = f.relojes && f.relojes[L];
+        p['relojR' + L].visible = tipoR === 'redondo'; p['relojC' + L].visible = tipoR === 'cuadrado';
+        if (tipoR) {
+          var cR = f.relojes.cara || [1, 0.9, 0.5];   // hacia donde mira la cara: [afuera, arriba, adelante]
+          var quiere = X.clone().multiplyScalar(s * cR[0]).add(new THREE.Vector3(0, cR[1], 0)).add(J.fr.clone().multiplyScalar(cR[2]));
+          var enAnte = quiere.applyQuaternion(p['ante' + L].quaternion.clone().invert());
+          var gR = tipoR === 'redondo' ? p['relojR' + L] : p['relojC' + L];
+          gR.rotation.y = Math.atan2(-enAnte.z, enAnte.x);
+          gR.scale.y = 1 / (p['ante' + L].scale.y || 1);
+        }
+      }
       p['mano' + L].position.copy(J['mano' + L]);
       var rodDir = J['rodilla' + L].clone().sub(J['caderaJ' + L]).normalize();
       var shin = J['tobillo' + L].clone().sub(J['rodilla' + L]).normalize();
@@ -1283,6 +1331,7 @@
     if (p.gafas) p.gafas.visible = p.gafasSolo ? f.gafas === 'sol' : f.gafas !== false;
     if (p.toalla) p.toalla.visible = !!f.toalla;
     if (p.cinto) p.cinto.visible = !!f.cinto;
+    if (p.banda) p.banda.visible = !!f.banda;
     if (p.abdomen) { var abq = f.cinto ? p.abdomen.userData.conCinto : p.abdomen.userData.normal; p.abdomen.position.y = abq[0]; p.abdomen.position.z = abq[1]; p.abdomen.scale.y = f.cinto ? 0.6 : 1; }
     if (p.lentesSol) p.lentesSol.visible = f.gafas === 'sol';
     ['I', 'D'].forEach(function (L) { p['manga' + L].visible = !!ropa.camiseta && ropa.mangas !== false; });

@@ -55,7 +55,11 @@ PRONUNCIA = {'Kentucky': 'Kentuqui', 'Passa': 'Pasa', 'BCAAs': 'be ce a a', 'BCA
              'Wilson': 'Uílson', 'Selkirk': 'Sélkirk', 'sprint': 'esprint', 'gym': 'yim',
              'vitamina D': 'vitamina de', 'sprints': 'esprints', 'scrollear': 'escrolear', 'VO2': 've o dos',
              'likes': 'laiks', '50': 'cincuenta', 'ABRIR': 'abrir', 'HUIR': 'huir',
-             'VAR': 'var', 'Emmanuel': 'Emanuel', 'pullover': 'púlover', 'Pullover': 'Púlover', 'Kegel': 'Kéguel'}
+             'VAR': 'var', 'Emmanuel': 'Emanuel', 'pullover': 'púlover', 'Pullover': 'Púlover', 'Kegel': 'Kéguel',
+             # los videos de los relojes (diciembre de 2026): las marcas como se dicen en voz alta
+             'Apple Watch': 'Ápol Uátch', 'Apple': 'Ápol', 'Garmin': 'Gármin', 'Forerunner': 'Forránner', 'Venu': 'Vénu',
+             'Vivoactive': 'Vivoáctiv', 'Fenix': 'Fénix', 'Instinct': 'Ínstinct', 'AMOLED': 'amóled', 'MIP': 'mip',
+             'GPS': 'ge pe ese', 'iPhone': 'áifon', 'Android': 'ándroid', 'Team': 'Tim', 'team': 'tim', 'apps': 'aps'}
 
 
 def pronunciar(texto):

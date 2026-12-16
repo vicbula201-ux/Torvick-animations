@@ -126,6 +126,9 @@ siete-tipos.jsx,
 ranking-satira.jsx               la tanda de las 12 ideas (diciembre de 2026, PT.concepto): ver "La tanda de
                                  las 12 ideas" más abajo
 siete-tipos-pulido.jsx           7 tipos con cortes (prueba): ver "La versión pulida de 7 tipos" más abajo
+relojes.jsx                      window.RJ: los relojes dibujados (redondo de entrenamiento y cuadrado inteligente, sin logos)
+garmin.jsx, apple-garmin.jsx     los videos de relojes (diciembre de 2026): ¿quieres comprarte un Garmin? y Apple Watch
+                                 versus Garmin (PT.concepto, un minuto como máximo; ver "Los videos de relojes")
 voy-pa-adentro.jsx               la parodia cantada: Tor entra al gimnasio al ritmo de una base de dembow ORIGINAL
                                  (audio.dembow) con la letra a tiempo (herramientas/cancion.py)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
@@ -1197,6 +1200,26 @@ línea. `cancion.py --bpm 115.2 --tiempos d1,d2,... --oidas <palabras>.json` arm
 compases enteros, la base sigue de compás en compás; `--oidas`: las palabras de cada escena con su tiempo, sin volver a
 oír la pista) y `voy-pa-adentro.jsx` toma el tempo de `voces/voy-pa-adentro.js` (`bpm`), así el baile va al pulso de su
 voz. El coro del final que grabó después de una pausa no entró (el video termina en el "voy pa' adentro" x4).
+
+## Los videos de relojes (diciembre de 2026)
+
+Pedido del autor, con notas de Gemini que estaban desactualizadas (hablaban del Apple Watch Series 10 y decían que
+el Apple Watch no mide la recuperación sin apps aparte): **se verifica todo contra lo vigente** (en septiembre de 2026
+salieron el Series 12 y el Ultra 4, con puntaje de preparación; Garmin sacó el Fenix 9 y los Forerunner 70 y 170). Por
+eso los videos nombran **familias** (Forerunner, Venu, Vivoactive, Fenix, Instinct) y no modelos, que cambian cada año.
+
+- **`garmin.jsx`** (¿quieres comprarte un Garmin?, en el parque): computadora de entrenamiento, la energía del 1 al 100,
+  y tres pasos (tu deporte, la pantalla AMOLED o MIP, no pagar por lo que no se usa); las calorías no son exactas
+  (Fuller y col., 2020: 158 estudios, "for energy expenditure, no brand was accurate") y la banda de pecho en pesas
+  (Boudreaux y col., 2018; Gillinov y col., 2017).
+- **`apple-garmin.jsx`** (en el gimnasio): rondas con un marcador APPLE : GARMIN arriba a la derecha (batería para
+  Garmin, lo inteligente para Apple, el pulso empatado con Fuller 2020: "Apple Watch and Garmin being the most
+  accurate") y el desempate es el que mira; al final, ninguna marca mide bien las calorías.
+- **Las marcas se nombran, su arte no se copia:** `RJ.Redondo` (caja oscura, bisel con marcas, cinco botones) y
+  `RJ.Cuadrado` (caja blanca con trazo INK, corona) son relojes genéricos; los iconos de `RJ.Icono` son propios.
+- En TOR3D, `relojes: { I: 'redondo' | 'cuadrado', D: ..., cara: [afuera, arriba, adelante] }` pone un reloj en cada
+  muñeca (la cara se orienta sola hacia afuera y arriba; con `cara` mira hacia otro lado, como al mostrarlo a la
+  cámara) y `banda: true` la banda de pecho del pulsómetro. `voz.py` sabe decir las marcas (`PRONUNCIA`).
 
 ## La fábrica de Tor — `fabrica/` y `PT.concepto`
 
