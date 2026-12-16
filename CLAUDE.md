@@ -1222,6 +1222,10 @@ eso los videos nombran **familias** (Forerunner, Venu, Vivoactive, Fenix, Instin
 - En TOR3D, `relojes: { I: 'redondo' | 'cuadrado', D: ..., cara: [afuera, arriba, adelante] }` pone un reloj en cada
   muñeca (la cara se orienta sola hacia afuera y arriba; con `cara` mira hacia otro lado, como al mostrarlo a la
   cámara) y `banda: true` la banda de pecho del pulsómetro. `voz.py` sabe decir las marcas (`PRONUNCIA`).
+- **Para que entren en el minuto:** la acción y el cierre dicen lo mínimo (`accion.vo` corto, como "Mándaselo a quien
+  quiera un Garmin.", y `cierreVo: 'Sígueme para más contenido.'`): sus escenas igual duran 3,6 y 3,5 s (`MIN_ACCION`,
+  `MIN_CIERRE`). Quedaron en 59,6 y 49,6 s con la voz clonada. La clonada se comía el primer "team" de "¿Team Apple o
+  team Garmin?": el debate quedó "¿Y tú, Apple o Garmin?" (mejor sin palabras en inglés al comienzo de una línea).
 
 ## La fábrica de Tor — `fabrica/` y `PT.concepto`
 
