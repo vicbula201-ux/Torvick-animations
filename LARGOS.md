@@ -290,3 +290,35 @@ tramo de cámara de menos de ~1 s entre dos escenas se tapa encadenándolas con
 `corte` (si no, la cámara parpadea entre dos látigos). La música
 y los efectos viejos quedan en el audio. Con el video crudo nada de esto hace
 falta.
+
+## Clips verticales (9:16) de un largo
+
+Pedido del autor (rumbo, diciembre de 2026): sacar del largo clips para Shorts, Reels y TikTok con las
+animaciones **rearmadas para vertical**, no recortadas. Tres piezas:
+
+- **`largos/<id>/verticales.jsx`**: cada clip es `L.vertical({ id, n, nombre, titulo, tramos, gancho, claves,
+  reemplazos, regiones, extra })`. `tramos` son segundos del **corte** (con `t('frase', desde)`, como el plan;
+  varios tramos se pegan con un destello blanco y un golpe de zoom). El clip lee el plan del largo tal cual:
+  - cada escena sube a un **panel** arriba (baja como cortina, hasta 960 de alto) y la cámara queda debajo; si no
+    hay escena, la cámara llena el cuadro. `regiones: [{ en, caja: [x0, y0, x1, y1], alto, props }]` dice qué
+    parte de la escena (en sus coordenadas de 1920x1080) entra en el panel, el alto máximo del panel y lo que
+    cambia de la escena en vertical (`props`, encima de las del plan: `{ w: 1000 }` angosta la curva, `{ pip:
+    false }` centra la tarjeta de los requisitos). Sin región, la escena entra entera (o su lado, si es dividida).
+  - las frases `linea` del plan pasan a **subtítulos palabra por palabra** (Inter Tight 900, la palabra que suena
+    en amarillo; `claves` pinta palabras con su caja de color y `reemplazos` junta lo que el reconocedor separó:
+    `'mil 173': '1.173'`); los titulares, cajas y etiquetas van centrados arriba (o debajo del panel).
+  - `gancho: { txt, marcadas, hasta }` es el titular de los primeros segundos; `extra` suma beats del plan
+    (`p.titular`, `p.caja`, `p.etiqueta`) solo para el vertical: en el rumbo, las frases clave de los tramos que en
+    el largo eran solo cámara (siempre con sus palabras, nunca inventadas).
+  - los capítulos no salen; lo que el vertical todavía no sabe rearmar (palabras detrás de la persona, tarjetas
+    sueltas) avisa en la consola y no sale.
+- **`herramientas/seguir-cara.py <id>`** (OpenCV, gratis) sigue la cara en el corte (6 cuadros por segundo,
+  suavizado por toma, cortado en los saltos de `corte.json`) y deja `largos/<id>/cara.js`: el recorte vertical
+  sigue a la persona aunque cambie de silla entre tomas.
+- **`node herramientas/grabar-vertical.js <id> [n | todos]`** graba a 1080x1920 y 30 cuadros. La cámara sale del
+  **original en 4K** (la franja del medio, de HDR a SDR con el mismo tono que `cortar.py`; queda en
+  `media/vertical/cara-<n>.mp4` y se reusa), la voz de `master-corte.mov` y los efectos de las escenas, a -14 LUFS.
+  `--cuadros 1.5,20` saca fotos para revisar (del master 1080, rápido); `--sin-4k` graba sin el original.
+  Deja `videos/<id>-vertical-<n>-<nombre>.mp4`.
+
+`largo.html#<id>/vertical/<n>` lo muestra en el navegador (sin video si no está `media/fuente.mp4`).

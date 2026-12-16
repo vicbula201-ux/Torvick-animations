@@ -920,7 +920,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     var hayT = !!props.titulo;
     var x = 230,
       y = hayT ? 380 : 260,
-      w = props.pip ? 1130 : 1480,
+      w = props.w || (props.pip ? 1130 : 1480),
       h = hayT ? 480 : 580;
     return /*#__PURE__*/React.createElement(Marco, {
       p: props

@@ -404,7 +404,7 @@
   function EscCurva(props) {
     var T = props.T, at = props.at;
     var hayT = !!props.titulo;
-    var x = 230, y = hayT ? 380 : 260, w = props.pip ? 1130 : 1480, h = hayT ? 480 : 580;
+    var x = 230, y = hayT ? 380 : 260, w = props.w || (props.pip ? 1130 : 1480), h = hayT ? 480 : 580;
     return (
       <Marco p={props}>
         <Encabezado T={T} c={at + 0.05} txt={props.encabezado || 'Suscriptores'} sub={props.fuente} />
