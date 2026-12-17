@@ -56,7 +56,7 @@ var ENLACES = {
     youtube: 'https://www.youtube.com/@eltorvick'
   },
   lanzamiento: {
-    errores: { hasta: '2026-12-31T23:59:59-05:00', despues: 'US$6,99' }
+    errores: { hasta: '2027-01-07T23:59:59-05:00', despues: 'US$6,99' }
   },
   compradores: { cupon: '', reclamar: 'https://www.instagram.com/entrenacontor/' },
   legal: { terminos: 'terminos.html', privacidad: 'privacidad.html', reembolsos: 'reembolsos.html' },

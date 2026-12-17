@@ -1317,8 +1317,8 @@ en un solo lugar y que salgan en serie, sin VPS. Tres partes:
    el producto y los textos; un comentario solo se publica con su permiso.
 2. **Producto de entrada: la guía de 24 hojas** (diciembre de 2026: se amplió de 12 a 24 para
    que valga más; una sola versión, no dos), vendida con contenido y anuncios que llevan a
-   `tienda/7-errores.html`. **Precio de lanzamiento US$3,99 hasta el 31 de diciembre de 2026;
-   desde el 1 de enero, US$6,99** (`ENLACES.lanzamiento`). Tiene que valer por sí sola: el
+   `tienda/7-errores.html`. **Precio de lanzamiento US$3,99 hasta el 7 de enero de 2027 (se alargó el 17 de diciembre, antes de que terminara, para cubrir el lanzamiento del 1 de enero);
+   desde el 8 de enero, US$6,99** (`ENLACES.lanzamiento`). Tiene que valer por sí sola: el
    test, una hoja de "manos a la obra" por error, el plan de 4 semanas y el registro.
 3. **Producto siguiente: la Rutina para principiantes** (12 semanas). **Su precio no se
    publica por ahora** (pedido del autor): quien compra la guía tiene un **descuento especial**
@@ -1327,7 +1327,7 @@ en un solo lugar y que salgan en serie, sin VPS. Tres partes:
 
 Reglas de la oferta (el autor pidió "decir que cuesta 6,99 y que el lanzamiento es 3,99" con un
 contador): se hace **de verdad**, no como truco. El US$6,99 es el precio que la guía va a tener
-de verdad desde el 1 de enero, y la página lo dice así ("Precio normal US$6,99 desde el 1 de
+de verdad desde el 8 de enero, y la página lo dice así ("Precio normal US$6,99 desde el 8 de
 enero"); el contador cuenta hasta esa misma fecha, igual para todos (nunca uno que se reinicia
 por visitante); al pasar la fecha, `tienda.js` esconde todo lo del lanzamiento (`[data-lanza]`) y
 los botones dicen el precio normal solos. **Ese día hay que subir el precio en Hotmart.** Para
@@ -1367,7 +1367,7 @@ botón de compra), las hojas reales **borrosas** con el sello "Se desbloquea con
 foto**, la semana 1 y la checklist con las tareas tapadas, tres datos con su estudio que nombran el
 error solo por su número ("evidencia científica", no "estudios", en los títulos), la caja de compra
 (garantía de 7 días), quién está detrás, preguntas y una barra de compra fija en el celular. El precio
-de lanzamiento va con "Precio normal US$6,99 desde el 1 de enero" y **un contador** (días, horas,
+de lanzamiento va con "Precio normal US$6,99 desde el 8 de enero" y **un contador** (días, horas,
 minutos y segundos) en la portada y en la compra, y en la barra fija; todo eso es `[data-lanza]`. Se
 dice "barriga", no "panza".
 **`gracias-7-errores.html`** (la página de agradecimiento externa de Hotmart; con
