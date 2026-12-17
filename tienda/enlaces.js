@@ -34,7 +34,7 @@
 var ENLACES = {
   sitio: 'https://www.entrenacontor.com/',
   checkout: {
-    errores: '',       // Los 7 errores (US$3,99 de lanzamiento, luego US$6,99)      https://pay.hotmart.com/XXXXXXXX
+    errores: 'https://pay.hotmart.com/C108698676L',   // Los 7 errores (US$3,99 de lanzamiento, luego US$6,99)
     rutinas: '',       // Rutina de 12 semanas          https://pay.hotmart.com/YYYYYYYY
     pack: '',          // (catálogo, oculto en el piloto)
     biomecanica: '',
