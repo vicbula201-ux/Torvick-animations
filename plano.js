@@ -1309,40 +1309,54 @@
       var T = props.T,
         b = linea(props.limites, props.durs),
         vz = voz();
-      var cam0 = camaraEn(def.camara, T, b, !!def.cortes);
-      // sacudones (un toque en la pantalla, un golpe)
-      var golpe = 0;
-      (def.golpes || []).forEach(function (g) {
-        var u = (T - b.de(g)) / 0.4;
-        if (u > 0 && u < 1) golpe += (1 - u) * Math.sin(u * 38) * 1.4;
-      });
-      var cam = aplicar(cam0, ajusteGlobal(def, b, cache), cache.paso, T, cache);
-      // con cortes: el golpe de zoom de cada corte (entra un poco mas cerca y se asienta en ~0,15 s) y un empuje
-      // lento hacia Tor durante toda la toma (despues del encuadre automatico, asi no lo deshace)
-      if (cache.cs && cache.cs.length) {
-        var i0 = tramo(cache.cs, T),
-          t0 = i0 ? cache.cs[i0 - 1] : 0,
-          t1 = i0 < cache.cs.length ? cache.cs[i0] : b.total;
-        cam.dist *= 1 - (def.empujeToma || 0) * clamp((T - t0) / Math.max(0.1, t1 - t0), 0, 1);
-        var d0 = T - t0;
-        if (i0 && d0 < 0.16) cam.dist *= 1 - (def.golpeZoom || 0.07) * (1 - Easing.easeOutCubic(d0 / 0.16));
-      }
-      cam.az += golpe;
-      cam.el += golpe * 0.5;
-      var info = vistaSuave(def, T, b, cam0, {
-        voz: vz,
-        abre: volumen(vz, T),
-        abreDe: function (q) {
-          return volumen(vz, T, q);
+      // la vista 3D en cualquier momento Tq (camara, encuadre, cortes, poses): el cuadro de T y, al grabar con
+      // --fluido, los instantes de alrededor que se promedian para el desenfoque de movimiento (TOR3D.Lienzo)
+      var vtEn = function (Tq) {
+        var cam0 = camaraEn(def.camara, Tq, b, !!def.cortes);
+        // sacudones (un toque en la pantalla, un golpe)
+        var golpe = 0;
+        (def.golpes || []).forEach(function (g) {
+          var u = (Tq - b.de(g)) / 0.4;
+          if (u > 0 && u < 1) golpe += (1 - u) * Math.sin(u * 38) * 1.4;
+        });
+        var cam = aplicar(cam0, ajusteGlobal(def, b, cache), cache.paso, Tq, cache);
+        // con cortes: el golpe de zoom de cada corte (entra un poco mas cerca y se asienta en ~0,15 s) y un empuje
+        // lento hacia Tor durante toda la toma (despues del encuadre automatico, asi no lo deshace)
+        if (cache.cs && cache.cs.length) {
+          var i0 = tramo(cache.cs, Tq),
+            t0 = i0 ? cache.cs[i0 - 1] : 0,
+            t1 = i0 < cache.cs.length ? cache.cs[i0] : b.total;
+          cam.dist *= 1 - (def.empujeToma || 0) * clamp((Tq - t0) / Math.max(0.1, t1 - t0), 0, 1);
+          var d0 = Tq - t0;
+          if (i0 && d0 < 0.16) cam.dist *= 1 - (def.golpeZoom || 0.07) * (1 - Easing.easeOutCubic(d0 / 0.16));
         }
-      }) || {};
-      var vt = {
-        figuras: info.figuras,
-        objetos: info.objetos,
-        escenario: info.escenario || 'gym',
-        camara: cam,
-        T: T
+        cam.az += golpe;
+        cam.el += golpe * 0.5;
+        var inf = vistaSuave(def, Tq, b, cam0, {
+          voz: vz,
+          abre: volumen(vz, Tq),
+          abreDe: function (q) {
+            return volumen(vz, Tq, q);
+          }
+        }) || {};
+        return {
+          info: inf,
+          vt: {
+            figuras: inf.figuras,
+            objetos: inf.objetos,
+            escenario: inf.escenario || 'gym',
+            camara: cam,
+            T: Tq
+          }
+        };
       };
+      var ahora = vtEn(T),
+        info = ahora.info,
+        vt = ahora.vt;
+      // la toma de T (el desenfoque no cruza un corte)
+      var cs = cortesEn(def, b),
+        it = tramo(cs, T),
+        lim = [it ? cs[it - 1] : 0, it < cs.length ? cs[it] : b.total];
       var pr = function (q, i) {
         return TOR3D.proyectar(vt, q, i);
       };
@@ -1365,7 +1379,12 @@
           height: 1920
         }
       }, /*#__PURE__*/React.createElement(TOR3D.Lienzo, {
-        vista: vt
+        vista: vt,
+        T: T,
+        limite: lim,
+        vistaEn: function (Tq) {
+          return vtEn(Tq).vt;
+        }
       }))), /*#__PURE__*/React.createElement("svg", {
         width: 1080,
         height: 1920,

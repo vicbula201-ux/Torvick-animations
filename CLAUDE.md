@@ -129,6 +129,8 @@ siete-tipos-pulido.jsx           7 tipos con cortes (prueba): ver "La versión p
 relojes.jsx                      window.RJ: los relojes dibujados (redondo de entrenamiento y cuadrado inteligente, sin logos)
 garmin.jsx, apple-garmin.jsx     los videos de relojes (diciembre de 2026): ¿quieres comprarte un Garmin? y Apple Watch
                                  versus Garmin (PT.concepto, un minuto como máximo; ver "Los videos de relojes")
+hyrox.jsx                        ¿quieres hacer un HYROX? (diciembre de 2026): el ESTILO ARENA, el de ahora en adelante
+                                 (imita un video que el autor hizo con ChatGPT; ver "El estilo arena")
 voy-pa-adentro.jsx               la parodia cantada: Tor entra al gimnasio al ritmo de una base de dembow ORIGINAL
                                  (audio.dembow) con la letra a tiempo (herramientas/cancion.py)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
@@ -163,7 +165,8 @@ LARGOS.md         guía de estilo y flujo de los videos largos
 compilar.js       regenera los .js desde los .jsx
 prueba-piezas.html  verificación: motor + las 21 piezas + las piezas de B
 herramientas/     grabar.js (exporta MP4 con música y efectos; --voz dobla; --tiempos y
-                  --pista graban con una voz ya hecha; --look vivo, la prueba del look vivo),
+                  --pista graban con una voz ya hecha; --look vivo, la prueba del look vivo;
+                  --fluido, el desenfoque de movimiento del 3D),
                   fabrica.sh (la cadena de la fábrica: voz, video y copia para el panel),
                   sincronizar.py (TU voz grabada:
                   elige tomas, corta y sincroniza), dialogo.py (dos voces grabadas por
@@ -1226,6 +1229,52 @@ eso los videos nombran **familias** (Forerunner, Venu, Vivoactive, Fenix, Instin
   quiera un Garmin.", y `cierreVo: 'Sígueme para más contenido.'`): sus escenas igual duran 3,6 y 3,5 s (`MIN_ACCION`,
   `MIN_CIERRE`). Quedaron en 59,6 y 49,6 s con la voz clonada. La clonada se comía el primer "team" de "¿Team Apple o
   team Garmin?": el debate quedó "¿Y tú, Apple o Garmin?" (mejor sin palabras en inglés al comienzo de una línea).
+
+## El estilo arena — `hyrox.jsx` (diciembre de 2026)
+
+Pedido del autor: "analiza esta animación e imítala de ahora en adelante, y mejora la fluidez del 3D", a partir de un
+video que hizo con ChatGPT con su voz (Tor recorre las 8 estaciones de un HYROX). **De aquí en adelante los videos
+nuevos de ejercicios y deportes van con este estilo**; `hyrox.jsx` es la referencia. Lo que se tomó del video:
+
+- **Tomas cortas con cortes** (2 o 3 por línea de voz) con `cortes` de `PS.video`: cada toma empuja lento o gira un
+  poco alrededor de Tor (la cámara va de `c0` a `c1` dentro de la toma), con su golpe de zoom al entrar; nunca un
+  plano quieto. Se cambia de ángulo cuando cambia la frase (de costado, de frente, de tres cuartos por detrás).
+- **El HUD de la competencia**, todo propio (el logo y el arte de HYROX no se copian, la marca solo se nombra): el
+  marcador arriba a la derecha (`HYROX INDIVIDUAL n / 8` con sus 8 segmentos que se llenan), la etiqueta de la
+  estación (el número en su caja amarilla y el nombre en el rótulo negro con punta, en y 250) y la ficha con la
+  distancia debajo (y 356; en los wall balls cuenta `N / 100`). Rótulos de transición: "OTRO *KILÓMETRO*",
+  "*ÚLTIMO* KILÓMETRO", "*8 DE 8* ¡META!" con confeti (el confeti va debajo del rótulo).
+- **Subtítulos** de 2 a 4 palabras con la clave en amarillo (y la de riesgo en rojo), los del plano secuencia.
+- **Tor sin camiseta, con muñequeras amarillas** (`munequeras: true` en la figura) y cara decidida (cejas de enojo, los
+  dientes cuando se cansa, sudor desde la estación 6); el músculo que trabaja encendido con `V.Halo`.
+- **El escenario arena** (`escenario: { tipo: 'arena', piso, avance }` en TOR3D): un pabellón con público en las
+  gradas (siluetas de colores), vallas con chevrones, la banda amarilla y negra de peligro, el techo con luces y el
+  piso de la estación (`piso`: `'cesped'` el trineo y el farmer, `'pista'` los burpees, `'azul'` SkiErg y remo,
+  `'violeta'` las zancadas, `'oscuro'` los wall balls y la meta) y `'pasillo'` (el kilómetro de carrera: muros bajos
+  con chevrones, columnas de luz amarilla, pórticos y la ciudad al atardecer detrás). Tor se queda en el origen y el
+  pabellón corre debajo de él con `avance` (metros recorridos: cada pose tiene su función de avance, como `avCorrer`);
+  el lado de la valla que queda entre la cámara y Tor se esconde solo.
+- **El equipo de HYROX** (objetos de TOR3D): `skierg` (`manos`: los cables van de las poleas a las manos), `trineo`
+  (los postes para empujar; con `giro: 180` y la `cuerda` para el Sled Pull), `cuerda` (`puntos`: un tubo que pasa por
+  ellos; en el Sled Pull los últimos puntos son el rollo en el piso), `remoErg` (`asiento`, `mango`), `kettlebell` (`p` = el asa, `s` la agranda; se
+  usa con 1,3 para que se lea), `saco` (el saco de arena en los hombros, con asas amarillas), `balonMed` y `diana` (el
+  blanco de los wall balls a 3 m).
+
+**Lo que se mejoró: la fluidez del 3D** (desenfoque de movimiento). `node herramientas/grabar.js <id> ... --fluido`
+pone `window.TOR3D_MB = { fps, obturador: 0.5, max: 8, px: 2.5 }` y cada cuadro promedia varios instantes dentro de
+medio cuadro (el obturador de 180° del cine): mide cuánto se mueven en pantalla la cabeza, la cadera, las manos, los
+codos, las rodillas, los tobillos y unos puntos fijos del escenario (el giro de la cámara) y toma una muestra cada
+2,5 px, hasta 8 (lo quieto sigue con una sola: cuesta lo mismo que antes). Cada muestra se dibuja encima de las
+anteriores con opacidad 1/(k+1) (el promedio exacto, sin anillos de color). Las muestras nunca cruzan un corte
+(`limite` de la toma) y los rótulos, el HUD y los subtítulos quedan nítidos (son 2D, encima). Lo hace
+`TOR3D.Lienzo` con `vistaEn(t)` (la vista en cualquier instante; `PS.video` se la pasa sola). Es la idea que dio la
+prueba de Remotion, sin Remotion. Costo: unas dos horas y media para 75 s a 60 cuadros (el look vivo con el
+desenfoque, el doble).
+
+**La voz de la referencia** (la de Víctor): se separó de la música del video de ChatGPT con UVR (la música no se
+usa), se cortó a lo que dice, se le dio un respiro antes del "Sígueme" y se sincronizó con `voz.py --pista ...
+--tiempos ... --oidas` (las palabras de la transcripción con su tiempo, corregidas a mano: Hyrox, SkiErg, Sandbag
+Lunges...). Ni el video de referencia ni su audio van a git.
 
 ## La fábrica de Tor — `fabrica/` y `PT.concepto`
 
