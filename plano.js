@@ -1344,7 +1344,7 @@
           vt: {
             figuras: inf.figuras,
             objetos: inf.objetos,
-            escenario: inf.escenario || 'gym',
+            escenario: inf.escenario === false ? false : inf.escenario || 'gym',
             camara: cam,
             T: Tq
           }

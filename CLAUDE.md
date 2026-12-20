@@ -1276,6 +1276,12 @@ usa), se cortó a lo que dice, se le dio un respiro antes del "Sígueme" y se si
 --tiempos ... --oidas` (las palabras de la transcripción con su tiempo, corregidas a mano: Hyrox, SkiErg, Sandbag
 Lunges...). Ni el video de referencia ni su audio van a git.
 
+**Las láminas del e-book de HYROX** (diciembre de 2026, la guía "Cómo prepararte para un HYROX" vive en
+`ebooks/privado/hyrox-guia/`, fuera de git): salen de este mismo reel. `window.CAPAS_FUERA = true` le saca el HUD,
+los subtítulos, el halo y el toque, y `window.HYROX_SIN_ARENA = true` deja a Tor y su equipo sobre blanco
+(`escenario: false`; `PS.video` ahora respeta `escenario: false` en vez de poner el gimnasio). Se captura solo el
+`<canvas>` de `reels.html#hyrox/render` en el instante de cada estación y se recorta lo blanco.
+
 ## La fábrica de Tor — `fabrica/` y `PT.concepto`
 
 Pedido del autor (diciembre de 2026, a partir de la fábrica de YouTube de Adrián Sáenz): tener los videos

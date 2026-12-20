@@ -1428,7 +1428,8 @@
         }],
         objetos: objetos,
         encuadreExtra: extra,
-        escenario: {
+        // window.HYROX_SIN_ARENA: Tor y su equipo sobre blanco (las laminas del e-book)
+        escenario: global.HYROX_SIN_ARENA ? false : {
           tipo: 'arena',
           piso: t.piso,
           avance: av,
@@ -1437,6 +1438,7 @@
       };
     },
     lienzo: function (T, b, pr, info) {
+      if (global.CAPAS_FUERA) return null;
       var r = [],
         i = tomaEn(T, b),
         t = TOMAS[i];
@@ -1465,6 +1467,8 @@
       return /*#__PURE__*/React.createElement("g", null, r);
     },
     encima: function (T, b, pr) {
+      // window.CAPAS_FUERA: sin el HUD ni los rotulos (las laminas del e-book de HYROX)
+      if (global.CAPAS_FUERA) return null;
       var r = [],
         i = tomaEn(T, b),
         t = TOMAS[i],
@@ -1617,7 +1621,7 @@
       }, r);
     },
     sobre: function (T, b, pr) {
-      if (!b.entre(T, [11, 0.2], [11, 0.62])) return null;
+      if (global.CAPAS_FUERA || !b.entre(T, [11, 0.2], [11, 0.62])) return null;
       var c = pr('manoD', 0);
       return /*#__PURE__*/React.createElement("svg", {
         width: 1080,

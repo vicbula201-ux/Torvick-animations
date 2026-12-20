@@ -395,10 +395,12 @@
       return {
         figuras: [{ quien: 'tor', pose: pose, cara: cara, musc: musc, munequeras: MUNECAS }],
         objetos: objetos, encuadreExtra: extra,
-        escenario: { tipo: 'arena', piso: t.piso, avance: av, luz: [0, 0] }
+        // window.HYROX_SIN_ARENA: Tor y su equipo sobre blanco (las laminas del e-book)
+        escenario: global.HYROX_SIN_ARENA ? false : { tipo: 'arena', piso: t.piso, avance: av, luz: [0, 0] }
       };
     },
     lienzo: function (T, b, pr, info) {
+      if (global.CAPAS_FUERA) return null;
       var r = [], i = tomaEn(T, b), t = TOMAS[i];
       // el sudor en las ultimas estaciones y en la meta
       if ((t.act === 'farmer' || t.act === 'lunges' || t.act === 'wallballs' || t.act === 'meta') && T > b.f(7, 0)) r.push(<V.Gotas key="g" T={T} c={pr('cabeza', 0)} v={0.7} />);
@@ -408,6 +410,8 @@
       return <g>{r}</g>;
     },
     encima: function (T, b, pr) {
+      // window.CAPAS_FUERA: sin el HUD ni los rotulos (las laminas del e-book de HYROX)
+      if (global.CAPAS_FUERA) return null;
       var r = [], i = tomaEn(T, b), t = TOMAS[i], j = t.en[0];
       // el titulo del gancho y el formato
       r.push(<div key="t0" style={{ position: 'absolute', inset: 0, opacity: 1 - b.k(T, [0, 0.9], [1, 0.02]) }}><E3.Rot T={T} text="¿UN *HYROX*?" y={250} s={1.1} cuando={b.f(0, 0.04)} /></div>);
@@ -441,7 +445,7 @@
       return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
     },
     sobre: function (T, b, pr) {
-      if (!b.entre(T, [11, 0.2], [11, 0.62])) return null;
+      if (global.CAPAS_FUERA || !b.entre(T, [11, 0.2], [11, 0.62])) return null;
       var c = pr('manoD', 0);
       return <svg width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}><PS.Toque T={T} cuando={b.f(11, 0.32)} x={c[0]} y={c[1]} /></svg>;
     },

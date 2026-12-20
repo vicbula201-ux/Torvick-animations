@@ -676,7 +676,7 @@
         }
         cam.az += golpe; cam.el += golpe * 0.5;
         var inf = vistaSuave(def, Tq, b, cam0, { voz: vz, abre: volumen(vz, Tq), abreDe: function (q) { return volumen(vz, Tq, q); } }) || {};
-        return { info: inf, vt: { figuras: inf.figuras, objetos: inf.objetos, escenario: inf.escenario || 'gym', camara: cam, T: Tq } };
+        return { info: inf, vt: { figuras: inf.figuras, objetos: inf.objetos, escenario: inf.escenario === false ? false : (inf.escenario || 'gym'), camara: cam, T: Tq } };
       };
       var ahora = vtEn(T), info = ahora.info, vt = ahora.vt;
       // la toma de T (el desenfoque no cruza un corte)
