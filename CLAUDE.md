@@ -1282,6 +1282,14 @@ los subtítulos, el halo y el toque, y `window.HYROX_SIN_ARENA = true` deja a To
 (`escenario: false`; `PS.video` ahora respeta `escenario: false` en vez de poner el gimnasio). Se captura solo el
 `<canvas>` de `reels.html#hyrox/render` en el instante de cada estación y se recorta lo blanco.
 
+**El e-book del Ironman** (diciembre de 2026, "Cómo prepararte para un IRONMAN", 33 hojas como el de HYROX): vive en
+`ebooks/privado/ironman-guia/ironman.html` (fuera de git) y sale con `node herramientas/ebook.js
+ebooks/privado/ironman-guia/ironman.html ebooks/pdf/guia-ironman.pdf`. Seis partes (entender la carrera, tu punto de
+partida, las tres disciplinas, combustible y cuerpo, el plan de 24 semanas con cinco bloques y descargas cada 4, y el
+día), las reglas del reglamento IRONMAN 2026 y unos 30 estudios. Sus fotos (`img/`) son cuadros del reel del Ironman
+que el autor hizo con ChatGPT en el estilo de Tor: van a color dentro de un marco (`.foto-esc`), no con multiply. Se
+presenta como guía independiente, sin relación con IRONMAN ni con The IRONMAN Group.
+
 ## La fábrica de Tor — `fabrica/` y `PT.concepto`
 
 Pedido del autor (diciembre de 2026, a partir de la fábrica de YouTube de Adrián Sáenz): tener los videos
