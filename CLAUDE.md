@@ -1290,6 +1290,16 @@ día), las reglas del reglamento IRONMAN 2026 y unos 30 estudios. Sus fotos (`im
 que el autor hizo con ChatGPT en el estilo de Tor: van a color dentro de un marco (`.foto-esc`), no con multiply. Se
 presenta como guía independiente, sin relación con IRONMAN ni con The IRONMAN Group.
 
+**El e-book de Garmin** (diciembre de 2026, "Cómo elegir tu Garmin según tu deporte", 26 hojas, mismo estilo): vive en
+`ebooks/privado/garmin-guia/garmin.html` (fuera de git) y sale con `node herramientas/ebook.js
+ebooks/privado/garmin-guia/garmin.html ebooks/pdf/guia-garmin.pdf`. Nace del reel viral de Garmin del autor y trae todos sus
+modelos y los demás de hoy (Forerunner, vívoactive, Venu, fēnix, Enduro, Instinct, tactix, Descent, Approach, MARQ, CIRQA y
+Edge): el test de 1 minuto, una hoja por deporte, pantalla, batería (lo que dijo el reel, revisado con los manuales), qué tan
+preciso es (11 estudios), la banda de pecho, Connect+, la tabla de todos los modelos y los primeros 14 días. Las marcas son
+OFICIAL (manual o comunicado de Garmin), EVIDENCIA (estudio) y CONSEJO (opinión). Precios: los sugeridos de lanzamiento en
+EE. UU.; baterías: las de los manuales. Sus fotos (`img/`) son cuadros del reel del autor sin los rótulos (sin primeros planos
+del reloj con su marca). Una asesora de Garmin la revisa antes de venderla; es una guía independiente, sin aval de Garmin.
+
 ## La fábrica de Tor — `fabrica/` y `PT.concepto`
 
 Pedido del autor (diciembre de 2026, a partir de la fábrica de YouTube de Adrián Sáenz): tener los videos
