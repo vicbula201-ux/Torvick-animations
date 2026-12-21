@@ -283,7 +283,7 @@
   var so = t('sostenibilidad', 170);
   pon(p.texto(t('necesitas castigarte') - 0.3, t('para conseguir los resultados') - 0.1, 'No necesitas castigarte ni pasar hambre', {
     marcadas: ['castigarte', 'hambre']
-  }), empuje(t('quiero que recuerdes'), so - 0.12, 0.12), p.texto(t('quiero que recuerdes') - 0.05, t('que te voy a decir a cont') - 0.05, 'quiero que recuerdes esta palabra', {
+  }), empuje(t('quiero que recuerdes'), so - 0.12, 0.12), p.texto(t('quiero que recuerdes') - 0.05, t('a continuación durante') - 0.05, 'quiero que recuerdes esta palabra', {
     marcadas: ['palabra']
   }), golpe(so - 0.05, so + 3.0, 1.1), p.detras(so - 0.05, so + 2.6, 'SOSTENIBILIDAD', {
     color: 'amarillo',
