@@ -658,7 +658,6 @@
     var g = geometriaCamara(props.st, props.ext);
     return (
       <MarcoCamara g={g} filtro={filtrosCamara(props.st, props.ext)}>
-        <FiltroMascara />
         <canvas ref={ref} width={Math.round(ANCHO * dpr)} height={Math.round(ALTO * dpr)}
           style={{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }} />
       </MarcoCamara>
@@ -2233,6 +2232,8 @@
     });
     return (
       <div style={{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO, overflow: 'hidden', background: INK }}>
+        {/* siempre montado: si aparece junto con el texto, el primer cuadro sale sin recortar */}
+        {def.detras.length ? <FiltroMascara /> : null}
         {/* lo que va con la camara en su tarjeta se corre con ella cuando otra escena la empuja */}
         <div style={{ position: 'absolute', inset: 0, transform: corrido }}>
           <FondoDivididas T={T} def={def} />

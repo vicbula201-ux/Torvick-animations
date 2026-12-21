@@ -1105,7 +1105,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     return /*#__PURE__*/React.createElement(MarcoCamara, {
       g: g,
       filtro: filtrosCamara(props.st, props.ext)
-    }, /*#__PURE__*/React.createElement(FiltroMascara, null), /*#__PURE__*/React.createElement("canvas", {
+    }, /*#__PURE__*/React.createElement("canvas", {
       ref: ref,
       width: Math.round(ANCHO * dpr),
       height: Math.round(ALTO * dpr),
@@ -4434,7 +4434,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         overflow: 'hidden',
         background: INK
       }
-    }, /*#__PURE__*/React.createElement("div", {
+    }, def.detras.length ? /*#__PURE__*/React.createElement(FiltroMascara, null) : null, /*#__PURE__*/React.createElement("div", {
       style: {
         position: 'absolute',
         inset: 0,

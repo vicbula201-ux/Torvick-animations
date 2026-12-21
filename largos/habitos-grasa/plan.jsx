@@ -81,7 +81,7 @@
   var iOcho = t('8 hábitos');
   pon(
     golpe(iOcho - 0.1, t('que dice la ciencia') - 0.3, 1.16),
-    p.detras(iOcho - 0.05, t('que dice la ciencia') - 0.45, '8 HÁBITOS', { color: 'amarillo', y: 330, tam: 1.0 }),
+    p.detras(iOcho - 0.05, t('que dice la ciencia') - 0.45, '8 HÁBITOS', { color: 'amarillo', y: 196 }),
     esc(t('que dice la ciencia') - 0.15, t('a tu estilo de vida Porque') + 0.4, HG.EscOcho, { cCiencia: t('dice la ciencia'), cAplicar: t('cómo implementarlos') - 0.1 }, { camara: 'pip' }),
     empuje(t('de nada sirve') - 0.2, t('Acompáñame') - 0.02, 0.1),
     p.texto(t('mantenerlo como') - 0.05, t('Acompáñame') - 0.05, 'mantenerlo como estilo de vida', { marcadas: ['estilo', 'de', 'vida'] }),
@@ -124,7 +124,7 @@
     empuje(t('quiero que recuerdes'), so - 0.12, 0.12),
     p.texto(t('quiero que recuerdes') - 0.05, t('a continuación durante') - 0.05, 'quiero que recuerdes esta palabra', { marcadas: ['palabra'] }),
     golpe(so - 0.05, so + 3.0, 1.1),
-    p.detras(so - 0.05, so + 2.6, 'SOSTENIBILIDAD', { color: 'amarillo', y: 330, tam: 0.8 }),
+    p.detras(so - 0.05, so + 2.6, 'SOSTENIBILIDAD', { color: 'amarillo', y: 196 }),
     p.texto(t('un estilo de vida que') - 0.05, t('Capítulo 2') - 0.3, 'un estilo de vida que logres mantener', { marcadas: ['mantener'] })
   );
 
@@ -218,7 +218,7 @@
   var so2 = t('sostenibilidad', 580);
   pon(
     golpe(so2 - 0.1, t('Capítulo 5') - 0.1, 1.12),
-    p.detras(so2 - 0.05, so2 + 1.75, 'SOSTENIBILIDAD', { color: 'amarillo', y: 330, tam: 0.8 }),
+    p.detras(so2 - 0.05, so2 + 1.75, 'SOSTENIBILIDAD', { color: 'amarillo', y: 196 }),
     p.texto(t('Muévete porque quieres') - 0.05, t('Capítulo 5') - 0.25, 'Muévete porque quieres cambiar', { marcadas: ['quieres'] })
   );
 
@@ -288,7 +288,7 @@
   var ap = t('O puede ser que tengas'), dom = t('Imagínate que llegas'), p34 = t('Es por eso que te recomiendo tener'), ta = t('También ten algún snack');
   pon(
     golpe(pq - 0.05, t('porque previamente') - 0.1, 1.14),
-    p.detras(pq, t('porque previamente') + 0.9, 'UN SISTEMA', { color: 'amarillo', y: 330, tam: 0.95 }),
+    p.detras(pq, t('porque previamente') + 0.9, 'UN SISTEMA', { color: 'amarillo', y: 196 }),
     p.texto(t('no esperó a estar') - 0.05, t('planeó con anticipación') - 0.3, 'No esperó a tener la tentación enfrente', { marcadas: ['No'] }),
     suave(t('planeó con anticipación') - 0.2, t('y eso es justamente') - 0.1, 1.18),
     p.caja(t('planeó con anticipación') - 0.05, t('y eso es justamente') - 0.1, 'Planeó con anticipación', { pos: 'abajo', tam: 1.2 }),
@@ -307,7 +307,7 @@
   var cs = [t('levantarte lavarte') - 0.05, t('lavarte la cara') - 0.05, t('bañarte') - 0.05, t('buscar la ropa') - 0.05, t('ponerte la ropa', 1040) - 0.05];
   var co = t('También intenta comer'), fav = t('El punto de todo el capítulo'), re = t('que reduzcas la mayor'), nd = t('No dependas constantemente'), se = t('Sé inteligente');
   pon(
-    esc(mn, yo - 0.05, HG.EscManana, { cs: cs, cQuita: t('estar cambiados'), tomas: [{ x: 560, y: 520, z: 1.15 }, { c: t('levantarte temprano') + 0.2, d: 1.6, x: 1480, y: 490, z: 0.66, ease: Easing.easeInOutQuart }, { c: cs[0] - 0.4, d: 1.3, x: 1010, y: 520, z: 0.92, ease: Easing.easeInOutSine }, { c: cs[2] - 0.4, d: 5, x: 1640, y: 490, z: 0.72, ease: Easing.easeInOutSine }],
+    esc(mn, yo - 0.05, HG.EscManana, { cs: cs, cQuita: t('estar cambiados'), tomas: [{ x: 560, y: 520, z: 1.15 }, { c: t('levantarte temprano') + 0.2, d: 1.6, x: 1480, y: 490, z: 0.66, ease: Easing.easeInOutQuart }, { c: cs[0] - 0.4, d: 1.3, x: 1010, y: 520, z: 0.92, ease: Easing.easeInOutSine }, { c: cs[2] - 0.4, d: 4, x: 1440, y: 490, z: 0.66, ease: Easing.easeInOutSine }],
       titulos: [{ txt: 'Entrenar temprano', c: t('levantarte temprano') + 0.3, s: t('Una cosa que hacen') - 0.1, m: ['temprano'] }, { txt: 'La noche anterior', c: t('la noche anterior', 1045) - 0.05, m: ['noche'] }] }, { entra: 'desliza', sale: 'iris' }),
     suave(yo, si - 0.1, 1.15),
     p.texto(t('tengo la ropa en mi closet') - 0.05, t('es cuestión de segundos') - 0.1, 'Tengo la ropa lista en mi clóset', { marcadas: ['lista'] }),
@@ -331,7 +331,7 @@
     capit(8, 1140, 'Mide tu progreso y sé constante', ['constante'], { dice: 'Mide tu progreso', fin: c8 - 0.1, sale: 'desliza' }),
     esc(c8, qt - 0.1, HG.EscLunes, { cUltra: t('un alimento ultraprocesado', 1150) + 0.2, cAlc: t('tomar alcohol') + 0.2, cPiensa: t('ya la cagué') - 0.1, cLunes: t('vuelvo a empezar el lunes') + 0.3, cFam: t('te suena familiar') - 0.05, cProb: t('El problema es que') + 0.6, cAban: t('para abandonar') + 0.1 }, { entra: 'desliza', sale: 'iris' }),
     golpe(t('esa mentalidad') - 0.1, t('Nada es perfecto') - 0.05, 1.12),
-    p.detras(t('todo o nada') - 0.35, t('Nada es perfecto') - 0.05, 'TODO O NADA', { color: 'rojo', y: 330, tam: 0.92 }),
+    p.detras(t('todo o nada') - 0.35, t('Nada es perfecto') - 0.05, 'TODO O NADA', { color: 'rojo', y: 196 }),
     p.caja(t('Nada es perfecto') - 0.02, t('Y yo también he sido') - 0.05, 'Nada es perfecto', { pos: 'abajo', tam: 1.2 }),
     p.texto(t('no sirve para absolutamente') - 0.05, t('Y lo único que hace') - 0.05, 'eso no sirve para nada', { marcadas: ['nada:rojo'] }),
     p.titular(t('niveles de ansiedad') - 0.05, nes - 0.15, 'Ansiedad\ny estrés', { lado: 'der', pos: TIT, marcadas: ['Ansiedad:rojo'] }),

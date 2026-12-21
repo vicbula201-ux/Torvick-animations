@@ -184,8 +184,7 @@
   var iOcho = t('8 hábitos');
   pon(golpe(iOcho - 0.1, t('que dice la ciencia') - 0.3, 1.16), p.detras(iOcho - 0.05, t('que dice la ciencia') - 0.45, '8 HÁBITOS', {
     color: 'amarillo',
-    y: 330,
-    tam: 1.0
+    y: 196
   }), esc(t('que dice la ciencia') - 0.15, t('a tu estilo de vida Porque') + 0.4, HG.EscOcho, {
     cCiencia: t('dice la ciencia'),
     cAplicar: t('cómo implementarlos') - 0.1
@@ -287,8 +286,7 @@
     marcadas: ['palabra']
   }), golpe(so - 0.05, so + 3.0, 1.1), p.detras(so - 0.05, so + 2.6, 'SOSTENIBILIDAD', {
     color: 'amarillo',
-    y: 330,
-    tam: 0.8
+    y: 196
   }), p.texto(t('un estilo de vida que') - 0.05, t('Capítulo 2') - 0.3, 'un estilo de vida que logres mantener', {
     marcadas: ['mantener']
   }));
@@ -587,8 +585,7 @@
   var so2 = t('sostenibilidad', 580);
   pon(golpe(so2 - 0.1, t('Capítulo 5') - 0.1, 1.12), p.detras(so2 - 0.05, so2 + 1.75, 'SOSTENIBILIDAD', {
     color: 'amarillo',
-    y: 330,
-    tam: 0.8
+    y: 196
   }), p.texto(t('Muévete porque quieres') - 0.05, t('Capítulo 5') - 0.25, 'Muévete porque quieres cambiar', {
     marcadas: ['quieres']
   }));
@@ -891,8 +888,7 @@
     ta = t('También ten algún snack');
   pon(golpe(pq - 0.05, t('porque previamente') - 0.1, 1.14), p.detras(pq, t('porque previamente') + 0.9, 'UN SISTEMA', {
     color: 'amarillo',
-    y: 330,
-    tam: 0.95
+    y: 196
   }), p.texto(t('no esperó a estar') - 0.05, t('planeó con anticipación') - 0.3, 'No esperó a tener la tentación enfrente', {
     marcadas: ['No']
   }), suave(t('planeó con anticipación') - 0.2, t('y eso es justamente') - 0.1, 1.18), p.caja(t('planeó con anticipación') - 0.05, t('y eso es justamente') - 0.1, 'Planeó con anticipación', {
@@ -980,10 +976,10 @@
       ease: Easing.easeInOutSine
     }, {
       c: cs[2] - 0.4,
-      d: 5,
-      x: 1640,
+      d: 4,
+      x: 1440,
       y: 490,
-      z: 0.72,
+      z: 0.66,
       ease: Easing.easeInOutSine
     }],
     titulos: [{
@@ -1113,8 +1109,7 @@
     sale: 'iris'
   }), golpe(t('esa mentalidad') - 0.1, t('Nada es perfecto') - 0.05, 1.12), p.detras(t('todo o nada') - 0.35, t('Nada es perfecto') - 0.05, 'TODO O NADA', {
     color: 'rojo',
-    y: 330,
-    tam: 0.92
+    y: 196
   }), p.caja(t('Nada es perfecto') - 0.02, t('Y yo también he sido') - 0.05, 'Nada es perfecto', {
     pos: 'abajo',
     tam: 1.2
