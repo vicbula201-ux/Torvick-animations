@@ -195,7 +195,13 @@ function leerTranscripcion(id) {
   // si la fuente es mas chica que la salida, un poco de nitidez despues de agrandarla
   const altoFuente = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=height',
     '-of', 'csv=p=0', fuente]).toString().trim()) || H;
-  const escalar = 'scale=' + W + ':' + H + ':flags=lanczos' + (altoFuente < H * 0.95 ? ',unsharp=5:5:0.6:5:5:0' : '');
+  // color: el video HD es BT.709 pero un JPEG siempre se lee como BT.601. Se convierte al sacar los cuadros y se
+  // vuelve a BT.709 al codificar; si no, la camara sale palida y los colores de la marca corridos
+  const matriz = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_space',
+    '-of', 'csv=p=0', fuente]).toString().trim();
+  const deMatriz = /bt470bg|smpte170m/.test(matriz) ? 'bt601' : 'bt709';
+  const escalar = 'scale=' + W + ':' + H + ':flags=lanczos:in_color_matrix=' + deMatriz + (altoFuente < H * 0.95 ? ',unsharp=5:5:0.6:5:5:0' : '') +
+    ',scale=in_color_matrix=' + deMatriz + ':out_color_matrix=bt601:out_range=pc,format=yuvj420p';
   if (altoFuente < H * 0.95) console.log('ojo: la fuente es de ' + altoFuente + 'p y la salida de ' + H + 'p (se agranda)');
 
   // ---------- mascaras para los textos detras de la persona ----------
@@ -285,7 +291,9 @@ function leerTranscripcion(id) {
       '-vf', 'fps=' + FPS_CAMARA + ',' + escalar, '-f', 'image2pipe', '-c:v', 'mjpeg', '-q:v', '2', '-']);
     const seg = nombre(k), aux = seg.replace(/\.mp4$/, '.tmp.mp4');
     const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-pix_fmt', 'yuv420p', '-r', String(FPS), '-threads', '2', aux],
+      '-vf', 'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p',
+      '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+      '-r', String(FPS), '-threads', '2', aux],
     { stdio: ['pipe', 'inherit', 'inherit'] });
     let ultimo = null, puesto = null;
     for (let i = i0; i < i1; i++) {

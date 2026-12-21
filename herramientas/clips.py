@@ -60,7 +60,7 @@ def main():
         fps = c.get('fps', 30)
         rel = base + '/' + n
         carpeta = os.path.join(raiz, rel)
-        firma = json.dumps(c, sort_keys=True)
+        firma = json.dumps(dict(c, matriz='bt601'), sort_keys=True)
         marca = os.path.join(carpeta, '.firma')
         hecho = os.path.exists(marca) and open(marca).read() == firma
         if not hecho and (solo is None or n in solo):
@@ -79,6 +79,8 @@ def main():
                 vf = 'fps=%d,scale=%d:-2:flags=lanczos' % (fps, ancho)
             if c.get('recorte'):
                 vf = 'crop=%s,' % c['recorte'] + vf
+            # un JPEG siempre se lee como BT.601: sin esto las tomas en HD salen palidas en el navegador
+            vf += ',scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p'
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(c['desde']), '-to', str(c['hasta']), '-i', fuente,
                             '-an', '-vf', vf, '-q:v', str(c.get('calidad', 3)), os.path.join(carpeta, '%05d.jpg')], check=True)
             open(marca, 'w').write(firma)
