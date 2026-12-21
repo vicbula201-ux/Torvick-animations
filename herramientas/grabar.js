@@ -20,6 +20,8 @@
    dura lo que dice --tiempos y deja <id>-voz.mp4 con esa pista de voz tal cual + las X y los
    vistos. --solo-guion escribe las escenas (nombre, duracion, linea) en un JSON y termina.
    Los videos de estilo 2 se graban a 60 cuadros por segundo (mas fluidos); los demas a 30.
+   --fluido: desenfoque de movimiento en el 3D (window.TOR3D_MB): cada cuadro promedia los instantes
+   de medio cuadro alrededor, como el obturador de una camara; lo quieto no cambia ni cuesta mas.
 
    Necesita: Node, Playwright (npm i -g playwright && npx playwright install chromium),
    ffmpeg y python3 con numpy. No es parte de la app: es una herramienta de escritorio.
@@ -47,6 +49,8 @@ function fmtT(s) {
   const args = process.argv.slice(2);
   const conMusica = args.includes('--con-musica');
   const conVoz = args.includes('--voz');
+  // --fluido: desenfoque de movimiento en el 3D (cada cuadro promedia los instantes de medio cuadro; ver tor3d.jsx)
+  const fluido = args.includes('--fluido');
   const valor = (op) => { const i = args.indexOf(op); return i >= 0 ? args[i + 1] : null; };
   const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look'];
   const tema = valor('--musica') ? path.resolve(valor('--musica')) : null;
@@ -75,6 +79,7 @@ function fmtT(s) {
       return r.continue();
     });
   }
+  if (fluido) await p.addInitScript(() => { window.TOR3D_MB = { fps: 60, obturador: 0.5, max: 8, px: 2.5, registro: [] }; });
   const abrir = async (durs) => {
     // --look vivo: la prueba del look vivo (luz, postproduccion y camara en rafagas; ver tor3d.jsx)
     await p.goto('file://' + path.join(raiz, 'reels.html') + (valor('--look') ? '?look=' + encodeURIComponent(valor('--look')) : '') + '#' + id + '/render' + (durs ? '/' + durs.join(',') : ''));
@@ -115,12 +120,13 @@ function fmtT(s) {
   const total = await p.evaluate(() => window.REEL.total);
   const fps = await p.evaluate(() => window.REEL.fps || 30);
   const n = Math.round(total * fps);
+  if (fluido) await p.evaluate((f) => { window.TOR3D_MB.fps = f; }, fps);
 
   // por tramos de 10 s: si la maquina se reinicia a mitad de la grabacion, la misma orden sigue
   // desde el ultimo tramo terminado (cada tramo guarda tambien los efectos que marco)
   const mudo = path.join(salida, id + '.mudo.mp4');
   const dirTrozos = path.join(salida, id + '.trozos');
-  const firma = JSON.stringify({ n, fps, total, tiempos, pista, durs });
+  const firma = JSON.stringify(Object.assign({ n, fps, total, tiempos, pista, durs }, fluido ? { fluido: true } : {}));
   const fFirma = path.join(dirTrozos, 'firma.json');
   if (fs.existsSync(dirTrozos) && (!fs.existsSync(fFirma) || fs.readFileSync(fFirma, 'utf8') !== firma)) {
     fs.rmSync(dirTrozos, { recursive: true, force: true });
@@ -150,7 +156,14 @@ function fmtT(s) {
         throw new Error('la pagina fallo cerca del cuadro ' + i + ' (' + (i / fps).toFixed(2) + ' s): ' + errorPagina);
       }
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-      if (i % 300 === 0) console.log(id, 'cuadro', i, '/', n);
+      if (i % 300 === 0) {
+        let extra = '';
+        if (fluido) {
+          const r = await p.evaluate(() => { const a = window.TOR3D_MB.registro.splice(0); return [a.length, a.reduce((s, x) => s + x, 0)]; });
+          extra = ' · desenfoque en ' + r[0] + ' cuadros (' + (r[0] ? (r[1] / r[0]).toFixed(1) : 0) + ' muestras)';
+        }
+        console.log(id, 'cuadro', i, '/', n + extra);
+      }
     }
     ff.stdin.end();
     await new Promise(r => ff.on('close', r));

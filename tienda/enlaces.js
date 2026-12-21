@@ -34,7 +34,7 @@
 var ENLACES = {
   sitio: 'https://www.entrenacontor.com/',
   checkout: {
-    errores: '',       // Los 7 errores (US$3,99 de lanzamiento, luego US$6,99)      https://pay.hotmart.com/XXXXXXXX
+    errores: 'https://pay.hotmart.com/C108698676L',   // Los 7 errores (US$3,99 de lanzamiento, luego US$6,99)
     rutinas: '',       // Rutina de 12 semanas          https://pay.hotmart.com/YYYYYYYY
     pack: '',          // (catálogo, oculto en el piloto)
     biomecanica: '',
@@ -56,7 +56,7 @@ var ENLACES = {
     youtube: 'https://www.youtube.com/@eltorvick'
   },
   lanzamiento: {
-    errores: { hasta: '2026-12-31T23:59:59-05:00', despues: 'US$6,99' }
+    errores: { hasta: '2027-01-07T23:59:59-05:00', despues: 'US$6,99' }
   },
   compradores: { cupon: '', reclamar: 'https://www.instagram.com/entrenacontor/' },
   legal: { terminos: 'terminos.html', privacidad: 'privacidad.html', reembolsos: 'reembolsos.html' },

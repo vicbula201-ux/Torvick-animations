@@ -620,6 +620,24 @@
       p.cinto.visible = false;
       p.torso.add(p.cinto);
     })();
+    // la banda de pecho del pulsometro (f.banda): una cinta negra fina justo debajo del pecho, con el sensor
+    // adelante (los videos de los relojes, diciembre de 2026: "en pesas, la banda de pecho mide mejor el pulso")
+    (function () {
+      var hb = 0.034,
+        yb = 0.425,
+        gb = G * 0.6,
+        rb = radioEn(TOR, yb) + 0.012;
+      p.banda = conBorde(new THREE.CylinderGeometry(rb, rb, hb, 44, 1, true), new THREE.CylinderGeometry(rb + gb, rb + gb, hb + gb * 1.6, 44, 1, true), m.oscuro, [1, 1, EZ], [1, 1, EZ]);
+      p.banda.position.y = yb;
+      var sensor = elipsoide(0.07, 0.032, 0.016, m.oscuro, 0.006);
+      sensor.position.set(0, 0, rb * EZ + 0.01);
+      p.banda.add(sensor);
+      var luz = elipsoide(0.012, 0.012, 0.006, m.amarillo, 0.003);
+      luz.position.set(0.035, 0.004, rb * EZ + 0.026);
+      p.banda.add(luz);
+      p.banda.visible = false;
+      p.torso.add(p.banda);
+    })();
     // la panza que crece (panza 0..1): un ovalo blanco al frente
     p.panza = elipsoide(0.2, 0.17, 0.12, mats.piel);
     p.panza.position.set(0, 0.2, surf(0, 0.2, 1) * 0.55);
@@ -1008,6 +1026,65 @@
         var pant = caja(0.016, 0.05, 0.044, m.oscuro, 0.007);
         pant.position.set(-(rw + 0.014), yw, 0);
         p['ante' + L].add(pant);
+      }
+      if (quien !== 'novia') {
+        // los relojes deportivos (f.relojes = { I, D }: 'redondo' o 'cuadrado'; los videos de los relojes, diciembre
+        // de 2026). Dibujos genericos, sin logos: el redondo con sus cinco botones (como un reloj de entrenamiento)
+        // y el cuadrado con la corona (como un reloj inteligente). La cara mira hacia +x del grupo; posarFigura
+        // gira el grupo alrededor del antebrazo para que la cara quede hacia afuera y arriba.
+        var rr = radioMiembro(D.ante, 0.8),
+          yr = -0.195 + 0.39 * 0.8;
+        var redondo = new THREE.Group();
+        redondo.position.y = yr;
+        var corR = cilindro(rr + 0.005, 0.042, 24, m.oscuro, 0.006);
+        redondo.add(corR);
+        var cajaR = cilindro(0.04, 0.02, 32, m.oscuro, 0.007);
+        cajaR.rotation.z = Math.PI / 2;
+        cajaR.position.x = rr + 0.012;
+        redondo.add(cajaR);
+        var pantR = cilindro(0.031, 0.004, 32, m.tinta, 0);
+        pantR.rotation.z = Math.PI / 2;
+        pantR.position.x = rr + 0.023;
+        redondo.add(pantR);
+        var aro = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0035, 8, 40, Math.PI * 1.5), m.amarillo);
+        aro.rotation.y = Math.PI / 2;
+        aro.position.x = rr + 0.026;
+        redondo.add(aro);
+        [[-0.022, 1], [0.0, 1], [0.022, 1], [-0.014, -1], [0.014, -1]].forEach(function (bq) {
+          var bo = caja(0.008, 0.01, 0.01, m.gris, 0.003);
+          bo.position.set(rr + 0.012, bq[0] * 0.9 + 0.001, bq[1] * 0.041);
+          redondo.add(bo);
+        });
+        redondo.visible = false;
+        p['ante' + L].add(redondo);
+        p['relojR' + L] = redondo;
+        var cuadrado = new THREE.Group();
+        cuadrado.position.y = yr;
+        var corC = cilindro(rr + 0.005, 0.04, 24, m.gris, 0.006);
+        cuadrado.add(corC);
+        var cajaC = caja(0.016, 0.07, 0.056, m.gris, 0.007);
+        cajaC.position.x = rr + 0.01;
+        cuadrado.add(cajaC);
+        var pantC = caja(0.003, 0.058, 0.044, m.tinta, 0);
+        pantC.position.x = rr + 0.0185;
+        cuadrado.add(pantC);
+        var aroC = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0032, 8, 32), m.verde);
+        aroC.rotation.y = Math.PI / 2;
+        aroC.position.x = rr + 0.021;
+        cuadrado.add(aroC);
+        var corona = cilindro(0.007, 0.008, 16, m.gris, 0.003);
+        corona.position.set(rr + 0.01, 0.014, 0.032);
+        corona.rotation.x = Math.PI / 2;
+        cuadrado.add(corona);
+        cuadrado.visible = false;
+        p['ante' + L].add(cuadrado);
+        p['relojC' + L] = cuadrado;
+        // las munequeras amarillas (f.munequeras; HYROX): una banda en cada muneca
+        var mw = cilindro(rr + 0.012, 0.06, 24, m.amarillo, 0.007);
+        mw.position.y = -0.195 + 0.39 * 0.86;
+        mw.visible = false;
+        p['ante' + L].add(mw);
+        p['muneca' + L] = mw;
       }
       p['mano' + L] = elipsoide(D.mano, D.mano * 1.03, D.mano, quien === 'passa' ? m.oscuro : mats.piel);
       raiz.add(p['mano' + L]); // Passa: guantes
@@ -2199,6 +2276,25 @@
       entre(p['brazo' + L], J['hombro' + L], J['codo' + L], anteDir.clone().add(J.fr.clone().multiplyScalar(0.6)));
       entre(p['manga' + L], J['hombro' + L].clone().lerp(J['codo' + L], pij ? -0.06 : -0.02), J['hombro' + L].clone().lerp(J['codo' + L], 0.4));
       entre(p['ante' + L], J['codo' + L], J['mano' + L], J.fr);
+      if (p['relojR' + L]) {
+        // el reloj de esa muneca (f.relojes): la cara hacia afuera, arriba y un poco adelante (con el brazo
+        // colgando se ve de frente; con el antebrazo cruzado delante del pecho, mira hacia arriba, a los ojos)
+        var tipoR = f.relojes && f.relojes[L];
+        p['relojR' + L].visible = tipoR === 'redondo';
+        p['relojC' + L].visible = tipoR === 'cuadrado';
+        if (tipoR) {
+          var cR = f.relojes.cara || [1, 0.9, 0.5]; // hacia donde mira la cara: [afuera, arriba, adelante]
+          var quiere = X.clone().multiplyScalar(s * cR[0]).add(new THREE.Vector3(0, cR[1], 0)).add(J.fr.clone().multiplyScalar(cR[2]));
+          var enAnte = quiere.applyQuaternion(p['ante' + L].quaternion.clone().invert());
+          var gR = tipoR === 'redondo' ? p['relojR' + L] : p['relojC' + L];
+          gR.rotation.y = Math.atan2(-enAnte.z, enAnte.x);
+          gR.scale.y = 1 / (p['ante' + L].scale.y || 1);
+        }
+      }
+      if (p['muneca' + L]) {
+        p['muneca' + L].visible = !!f.munequeras;
+        p['muneca' + L].scale.y = 1 / (p['ante' + L].scale.y || 1);
+      }
       p['mano' + L].position.copy(J['mano' + L]);
       var rodDir = J['rodilla' + L].clone().sub(J['caderaJ' + L]).normalize();
       var shin = J['tobillo' + L].clone().sub(J['rodilla' + L]).normalize();
@@ -2304,6 +2400,7 @@
     if (p.gafas) p.gafas.visible = p.gafasSolo ? f.gafas === 'sol' : f.gafas !== false;
     if (p.toalla) p.toalla.visible = !!f.toalla;
     if (p.cinto) p.cinto.visible = !!f.cinto;
+    if (p.banda) p.banda.visible = !!f.banda;
     if (p.abdomen) {
       var abq = f.cinto ? p.abdomen.userData.conCinto : p.abdomen.userData.normal;
       p.abdomen.position.y = abq[0];
@@ -4490,6 +4587,328 @@
     return ob;
   }
 
+  /* ---------------- el equipo de HYROX (diciembre de 2026) ---------------- */
+  // SkiErg: la columna con el volante arriba; los dos cables bajan de las roldanas hasta las manos (manos: [I, D]) o
+  // cuelgan con sus manijas. p = el pie de la columna, giro (0: la columna queda hacia +z de p y Tor la mira desde -z)
+  OBJ.skierg = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group(),
+      base = new THREE.Group();
+    g.add(base);
+    var pie = caja(0.62, 0.05, 0.95, m.oscuro, 0.01);
+    pie.position.set(0, 0.025, -0.3);
+    base.add(pie);
+    var col = caja(0.2, 2.0, 0.16, m.oscuro);
+    col.position.set(0, 1.05, 0.02);
+    base.add(col);
+    var cab = caja(0.42, 0.34, 0.3, m.oscuro);
+    cab.position.set(0, 2.08, 0.0);
+    base.add(cab);
+    var vol = cilindro(0.15, 0.03, 32, m.amarillo, 0.008);
+    vol.rotation.x = Math.PI / 2;
+    vol.position.set(0, 2.08, -0.16);
+    base.add(vol);
+    var cubo = cilindro(0.05, 0.035, 20, m.oscuro, 0.006);
+    cubo.rotation.x = Math.PI / 2;
+    cubo.position.set(0, 2.08, -0.17);
+    base.add(cubo);
+    var mon = caja(0.2, 0.15, 0.05, m.oscuro, 0.008);
+    mon.position.set(0, 1.72, -0.1);
+    mon.rotation.x = 0.25;
+    base.add(mon);
+    var pan = caja(0.15, 0.1, 0.01, m.amarillo, 0);
+    pan.position.set(0, 1.725, -0.13);
+    pan.rotation.x = 0.25;
+    base.add(pan);
+    var rold = [-1, 1].map(function (s) {
+      var r = cilindro(0.04, 0.03, 16, m.gris, 0.006);
+      r.rotation.z = Math.PI / 2;
+      r.position.set(s * 0.14, 1.93, -0.13);
+      base.add(r);
+      return r;
+    });
+    var cables = [0, 1].map(function () {
+      var c = cilindro(0.007, 1, 8, m.tinta, 0);
+      g.add(c);
+      return c;
+    });
+    var manijas = [0, 1].map(function () {
+      var h = cilindro(0.022, 0.13, 12, m.oscuro, 0.007);
+      g.add(h);
+      return h;
+    });
+    return {
+      g: g,
+      poner: function (o) {
+        ubicar(base, o);
+        base.updateMatrixWorld(true);
+        [0, 1].forEach(function (i) {
+          var desde = rold[i].getWorldPosition(v(0, 0, 0));
+          var mano = o.manos ? vec(o.manos[i]) : desde.clone().add(v(0, -0.32, -0.05));
+          var fin = mano.clone().add(v(0, 0.07, 0));
+          entre(cables[i], desde, fin);
+          manijas[i].position.copy(mano);
+          manijas[i].rotation.set(0, 0, 0);
+        });
+      }
+    };
+  };
+  // el trineo: patines, la base con el poste y los discos, y los dos postes para empujar (atras, hacia -z del trineo)
+  OBJ.trineo = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group();
+    [-1, 1].forEach(function (s) {
+      var pat = caja(0.07, 0.05, 1.05, m.oscuro, 0.01);
+      pat.position.set(s * 0.3, 0.025, 0);
+      g.add(pat);
+      var punta = caja(0.07, 0.05, 0.16, m.oscuro, 0.01);
+      punta.position.set(s * 0.3, 0.07, 0.56);
+      punta.rotation.x = -0.6;
+      g.add(punta);
+      var poste = cilindro(0.028, 1.12, 12, m.oscuro, 0.01);
+      g.add(poste);
+      entre(poste, v(s * 0.27, 0.1, -0.42), v(s * 0.27, 1.18, -0.5));
+      var punio = cilindro(0.033, 0.16, 12, m.amarillo, 0.008);
+      g.add(punio);
+      entre(punio, v(s * 0.27, 1.04, -0.49), v(s * 0.27, 1.2, -0.505));
+    });
+    var placa = caja(0.66, 0.04, 0.9, m.amarillo, 0.01);
+    placa.position.set(0, 0.07, 0);
+    g.add(placa);
+    var eje = cilindro(0.035, 0.42, 12, m.gris, 0.008);
+    eje.position.set(0, 0.3, 0.05);
+    g.add(eje);
+    [[0.13, 0.25], [0.19, 0.24], [0.25, 0.2]].forEach(function (q, i) {
+      var d = cilindro(q[1], 0.055, 36, i === 1 ? m.amarillo : m.oscuro, 0.01);
+      d.position.set(0, q[0], 0.05);
+      g.add(d);
+    });
+    var aro = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 8, 20), m.gris);
+    aro.position.set(0, 0.12, 0.5);
+    g.add(aro);
+    var sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m.sombra);
+    sombra.rotation.x = -Math.PI / 2;
+    sombra.position.y = 0.002;
+    sombra.scale.set(1.0, 1.4, 1);
+    g.add(sombra);
+    return {
+      g: g,
+      poner: function (o) {
+        ubicar(g, o);
+      }
+    };
+  };
+  // una cuerda que pasa por puntos [[x, y, z], ...] (con su contorno), el arrastre del trineo
+  OBJ.cuerda = function () {
+    var THREE = global.THREE,
+      g = new THREE.Group(),
+      mat = tonoEsc(0xE2D3A8, 0xB9A77A),
+      malla = null,
+      borde = null,
+      clave = '';
+    return {
+      g: g,
+      poner: function (o) {
+        var pts = (o.puntos || []).map(function (q) {
+          return vec(q);
+        });
+        if (pts.length < 2) {
+          g.visible = false;
+          return;
+        }
+        var k = pts.map(function (p) {
+          return p.x.toFixed(3) + ',' + p.y.toFixed(3) + ',' + p.z.toFixed(3);
+        }).join(';');
+        if (k === clave) return;
+        clave = k;
+        var curva = new THREE.CatmullRomCurve3(pts),
+          n = Math.max(12, pts.length * 10),
+          r = o.r || 0.017;
+        if (malla) {
+          g.remove(malla);
+          g.remove(borde);
+          malla.geometry.dispose();
+          borde.geometry.dispose();
+        }
+        malla = new THREE.Mesh(new THREE.TubeGeometry(curva, n, r, 8, false), mat);
+        borde = new THREE.Mesh(new THREE.TubeGeometry(curva, n, r + 0.008, 8, false), MOTOR.mat.borde);
+        g.add(malla);
+        g.add(borde);
+      }
+    };
+  };
+  // el remo (ergometro): el riel a lo largo de z, el volante adelante (+z), los apoyapies, el asiento que corre por
+  // el riel (asiento: su z en el remo, -0,65 piernas estiradas .. 0,05 recogidas) y la cadena hasta el mango (mango: [x, y, z])
+  OBJ.remoErg = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group(),
+      base = new THREE.Group();
+    g.add(base);
+    var riel = caja(0.12, 0.06, 1.9, m.gris, 0.01);
+    riel.position.set(0, 0.33, -0.3);
+    base.add(riel);
+    var patasA = caja(0.5, 0.06, 0.08, m.oscuro, 0.01);
+    patasA.position.set(0, 0.03, -1.22);
+    base.add(patasA);
+    var patita = caja(0.06, 0.3, 0.06, m.oscuro, 0.01);
+    patita.position.set(0, 0.18, -1.2);
+    base.add(patita);
+    var cuerpo = caja(0.24, 0.36, 0.5, m.oscuro);
+    cuerpo.position.set(0, 0.32, 0.78);
+    base.add(cuerpo);
+    var volante = cilindro(0.3, 0.2, 40, m.oscuro);
+    volante.rotation.z = Math.PI / 2;
+    volante.position.set(0, 0.44, 0.98);
+    base.add(volante);
+    [-1, 1].forEach(function (s) {
+      var tapa = cilindro(0.2, 0.01, 32, m.amarillo, 0);
+      tapa.rotation.z = Math.PI / 2;
+      tapa.position.set(s * 0.106, 0.44, 0.98);
+      base.add(tapa);
+      var apoyo = caja(0.13, 0.03, 0.26, m.gris, 0.008);
+      apoyo.position.set(s * 0.13, 0.27, 0.5);
+      apoyo.rotation.x = -0.75;
+      base.add(apoyo);
+    });
+    var patasD = caja(0.56, 0.06, 0.1, m.oscuro, 0.01);
+    patasD.position.set(0, 0.03, 0.98);
+    base.add(patasD);
+    var brazo = cilindro(0.02, 0.55, 10, m.oscuro, 0.008);
+    base.add(brazo);
+    entre(brazo, v(0, 0.55, 0.88), v(0, 1.0, 0.72));
+    var mon = caja(0.2, 0.14, 0.05, m.oscuro, 0.008);
+    mon.position.set(0, 1.03, 0.7);
+    mon.rotation.x = 0.35;
+    base.add(mon);
+    var pan = caja(0.15, 0.09, 0.01, m.amarillo, 0);
+    pan.position.set(0, 1.03, 0.672);
+    pan.rotation.x = 0.35;
+    base.add(pan);
+    var asiento = cojin(0.3, 0.06, 0.3, m.oscuro);
+    base.add(asiento);
+    var salida = new THREE.Object3D();
+    salida.position.set(0, 0.5, 0.74);
+    base.add(salida);
+    var cadena = cilindro(0.008, 1, 8, m.tinta, 0);
+    g.add(cadena);
+    var mango = cilindro(0.02, 0.5, 12, m.oscuro, 0.008);
+    mango.rotation.z = Math.PI / 2;
+    g.add(mango);
+    return {
+      g: g,
+      poner: function (o) {
+        ubicar(base, o);
+        asiento.position.set(0, 0.39, o.asiento == null ? -0.3 : o.asiento);
+        base.updateMatrixWorld(true);
+        var s0 = salida.getWorldPosition(v(0, 0, 0)),
+          mn = vec(o.mango, s0.clone().add(v(0, 0.05, -0.1)));
+        entre(cadena, s0, mn);
+        mango.position.copy(mn);
+        mango.rotation.set(0, (o.giro || 0) * RAD, Math.PI / 2, 'YXZ');
+      }
+    };
+  };
+  // la kettlebell: p = el medio del asa (donde va la mano); la bola cuelga abajo; s la agranda
+  OBJ.kettlebell = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group();
+    var bola = elipsoide(0.12, 0.115, 0.12, m.oscuro, 0.01);
+    bola.position.y = -0.17;
+    g.add(bola);
+    var base = cilindro(0.075, 0.03, 24, m.oscuro, 0.008);
+    base.position.y = -0.275;
+    g.add(base);
+    var asa = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.016, 10, 28, Math.PI), m.oscuro);
+    asa.position.y = -0.07;
+    g.add(asa);
+    var asaB = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.024, 10, 28, Math.PI), MOTOR.mat.borde);
+    asaB.position.y = -0.07;
+    g.add(asaB);
+    var marca = cilindro(0.04, 0.005, 20, m.amarillo, 0);
+    marca.rotation.x = Math.PI / 2;
+    marca.position.set(0, -0.17, 0.12);
+    g.add(marca);
+    return {
+      g: g,
+      poner: function (o) {
+        g.position.copy(vec(o.p));
+        g.rotation.set(0, (o.giro || 0) * RAD, (o.ladea || 0) * RAD, 'YXZ');
+        g.scale.setScalar(o.s || 1);
+      }
+    };
+  };
+  // el saco de arena: un cilindro blando a lo largo de x (giro), con dos asas amarillas; p = su centro
+  OBJ.saco = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group();
+    var cuerpo = capsula(0.16, 0.58, tonoEsc(0x4A4A46, 0x33332F));
+    cuerpo.rotation.z = Math.PI / 2;
+    g.add(cuerpo);
+    [-1, 1].forEach(function (s) {
+      var asa = caja(0.06, 0.34, 0.33, m.amarillo, 0.006);
+      asa.position.set(s * 0.2, 0, 0);
+      g.add(asa);
+    });
+    return {
+      g: g,
+      poner: function (o) {
+        g.position.copy(vec(o.p));
+        g.rotation.set((o.inclina || 0) * RAD, (o.giro || 0) * RAD, (o.ladea || 0) * RAD, 'YXZ');
+      }
+    };
+  };
+  // el balon medicinal (wall ball): p = su centro, gira con giro
+  OBJ.balonMed = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group();
+    g.add(elipsoide(0.17, 0.17, 0.17, m.amarillo, 0.012));
+    [0, 1].forEach(function (i) {
+      var c = new THREE.Mesh(new THREE.TorusGeometry(0.171, 0.008, 6, 40), m.tinta);
+      c.rotation.x = i ? 0 : Math.PI / 2;
+      g.add(c);
+    });
+    return {
+      g: g,
+      poner: function (o) {
+        g.position.copy(vec(o.p));
+        g.rotation.set((o.giro || 0) * RAD, 0, (o.giro || 0) * 0.6 * RAD);
+      }
+    };
+  };
+  // la diana de los wall balls: el poste con la base y el blanco a alto (3 m); p = el pie, el blanco mira a -z
+  OBJ.diana = function () {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group();
+    var base = caja(0.7, 0.06, 0.6, m.oscuro, 0.01);
+    base.position.y = 0.03;
+    g.add(base);
+    var poste = caja(0.12, 3.3, 0.12, m.oscuro);
+    poste.position.set(0, 1.65, 0.05);
+    g.add(poste);
+    var marco = caja(0.62, 0.62, 0.06, m.oscuro);
+    marco.position.set(0, 3.0, 0);
+    g.add(marco);
+    [[0.27, m.amarillo], [0.2, m.tinta], [0.13, m.amarillo], [0.06, m.tinta]].forEach(function (q, i) {
+      var d = cilindro(q[0], 0.01, 40, q[1], 0);
+      d.rotation.x = Math.PI / 2;
+      d.position.set(0, 3.0, -0.035 - i * 0.004);
+      g.add(d);
+    });
+    return {
+      g: g,
+      poner: function (o) {
+        ubicar(g, o);
+      }
+    };
+  };
+
   /* ---------------- escenarios (pedido del autor: "que no sea solo un fondo blanco"; y despues: "dependiendo del
      ejercicio y de lo que estemos hablando, en un escenario u otro, la gran mayoria en el gimnasio") ----------------
      vt.escenario = 'gym' | 'parque' | 'cancha' | 'super' | 'casa' | 'cocina' | 'calle' | 'isla', o { tipo, noche, luz: [x, z] }.
@@ -5808,6 +6227,397 @@
       mar: cfg.mar ? cfg.piso : null
     };
   }
+  /* ---------------- la arena de HYROX (pedido del autor, diciembre de 2026: "imita esta animacion", a partir de un
+     video hecho con ChatGPT): un pabellon con la pista de la estacion en el medio, vallas oscuras con chevrones
+     amarillos, la franja de peligro, las gradas con el publico en siluetas, ventanales con montanas y las cerchas
+     del techo con sus luces; y el pasillo de la carrera ("otro kilometro"): asfalto con chevrones, columnas de luz
+     amarilla y la ciudad al atardecer.
+       vt.escenario = { tipo: 'arena', piso: 'cesped' | 'pista' | 'azul' | 'violeta' | 'oscuro' | 'pasillo', avance }
+     piso: el color de la pista de cada estacion (cesped: trineos y farmer's carry; pista: burpees; azul: SkiErg y
+     remo; violeta: zancadas; oscuro: wall balls). avance: los metros que Tor avanzo hacia +z: todo el pabellon se
+     corre hacia atras (se repite cada 12 m), asi Tor se queda cerca del centro y se ve que avanza de verdad.
+     Las gradas y la valla del lado de la camara se esconden (la camara puede quedar afuera de la pista).
+     Los tonos de la pista y de los muros son tonos de escenario (como los del gimnasio), no colores del trazo. */
+  var ARENA_PER = 12;
+  var ARENA_PISOS = {
+    cesped: {
+      base: '#1F8A5A',
+      franja: '#239563',
+      linea: '#F4F1EA',
+      marca: ['#FFD400', '#E8743A'],
+      muro: 0x1B2232,
+      publico: ['#2E3646', '#384152', '#262D3B']
+    },
+    pista: {
+      base: '#B4513E',
+      franja: '#BC5945',
+      linea: '#F4EADD',
+      marca: ['#FFD400', '#F4EADD'],
+      muro: 0x2F2224,
+      publico: ['#46302D', '#553A35', '#3A2725']
+    },
+    azul: {
+      base: '#1C6B76',
+      franja: '#20747F',
+      linea: '#E3F1F0',
+      marca: ['#FFD400', '#E3F1F0'],
+      muro: 0x163640,
+      publico: ['#25414A', '#2D4C56', '#1E363E']
+    },
+    violeta: {
+      base: '#4D4270',
+      franja: '#554979',
+      linea: '#EEE8F6',
+      marca: ['#FFD400', '#EEE8F6'],
+      muro: 0x2A2340,
+      publico: ['#3A3252', '#463C61', '#2F2944']
+    },
+    oscuro: {
+      base: '#2A2A2D',
+      franja: '#303033',
+      linea: '#FFD400',
+      marca: ['#FFD400', '#C9C3B8'],
+      muro: 0x1C1E25,
+      publico: ['#2E3038', '#383B45', '#26282F']
+    },
+    pasillo: {
+      base: '#26231F',
+      franja: '#2B2824',
+      linea: '#FFD400',
+      marca: ['#E8743A', '#FFD400'],
+      muro: 0x1B1714,
+      publico: ['#2E2B28', '#38342F', '#25221F']
+    }
+  };
+  function texLarga(w, h, pintar) {
+    var t = texturaCanvas(w, h, pintar);
+    t.wrapS = t.wrapT = global.THREE.ClampToEdgeWrapping;
+    return t;
+  }
+  // la pista: 5 m de ancho (u) x 12 m (v, hacia +z); franjas de corte de pasto, lineas de borde y marcas
+  function texPistaHyrox(c, pasillo) {
+    return texLarga(256, 616, function (cx, W, H) {
+      var m = W / 5; // px por metro
+      for (var i = 0; i < 12; i++) {
+        cx.fillStyle = i % 2 ? c.base : c.franja;
+        cx.fillRect(0, i * H / 12, W, H / 12 + 1);
+      }
+      cx.fillStyle = c.linea;
+      if (pasillo) {
+        // los bordes amarillos y los chevrones del medio (apuntan hacia +z: lo de arriba de la textura queda hacia -z)
+        cx.fillRect(0.35 * m, 0, 0.09 * m, H);
+        cx.fillRect(W - 0.44 * m, 0, 0.09 * m, H);
+        cx.fillStyle = c.marca[0];
+        for (var k = 0; k < 4; k++) {
+          var y0 = (k + 0.5) * H / 4;
+          cx.beginPath();
+          cx.moveTo(W / 2 - 0.9 * m, y0 - 0.55 * m);
+          cx.lineTo(W / 2, y0 + 0.25 * m);
+          cx.lineTo(W / 2 + 0.9 * m, y0 - 0.55 * m);
+          cx.lineTo(W / 2 + 0.9 * m, y0 - 0.95 * m);
+          cx.lineTo(W / 2, y0 - 0.15 * m);
+          cx.lineTo(W / 2 - 0.9 * m, y0 - 0.95 * m);
+          cx.closePath();
+          cx.fill();
+        }
+        return;
+      }
+      // dos lineas de borde y la linea del medio cortada; marcas de color cada 3 m (las de las distancias)
+      cx.fillRect(0.18 * m, 0, 0.08 * m, H);
+      cx.fillRect(W - 0.26 * m, 0, 0.08 * m, H);
+      for (var j = 0; j < 12; j++) cx.fillRect(W / 2 - 0.04 * m, j * H / 12 + 0.2 * m, 0.08 * m, 0.55 * m);
+      for (var q = 0; q < 4; q++) {
+        var y = (q + 0.5) * H / 4;
+        cx.fillStyle = c.marca[q % 2];
+        cx.fillRect(0.5 * m, y, 1.1 * m, 0.1 * m);
+        cx.fillRect(W - 1.6 * m, y, 1.1 * m, 0.1 * m);
+      }
+    });
+  }
+  // la valla: azul noche con grupos de chevrones amarillos (apuntan hacia +z) y el filo blanco
+  function texValla(alReves) {
+    return texLarga(1024, 80, function (cx, W, H) {
+      cx.fillStyle = '#1E2638';
+      cx.fillRect(0, 0, W, H);
+      cx.fillStyle = '#F4F1EA';
+      cx.fillRect(0, 2, W, 4);
+      cx.fillRect(0, H - 6, W, 4);
+      cx.fillStyle = '#FFD400';
+      for (var g = 0; g < 4; g++) for (var k = 0; k < 4; k++) {
+        var x = g * W / 4 + 60 + k * 26,
+          d = alReves ? -1 : 1,
+          x0 = alReves ? W - x : x;
+        cx.beginPath();
+        cx.moveTo(x0, 18);
+        cx.lineTo(x0 + d * 16, 40);
+        cx.lineTo(x0, 62);
+        cx.lineTo(x0 + d * 8, 62);
+        cx.lineTo(x0 + d * 24, 40);
+        cx.lineTo(x0 + d * 8, 18);
+        cx.closePath();
+        cx.fill();
+      }
+    });
+  }
+  function texPeligro() {
+    return texLarga(1024, 48, function (cx, W, H) {
+      cx.fillStyle = '#14110F';
+      cx.fillRect(0, 0, W, H);
+      cx.fillStyle = '#FFD400';
+      for (var x = -H; x < W + H; x += 40) {
+        cx.beginPath();
+        cx.moveTo(x, H);
+        cx.lineTo(x + 20, H);
+        cx.lineTo(x + 20 + H, 0);
+        cx.lineTo(x + H, 0);
+        cx.closePath();
+        cx.fill();
+      }
+    });
+  }
+  // el publico: siluetas (cabeza y hombros) en tonos del muro, algunas con remera de color y los brazos arriba
+  function texPublico(c, semilla) {
+    return texLarga(1536, 128, function (cx, W, H) {
+      cx.clearRect(0, 0, W, H);
+      var n = 26;
+      for (var i = 0; i < n; i++) {
+        var a = azar(i * 3 + semilla),
+          x = (i + 0.2 + 0.6 * a) * W / n,
+          y = 30 + 22 * azar(i * 7 + semilla + 1),
+          tono = c.publico[i % 3];
+        var colorRemera = azar(i * 11 + semilla) < 0.22 ? ['#8C7A1E', '#7A3029', '#1E6B4C', '#7F7A72'][i % 4] : tono;
+        cx.fillStyle = colorRemera;
+        cx.beginPath();
+        cx.moveTo(x - 30, H);
+        cx.lineTo(x - 28, y + 40);
+        cx.quadraticCurveTo(x, y + 24, x + 28, y + 40);
+        cx.lineTo(x + 30, H);
+        cx.closePath();
+        cx.fill();
+        cx.fillStyle = tono;
+        cx.beginPath();
+        cx.arc(x, y + 14, 15, 0, Math.PI * 2);
+        cx.fill();
+        if (azar(i * 5 + semilla + 3) < 0.25) {
+          cx.strokeStyle = colorRemera;
+          cx.lineWidth = 9;
+          cx.lineCap = 'round';
+          cx.beginPath();
+          cx.moveTo(x + 22, y + 44);
+          cx.lineTo(x + 30, y - 6);
+          cx.stroke();
+        }
+      }
+    });
+  }
+  // el ventanal: marcos oscuros, el cielo claro y montanas
+  function texVentanal() {
+    return texLarga(1024, 220, function (cx, W, H) {
+      cx.fillStyle = '#F3E9C9';
+      cx.fillRect(0, 0, W, H);
+      cx.fillStyle = '#B9C4BA';
+      cx.beginPath();
+      cx.moveTo(0, H);
+      for (var x = 0; x <= W; x += 32) cx.lineTo(x, H * (0.55 + 0.18 * Math.sin(x * 0.011) + 0.08 * Math.sin(x * 0.037 + 1)));
+      cx.lineTo(W, H);
+      cx.closePath();
+      cx.fill();
+      cx.fillStyle = '#93A39A';
+      cx.beginPath();
+      cx.moveTo(0, H);
+      for (var x2 = 0; x2 <= W; x2 += 32) cx.lineTo(x2, H * (0.74 + 0.1 * Math.sin(x2 * 0.019 + 2)));
+      cx.lineTo(W, H);
+      cx.closePath();
+      cx.fill();
+      cx.fillStyle = '#1B2232';
+      for (var k = 0; k <= 8; k++) cx.fillRect(k * W / 8 - 6, 0, 12, H);
+      cx.fillRect(0, 0, W, 14);
+      cx.fillRect(0, H - 14, W, 14);
+      cx.fillRect(0, H * 0.45, W, 8);
+    });
+  }
+  // la ciudad al atardecer (el fondo del pasillo): bandas planas de cielo, edificios en sombra y ventanas encendidas
+  function texCiudad() {
+    var THREE = global.THREE,
+      t = texturaCanvas(2048, 512, function (cx, W, H) {
+        ['#1C1A2B', '#2F2340', '#5A2F45', '#9A4A3E', '#E07A3C', '#F3B04A'].forEach(function (c, i) {
+          cx.fillStyle = c;
+          cx.fillRect(0, i * H * 0.1, W, H * 0.1 + 1);
+        });
+        cx.fillStyle = '#F3B04A';
+        cx.fillRect(0, H * 0.6, W, H * 0.4);
+        for (var capa = 0; capa < 2; capa++) {
+          var x = 0;
+          while (x < W) {
+            var w = 50 + 90 * azar(x * 0.13 + capa * 7),
+              h = (capa ? 120 : 190) + (capa ? 120 : 160) * azar(x * 0.7 + capa);
+            cx.fillStyle = capa ? '#14110F' : '#3A2A35';
+            cx.fillRect(x, H - h, w - 6, h);
+            if (capa) {
+              cx.fillStyle = '#FFD400';
+              for (var yy = H - h + 14; yy < H - 10; yy += 18) for (var xx = x + 8; xx < x + w - 14; xx += 14) if (azar(xx * 0.31 + yy) < 0.35) cx.fillRect(xx, yy, 6, 8);
+            }
+            x += w;
+          }
+        }
+      });
+    t.repeat.set(3, 1);
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  }
+  function crearArena(piso) {
+    var THREE = global.THREE,
+      m = MOTOR.mat,
+      g = new THREE.Group(),
+      mov = new THREE.Group();
+    g.add(mov);
+    var c = ARENA_PISOS[piso] || ARENA_PISOS.cesped,
+      pasillo = piso === 'pasillo',
+      lados = [[], []];
+    var basica = function (tex, extra) {
+      return new THREE.MeshBasicMaterial(Object.assign({
+        map: tex
+      }, extra || {}));
+    };
+    var matPista = basica(texPistaHyrox(c, pasillo));
+    var muro = tonoEsc(c.muro, c.muro === 0x1B1714 ? INK : 0x0E1118);
+    var fuera = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), plana(pasillo ? 0x1E1B18 : 0x23262E));
+    fuera.rotation.x = -Math.PI / 2;
+    fuera.position.y = -0.006;
+    g.add(fuera);
+    if (pasillo) {
+      var cielo = new THREE.Mesh(new THREE.CylinderGeometry(38, 38, 34, 48, 1, true), basica(texCiudad(), {
+        side: THREE.BackSide
+      }));
+      cielo.position.y = 12;
+      g.add(cielo);
+    }
+    var matValla = [basica(texValla(true)), basica(texValla(false))],
+      matPeligro = basica(texPeligro());
+    var matPub = [0, 1, 2].map(function (k) {
+      return basica(texPublico(c, k * 37 + 5), {
+        transparent: true,
+        alphaTest: 0.5
+      });
+    });
+    var matVent = basica(texVentanal()),
+      luzBlanca = plana(0xFFFBEA),
+      amarilla = plana(YEL);
+    for (var k = -3; k <= 3; k++) {
+      var z0 = k * ARENA_PER,
+        seg = new THREE.Group();
+      seg.position.z = z0;
+      mov.add(seg);
+      var pista = new THREE.Mesh(new THREE.PlaneGeometry(5, ARENA_PER), matPista);
+      pista.rotation.x = -Math.PI / 2;
+      pista.position.y = -0.002;
+      seg.add(pista);
+      [-1, 1].forEach(function (s, i) {
+        var lado = new THREE.Group();
+        seg.add(lado);
+        lados[i].push(lado);
+        if (pasillo) {
+          // el murete con chevrones y las columnas de luz (cada 3 m) con un portico cada 6 m
+          var mur = caja(0.14, 0.5, ARENA_PER, muro, 0.012);
+          mur.position.set(s * 2.5, 0.25, 0);
+          lado.add(mur);
+          var cara = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_PER, 0.4), matValla[i]);
+          cara.rotation.y = -s * Math.PI / 2;
+          cara.position.set(s * 2.42, 0.26, 0);
+          lado.add(cara);
+          for (var q = 0; q < 4; q++) {
+            var col = caja(0.16, 3.1, 0.16, amarilla, 0.014);
+            col.position.set(s * 2.2, 1.55, -ARENA_PER / 2 + 1.5 + q * 3);
+            lado.add(col);
+            if (q % 2 === 0 && s > 0) {
+              var viga = caja(4.56, 0.16, 0.16, amarilla, 0.014);
+              viga.position.set(0, 3.1, -ARENA_PER / 2 + 1.5 + q * 3);
+              seg.add(viga);
+            }
+          }
+          return;
+        }
+        // la valla (con su cara de chevrones hacia la pista)
+        var valla = caja(0.1, 0.92, ARENA_PER, muro, 0.012);
+        valla.position.set(s * 2.8, 0.46, 0);
+        lado.add(valla);
+        var cv = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_PER, 0.84), matValla[i]);
+        cv.rotation.y = -s * Math.PI / 2;
+        cv.position.set(s * 2.744, 0.46, 0);
+        lado.add(cv);
+        // el frente de la grada con la franja de peligro arriba
+        var frente = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.1, ARENA_PER), muro);
+        frente.position.set(s * 3.45, 1.05, 0);
+        lado.add(frente);
+        var franja = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_PER, 0.36), matPeligro);
+        franja.rotation.y = -s * Math.PI / 2;
+        franja.position.set(s * 3.295, 1.9, 0);
+        lado.add(franja);
+        // las gradas: escalones con su fila de publico
+        for (var f = 0; f < 5; f++) {
+          var yT = 2.1 + f * 0.6,
+            xT = s * (3.9 + f * 0.95);
+          var esc = new THREE.Mesh(new THREE.BoxGeometry(0.95, yT, ARENA_PER), muro);
+          esc.position.set(xT, yT / 2, 0);
+          lado.add(esc);
+          var pub = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_PER, 1.0), matPub[f % 3]);
+          pub.rotation.y = -s * Math.PI / 2;
+          pub.position.set(xT - s * 0.2, yT + 0.5, 0);
+          lado.add(pub);
+        }
+        // el muro de atras con el ventanal y las luces de arriba
+        var atras = new THREE.Mesh(new THREE.BoxGeometry(0.3, 10, ARENA_PER), muro);
+        atras.position.set(s * 8.75, 5, 0);
+        lado.add(atras);
+        var vent = new THREE.Mesh(new THREE.PlaneGeometry(ARENA_PER, 2.6), matVent);
+        vent.rotation.y = -s * Math.PI / 2;
+        vent.position.set(s * 8.59, 6.6, 0);
+        lado.add(vent);
+        for (var L = 0; L < 4; L++) {
+          var foco = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.22), luzBlanca);
+          foco.rotation.y = -s * Math.PI / 2;
+          foco.position.set(s * 8.58, 8.6, -4.5 + L * 3);
+          lado.add(foco);
+        }
+      });
+      if (!pasillo) {
+        // las cerchas del techo con sus luces
+        [-1, 1].forEach(function (s) {
+          var viga = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, ARENA_PER), plana(0x2E3240));
+          viga.position.set(s * 2.2, 8.2, 0);
+          seg.add(viga);
+          for (var L2 = 0; L2 < 4; L2++) {
+            var tubo = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 2.0), luzBlanca);
+            tubo.position.set(s * 2.2, 8.02, -4.5 + L2 * 3);
+            seg.add(tubo);
+          }
+        });
+        for (var cz = 0; cz < 4; cz++) {
+          var tr = new THREE.Mesh(new THREE.BoxGeometry(17.5, 0.14, 0.14), plana(0x2E3240));
+          tr.position.set(0, 8.4, -ARENA_PER / 2 + cz * 3);
+          seg.add(tr);
+        }
+      }
+    }
+    var luz = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.8), new THREE.MeshBasicMaterial({
+      map: texturaLuz('rgba(255,236,190,', pasillo ? 0.45 : 0.6),
+      transparent: true,
+      depthWrite: false
+    }));
+    luz.rotation.x = -Math.PI / 2;
+    luz.position.y = 0.0005;
+    g.add(luz);
+    MOTOR.escena.add(g);
+    return {
+      g: g,
+      paneles: [],
+      carteles: [],
+      luz: luz,
+      fondo: pasillo ? 0x1C1A2B : 0x141823,
+      mov: mov,
+      lados: lados
+    };
+  }
   function escenario(vt) {
     var M = MOTOR,
       e = vt.escenario;
@@ -5827,7 +6637,9 @@
     var aband = !!(e && e.abandonado),
       rojo = !!(e && e.rojo),
       key = tipo + (noche ? '-noche' : '') + (aband ? '-abandonado' : '') + (rojo ? '-rojo' : '');
-    if (!M.escs[key]) M.escs[key] = crearEscenario(tipo, noche, aband, rojo);
+    var piso = tipo === 'arena' ? e.piso || 'cesped' : null;
+    if (piso) key = 'arena-' + piso;
+    if (!M.escs[key]) M.escs[key] = piso ? crearArena(piso) : crearEscenario(tipo, noche, aband, rojo);
     apagar();
     var E = M.escs[key];
     E.g.visible = true;
@@ -5842,6 +6654,18 @@
     E.paneles.forEach(function (p) {
       p.g.visible = p.lejos ? p.dir.dot(d) < 0.6 : p.dir.dot(d) < 0.3;
     });
+    if (E.lados) {
+      // la arena: la valla y la grada del lado de la camara se esconden si la camara queda afuera de la pista
+      E.lados.forEach(function (ls, i) {
+        var s = i ? 1 : -1,
+          ver = cam.x * s < 2.45;
+        ls.forEach(function (l) {
+          l.visible = ver;
+        });
+      });
+      var av = e && e.avance || 0;
+      E.mov.position.z = -((av % ARENA_PER + ARENA_PER) % ARENA_PER);
+    }
     // el charco de luz sigue a Tor
     var c = e && e.luz || [0, 0];
     E.luz.position.x = c[0];
@@ -6075,7 +6899,8 @@
     escenario(vt);
     return Js;
   }
-  function dibujar(canvas, vt) {
+  // alfa < 1: el cuadro se mezcla con lo que ya habia en el lienzo (las muestras del desenfoque de movimiento)
+  function dibujar(canvas, vt, alfa) {
     var M = motor(),
       Js = preparar(vt);
     if (M.post && vt.post !== false && !(global.TOR3D_POST || {}).apagado) {
@@ -6103,8 +6928,66 @@
     var cx = canvas.getContext('2d');
     cx.imageSmoothingEnabled = true;
     cx.imageSmoothingQuality = 'high';
-    cx.clearRect(0, 0, ANCHO, ALTO);
-    cx.drawImage(M.R.domElement, 0, 0, ANCHO, ALTO);
+    if (alfa == null || alfa >= 1) {
+      cx.clearRect(0, 0, ANCHO, ALTO);
+      cx.drawImage(M.R.domElement, 0, 0, ANCHO, ALTO);
+    } else {
+      cx.globalAlpha = alfa;
+      cx.drawImage(M.R.domElement, 0, 0, ANCHO, ALTO);
+      cx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------------- desenfoque de movimiento (window.TOR3D_MB, lo enciende grabar.js --fluido) ----------------
+     Como todo es funcion de T, cada cuadro puede ser el promedio de varios instantes dentro del obturador
+     (media vuelta: medio cuadro), como una camara de verdad: lo que se mueve rapido deja estela y lo quieto
+     queda igual. La muestra k se pone encima con opacidad 1/(k+1) (la media exacta). Las muestras van
+     segun cuanto se mueve la imagen en ese medio cuadro (el cuerpo y puntos fijos del mundo, por la camara):
+     una por cada ~2,5 px de recorrido, hasta 8; quieto, una sola (sin costo). Nunca cruzan un corte
+     (props.limite). Lo 2D (rotulos, subtitulos, tarjetas) va encima y queda nitido. */
+  var PUNTOS_MB = ['cabeza', 'cadera', 'manoI', 'manoD', 'codoI', 'codoD', 'tobilloI', 'tobilloD', 'rodillaI', 'rodillaD'];
+  var FIJOS_MB = [[0, 0, 0], [0, 2.5, 0], [3, 0, 3], [-3, 0, 3], [3, 3, -3], [-3, 3, -3], [0, 1, -6], [6, 2, 0], [-6, 2, 0]];
+  function puntosPantalla(vt) {
+    var Js = preparar(vt),
+      P = [];
+    Js.forEach(function (J, i) {
+      var f = figurasDe(vt)[i] || {};
+      if (!J || f.oculto) return;
+      PUNTOS_MB.forEach(function (k) {
+        if (J[k]) P.push(J[k].clone());
+      });
+    });
+    FIJOS_MB.forEach(function (q) {
+      P.push(v(q[0], q[1], q[2]));
+    });
+    (vt.mbExtra || []).forEach(function (q) {
+      P.push(v(q[0], q[1], q[2]));
+    });
+    return P.map(function (p) {
+      var q = p.project(MOTOR.camara);
+      return q.z < 1 && Math.abs(q.x) < 1.3 && Math.abs(q.y) < 1.3 ? [(q.x + 1) / 2 * ANCHO, (1 - q.y) / 2 * ALTO] : null;
+    });
+  }
+  function muestrasMB(props) {
+    var mb = global.TOR3D_MB;
+    if (!mb || !props.vistaEn || props.T == null) return null;
+    var fps = mb.fps || 60,
+      ob = (mb.obturador == null ? 0.5 : mb.obturador) / fps,
+      lim = props.limite || [-1e9, 1e9];
+    var Ta = Math.max(lim[0], props.T - ob / 2),
+      Tb = Math.min(lim[1] - 1e-4, props.T + ob / 2);
+    if (Tb - Ta < 1e-4) return null;
+    var pa = puntosPantalla(props.vistaEn(Ta)),
+      pb = puntosPantalla(props.vistaEn(Tb)),
+      d = 0;
+    for (var i = 0; i < Math.min(pa.length, pb.length); i++) {
+      if (pa[i] && pb[i]) d = Math.max(d, Math.hypot(pa[i][0] - pb[i][0], pa[i][1] - pb[i][1]));
+    }
+    var n = Math.min(mb.max || 8, Math.max(1, Math.ceil(d / (mb.px || 2.5))));
+    if (n < 2) return null;
+    var ts = [];
+    for (var k = 0; k < n; k++) ts.push(Ta + (Tb - Ta) * (k + 0.5) / n);
+    return ts;
   }
   // punto del cuerpo (o [x,y,z]) a coordenadas del lienzo; i = la figura
   function proyectar(vt, que, i) {
@@ -6137,8 +7020,19 @@
   }
   function Lienzo(props) {
     var ref = React.useRef(null);
+    // props.vistaEn(T) + props.T (+ props.limite [t0, t1], la toma): con TOR3D_MB, el desenfoque de movimiento
     React.useLayoutEffect(function () {
-      if (ref.current && global.THREE) dibujar(ref.current, props.vista);
+      if (!ref.current || !global.THREE) return;
+      var ts = muestrasMB(props);
+      if (!ts) {
+        dibujar(ref.current, props.vista);
+        return;
+      }
+      ts.forEach(function (t, k) {
+        dibujar(ref.current, props.vistaEn(t), 1 / (k + 1));
+      });
+      if (global.TOR3D_MB.registro) global.TOR3D_MB.registro.push(ts.length);
+      preparar(props.vista); // la escena queda en T (proyectar la usa)
     });
     return /*#__PURE__*/React.createElement("canvas", {
       ref: ref,
