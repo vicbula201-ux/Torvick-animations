@@ -163,12 +163,12 @@
     var cae = function (i) { return tramo(T, props.cJusto - 0.1 + i * 0.14, props.cJusto + 0.5 + i * 0.14, Easing.easeInCubic); };
     return (
       <E.Escena T={T} at={at} dur={props.dur} dividida>
-        <div style={{ position: 'absolute', left: 860, top: 110, width: 960, height: 860, borderRadius: 40, overflow: 'hidden', background: 'linear-gradient(180deg, #14110F, #2A2522)', opacity: prog(T, at + 0.3, 0.4), boxShadow: L.SOMBRA }}>
+        <div style={{ position: 'absolute', left: 860, top: 110, width: 960, height: 860, borderRadius: 40, overflow: 'hidden', background: 'linear-gradient(180deg, #14110F, #2A2522)', opacity: prog(T, at + 0.04, 0.4), boxShadow: L.SOMBRA }}>
           <div style={{ position: 'absolute', inset: 0, background: '#F6F4EF', opacity: dia }} />
           <div style={{ position: 'absolute', left: -860, top: -110, width: 1920, height: 1080 }}>
             <Svg op={osc}>{[[930, 190], [1120, 160], [1700, 420], [1500, 150], [940, 480]].map(function (q, i) { return <circle key={i} cx={q[0]} cy={q[1]} r={4 + 2.5 * Math.sin(T * 2.4 + i * 2)} fill={BLANCO} />; })}<Luna x={1700} y={240} s={0.8} /></Svg>
             <Svg op={dia}><Sol T={T} x={1660} y={270} s={0.8} /></Svg>
-            <Tor T={T} x={X} y={1010} s={0.42} c={at + 0.35} ojos={dia > 0.5 ? undefined : T > props.cInter ? 'x' : 'dormido'} boca={dia > 0.5 ? 'triste' : T > props.cJusto ? 'ondulada' : 'sonrisa'} gesto={{ cejas: dia > 0.5 ? 'triste' : undefined, cara: { color: GRN, v: 0.35 * dolor } }} panza={0.35 * tramo(T, props.cJusto + 0.3, props.cJusto + 0.8)}
+            <Tor T={T} x={X} y={1010} s={0.42} c={at + 0.06} ojos={dia > 0.5 ? undefined : T > props.cInter ? 'x' : 'dormido'} boca={dia > 0.5 ? 'triste' : T > props.cJusto ? 'ondulada' : 'sonrisa'} gesto={{ cejas: dia > 0.5 ? 'triste' : undefined, cara: { color: GRN, v: 0.35 * dolor } }} panza={0.35 * tramo(T, props.cJusto + 0.3, props.cJusto + 0.8)}
               brazos={HG.gestos(T, [{ b: HG.QUIETO }, { c: props.cDolor - 0.3, b: { I: [26, -74], D: [26, -74] } }])} rot={dia < 0.5 && T > props.cInter ? Math.sin(T * 5) * 4 : 0}
               fondo={function () { return <g opacity={1 - dia}>{MU.cama()}</g>; }} extra={function () { return <g><g transform={'translate(0 ' + (620 * dia).toFixed(0) + ')'} opacity={1 - dia}>{MU.manta()}</g>{dolor > 0 ? <g stroke={RED} strokeWidth={13} fill="none" strokeLinecap="round" opacity={dolor}><circle cx={600} cy={835} r={90 + 36 * late} opacity={1 - late * 0.7} /><path d="M 560 800 L 610 830 L 580 846 L 640 880" /></g> : null}</g>; }} />
             {entranC.map(function (q, i) {
@@ -416,7 +416,7 @@
     return (
       <E.Escena T={T} at={at} dur={props.dur}>
         <div style={{ position: 'absolute', inset: 0, opacity: 1 - f, transform: 'translateX(' + (-400 * f).toFixed(0) + 'px) rotate(' + (-6 * f).toFixed(1) + 'deg)' }}>
-          <E.Tarjeta T={T} x={740} y={530} w={1040} h={820} radio={18} c={at + 0.05} rot={-1.5}>
+          <E.Tarjeta T={T} x={740} y={530} w={1040} h={820} radio={18} c={at - 0.06} rot={-1.5}>
             <div style={{ padding: '56px 70px' }}>
               <div style={{ fontFamily: F, fontWeight: 900, fontSize: 92, letterSpacing: '-0.04em', color: INK }}>El trato</div>
               <div style={{ height: 12, width: 250, background: YEL, marginTop: 10 }} />
@@ -426,9 +426,9 @@
           <Ficha T={T} x={320} y={600} ancla="izq" c={props.cDin} ico="dinero" txt="Si no la cumplo, pago" tam={1.25} fondo="rojo" sonido="error" g={0.15} />
           <Svg><Traza T={T} c={props.cDin + 0.8} dur={0.9} d="M 330 830 C 380 730 420 730 410 810 C 400 880 350 860 400 800 C 450 750 470 790 480 830 C 500 780 540 770 545 830 C 560 790 600 790 640 820" g={9} />
             <Traza T={T} c={props.cDin + 1.2} dur={0.9} d="M 810 830 C 860 760 880 740 880 830 C 890 780 930 760 940 830 C 980 760 1000 800 990 840 C 1040 800 1060 800 1120 815" g={9} />
-            <path d="M 320 868 L 660 868 M 800 868 L 1140 868" stroke={GRY} strokeWidth={6} strokeLinecap="round" opacity={prog(T, at + 0.4, 0.4)} /></Svg>
-          <E.Texto T={T} x={490} y={904} c={at + 0.5} mono tam={0.62} color={TENUE} quieto>TÚ</E.Texto>
-          <E.Texto T={T} x={970} y={904} c={at + 0.6} mono tam={0.62} color={TENUE} quieto>OTRA PERSONA</E.Texto>
+            <path d="M 320 868 L 660 868 M 800 868 L 1140 868" stroke={GRY} strokeWidth={6} strokeLinecap="round" opacity={prog(T, at + 0.08, 0.4)} /></Svg>
+          <E.Texto T={T} x={490} y={904} c={at + 0.12} mono tam={0.62} color={TENUE} quieto>TÚ</E.Texto>
+          <E.Texto T={T} x={970} y={904} c={at + 0.16} mono tam={0.62} color={TENUE} quieto>OTRA PERSONA</E.Texto>
         </div>
         {f > 0 ? (
           <div style={{ position: 'absolute', inset: 0, opacity: f }}>
@@ -494,12 +494,12 @@
       <E.Escena T={T} at={at} dur={props.dur}>
         <E.Titulo T={T} x={110} y={150} c={props.c34} ancla="izq" tam={1.05} marcadas={['3', 'a', '4']}>3 a 4 platos de siempre</E.Titulo>
         {pl.map(function (p, i) {
-          var c = props.c34 + 0.1 + i * 0.22, x = 260 + i * 330;
+          var c = props.c34 + 0.1 + i * 0.22, x = 260 + i * 330, come = ePop(T, c, 0.45); if (T >= c) sonido('pop', c, 0.25);
           return (
-            <Pop key={i} T={T} x={x} y={470} c={c} sonido="pop" rot={0}>
+            <Pop key={i} T={T} x={x} y={470} c={at - 0.02 + i * 0.08} rot={0}>
               <div style={{ position: 'relative', width: 300, height: 300, opacity: i === 3 ? 0.98 : 1 }}>
                 <svg width={300} height={300} viewBox="0 0 300 300" style={{ position: 'absolute', overflow: 'visible' }}><ellipse cx={150} cy={296} rx={130} ry={14} fill="rgba(20,17,15,0.13)" /><circle cx={150} cy={150} r={142} fill={BLANCO} stroke={INK} strokeWidth={10} strokeDasharray={i === 3 ? '16 22' : undefined} strokeLinecap="round" /><circle cx={150} cy={150} r={108} fill="none" stroke={GRY} strokeWidth={7} /></svg>
-                <div style={{ position: 'absolute', left: 30, top: 44, transform: 'rotate(-8deg)' }}><Com n={p[0]} tam={132} /></div><div style={{ position: 'absolute', left: 142, top: 50 }}><Com n={p[1]} tam={118} /></div><div style={{ position: 'absolute', left: 92, top: 140 }}><Com n={p[2]} tam={118} /></div>
+                <div style={{ position: 'absolute', inset: 0, opacity: come.opacity, transform: 'translateY(' + come.y.toFixed(1) + 'px) scale(' + come.escala.toFixed(3) + ')' }}><div style={{ position: 'absolute', left: 30, top: 44, transform: 'rotate(-8deg)' }}><Com n={p[0]} tam={132} /></div><div style={{ position: 'absolute', left: 142, top: 50 }}><Com n={p[1]} tam={118} /></div><div style={{ position: 'absolute', left: 92, top: 140 }}><Com n={p[2]} tam={118} /></div></div>
               </div>
             </Pop>
           );
@@ -589,7 +589,7 @@
     };
     return (
       <E.Escena T={T} at={at} dur={props.dur}>
-        {hoja(1170, 590, 5, props.cMismo + 0.35, 3)}{hoja(800, 580, 1.5, props.cMismo, 2)}{hoja(400, 570, -3, at + 0.05, T >= props.cMismo - 0.1 ? 1 : 0)}
+        {hoja(1170, 590, 5, props.cMismo + 0.35, 3)}{hoja(800, 580, 1.5, props.cMismo, 2)}{hoja(400, 570, -3, at - 0.06, T >= props.cMismo - 0.1 ? 1 : 0)}
         <E.Titulo T={T} x={730} y={260} c={props.cOrg} s={props.cMismo - 0.35} ancla="izq" tam={1.0} marcadas={['compras']}>{'Organiza\ntus compras'}</E.Titulo>
         {T > props.cOrg - 0.3 ? <E.Pos x={lerp(1700, 980, tramo(T, props.cOrg - 0.2, props.cOrg + 0.9, Easing.easeOutQuart)) - 1500 * tramo(T, props.cMismo - 0.7, props.cMismo + 0.1, Easing.easeInCubic)} y={650} e={junta(ePop(T, props.cOrg - 0.2, 0.4), sale(T, props.cMismo + 0.1))}><E.Ico n="carrito" p={1} tam={330} grosor={8} /></E.Pos> : null}
         <E.Rot T={T} x={1010} y={120} c={props.cMismo + 0.2} dir="ninguna" tam={1.5} fondo="amarillo">Siempre lo mismo</E.Rot>
@@ -695,7 +695,7 @@
 
   // el lunes que nunca llega: un desliz el jueves y todo se corre a otro lunes, y a otro
   function EscLunes(props) {
-    var T = props.T, at = props.at, w = 178, g = 20, x0 = 960 - (7 * w + 6 * g) / 2;
+    var T = props.T, at = props.desde != null ? props.desde : props.at, w = 178, g = 20, x0 = 960 - (7 * w + 6 * g) / 2;
     var cx = function (d) { return x0 + w / 2 + d * (w + g); }, cy = function (f) { return 470 + f * 240; };
     var des = T >= props.cUltra, kl = tramo(T, props.cLunes - 0.2, props.cLunes + 0.6), otra = [props.cProb, props.cProb + 1.4, props.cProb + 2.6];
     var aban = tramo(T, props.cAban - 0.3, props.cAban + 0.9);
@@ -710,7 +710,7 @@
         : <Traza key={f} T={T} p={p} d={'M ' + (cx(0) - 96) + ' ' + cy(f) + ' C ' + (cx(0) - 190) + ' ' + (cy(f) + 30) + ' ' + (cx(0) - 190) + ' ' + (cy(f + 1) - 30) + ' ' + (cx(0) - 100) + ' ' + cy(f + 1)} color={RED} g={12} />;
     };
     return (
-      <E.Escena T={T} at={at} dur={props.dur} empuje={0}>
+      <E.Escena T={T} at={props.at} dur={props.dur} empuje={0}>
         <K.Viaje T={T} tomas={tomas}>
           {[0, 1, 2, 3].map(function (f) {
             return DIAS.map(function (d, i) {
@@ -761,7 +761,7 @@
   function EscFluctua(props) {
     var T = props.T, at = props.at, X0 = 180, X1 = 1740, N0 = 40;
     var pts = []; for (var i = 0; i <= N0; i++) { var tr = 330 + 300 * (i / N0); pts.push([lerp(X0, X1, i / N0), tr + Math.sin(i * 2.1) * 62 + Math.sin(i * 0.9 + 1) * 44 + ((i * 37) % 11 - 5) * 7]); }
-    var k = tramo(T, at + 0.15, props.cHid + 0.6, Easing.easeInOutSine), hasta = k * N0, d = '';
+    var k = tramo(T, at - 0.02, props.cHid + 0.6, Easing.easeInOutSine), hasta = k * N0, d = '';
     pts.forEach(function (p, i) { if (i <= hasta) d += (d ? ' L ' : 'M ') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); });
     var kt = tramo(T, props.cTend - 0.1, props.cTend + 1.1, Easing.easeInOutCubic), baja = tramo(T, props.cRend - 0.6, props.cRend + 0.3, Easing.easeInOutQuart);
     var ult = pts[Math.min(N0, Math.floor(hasta))];
@@ -775,11 +775,11 @@
             {k < 1 ? <circle cx={ult[0]} cy={ult[1]} r={18} fill={RED} stroke={INK} strokeWidth={7} /> : null}
             {kt > 0 ? <path d={'M ' + X0 + ' 335 L ' + lerp(X0, X1, kt) + ' ' + lerp(335, 628, kt)} stroke={GRN} strokeWidth={24} strokeLinecap="round" /> : null}
           </Svg>
-          <E.Titulo T={T} x={200} y={130} c={props.cFlu} s={props.cObs - 0.2} ancla="izq" tam={0.95} marcadas={['fluctúa:rojo']}>Tu peso fluctúa</E.Titulo>
-          <E.Titulo T={T} x={200} y={130} c={props.cObs} s={props.cTend - 0.2} ancla="izq" tam={0.95}>Pesarte todos los días…</E.Titulo>
-          <E.Titulo T={T} x={200} y={130} c={props.cTend} ancla="izq" tam={0.95} marcadas={['tendencia:verde']}>Mira la tendencia</E.Titulo>
+          <E.Titulo T={T} x={300} y={118} c={props.cFlu} s={props.cObs - 0.2} ancla="izq" tam={0.95} marcadas={['fluctúa:rojo']}>Tu peso fluctúa</E.Titulo>
+          <E.Titulo T={T} x={300} y={118} c={props.cObs} s={props.cTend - 0.2} ancla="izq" tam={0.95}>Pesarte todos los días…</E.Titulo>
+          <E.Titulo T={T} x={300} y={118} c={props.cTend} ancla="izq" tam={0.95} marcadas={['tendencia:verde']}>Mira la tendencia</E.Titulo>
           {[['gota', 'Hidratación', props.cHid, 560, 290], ['rayo', 'Glucógeno', props.cGlu, 1010, 330], ['plato', 'Comida en tu sistema', props.cCom, 1430, 400]].map(function (q, i) { return <Ficha key={i} T={T} x={q[3]} y={q[4]} c={q[2]} s={props.cTend - 0.3} ico={q[0]} txt={q[1]} tam={1.0} sonido="pop" />; })}
-          <E.Texto T={T} x={1790} y={840} c={at + 0.4} ancla="der" mono tam={0.6} color={TENUE} quieto>DÍAS (gráfico ilustrativo)</E.Texto>
+          <E.Texto T={T} x={1790} y={840} c={at + 0.08} ancla="der" mono tam={0.6} color={TENUE} quieto>DÍAS (gráfico ilustrativo)</E.Texto>
         </div>
         {sen.map(function (q, i) {
           if (T < props.cRend - 0.4) return null;
@@ -858,10 +858,10 @@
     var ic = [['plato', props.cVida - 0.6, 150, 420], ['zapatilla', props.cVida - 0.3, 960, 420], ['luna', props.cEstilo - 0.3, 150, 700], ['mancuerna', props.cEstilo, 960, 700]];
     return (
       <E.Escena T={T} at={at} dur={props.dur} dividida>
-        <E.Texto T={T} x={90} y={130} c={at + 0.35} ancla="izq" tam={1.3} peso={700}>Que sean parte…</E.Texto>
+        <E.Texto T={T} x={90} y={130} c={at + 0.06} ancla="izq" tam={1.3} peso={700}>Que sean parte…</E.Texto>
         {cs.map(function (q, i) { return <E.Titulo key={i} T={T} x={90} y={235} c={q[0]} s={i < 2 ? cs[i + 1][0] - 0.12 : null} ancla="izq" tam={0.98} marcadas={i === 2 ? ['identidad'] : []}>{q[1]}</E.Titulo>; })}
         <Suelo x={X} y={Y} w={460} />
-        <Tor T={T} x={X} y={Y} s={s} c={at + 0.3} flex={tramo(T, props.cIden, props.cIden + 0.5)} musc={{ pec: k, bic: k, delt: k, abd: k }} extra={function () { return k > 0 ? <g transform={'translate(600 690) scale(' + (k * pulso * 1.1).toFixed(3) + ')'}><path d="M 0 46 C -76 -6 -56 -66 -20 -58 C -6 -56 0 -44 0 -36 C 0 -44 6 -56 20 -58 C 56 -66 76 -6 0 46 Z" fill={RED} stroke={INK} strokeWidth={11} strokeLinejoin="round" /></g> : null; }} />
+        <Tor T={T} x={X} y={Y} s={s} c={at + 0.04} flex={tramo(T, props.cIden, props.cIden + 0.5)} musc={{ pec: k, bic: k, delt: k, abd: k }} extra={function () { return k > 0 ? <g transform={'translate(600 690) scale(' + (k * pulso * 1.1).toFixed(3) + ')'}><path d="M 0 46 C -76 -6 -56 -66 -20 -58 C -6 -56 0 -44 0 -36 C 0 -44 6 -56 20 -58 C 56 -66 76 -6 0 46 Z" fill={RED} stroke={INK} strokeWidth={11} strokeLinejoin="round" /></g> : null; }} />
         {ic.map(function (q, i) {
           var v = tramo(T, props.cIden - 0.5 + i * 0.08, props.cIden + 0.1 + i * 0.08, Easing.easeInCubic); if (T < q[1] || v >= 1) return null;
           var e = ePop(T, q[1], 0.45);
@@ -885,9 +885,9 @@
           <path d="M 110 900 L 1390 900" stroke={INK} strokeWidth={9} strokeLinecap="round" opacity={prog(T, at, 0.4)} />
           <g opacity={kp > 0 ? 1 - 0.55 * rompe : 0}><path d={'M 150 860 L ' + lerp(qx, 400, rompe) + ' ' + lerp(qy, 518, rompe)} stroke={RED} strokeWidth={15} strokeLinecap="round" />{rompe > 0 ? <path d="M 0 0 L 160 -218" stroke={RED} strokeWidth={15} strokeLinecap="round" opacity={1 - tramo(T, props.cPer + 1.3, props.cPer + 1.8)} transform={'translate(' + (400 + 90 * rompe) + ' ' + (518 + 340 * rompe * rompe) + ') rotate(' + (70 * rompe) + ')'} /> : null}</g>
           {kc > 0 ? <path d={d} fill="none" stroke={GRN} strokeWidth={17} strokeLinejoin="round" strokeLinecap="round" /> : null}
-          <g transform="translate(1240 330)" opacity={prog(T, at + 0.3, 0.4)}><path d="M 0 0 L 0 -170" stroke={INK} strokeWidth={13} strokeLinecap="round" /><path d={'M 0 -170 Q 50 ' + (-190 + 10 * Math.sin(T * 4)) + ' 100 -160 L 100 -96 Q 50 ' + (-116 + 10 * Math.sin(T * 4)) + ' 0 -100 Z'} fill={YEL} stroke={INK} strokeWidth={10} strokeLinejoin="round" /></g>
+          <g transform="translate(1240 330)" opacity={prog(T, at + 0.04, 0.4)}><path d="M 0 0 L 0 -170" stroke={INK} strokeWidth={13} strokeLinecap="round" /><path d={'M 0 -170 Q 50 ' + (-190 + 10 * Math.sin(T * 4)) + ' 100 -160 L 100 -96 Q 50 ' + (-116 + 10 * Math.sin(T * 4)) + ' 0 -100 Z'} fill={YEL} stroke={INK} strokeWidth={10} strokeLinejoin="round" /></g>
         </Svg>
-        <Tor T={T} x={kc > 0 ? px[0] : lerp(lerp(150, 560, kp), 150, rompe)} y={(kc > 0 ? px[1] : lerp(lerp(860, 300, kp), 860, rompe * rompe)) - 2} s={0.2} c={at + 0.1} flex={tramo(T, props.cFin - 0.2, props.cFin + 0.3)} boca={kc <= 0 && kp > 0.3 ? (rompe > 0 ? 'triste' : 'dientes') : 'sonrisa'} gesto={kc <= 0 && rompe > 0 ? { cejas: 'triste' } : null}
+        <Tor T={T} x={kc > 0 ? px[0] : lerp(lerp(150, 560, kp), 150, rompe)} y={(kc > 0 ? px[1] : lerp(lerp(860, 300, kp), 860, rompe * rompe)) - 2} s={0.2} c={at - 0.04} flex={tramo(T, props.cFin - 0.2, props.cFin + 0.3)} boca={kc <= 0 && kp > 0.3 ? (rompe > 0 ? 'triste' : 'dientes') : 'sonrisa'} gesto={kc <= 0 && rompe > 0 ? { cejas: 'triste' } : null}
           rot={kc > 0 && kc < 1 ? Math.sin(T * 12) * 4 : rompe > 0 && rompe < 1 ? -360 * rompe : kp > 0 && kp < 1 ? Math.sin(T * 14) * 6 : 0} />
         <E.Texto T={T} x={1300} y={105} c={props.cRes} tam={0.9} peso={800} quieto>Tus resultados</E.Texto>
         <E.Titulo T={T} x={110} y={140} c={props.cPer} s={props.cCon - 0.2} ancla="izq" tam={1.15} marcadas={['Perfecto:rojo']}>Perfecto</E.Titulo>
@@ -926,7 +926,7 @@
     return (
       <E.Escena T={T} at={at} dur={props.dur}>
         {[[xA, 'Antes', props.cAnt, 0.8, 0], [xD, 'Después', props.cDes, 0, 1]].map(function (q, i) {
-          return <React.Fragment key={i}><E.Pos x={q[0]} y={560} e={entra(T, at + 0.2 + i * 0.15, { dy: 80 })}><div style={{ width: 280, height: 560, borderRadius: 30, background: BLANCO, boxShadow: L.SOMBRA_CHICA, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div style={{ opacity: 0.32 * (1 - tramo(T, q[2] - 0.1, q[2] + 0.15)), transform: 'scale(' + (1 + 0.04 * Math.sin(T * 2 + i)).toFixed(3) + ')' }}><E.Ico n="camaraFoto" p={tramo(T, at + 0.35 + i * 0.15, at + 1)} tam={130} grosor={9} /></div></div></E.Pos>
+          return <React.Fragment key={i}><E.Pos x={q[0]} y={560} e={entra(T, at + 0.0 + i * 0.15, { dy: 80 })}><div style={{ width: 280, height: 560, borderRadius: 30, background: BLANCO, boxShadow: L.SOMBRA_CHICA, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div style={{ opacity: 0.32 * (1 - tramo(T, q[2] - 0.1, q[2] + 0.15)), transform: 'scale(' + (1 + 0.04 * Math.sin(T * 2 + i)).toFixed(3) + ')' }}><E.Ico n="camaraFoto" p={tramo(T, at + 0.06 + i * 0.15, at + 1)} tam={130} grosor={9} /></div></div></E.Pos>
             {T >= q[2] ? <Tor T={T} x={q[0]} y={790} s={0.33} c={q[2]} panza={q[3]} musc={q[4] ? { pec: 1, bic: 1, delt: 1, abd: 1, cuad: 1 } : null} /> : null}
             <E.Rot T={T} x={q[0]} y={890} c={q[2] + 0.1} dir="arriba" tam={1.15}>{q[1]}</E.Rot></React.Fragment>;
         })}
@@ -949,7 +949,7 @@
     var T = props.T, at = props.at;
     return (
       <E.Escena T={T} at={at} dur={props.dur} dividida>
-        <E.Titulo T={T} x={90} y={200} c={at + 0.35} ancla="izq" tam={1.15} marcadas={['6', 'meses']}>{'Acompáñame\n6 meses'}</E.Titulo>
+        <E.Titulo T={T} x={90} y={200} c={at + 0.06} ancla="izq" tam={1.15} marcadas={['6', 'meses']}>{'Acompáñame\n6 meses'}</E.Titulo>
         {[['instagram', 'Instagram', props.cIg, 480], ['tiktok', 'TikTok', props.cTt, 690]].map(function (q, i) {
           var toca = tramo(T, q[2] + 0.55, q[2] + 0.7) * (1 - tramo(T, q[2] + 0.7, q[2] + 0.85)), sig = T >= q[2] + 0.72;
           if (T >= q[2]) sonido('click', q[2] + 0.68, 0.35);
@@ -973,11 +973,11 @@
     var act = Math.floor(clamp((T - props.cCual) / 0.26, 0, 40)) % 8, elige = T > props.cCual - 0.05 && T < props.cEscribe;
     return (
       <E.Escena T={T} at={at} dur={props.dur} dividida>
-        <E.Titulo T={T} x={90} y={150} c={at + 0.3} ancla="izq" tam={0.92} marcadas={['más?']}>¿Cuál te cuesta más?</E.Titulo>
+        <E.Titulo T={T} x={90} y={150} c={at + 0.04} ancla="izq" tam={0.92} marcadas={['más?']}>¿Cuál te cuesta más?</E.Titulo>
         {H.map(function (h, i) {
           var on = elige && act === i;
           return (
-            <Pop key={i} T={T} x={320 + (i % 2) * 480} y={300 + Math.floor(i / 2) * 146} c={at + 0.4 + i * 0.06} quieto esc={on ? 1.05 : 1}>
+            <Pop key={i} T={T} x={320 + (i % 2) * 480} y={300 + Math.floor(i / 2) * 146} c={at + 0.08 + i * 0.06} quieto esc={on ? 1.05 : 1}>
               <div style={{ width: 460, height: 126, borderRadius: 24, background: on ? YEL : BLANCO, boxShadow: L.SOMBRA_CHICA, display: 'flex', alignItems: 'center', gap: 16, padding: '0 22px', boxSizing: 'border-box' }}>
                 <div style={{ fontFamily: F, fontWeight: 900, fontSize: 58, color: INK, width: 40, letterSpacing: '-0.05em' }}>{i + 1}</div><E.Ico n={h.ico} p={1} tam={76} grosor={10} acento={on ? BLANCO : YEL} />
                 <div style={{ fontFamily: F, fontWeight: 700, fontSize: 32, color: INK, letterSpacing: '-0.02em', lineHeight: 1.05 }}>{h.txt}</div>

@@ -148,6 +148,9 @@
             {vaso > 0 && vaso < 1 ? <path d={'M 640 470 Q 900 380 980 ' + lerp(870, 600, vaso)} fill="none" stroke={YEL} strokeWidth={26 + 4 * Math.sin(T * 20)} strokeLinecap="round" /> : null}
             <Vaso x={980} y={740} p={vaso * 0.88} />
           </Svg>
+          {/* la fruta frente al jugo: el vaso llega, pierde y se va */}
+          <E.Pos x={800} y={540} e={junta(ePop(T, props.cFrente + 0.05, 0.4), sale(T, props.cFibra - 0.3))}><div style={{ width: 120, height: 120, borderRadius: 60, background: INK, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width={64} height={70} viewBox="0 0 64 70"><path d="M 10 8 L 54 35 L 10 62" stroke={YEL} strokeWidth={13} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg></div></E.Pos>
+          <E.Pos x={1140} y={600} e={junta(entra(T, props.cFrente + 0.15, { dx: 260, dy: 0 }), sale(T, props.cFibra - 0.35))} rot={-9 * tramo(T, props.cFibra - 0.9, props.cFibra - 0.3) + 1.5 * Math.sin((T - at) * 2.2)}><svg width={10} height={10} style={{ overflow: 'visible' }}><Vaso x={0} y={0} p={0.88 + 0.03 * Math.sin((T - at) * 5)} /></svg></E.Pos>
           {fichas.map(function (q, i) {
             var v = viaje(i);
             if (T < q[1] || v >= 1) return null;
@@ -175,14 +178,14 @@
 
   // el estudio de Hall, en un solo recorrido: la tarjeta -> las 20 personas y las dos dietas -> el resultado
   function EscHall(props) {
-    var T = props.T, at = props.at;
+    var T = props.T, at = props.desde != null ? props.desde : props.at;
     var X2 = 2900, X3 = 4840;
     var tomas = [{ x: 960, y: 540, z: 1.0 }, { c: at + 0.5, d: props.cPers - at - 0.8, x: 960, y: 540, z: 1.07, ease: Easing.easeInOutSine }, { c: props.cPers - 0.75, d: 1.15, x: X2, y: 540, z: 1, ease: Easing.easeInOutQuart },
       { c: props.cPart, d: 3, x: X2, y: 555, z: 1.05, ease: Easing.easeInOutSine }, { c: props.cRes - 0.8, d: 1.15, x: X3, y: 540, z: 1, ease: Easing.easeInOutQuart }];
     var kU = tramo(T, props.cUltra - 0.1, props.cUltra + 0.5), kN = tramo(T, props.cNoUltra - 0.1, props.cNoUltra + 0.5);
     var lleg = tramo(T, props.cExtra, props.cExtra + 1.0, Easing.easeOutQuart);
     return (
-      <E.Escena T={T} at={at} dur={props.dur} empuje={0}>
+      <E.Escena T={T} at={props.at} dur={props.dur} empuje={0}>
         <K.Viaje T={T} tomas={tomas}>
           {/* 1 */}
           <K.Estudio T={T} x={800} y={540} w={1240} c={at + 0.1} revista="CELL METABOLISM" ano="2019" tipo="ENSAYO CONTROLADO" fs={54} rot={-1.2}
@@ -210,7 +213,6 @@
           })}
           <E.Rot T={T} x={X2} y={905} c={props.cPart} dir="ninguna" tam={1.35} fondo="amarillo">Podían comer tanto como quisieran</E.Rot>
           {/* 3 */}
-          <E.Titulo T={T} x={X3 - 850} y={150} c={props.cRes - 0.2} tiempos={props.tiempos} ancla="izq" tam={1.0} s={props.cCons - 0.1}>¿Y qué sucedió?</E.Titulo>
           <E.Titulo T={T} x={X3 - 850} y={150} c={props.cCons} ancla="izq" tam={0.86} marcadas={['ultraprocesada:rojo']}>Con la dieta ultraprocesada</E.Titulo>
           <Svg>
             <Traza T={T} c={props.cRes - 0.2} d={'M ' + (X3 - 850) + ' 900 L ' + (X3 + 60) + ' 900'} g={9} />
@@ -301,7 +303,7 @@
     var act = [['zapatilla', 'Caminar', props.cCam, 92, [1560, 500]], ['escalera', 'Escaleras', props.cEsc, 132, [1450, 790]], ['escoba', 'Limpiar', props.cLim, 186, [930, 945]], ['olla', 'Cocinar', props.cCoc, 236, [460, 780]], ['bus', 'Ir al trabajo', props.cTra, 280, [350, 470]]];
     var pt = function (a, r) { var q = (a - 90) * Math.PI / 180; return [CX + r * Math.cos(q), CY + r * Math.sin(q)]; };
     var arco = function (a0, a1, r) { var p = pt(a0, r), q = pt(a1, r); return a1 - a0 < 0.3 ? '' : 'M ' + p + ' A ' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + q; };
-    var dia = tramo(T, at + 0.1, at + 1.2), gym = tramo(T, props.cEjer - 0.2, props.cEjer + 0.4), hechos = act.filter(function (q) { return T >= q[2]; }).length;
+    var dia = tramo(T, at - 0.04, at + 1.2), gym = tramo(T, props.cEjer - 0.2, props.cEjer + 0.4), hechos = act.filter(function (q) { return T >= q[2]; }).length;
     var verde = 0; act.forEach(function (q) { verde += tramo(T, q[2], q[2] + 0.5); });
     var fin = act[act.length - 1][2];
     var tomas = [{ x: 960, y: 480, z: 1.22 }, { c: props.cEjer - 0.9, d: 1.4, x: 960, y: 540, z: 1 }];
@@ -334,7 +336,7 @@
               </React.Fragment>
             );
           })}
-          <E.Texto T={T} x={CX} y={92} c={at + 0.8} mono tam={0.7} color={TENUE} quieto>UN DÍA COMPLETO</E.Texto>
+          <E.Texto T={T} x={CX} y={92} c={at + 0.24} mono tam={0.7} color={TENUE} quieto>UN DÍA COMPLETO</E.Texto>
         </K.Viaje>
       </E.Escena>
     );
@@ -454,12 +456,12 @@
     var pasos = [['pizza', 'Excesos', props.cCom, -90], ['jarra', 'Culpa', props.cBien, 30], ['cardio', 'Castigo', props.cCar, 150]];
     var gira = props.cCar + 0.6, vueltas = T > gira ? (T - gira) : 0;
     var rompe = clamp((T - props.cNo) / 0.5, 0, 1), fuera = tramo(T, props.cSobre - 0.4, props.cSobre + 0.2);
-    var sat = 0.3 * tramo(T, props.cSobre, props.cSobre + 0.8) + 0.7 * tramo(T, props.cSobre + 1.4, props.cSat + 0.7, Easing.easeInOutSine), tie = Math.sin(T * 34) * 3 * sat;
+    var sat = 0.3 * tramo(T, props.cSobre, props.cSobre + 0.8) + 0.7 * tramo(T, props.cSobre + 1.4, props.cSat + 0.2, Easing.easeInOutSine), tie = Math.sin(T * 34) * 3 * sat;
     var brS = { I: [96 + tie, 184], D: [96 - tie, 184] }, pS = HG.poseTor(brS), mS = HG.enTor(400, 970, 0.42, 600, (pS.izq.mano[1] + pS.der.mano[1]) / 2 - 8);
     return (
       <E.Escena T={T} at={at} dur={props.dur} dividida>
         <div style={{ position: 'absolute', inset: 0, opacity: 1 - fuera, transform: 'scale(' + (1 - 0.1 * fuera).toFixed(3) + ')', transformOrigin: CX + 'px ' + CY + 'px', filter: rompe > 0 ? 'grayscale(' + (0.8 * rompe).toFixed(2) + ')' : undefined }}>
-          <E.Titulo T={T} x={90} y={150} c={at + 0.4} s={props.cNo - 0.1} ancla="izq" tam={0.94} marcadas={['castigo:rojo']}>¿Cardio como castigo?</E.Titulo>
+          <E.Titulo T={T} x={90} y={150} c={at + 0.08} s={props.cNo - 0.1} ancla="izq" tam={0.94} marcadas={['castigo:rojo']}>¿Cardio como castigo?</E.Titulo>
           <Svg>
             {[0, 1, 2].map(function (i) {
               var a0 = (-90 + i * 120 + 34) * Math.PI / 180, a1 = (-90 + i * 120 + 86) * Math.PI / 180, c = i < 2 ? pasos[i + 1][2] - 0.35 : props.cCar + 0.5;
@@ -611,7 +613,7 @@
           var hit = d.filter(function (q) { return q[0] === i; })[0], on = hit ? prog(T, hit[1], 0.35, Easing.easeOutQuart) : 0, bote = hit ? 1 + 0.12 * Math.sin(Math.PI * clamp((T - hit[1]) / 0.35, 0, 1)) : 1;
           if (hit) sonido('golpe', hit[1] + 0.12, 0.3);
           return (
-            <E.Pos key={i} x={x0 + w / 2 + i * (w + 22)} y={470} e={entra(T, at + 0.15 + i * 0.05, { dy: 70 })} dy={deriva(T, i * 0.4, 3)} esc={bote}>
+            <E.Pos key={i} x={x0 + w / 2 + i * (w + 22)} y={470} e={entra(T, at - 0.02 + i * 0.05, { dy: 70 })} dy={deriva(T, i * 0.4, 3)} esc={bote}>
               <Casilla dia={l} w={w} h={220} fondo={on > 0.02 ? (i === 4 ? '#FFE98A' : YEL) : BLANCO} colorDia={on > 0.5 ? INK : undefined}>
                 {hit ? <div style={{ transform: 'translateY(' + (-240 * (1 - on)).toFixed(1) + 'px) scale(1)', opacity: on }}><E.Ico n="mancuerna" p={1} tam={124} grosor={10} acento={BLANCO} /></div> : null}
               </Casilla>
@@ -663,6 +665,8 @@
           <Svg>
             {[[true, props.cFue, YEL, -dx], [false, props.cCar, GRN, dx]].map(function (q, i) {
               var e = ePop(T, q[1], 0.5);
+              // antes de nombrarla, el hueco de la pieza ya esta dibujado con guiones
+              if (e.opacity < 0.6) return <path key={i} d={pieza(q[0])} transform={'translate(' + (960 + q[3] - 40) + ' ' + (Y + deriva(T, i, 4)) + ')'} fill="rgba(255,255,255,0.6)" stroke={GRY} strokeWidth={9} strokeDasharray="26 22" strokeDashoffset={-T * 40} strokeLinejoin="round" opacity={prog(T, at - 0.1, 0.4)} />;
               return e.opacity > 0 ? <g key={i} transform={'translate(' + (960 + q[3] - 40) + ' ' + (Y + deriva(T, i, 4) * (hecho ? 0 : 1)) + ') scale(' + e.escala.toFixed(3) + ')'} opacity={e.opacity}><path d={pieza(q[0])} fill={q[2]} stroke={INK} strokeWidth={13} strokeLinejoin="round" /></g> : null;
             })}
           </Svg>

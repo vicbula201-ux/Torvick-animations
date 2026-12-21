@@ -2210,9 +2210,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     var T = props.T,
       at = props.at;
     var est = [['Digerir', props.cDig, 520], ['Absorber', props.cAbs, 960], ['Metabolizar', props.cMet, 1400]];
-    var xs = [[at + 0.6, 170], [props.cDig, 520], [props.cAbs, 960], [props.cMet, 1400]];
+    var xs = [[at + 0.16, 170], [props.cDig, 520], [props.cAbs, 960], [props.cMet, 1400]];
     var x = -160;
-    [[at + 0.1, 170], [props.cDig - 0.35, 520], [props.cAbs - 0.35, 960], [props.cMet - 0.35, 1400]].forEach(function (q) {
+    [[at - 0.04, 170], [props.cDig - 0.35, 520], [props.cAbs - 0.35, 960], [props.cMet - 0.35, 1400]].forEach(function (q) {
       x = lerp(x, q[1], tramo(T, q[0], q[0] + 0.55));
     });
     var fase2 = tramo(T, props.cCaso - 0.2, props.cCaso + 0.6, Easing.easeInOutQuart);
@@ -2250,7 +2250,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       T: T,
       x: 110,
       y: 130,
-      c: at + 0.1,
+      c: at - 0.04,
       dir: "ninguna",
       ancla: "izq",
       tam: 1.1,
@@ -2273,7 +2273,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       }
     }, /*#__PURE__*/React.createElement(Svg, null, /*#__PURE__*/React.createElement(Traza, {
       T: T,
-      c: at + 0.1,
+      c: at - 0.04,
       d: "M 60 640 L 1860 640",
       g: 11
     }), [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) {
@@ -2286,7 +2286,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         fill: BLANCO,
         stroke: INK,
         strokeWidth: 7,
-        opacity: prog(T, at + 0.3, 0.4)
+        opacity: prog(T, at + 0.04, 0.4)
       });
     }), est.map(function (q, i) {
       var on = T >= q[1];
@@ -2300,7 +2300,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         strokeLinejoin: "round",
         pathLength: 1,
         strokeDasharray: "1 1",
-        strokeDashoffset: 1 - tramo(T, at + 0.2 + i * 0.15, at + 0.9 + i * 0.15)
+        strokeDashoffset: 1 - tramo(T, at + 0.0 + i * 0.15, at + 0.28 + i * 0.15)
       }), llama(q[2], 850, 1.05, q[1] + 0.05));
     })), est.map(function (q, i) {
       return /*#__PURE__*/React.createElement(E.Rot, {
@@ -2457,7 +2457,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       T: T,
       x: 90,
       y: 170,
-      c: at + 0.35,
+      c: at + 0.06,
       ancla: "izq",
       tam: 0.98,
       marcadas: ['proteína']
@@ -2468,7 +2468,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       }, /*#__PURE__*/React.createElement(E.Pos, {
         x: q[3],
         y: 570,
-        e: ePop(T, at + 0.45 + i * 0.12, 0.5)
+        e: ePop(T, at + 0.1 + i * 0.12, 0.5)
       }, /*#__PURE__*/React.createElement("div", {
         style: {
           transform: 'scale(' + (1 + 0.07 * Math.sin(Math.PI * clamp((T - q[1]) / 0.4, 0, 1))).toFixed(3) + ')'

@@ -725,7 +725,7 @@
         borderRadius: 40,
         overflow: 'hidden',
         background: 'linear-gradient(180deg, #14110F, #2A2522)',
-        opacity: prog(T, at + 0.3, 0.4),
+        opacity: prog(T, at + 0.04, 0.4),
         boxShadow: L.SOMBRA
       }
     }, /*#__PURE__*/React.createElement("div", {
@@ -769,7 +769,7 @@
       x: X,
       y: 1010,
       s: 0.42,
-      c: at + 0.35,
+      c: at + 0.06,
       ojos: dia > 0.5 ? undefined : T > props.cInter ? 'x' : 'dormido',
       boca: dia > 0.5 ? 'triste' : T > props.cJusto ? 'ondulada' : 'sonrisa',
       gesto: {
@@ -1968,7 +1968,7 @@
       w: 1040,
       h: 820,
       radio: 18,
-      c: at + 0.05,
+      c: at - 0.06,
       rot: -1.5
     }, /*#__PURE__*/React.createElement("div", {
       style: {
@@ -2029,12 +2029,12 @@
       stroke: GRY,
       strokeWidth: 6,
       strokeLinecap: "round",
-      opacity: prog(T, at + 0.4, 0.4)
+      opacity: prog(T, at + 0.08, 0.4)
     })), /*#__PURE__*/React.createElement(E.Texto, {
       T: T,
       x: 490,
       y: 904,
-      c: at + 0.5,
+      c: at + 0.12,
       mono: true,
       tam: 0.62,
       color: TENUE,
@@ -2043,7 +2043,7 @@
       T: T,
       x: 970,
       y: 904,
-      c: at + 0.6,
+      c: at + 0.16,
       mono: true,
       tam: 0.62,
       color: TENUE,
@@ -2371,14 +2371,15 @@
       marcadas: ['3', 'a', '4']
     }, "3 a 4 platos de siempre"), pl.map(function (p, i) {
       var c = props.c34 + 0.1 + i * 0.22,
-        x = 260 + i * 330;
+        x = 260 + i * 330,
+        come = ePop(T, c, 0.45);
+      if (T >= c) sonido('pop', c, 0.25);
       return /*#__PURE__*/React.createElement(Pop, {
         key: i,
         T: T,
         x: x,
         y: 470,
-        c: c,
-        sonido: "pop",
+        c: at - 0.02 + i * 0.08,
         rot: 0
       }, /*#__PURE__*/React.createElement("div", {
         style: {
@@ -2420,6 +2421,13 @@
       })), /*#__PURE__*/React.createElement("div", {
         style: {
           position: 'absolute',
+          inset: 0,
+          opacity: come.opacity,
+          transform: 'translateY(' + come.y.toFixed(1) + 'px) scale(' + come.escala.toFixed(3) + ')'
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          position: 'absolute',
           left: 30,
           top: 44,
           transform: 'rotate(-8deg)'
@@ -2445,7 +2453,7 @@
       }, /*#__PURE__*/React.createElement(Com, {
         n: p[2],
         tam: 118
-      }))));
+      })))));
     }), [['Que disfrutes', props.cDis], ['Nutritivos', props.cNut], ['Fáciles de preparar', props.cFac]].map(function (q, i) {
       return /*#__PURE__*/React.createElement(Ficha, {
         key: i,
@@ -2785,7 +2793,7 @@
       T: T,
       at: at,
       dur: props.dur
-    }, hoja(1170, 590, 5, props.cMismo + 0.35, 3), hoja(800, 580, 1.5, props.cMismo, 2), hoja(400, 570, -3, at + 0.05, T >= props.cMismo - 0.1 ? 1 : 0), /*#__PURE__*/React.createElement(E.Titulo, {
+    }, hoja(1170, 590, 5, props.cMismo + 0.35, 3), hoja(800, 580, 1.5, props.cMismo, 2), hoja(400, 570, -3, at - 0.06, T >= props.cMismo - 0.1 ? 1 : 0), /*#__PURE__*/React.createElement(E.Titulo, {
       T: T,
       x: 730,
       y: 260,
@@ -3260,7 +3268,7 @@
   // el lunes que nunca llega: un desliz el jueves y todo se corre a otro lunes, y a otro
   function EscLunes(props) {
     var T = props.T,
-      at = props.at,
+      at = props.desde != null ? props.desde : props.at,
       w = 178,
       g = 20,
       x0 = 960 - (7 * w + 6 * g) / 2;
@@ -3321,7 +3329,7 @@
     };
     return /*#__PURE__*/React.createElement(E.Escena, {
       T: T,
-      at: at,
+      at: props.at,
       dur: props.dur,
       empuje: 0
     }, /*#__PURE__*/React.createElement(K.Viaje, {
@@ -3546,7 +3554,7 @@
       var tr = 330 + 300 * (i / N0);
       pts.push([lerp(X0, X1, i / N0), tr + Math.sin(i * 2.1) * 62 + Math.sin(i * 0.9 + 1) * 44 + (i * 37 % 11 - 5) * 7]);
     }
-    var k = tramo(T, at + 0.15, props.cHid + 0.6, Easing.easeInOutSine),
+    var k = tramo(T, at - 0.02, props.cHid + 0.6, Easing.easeInOutSine),
       hasta = k * N0,
       d = '';
     pts.forEach(function (p, i) {
@@ -3593,8 +3601,8 @@
       strokeLinecap: "round"
     }) : null), /*#__PURE__*/React.createElement(E.Titulo, {
       T: T,
-      x: 200,
-      y: 130,
+      x: 300,
+      y: 118,
       c: props.cFlu,
       s: props.cObs - 0.2,
       ancla: "izq",
@@ -3602,16 +3610,16 @@
       marcadas: ['fluctúa:rojo']
     }, "Tu peso fluct\xFAa"), /*#__PURE__*/React.createElement(E.Titulo, {
       T: T,
-      x: 200,
-      y: 130,
+      x: 300,
+      y: 118,
       c: props.cObs,
       s: props.cTend - 0.2,
       ancla: "izq",
       tam: 0.95
     }, "Pesarte todos los d\xEDas\u2026"), /*#__PURE__*/React.createElement(E.Titulo, {
       T: T,
-      x: 200,
-      y: 130,
+      x: 300,
+      y: 118,
       c: props.cTend,
       ancla: "izq",
       tam: 0.95,
@@ -3633,7 +3641,7 @@
       T: T,
       x: 1790,
       y: 840,
-      c: at + 0.4,
+      c: at + 0.08,
       ancla: "der",
       mono: true,
       tam: 0.6,
@@ -3916,7 +3924,7 @@
       T: T,
       x: 90,
       y: 130,
-      c: at + 0.35,
+      c: at + 0.06,
       ancla: "izq",
       tam: 1.3,
       peso: 700
@@ -3941,7 +3949,7 @@
       x: X,
       y: Y,
       s: s,
-      c: at + 0.3,
+      c: at + 0.04,
       flex: tramo(T, props.cIden, props.cIden + 0.5),
       musc: {
         pec: k,
@@ -4034,7 +4042,7 @@
       strokeLinecap: "round"
     }) : null, /*#__PURE__*/React.createElement("g", {
       transform: "translate(1240 330)",
-      opacity: prog(T, at + 0.3, 0.4)
+      opacity: prog(T, at + 0.04, 0.4)
     }, /*#__PURE__*/React.createElement("path", {
       d: "M 0 0 L 0 -170",
       stroke: INK,
@@ -4051,7 +4059,7 @@
       x: kc > 0 ? px[0] : lerp(lerp(150, 560, kp), 150, rompe),
       y: (kc > 0 ? px[1] : lerp(lerp(860, 300, kp), 860, rompe * rompe)) - 2,
       s: 0.2,
-      c: at + 0.1,
+      c: at - 0.04,
       flex: tramo(T, props.cFin - 0.2, props.cFin + 0.3),
       boca: kc <= 0 && kp > 0.3 ? rompe > 0 ? 'triste' : 'dientes' : 'sonrisa',
       gesto: kc <= 0 && rompe > 0 ? {
@@ -4184,7 +4192,7 @@
       }, /*#__PURE__*/React.createElement(E.Pos, {
         x: q[0],
         y: 560,
-        e: entra(T, at + 0.2 + i * 0.15, {
+        e: entra(T, at + 0.0 + i * 0.15, {
           dy: 80
         })
       }, /*#__PURE__*/React.createElement("div", {
@@ -4205,7 +4213,7 @@
         }
       }, /*#__PURE__*/React.createElement(E.Ico, {
         n: "camaraFoto",
-        p: tramo(T, at + 0.35 + i * 0.15, at + 1),
+        p: tramo(T, at + 0.06 + i * 0.15, at + 1),
         tam: 130,
         grosor: 9
       })))), T >= q[2] ? /*#__PURE__*/React.createElement(Tor, {
@@ -4309,7 +4317,7 @@
       T: T,
       x: 90,
       y: 200,
-      c: at + 0.35,
+      c: at + 0.06,
       ancla: "izq",
       tam: 1.15,
       marcadas: ['6', 'meses']
@@ -4390,7 +4398,7 @@
       T: T,
       x: 90,
       y: 150,
-      c: at + 0.3,
+      c: at + 0.04,
       ancla: "izq",
       tam: 0.92,
       marcadas: ['más?']
@@ -4401,7 +4409,7 @@
         T: T,
         x: 320 + i % 2 * 480,
         y: 300 + Math.floor(i / 2) * 146,
-        c: at + 0.4 + i * 0.06,
+        c: at + 0.08 + i * 0.06,
         quieto: true,
         esc: on ? 1.05 : 1
       }, /*#__PURE__*/React.createElement("div", {

@@ -464,7 +464,50 @@
       x: 980,
       y: 740,
       p: vaso * 0.88
-    })), fichas.map(function (q, i) {
+    })), /*#__PURE__*/React.createElement(E.Pos, {
+      x: 800,
+      y: 540,
+      e: junta(ePop(T, props.cFrente + 0.05, 0.4), sale(T, props.cFibra - 0.3))
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        width: 120,
+        height: 120,
+        borderRadius: 60,
+        background: INK,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }
+    }, /*#__PURE__*/React.createElement("svg", {
+      width: 64,
+      height: 70,
+      viewBox: "0 0 64 70"
+    }, /*#__PURE__*/React.createElement("path", {
+      d: "M 10 8 L 54 35 L 10 62",
+      stroke: YEL,
+      strokeWidth: 13,
+      fill: "none",
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    })))), /*#__PURE__*/React.createElement(E.Pos, {
+      x: 1140,
+      y: 600,
+      e: junta(entra(T, props.cFrente + 0.15, {
+        dx: 260,
+        dy: 0
+      }), sale(T, props.cFibra - 0.35)),
+      rot: -9 * tramo(T, props.cFibra - 0.9, props.cFibra - 0.3) + 1.5 * Math.sin((T - at) * 2.2)
+    }, /*#__PURE__*/React.createElement("svg", {
+      width: 10,
+      height: 10,
+      style: {
+        overflow: 'visible'
+      }
+    }, /*#__PURE__*/React.createElement(Vaso, {
+      x: 0,
+      y: 0,
+      p: 0.88 + 0.03 * Math.sin((T - at) * 5)
+    }))), fichas.map(function (q, i) {
       var v = viaje(i);
       if (T < q[1] || v >= 1) return null;
       if (i === 0) sonido('whoosh', props.cBotando - 0.4, 0.3);
@@ -542,7 +585,7 @@
   // el estudio de Hall, en un solo recorrido: la tarjeta -> las 20 personas y las dos dietas -> el resultado
   function EscHall(props) {
     var T = props.T,
-      at = props.at;
+      at = props.desde != null ? props.desde : props.at;
     var X2 = 2900,
       X3 = 4840;
     var tomas = [{
@@ -583,7 +626,7 @@
     var lleg = tramo(T, props.cExtra, props.cExtra + 1.0, Easing.easeOutQuart);
     return /*#__PURE__*/React.createElement(E.Escena, {
       T: T,
-      at: at,
+      at: props.at,
       dur: props.dur,
       empuje: 0
     }, /*#__PURE__*/React.createElement(K.Viaje, {
@@ -688,15 +731,6 @@
       tam: 1.35,
       fondo: "amarillo"
     }, "Pod\xEDan comer tanto como quisieran"), /*#__PURE__*/React.createElement(E.Titulo, {
-      T: T,
-      x: X3 - 850,
-      y: 150,
-      c: props.cRes - 0.2,
-      tiempos: props.tiempos,
-      ancla: "izq",
-      tam: 1.0,
-      s: props.cCons - 0.1
-    }, "\xBFY qu\xE9 sucedi\xF3?"), /*#__PURE__*/React.createElement(E.Titulo, {
       T: T,
       x: X3 - 850,
       y: 150,
@@ -1025,7 +1059,7 @@
         q = pt(a1, r);
       return a1 - a0 < 0.3 ? '' : 'M ' + p + ' A ' + r + ' ' + r + ' 0 ' + (a1 - a0 > 180 ? 1 : 0) + ' 1 ' + q;
     };
-    var dia = tramo(T, at + 0.1, at + 1.2),
+    var dia = tramo(T, at - 0.04, at + 1.2),
       gym = tramo(T, props.cEjer - 0.2, props.cEjer + 0.4),
       hechos = act.filter(function (q) {
         return T >= q[2];
@@ -1163,7 +1197,7 @@
       T: T,
       x: CX,
       y: 92,
-      c: at + 0.8,
+      c: at + 0.24,
       mono: true,
       tam: 0.7,
       color: TENUE,
@@ -1616,7 +1650,7 @@
       vueltas = T > gira ? T - gira : 0;
     var rompe = clamp((T - props.cNo) / 0.5, 0, 1),
       fuera = tramo(T, props.cSobre - 0.4, props.cSobre + 0.2);
-    var sat = 0.3 * tramo(T, props.cSobre, props.cSobre + 0.8) + 0.7 * tramo(T, props.cSobre + 1.4, props.cSat + 0.7, Easing.easeInOutSine),
+    var sat = 0.3 * tramo(T, props.cSobre, props.cSobre + 0.8) + 0.7 * tramo(T, props.cSobre + 1.4, props.cSat + 0.2, Easing.easeInOutSine),
       tie = Math.sin(T * 34) * 3 * sat;
     var brS = {
         I: [96 + tie, 184],
@@ -1642,7 +1676,7 @@
       T: T,
       x: 90,
       y: 150,
-      c: at + 0.4,
+      c: at + 0.08,
       s: props.cNo - 0.1,
       ancla: "izq",
       tam: 0.94,
@@ -2287,7 +2321,7 @@
         key: i,
         x: x0 + w / 2 + i * (w + 22),
         y: 470,
-        e: entra(T, at + 0.15 + i * 0.05, {
+        e: entra(T, at - 0.02 + i * 0.05, {
           dy: 70
         }),
         dy: deriva(T, i * 0.4, 3),
@@ -2434,6 +2468,19 @@
       }
     }, /*#__PURE__*/React.createElement(Svg, null, [[true, props.cFue, YEL, -dx], [false, props.cCar, GRN, dx]].map(function (q, i) {
       var e = ePop(T, q[1], 0.5);
+      // antes de nombrarla, el hueco de la pieza ya esta dibujado con guiones
+      if (e.opacity < 0.6) return /*#__PURE__*/React.createElement("path", {
+        key: i,
+        d: pieza(q[0]),
+        transform: 'translate(' + (960 + q[3] - 40) + ' ' + (Y + deriva(T, i, 4)) + ')',
+        fill: "rgba(255,255,255,0.6)",
+        stroke: GRY,
+        strokeWidth: 9,
+        strokeDasharray: "26 22",
+        strokeDashoffset: -T * 40,
+        strokeLinejoin: "round",
+        opacity: prog(T, at - 0.1, 0.4)
+      });
       return e.opacity > 0 ? /*#__PURE__*/React.createElement("g", {
         key: i,
         transform: 'translate(' + (960 + q[3] - 40) + ' ' + (Y + deriva(T, i, 4) * (hecho ? 0 : 1)) + ') scale(' + e.escala.toFixed(3) + ')',

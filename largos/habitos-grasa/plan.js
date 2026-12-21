@@ -365,6 +365,15 @@
   var c3 = t('Quiero que prestes'),
     fru = t('Las frutas', 310),
     bot = t('las estás botando');
+  var HALL = {
+    cHall: t('Kevin Hall') - 0.05,
+    cPers: t('con 20 personas'),
+    cUltra: t('una alimentación ultraprocesada') + 0.3,
+    cNoUltra: t('no ultraprocesada', 362) - 0.1,
+    cPart: t('tanto como ellos') - 0.1,
+    cCons: t('la dieta ultraprocesada') - 0.2,
+    cExtra: t('508') - 0.2
+  };
   pon(capit(3, 290, 'Come alimentos que te sacien', ['sacien'], {
     dice: 'Come alimentos',
     fin: c3 - 0.17,
@@ -413,6 +422,7 @@
     entra: 'sube',
     sale: 'desliza'
   }), esc(t('y siempre que pueda'), t('En 2019') - 0.05, HG.EscFrutaJugo, {
+    cFrente: t('frente a los jugos') - 0.05,
     cFibra: t('fibra', 335) - 0.05,
     cVol: t('volumen', 335) - 0.05,
     cSac: t('capacidad de saciarte') - 0.05,
@@ -423,17 +433,22 @@
   }, {
     entra: 'desliza',
     sale: 'zoom'
-  }), esc(t('En 2019') - 0.03, t('Esto demuestra') - 0.1, HG.EscHall, {
-    cHall: t('Kevin Hall') - 0.05,
-    cPers: t('con 20 personas'),
-    cUltra: t('una alimentación ultraprocesada') + 0.3,
-    cNoUltra: t('no ultraprocesada', 362) - 0.1,
-    cPart: t('tanto como ellos') - 0.1,
-    cRes: t('¿Y qué sucedió'),
-    cCons: t('la dieta ultraprocesada') - 0.2,
-    cExtra: t('508') - 0.2
-  }, {
+  }), esc(t('En 2019') - 0.03, t('¿Y qué sucedió') - 0.08, HG.EscHall, Object.assign({}, HALL, {
+    cRes: 1e6
+  }), {
     entra: 'zoom',
+    sale: 'latigo'
+  }),
+  // la pregunta se hace mirando a camara
+  golpe(t('¿Y qué sucedió') - 0.05, t('Durante la dieta', 370) - 0.05, 1.3), p.texto(t('¿Y qué sucedió') - 0.05, t('Durante la dieta', 370) - 0.4, '¿Y qué sucedió?', {
+    marcadas: ['sucedió?'],
+    tam: 1.15
+  }), esc(t('Durante la dieta', 370) - 0.1, t('Esto demuestra') - 0.1, HG.EscHall, Object.assign({
+    desde: t('En 2019')
+  }, HALL, {
+    cRes: t('Durante la dieta', 370) - 0.35
+  }), {
+    entra: 'sube',
     sale: 'iris'
   }), p.titular(t('el tipo de alimentos'), t('nos predispone') - 0.1, 'El tipo de\nalimentos', {
     lado: 'der',
@@ -927,7 +942,7 @@
     sale: 'zoom'
   }), esc(p34 - 0.05, ta - 0.05, HG.EscPlatos34, {
     c34: t('de 3 a 4') - 0.05,
-    cDis: t('que disfrutes') - 0.05,
+    cDis: t('que disfrutes', 1008) - 0.05,
     cNut: t('nutritivos') - 0.05,
     cFac: t('fáciles de preparar') - 0.05
   }, {
@@ -1092,20 +1107,32 @@
     cmp = t('Y por favor, no intentes'),
     gen = t('Cada uno tiene una genética'),
     pqc = t('Lo que debes preguntarte');
-  pon(capit(8, 1140, 'Mide tu progreso y sé constante', ['constante'], {
-    dice: 'Mide tu progreso',
-    fin: c8 - 0.1,
-    sale: 'desliza'
-  }), esc(c8, qt - 0.1, HG.EscLunes, {
+  var LUNES = {
     cUltra: t('un alimento ultraprocesado', 1150) + 0.2,
     cAlc: t('tomar alcohol') + 0.2,
     cPiensa: t('ya la cagué') - 0.1,
     cLunes: t('vuelvo a empezar el lunes') + 0.3,
-    cFam: t('te suena familiar') - 0.05,
-    cProb: t('El problema es que') + 0.6,
+    cFam: 1e6,
+    cProb: t('El problema es que', 1165) + 0.6,
     cAban: t('para abandonar') + 0.1
-  }, {
+  };
+  pon(capit(8, 1140, 'Mide tu progreso y sé constante', ['constante'], {
+    dice: 'Mide tu progreso',
+    fin: c8 - 0.1,
+    sale: 'desliza'
+  }), esc(c8, t('te suena familiar') - 0.12, HG.EscLunes, LUNES, {
     entra: 'desliza',
+    sale: 'sube'
+  }),
+  // la confesion se cuenta a la cara: es lo que conecta
+  golpe(t('te suena familiar') - 0.1, t('porque a mí también') - 0.05, 1.12), p.texto(t('te suena familiar') - 0.05, t('esto es muchísimo') - 0.1, '¿Te suena familiar?', {
+    marcadas: ['familiar?']
+  }), suave(t('porque a mí también') - 0.05, t('El problema es que', 1165) - 0.1, 1.24), p.texto(t('a mí también me ha pasado') - 0.05, t('El problema es que', 1165) - 0.35, 'a mí también me ha pasado', {
+    marcadas: ['también']
+  }), esc(t('El problema es que', 1165) - 0.05, qt - 0.1, HG.EscLunes, Object.assign({
+    desde: c8
+  }, LUNES), {
+    entra: 'zoom',
     sale: 'iris'
   }), golpe(t('esa mentalidad') - 0.1, t('Nada es perfecto') - 0.05, 1.12), p.detras(t('todo o nada') - 0.35, t('Nada es perfecto') - 0.05, 'TODO O NADA', {
     color: 'rojo',
@@ -1124,7 +1151,7 @@
     cSig: t('tu siguiente comida') - 0.05
   }, {
     camara: 'pip'
-  }), esc(pf, cmp - 0.05, HG.EscFluctua, {
+  }), esc(pf, t('Eso sí es verdaderamente') - 0.1, HG.EscFluctua, {
     cFlu: t('tu peso fluctúa') - 0.05,
     cHid: t('la hidratación') - 0.05,
     cGlu: t('el glucógeno') - 0.05,
@@ -1137,6 +1164,10 @@
   }, {
     entra: 'sube',
     sale: 'desliza'
+  }), golpe(t('Eso sí es verdaderamente') - 0.05, cmp - 0.05, 1.16), p.texto(t('Eso sí es verdaderamente') - 0.05, t('que pesarte en la báscula') - 0.08, 'Eso es más importante', {
+    marcadas: ['importante:verde']
+  }), p.texto(t('que pesarte en la báscula') - 0.05, cmp - 0.4, 'que pesarte en la báscula todos los días', {
+    marcadas: ['báscula']
   }), esc(cmp, gen - 0.05, K.EscToma, {
     tomas: [{
       clip: clip('comparando'),

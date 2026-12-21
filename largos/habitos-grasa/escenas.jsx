@@ -704,9 +704,9 @@
   function EscTermico(props) {
     var T = props.T, at = props.at;
     var est = [['Digerir', props.cDig, 520], ['Absorber', props.cAbs, 960], ['Metabolizar', props.cMet, 1400]];
-    var xs = [[at + 0.6, 170], [props.cDig, 520], [props.cAbs, 960], [props.cMet, 1400]];
+    var xs = [[at + 0.16, 170], [props.cDig, 520], [props.cAbs, 960], [props.cMet, 1400]];
     var x = -160;
-    [[at + 0.1, 170], [props.cDig - 0.35, 520], [props.cAbs - 0.35, 960], [props.cMet - 0.35, 1400]].forEach(function (q) { x = lerp(x, q[1], tramo(T, q[0], q[0] + 0.55)); });
+    [[at - 0.04, 170], [props.cDig - 0.35, 520], [props.cAbs - 0.35, 960], [props.cMet - 0.35, 1400]].forEach(function (q) { x = lerp(x, q[1], tramo(T, q[0], q[0] + 0.55)); });
     var fase2 = tramo(T, props.cCaso - 0.2, props.cCaso + 0.6, Easing.easeInOutQuart);
     var tam = lerp(230, 280, fase2), px = lerp(x, 420, fase2), py = lerp(520 - Math.abs(Math.sin((T - at) * 5)) * 16 * (1 - fase2), 470, fase2);
     var B0 = 700, BW = 960, k20 = tramo(T, props.cVeinte, props.cVeinte + 0.7), k30 = tramo(T, props.cTreinta, props.cTreinta + 0.6);
@@ -721,16 +721,16 @@
     };
     return (
       <E.Escena T={T} at={at} dur={props.dur}>
-        <E.Rot T={T} x={110} y={130} c={at + 0.1} dir="ninguna" ancla="izq" tam={1.1} fondo="amarillo">Función 3</E.Rot>
+        <E.Rot T={T} x={110} y={130} c={at - 0.04} dir="ninguna" ancla="izq" tam={1.1} fondo="amarillo">Función 3</E.Rot>
         <E.Titulo T={T} x={110} y={240} c={props.cEfecto} tiempos={props.tiempos} ancla="izq" tam={0.95} marcadas={['térmico']}>Efecto térmico de los alimentos</E.Titulo>
         <div style={{ position: 'absolute', inset: 0, opacity: 1 - fase2, transform: 'translateY(' + (120 * fase2).toFixed(1) + 'px)' }}>
           <Svg>
-            <Traza T={T} c={at + 0.1} d="M 60 640 L 1860 640" g={11} />
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { var xx = 100 + ((i * 210 + (T - at) * 90) % 1760); return <circle key={i} cx={xx} cy={668} r={16} fill={BLANCO} stroke={INK} strokeWidth={7} opacity={prog(T, at + 0.3, 0.4)} />; })}
+            <Traza T={T} c={at - 0.04} d="M 60 640 L 1860 640" g={11} />
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { var xx = 100 + ((i * 210 + (T - at) * 90) % 1760); return <circle key={i} cx={xx} cy={668} r={16} fill={BLANCO} stroke={INK} strokeWidth={7} opacity={prog(T, at + 0.04, 0.4)} />; })}
             {est.map(function (q, i) {
               var on = T >= q[1];
               return <g key={i}><path d={'M ' + (q[2] - 140) + ' 640 L ' + (q[2] - 140) + ' 400 Q ' + (q[2] - 140) + ' 360 ' + (q[2] - 100) + ' 360 L ' + (q[2] + 100) + ' 360 Q ' + (q[2] + 140) + ' 360 ' + (q[2] + 140) + ' 400 L ' + (q[2] + 140) + ' 640'}
-                fill={on ? 'rgba(255,212,0,0.24)' : 'rgba(255,255,255,0.65)'} stroke={INK} strokeWidth={9} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - tramo(T, at + 0.2 + i * 0.15, at + 0.9 + i * 0.15)} />
+                fill={on ? 'rgba(255,212,0,0.24)' : 'rgba(255,255,255,0.65)'} stroke={INK} strokeWidth={9} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - tramo(T, at + 0.0 + i * 0.15, at + 0.28 + i * 0.15)} />
                 {llama(q[2], 850, 1.05, q[1] + 0.05)}</g>;
             })}
           </Svg>
@@ -775,12 +775,12 @@
     var act = -1; fuentes.forEach(function (q, i) { if (T >= q[1]) act = i; });
     return (
       <E.Escena T={T} at={at} dur={props.dur} dividida>
-        <E.Titulo T={T} x={90} y={170} c={at + 0.35} ancla="izq" tam={0.98} marcadas={['proteína']}>{'Una fuente de proteína\nen cada comida'}</E.Titulo>
+        <E.Titulo T={T} x={90} y={170} c={at + 0.06} ancla="izq" tam={0.98} marcadas={['proteína']}>{'Una fuente de proteína\nen cada comida'}</E.Titulo>
         {pl.map(function (q, i) {
           var on = T >= q[1];
           return (
             <React.Fragment key={i}>
-              <E.Pos x={q[3]} y={570} e={ePop(T, at + 0.45 + i * 0.12, 0.5)}>
+              <E.Pos x={q[3]} y={570} e={ePop(T, at + 0.1 + i * 0.12, 0.5)}>
                 <div style={{ transform: 'scale(' + (1 + 0.07 * Math.sin(Math.PI * clamp((T - q[1]) / 0.4, 0, 1))).toFixed(3) + ')' }}>
                   <svg width={310} height={310} viewBox="0 0 310 310" style={{ display: 'block', overflow: 'visible' }}>
                     <circle cx={155} cy={155} r={146} fill={BLANCO} stroke={INK} strokeWidth={10} />
