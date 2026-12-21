@@ -4509,6 +4509,546 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       tam: props.tam
     }, props.txt);
   }
+
+  /* =========================================================
+     TERCERA PASADA ("8 habitos"): camara que viaja dentro de una escena, tomas
+     de apoyo a pantalla completa y tarjetas de capitulo que nacen de una grilla
+     ========================================================= */
+
+  // camara dentro de la escena: el dibujo es un lienzo grande y el encuadre viaja por el, sin cortes.
+  // tomas: [{ x, y, z }, { c, d, x, y, z }, ...] = desde c, en d segundos, se va a mirar (x, y) con zoom z.
+  // Se puede cambiar de rumbo a mitad de camino: cada toma parte de donde este la anterior.
+  function mirada(T, tomas) {
+    var a = tomas[0],
+      x = a.x == null ? 960 : a.x,
+      y = a.y == null ? 540 : a.y,
+      z = Math.log(a.z || 1);
+    for (var i = 1; i < tomas.length; i++) {
+      var q = tomas[i];
+      var k = (q.ease || Easing.easeInOutCubic)(clamp((T - q.c) / (q.d || 1), 0, 1));
+      if (k <= 0) continue;
+      x = lerp(x, q.x == null ? 960 : q.x, k);
+      y = lerp(y, q.y == null ? 540 : q.y, k);
+      z = lerp(z, Math.log(q.z || 1), k);
+    }
+    return {
+      x: x,
+      y: y,
+      z: Math.exp(z)
+    };
+  }
+  function Viaje(props) {
+    var T = props.T,
+      m = mirada(T, props.tomas);
+    // nunca del todo quieta: una deriva muy lenta
+    var dx = props.quieta ? 0 : Math.sin(T * 0.41) * 5,
+      dy = props.quieta ? 0 : Math.cos(T * 0.33) * 4;
+    var tx = 960 - m.x * m.z + dx,
+      ty = 540 - m.y * m.z + dy;
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: ANCHO,
+        height: ALTO,
+        transformOrigin: '0 0',
+        transform: 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + m.z.toFixed(5) + ')'
+      }
+    }, typeof props.children === 'function' ? props.children(m) : props.children);
+  }
+
+  // toma de apoyo a pantalla completa. tomas: [{ clip, c, foco, velocidad, origen, desde }]: cada una entra
+  // en su c con un golpe de zoom corto; todas empujan despacio hacia adelante. rotulos: [{ txt, x, y, c, s, dir, fondo, tam }]
+  function EscToma(props) {
+    var T = props.T,
+      at = props.at,
+      dur = props.dur;
+    var tomas = props.tomas || [];
+    var i = 0;
+    for (var k = 0; k < tomas.length; k++) if (T >= (k === 0 ? -1e9 : tomas[k].c)) i = k;
+    var q = tomas[i],
+      ini = i === 0 ? at - 0.35 : q.c,
+      fin = i + 1 < tomas.length ? tomas[i + 1].c : at + dur + 0.35;
+    var u = clamp((T - ini) / Math.max(0.3, fin - ini), 0, 1);
+    var largo = q.clip.cuadros / q.clip.fps;
+    var vel = q.velocidad || clamp(largo / Math.max(0.3, fin - ini), 0.5, 1);
+    var golpe = i === 0 ? 0 : 0.07 * (1 - prog(T, ini, 0.45));
+    var z0 = q.z || 1.03,
+      z = z0 + (q.empuje == null ? 0.075 : q.empuje) * u + golpe;
+    var velo = props.velo == null ? 1 : props.velo;
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        overflow: 'hidden',
+        background: INK
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        transform: 'scale(' + z.toFixed(4) + ')',
+        transformOrigin: q.origen || '50% 45%',
+        filter: golpe > 0.004 ? 'blur(' + (golpe * 60).toFixed(1) + 'px)' : undefined
+      }
+    }, /*#__PURE__*/React.createElement(Clip, {
+      T: T,
+      clip: q.clip,
+      c: ini - (q.desde || 0) / vel,
+      velocidad: vel,
+      foco: q.foco
+    })), velo ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        opacity: velo,
+        background: 'linear-gradient(0deg, rgba(12,10,9,0.55) 0%, rgba(12,10,9,0.18) 26%, rgba(12,10,9,0) 46%), linear-gradient(180deg, rgba(12,10,9,0.30) 0%, rgba(12,10,9,0) 24%)'
+      }
+    }) : null, (props.rotulos || []).map(function (r, j) {
+      return /*#__PURE__*/React.createElement(E.Rot, {
+        key: j,
+        T: T,
+        x: r.x,
+        y: r.y,
+        c: r.c,
+        s: r.s,
+        dir: r.dir || 'ninguna',
+        fondo: r.fondo,
+        tam: r.tam || 1.5,
+        ancla: r.ancla,
+        sombra: true
+      }, r.txt);
+    }), props.titulo ? /*#__PURE__*/React.createElement(E.Titulo, {
+      T: T,
+      x: props.titulo.x || 960,
+      y: props.titulo.y || 900,
+      c: props.titulo.c,
+      s: props.titulo.s,
+      tiempos: props.titulo.tiempos,
+      tam: props.titulo.tam || 1.1,
+      color: "blanco",
+      marcadas: props.titulo.marcadas,
+      ancla: props.titulo.ancla,
+      sombra: true
+    }, props.titulo.txt) : null, (props.notas || []).map(function (n, j) {
+      return /*#__PURE__*/React.createElement(Nota, {
+        key: 'n' + j,
+        T: T,
+        c: n.c,
+        s: n.s,
+        x: n.x,
+        y: n.y,
+        tam: n.tam || 1.3,
+        rot: n.rot,
+        color: n.color || 'blanco',
+        borde: "tinta",
+        ancla: n.ancla
+      }, n.txt);
+    }), props.extra ? props.extra(T) : null);
+  }
+
+  // la tarjeta de un capitulo dibujada en 1920x1080: en la grilla se ve chica y al acercarse ES el capitulo
+  function TarjetaCap(props) {
+    var T = props.T,
+      n = props.n,
+      it = props.it,
+      listo = props.listo,
+      activa = props.activa;
+    var fondo = listo ? YEL : BLANCO;
+    var txt = props.c == null ? 0 : 1;
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: ANCHO,
+        height: ALTO,
+        borderRadius: 90 * (1 - (props.llena || 0)),
+        overflow: 'hidden',
+        background: activa ? 'radial-gradient(ellipse 78% 74% at 50% 46%, #FFFFFF 0%, #F6F4EF 55%, #DAD6CF 100%)' : fondo,
+        boxShadow: '0 30px 160px rgba(20,17,15,0.30)'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: 150,
+        top: 540,
+        transform: 'translateY(-50%)'
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F,
+        fontWeight: 900,
+        fontSize: 380,
+        lineHeight: 0.86,
+        letterSpacing: '-0.06em',
+        color: INK
+      }
+    }, '0' + n), /*#__PURE__*/React.createElement("div", {
+      style: {
+        height: 30,
+        width: 430,
+        background: listo ? INK : YEL,
+        marginTop: 34,
+        borderRadius: 6
+      }
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: activa ? lerp(1010, 1500, props.llena || 0) : 1010,
+        top: activa ? lerp(270, 90, props.llena || 0) : 270,
+        transformOrigin: '0 0',
+        transform: 'scale(' + (activa ? lerp(1, 0.52, props.llena || 0) : 1).toFixed(4) + ')'
+      }
+    }, /*#__PURE__*/React.createElement(E.Ico, {
+      n: it.ico,
+      p: 1,
+      tam: 540,
+      grosor: 9,
+      acento: listo ? BLANCO : YEL
+    })), txt ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: 700,
+        top: 540 - 230 * props.pl,
+        width: 8,
+        height: 460 * props.pl,
+        background: INK,
+        borderRadius: 4
+      }
+    }), /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: 780,
+        top: props.sub ? 610 : 570,
+        transform: 'translateY(-50%)',
+        width: 1050
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F_MONO,
+        fontWeight: 500,
+        fontSize: 32,
+        letterSpacing: '0.16em',
+        color: L.TENUE,
+        marginBottom: 24,
+        opacity: clamp((T - props.c + 0.35) / 0.3, 0, 1)
+      }
+    }, 'CAPÍTULO ' + n + ' DE ' + props.de), /*#__PURE__*/React.createElement(E.Palabras, {
+      T: T,
+      txt: props.titulo.toUpperCase(),
+      c: props.c,
+      tiempos: props.tiempos,
+      escalonado: 0.07,
+      fs: props.fs || 104,
+      peso: 900,
+      alinear: "izq",
+      ancho: 1050,
+      marcadas: props.marcadas,
+      tracking: "-0.03em"
+    }), props.sub ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: 34
+      }
+    }, /*#__PURE__*/React.createElement(Nota0, {
+      T: T,
+      c: props.cSub
+    }, props.sub)) : null)) : null, listo ? /*#__PURE__*/React.createElement("svg", {
+      width: 330,
+      height: 330,
+      viewBox: "0 0 120 120",
+      style: {
+        position: 'absolute',
+        right: 70,
+        top: 60
+      }
+    }, /*#__PURE__*/React.createElement("circle", {
+      cx: "60",
+      cy: "60",
+      r: "54",
+      fill: GRN
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 34 62 L 52 80 L 88 42",
+      fill: "none",
+      stroke: BLANCO,
+      strokeWidth: "13",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      pathLength: 1,
+      strokeDasharray: "1 1",
+      strokeDashoffset: 1 - props.pCheck
+    })) : null);
+  }
+  // renglon a mano sin posicion (dentro de otra pieza)
+  function Nota0(props) {
+    var pi = prog(props.T, props.c, 0.6, Easing.easeInOutSine);
+    if (pi <= 0) return null;
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        clipPath: 'inset(-20% ' + ((1 - pi) * 100).toFixed(1) + '% -20% 0)',
+        fontFamily: F_MANO,
+        fontWeight: 700,
+        fontSize: props.fs || 104,
+        lineHeight: 0.95,
+        color: INK,
+        whiteSpace: 'nowrap',
+        transform: 'rotate(-2deg)',
+        transformOrigin: '0 50%'
+      }
+    }, props.children);
+  }
+
+  // capitulo: la grilla de los N habitos (los hechos en amarillo, con su visto) y la camara entra en el que sigue,
+  // que crece hasta ser la pantalla. habitos: [{ ico }]; cTitulo: el segundo en que se dice el titulo
+  function EscCapGrilla(props) {
+    var T = props.T,
+      at = props.at,
+      n = props.n,
+      hs = props.habitos;
+    var esc = 0.2,
+      cw = ANCHO * esc,
+      ch = ALTO * esc,
+      gx = 44,
+      gy = 56;
+    var x0 = 960 - (4 * cw + 3 * gx) / 2,
+      y0 = 560 - (2 * ch + gy) / 2;
+    var pos = function (i) {
+      return [x0 + i % 4 * (cw + gx), y0 + Math.floor(i / 4) * (ch + gy)];
+    };
+    var cE = at + (props.espera == null ? 0.5 : props.espera),
+      dE = 0.85;
+    var act = pos(n - 1),
+      centro = [act[0] + cw / 2, act[1] + ch / 2];
+    var tomas = [{
+      x: 960,
+      y: 540,
+      z: 1.0
+    }, {
+      c: at - 0.3,
+      d: 1.2,
+      x: lerp(960, centro[0], 0.08),
+      y: lerp(540, centro[1], 0.08),
+      z: 1.06,
+      ease: Easing.easeOutCubic
+    }, {
+      c: cE,
+      d: dE,
+      x: centro[0],
+      y: centro[1],
+      z: 1 / esc,
+      ease: Easing.easeInOutQuart
+    }];
+    var m = mirada(T, tomas);
+    var llena = clamp((Math.log(m.z) - Math.log(2.2)) / (Math.log(5) - Math.log(2.2)), 0, 1);
+    sonido('golpe', cE + dE * 0.72, 0.45);
+    if (n > 1) sonido('ding', at + 0.12, 0.35);
+    var orden = hs.map(function (h, i) {
+      return i;
+    }).filter(function (i) {
+      return i !== n - 1;
+    }).concat([n - 1]);
+    var quieto = clamp((T - cE - dE) / Math.max(0.5, props.dur - 0.5 - dE), 0, 1);
+    return /*#__PURE__*/React.createElement(E.Escena, {
+      T: T,
+      at: at,
+      dur: props.dur,
+      empuje: 0
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        transform: 'scale(' + (1 + 0.03 * Easing.easeInOutSine(quieto)).toFixed(4) + ')'
+      }
+    }, /*#__PURE__*/React.createElement(Viaje, {
+      T: T,
+      tomas: tomas,
+      quieta: true
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: x0,
+        top: y0 - 104,
+        opacity: 1 - clamp((T - cE) / 0.35, 0, 1),
+        fontFamily: F,
+        fontWeight: 900,
+        fontSize: 60,
+        letterSpacing: '-0.03em',
+        color: INK,
+        whiteSpace: 'nowrap'
+      }
+    }, props.encabezado || hs.length + ' hábitos'), orden.map(function (i) {
+      var p = pos(i),
+        act = i === n - 1,
+        listo = i < n - 1;
+      var nuevo = i === n - 2; // el que se acaba de terminar se pinta ahora
+      var pc = nuevo ? prog(T, at + 0.1, 0.4, Easing.easeInOutCubic) : 1;
+      var bote = nuevo ? 1 + 0.08 * Math.sin(Math.PI * clamp((T - at - 0.05) / 0.4, 0, 1)) : act ? 1 + 0.05 * Easing.easeInOutCubic(clamp((T - at - 0.15) / 0.35, 0, 1)) * (1 - llena) : 1;
+      if (!act && llena >= 1) return null;
+      return /*#__PURE__*/React.createElement("div", {
+        key: i,
+        style: {
+          position: 'absolute',
+          left: p[0],
+          top: p[1],
+          width: ANCHO,
+          height: ALTO,
+          transformOrigin: '0 0',
+          transform: 'scale(' + esc + ')',
+          opacity: act ? 1 : listo ? 1 : 0.82
+        }
+      }, /*#__PURE__*/React.createElement("div", {
+        style: {
+          width: ANCHO,
+          height: ALTO,
+          position: 'relative',
+          transform: 'scale(' + bote.toFixed(4) + ')'
+        }
+      }, /*#__PURE__*/React.createElement(TarjetaCap, {
+        T: T,
+        n: i + 1,
+        it: hs[i],
+        listo: listo && (!nuevo || pc > 0.02),
+        pCheck: pc,
+        activa: act,
+        llena: act ? llena : 0,
+        de: hs.length,
+        c: act ? props.cTitulo : null,
+        pl: prog(T, cE + dE * 0.75, 0.6, Easing.easeInOutCubic),
+        titulo: props.titulo,
+        tiempos: act ? props.tiempos : null,
+        marcadas: props.marcadas,
+        sub: props.sub,
+        cSub: props.cSub,
+        fs: props.fs
+      })));
+    }))));
+  }
+
+  // tarjeta de un estudio: revista, ano, autores y el titulo con el subrayado que sigue a la voz
+  // resaltar: [{ txt (un pedazo exacto del titulo), c }]; datos: [{ txt, c }] abajo
+  function Estudio(props) {
+    var T = props.T,
+      w = props.w || 980,
+      c = props.c;
+    var titulo = props.titulo,
+      marcas = props.resaltar || [];
+    var trozos = [{
+      t: titulo
+    }];
+    marcas.forEach(function (m) {
+      var out = [];
+      trozos.forEach(function (tr) {
+        var i = tr.c == null ? tr.t.indexOf(m.txt) : -1;
+        if (i < 0) {
+          out.push(tr);
+          return;
+        }
+        if (i > 0) out.push({
+          t: tr.t.slice(0, i)
+        });
+        out.push({
+          t: m.txt,
+          c: m.c
+        });
+        if (i + m.txt.length < tr.t.length) out.push({
+          t: tr.t.slice(i + m.txt.length)
+        });
+      });
+      trozos = out;
+    });
+    var fs = props.fs || 50;
+    return /*#__PURE__*/React.createElement(E.Tarjeta, {
+      T: T,
+      x: props.x,
+      y: props.y,
+      w: w,
+      radio: 26,
+      c: c,
+      s: props.s,
+      rot: props.rot || 0,
+      giroY: -10,
+      relleno: '44px 54px 46px'
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 18,
+        marginBottom: 26
+      }
+    }, /*#__PURE__*/React.createElement("div", {
+      style: {
+        background: INK,
+        color: BLANCO,
+        fontFamily: F,
+        fontWeight: 800,
+        fontSize: 25,
+        letterSpacing: '0.04em',
+        padding: '8px 16px 9px',
+        borderRadius: 7,
+        whiteSpace: 'nowrap'
+      }
+    }, props.revista), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F_MONO,
+        fontWeight: 600,
+        fontSize: 27,
+        color: INK
+      }
+    }, props.ano), props.tipo ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: F_MONO,
+        fontWeight: 500,
+        fontSize: 21,
+        color: 'rgba(20,17,15,0.55)',
+        marginLeft: 'auto',
+        whiteSpace: 'nowrap',
+        letterSpacing: '0.04em'
+      }
+    }, props.tipo) : null), /*#__PURE__*/React.createElement("div", {
+      style: {
+        fontFamily: "Georgia, 'Times New Roman', serif",
+        fontWeight: 700,
+        fontSize: fs,
+        lineHeight: 1.28,
+        color: INK,
+        letterSpacing: '-0.01em'
+      }
+    }, trozos.map(function (tr, i) {
+      if (tr.c == null) return /*#__PURE__*/React.createElement("span", {
+        key: i
+      }, tr.t);
+      var pm = prog(T, tr.c, 0.12 + 0.022 * tr.t.length, Easing.easeInOutSine);
+      return /*#__PURE__*/React.createElement("span", {
+        key: i,
+        style: {
+          backgroundImage: 'linear-gradient(' + YEL + ',' + YEL + ')',
+          backgroundRepeat: 'no-repeat',
+          backgroundPosition: '0 88%',
+          backgroundSize: (pm * 100).toFixed(1) + '% 58%',
+          padding: '0 3px',
+          margin: '0 -3px',
+          WebkitBoxDecorationBreak: 'slice'
+        }
+      }, tr.t);
+    })), /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: 26,
+        fontFamily: F_MONO,
+        fontWeight: 500,
+        fontSize: 23,
+        color: 'rgba(20,17,15,0.6)'
+      }
+    }, props.autores), props.doi ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        marginTop: 8,
+        fontFamily: F_MONO,
+        fontWeight: 500,
+        fontSize: 20,
+        color: 'rgba(20,17,15,0.42)'
+      }
+    }, 'doi.org/' + props.doi) : null);
+  }
   global.LARGOS.K = {
     clip: clip,
     Clip: Clip,
@@ -4555,6 +5095,12 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     EscCiudad: EscCiudad,
     CapaLike: CapaLike,
     CapaFlechas: CapaFlechas,
-    CapaSello: CapaSello
+    CapaSello: CapaSello,
+    mirada: mirada,
+    Viaje: Viaje,
+    EscToma: EscToma,
+    EscCapGrilla: EscCapGrilla,
+    Estudio: Estudio,
+    Nota0: Nota0
   };
 })(window);

@@ -22,7 +22,8 @@ function cargarPlaywright() {
   throw new Error('No encuentro Playwright: npm i -g playwright');
 }
 
-const VENTANA = { latigo: 0.2, barrido: 0.26, zoom: 0.22, fundido: 0.16, pop: 0, corte: 0 };
+const VENTANA = { latigo: 0.2, barrido: 0.26, zoom: 0.22, fundido: 0.16, pop: 0, corte: 0, desliza: 0.3, sube: 0.3, baja: 0.3, iris: 0.3 };
+const PAGINAS = 3;   // el recorrido se reparte entre varias paginas a la vez
 
 (async () => {
   const id = process.argv[2];
@@ -30,27 +31,33 @@ const VENTANA = { latigo: 0.2, barrido: 0.26, zoom: 0.22, fundido: 0.16, pop: 0,
   const raiz = path.resolve(__dirname, '..');
   const { chromium } = cargarPlaywright();
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   const avisos = [];
-  p.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') avisos.push(m.text()); });
-  p.on('pageerror', (e) => avisos.push('error: ' + e.message));
   const vendor = process.env.TORVICK_VENDOR;
-  if (vendor) {
-    await p.route('**/*', (r) => {
-      const u = r.request().url();
-      for (const f of ['react.production.min.js', 'react-dom.production.min.js']) {
-        if (u.endsWith(f)) return r.fulfill({ body: fs.readFileSync(path.join(vendor, f)), contentType: 'application/javascript' });
-      }
-      return r.continue();
-    });
-  }
-  await p.goto('file://' + path.join(raiz, 'largo.html') + '#' + id + '/render');
-  await p.waitForFunction(() => window.LARGO, null, { timeout: 60000 });
+  const abrir = async () => {
+    const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+    p.on('console', (m) => { if (m.type() === 'warning' || m.type() === 'error') avisos.push(m.text().split('\n')[0]); });
+    p.on('pageerror', (e) => avisos.push('error: ' + e.message));
+    if (vendor) {
+      await p.route('**/*', (r) => {
+        const u = r.request().url();
+        for (const f of ['react.production.min.js', 'react-dom.production.min.js']) {
+          if (u.endsWith(f)) return r.fulfill({ body: fs.readFileSync(path.join(vendor, f)), contentType: 'application/javascript' });
+        }
+        return r.continue();
+      });
+    }
+    await p.goto('file://' + path.join(raiz, 'largo.html') + '#' + id + '/render');
+    await p.waitForFunction(() => window.LARGO, null, { timeout: 60000 });
+    return p;
+  };
+  const pags = await Promise.all(Array.from({ length: PAGINAS }, abrir));
+  const p = pags[0];
   await p.evaluate(() => window.LARGO.recolectar());
   // recorre el video entero para que cada escena se dibuje (y avise iconos que faltan)
-  await p.evaluate(async () => {
-    for (let t = 0; t < window.LARGO.total; t += 0.5) { await window.LARGO.seek(t); }
-  });
+  await Promise.all(pags.map((q, k) => q.evaluate(async ([k, n]) => {
+    const w = window.LARGO.total / n;
+    for (let t = k * w; t < (k + 1) * w; t += 0.5) { await window.LARGO.seek(t); }
+  }, [k, PAGINAS])));
   const tr = await p.evaluate(() => window.LARGO.tramos());
   await b.close();
 
@@ -63,8 +70,8 @@ const VENTANA = { latigo: 0.2, barrido: 0.26, zoom: 0.22, fundido: 0.16, pop: 0,
   for (let i = 1; i < pan.length; i++) {
     // a proposito: la anterior sale en corte justo cuando termina de entrar la siguiente
     // (un barrido o un latigo que pasa por encima)
-    const VENT = { latigo: 0.2, barrido: 0.26, zoom: 0.22, fundido: 0.16, pop: 0.2, corte: 0 };
-    const encima = pan[i - 1].sa === 'corte' && pan[i - 1].z <= pan[i].a + (VENT[pan[i].en] || 0) + 0.02;
+    const vent = pan[i].en === 'pop' ? 0.2 : (VENTANA[pan[i].en] || 0);
+    const encima = pan[i - 1].sa === 'corte' && pan[i - 1].z <= pan[i].a + vent + 0.02;
     if (pan[i].a < pan[i - 1].z - 0.02 && !encima) {
       console.log('PISA  escena %s-%s con %s-%s', pan[i - 1].a.toFixed(2), pan[i - 1].z.toFixed(2), pan[i].a.toFixed(2), pan[i].z.toFixed(2));
       problemas++;

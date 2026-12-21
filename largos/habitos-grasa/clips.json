@@ -1,0 +1,161 @@
+{
+ "id": "habitos-grasa",
+ "nota": "Tomas de apoyo que grabo Victor para este video (carpeta de Drive). Las del iPhone vienen en 4K HDR: clips.py las pasa a SDR con el mismo tono que el corte. Los tramos evitan al gato y al perro que se cruzan al final de dos tomas.",
+ "clips": [
+  {
+   "n": "papitas",
+   "fuente": "largos/habitos-grasa/media/tomas/comiendo-papitas.mov",
+   "desde": 1.5,
+   "hasta": 13.0,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "agua-aguacate",
+   "fuente": "largos/habitos-grasa/media/tomas/agua-aguacate.mov",
+   "desde": 0.3,
+   "hasta": 9.6,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "verduras-1",
+   "fuente": "largos/habitos-grasa/media/tomas/verduras-legumbres-1.mov",
+   "desde": 0.0,
+   "hasta": 5.2,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "verduras-3",
+   "fuente": "largos/habitos-grasa/media/tomas/verduras-legumbres-3.mov",
+   "desde": 0.3,
+   "hasta": 9.6,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "tabla",
+   "fuente": "largos/habitos-grasa/media/tomas/tabla-nutricional.mov",
+   "desde": 1.0,
+   "hasta": 16.0,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "sofa",
+   "fuente": "largos/habitos-grasa/media/tomas/apoyo-durmiendo.mov",
+   "desde": 0.0,
+   "hasta": 8.5,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "caminando",
+   "fuente": "largos/habitos-grasa/media/tomas/caminando-2.mov",
+   "desde": 1.5,
+   "hasta": 11.0,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "caminando-b",
+   "fuente": "largos/habitos-grasa/media/tomas/caminando.mov",
+   "desde": 0.5,
+   "hasta": 9.0,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "caminadora",
+   "fuente": "largos/habitos-grasa/media/tomas/caminadora.mov",
+   "desde": 80.0,
+   "hasta": 92.0,
+   "ancho": 1920
+  },
+  {
+   "n": "flexiones",
+   "fuente": "largos/habitos-grasa/media/tomas/flexiones.mov",
+   "desde": 2.5,
+   "hasta": 16.5,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "durmiendo",
+   "fuente": "largos/habitos-grasa/media/tomas/durmiendo.mov",
+   "desde": 4.0,
+   "hasta": 20.0,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "pilares-a",
+   "fuente": "largos/habitos-grasa/media/tomas/3-pilares-primer-video.mp4",
+   "desde": 10.0,
+   "hasta": 17.0,
+   "ancho": 640
+  },
+  {
+   "n": "pilares-b",
+   "fuente": "largos/habitos-grasa/media/tomas/3-pilares-primer-video.mp4",
+   "desde": 33.0,
+   "hasta": 41.0,
+   "ancho": 640
+  },
+  {
+   "n": "pilares-c",
+   "fuente": "largos/habitos-grasa/media/tomas/3-pilares-primer-video.mp4",
+   "desde": 82.0,
+   "hasta": 89.0,
+   "ancho": 640
+  },
+  {
+   "n": "yogur",
+   "fuente": "largos/habitos-grasa/media/tomas/frutas-yogur-griego.mov",
+   "desde": 0.3,
+   "hasta": 8.6,
+   "ancho": 720,
+   "fps": 60
+  },
+  {
+   "n": "consciente",
+   "fuente": "largos/habitos-grasa/media/tomas/comer-consciente.mov",
+   "desde": 0.8,
+   "hasta": 14.0,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "comparando",
+   "fuente": "largos/habitos-grasa/media/tomas/comparandome-chris-hemsworth.mov",
+   "desde": 0.3,
+   "hasta": 14.8,
+   "ancho": 1920
+  },
+  {
+   "n": "cambio",
+   "fuente": "largos/habitos-grasa/media/tomas/cambio-fisico.mov",
+   "desde": 2.7,
+   "hasta": 24.0,
+   "ancho": 1920,
+   "fps": 60
+  },
+  {
+   "n": "espalda-1",
+   "fuente": "largos/habitos-grasa/media/tomas/contexto-espalda.mp4",
+   "desde": 0.0,
+   "hasta": 3.7,
+   "ancho": 360,
+   "fps": 30
+  },
+  {
+   "n": "espalda-2",
+   "fuente": "largos/habitos-grasa/media/tomas/contexto-espalda.mp4",
+   "desde": 10.2,
+   "hasta": 20.2,
+   "ancho": 360,
+   "fps": 30
+  }
+ ]
+}

@@ -17,6 +17,11 @@ Con --guardar escribe {"voz": {"archivo", "desfase", "deriva"}} en el
 cortes.json. A partir de ahí cortar.py arma la voz con el micrófono y sigue
 calculando los cortes y los silencios con el audio de la cámara, así que los
 cortes no se mueven.
+
+Con --curva guarda además la medida de cada ventana ("curva": [[t, desfase],
+...], sin las que no se parecen y sin los saltos sueltos) y cortar.py la sigue
+por tramos en vez de la recta: hay relojes que no se desvían parejo (en "8
+hábitos" la recta dejaba errores de hasta 22 ms; la curva, de 2 a 3 ms).
 """
 import argparse
 import json
@@ -53,6 +58,7 @@ def main():
     ap.add_argument('--guardar', help='cortes.json donde anotar la sincronizacion')
     ap.add_argument('--ventana', type=float, default=30.0)
     ap.add_argument('--paso', type=float, default=60.0)
+    ap.add_argument('--curva', action='store_true', help='guarda la medida de cada ventana (cortar.py la sigue por tramos)')
     a = ap.parse_args()
 
     c, m = envolvente(leer(a.camara)), envolvente(leer(a.microfono))
@@ -92,6 +98,22 @@ def main():
     fin_mic = len(m) / ER - base
     print('el microfono cubre de %.2f s a %.2f s de la camara' % (-base, fin_mic))
 
+    curva = None
+    if a.curva:
+        # cada ventana contra la mediana de sus vecinas: un salto suelto (una palabra que se parece a otra) no entra
+        ts, ds = ok[:, 0] + a.ventana / 2, ok[:, 1]
+        bien = np.ones(len(ds), bool)
+        for i in range(len(ds)):
+            vec = ds[max(0, i - 3):i + 4]
+            if abs(ds[i] - np.median(vec)) > 0.012:
+                bien[i] = False
+        ts, ds = ts[bien], ds[bien]
+        # suavizado de 3 (la medida de cada ventana tiene ~1-2 ms de ruido)
+        dsu = np.array([np.median(ds[max(0, i - 1):i + 2]) for i in range(len(ds))])
+        err = np.abs(ds - dsu).max() * 1000
+        curva = [[round(float(x), 2), round(float(y), 5)] for x, y in zip(ts, dsu)]
+        print('curva: %d puntos (%d descartados), diferencia max con la medida %.1f ms' % (len(curva), int((~bien).sum()), err))
+
     if a.guardar:
         cfg = json.load(open(a.guardar))
         raiz = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -99,6 +121,10 @@ def main():
         cfg['voz'] = {'archivo': arch, 'desfase': round(float(base), 5), 'deriva': float('%.4e' % pend),
                       'cubre': [round(float(-base), 2), round(float(fin_mic), 2)],
                       'nota': 'mic = camara * (1 + deriva) + desfase; la mide herramientas/sincronizar-mic.py'}
+        if curva:
+            cfg['voz']['curva'] = curva
+            cfg['voz']['nota'] = ('mic = camara + desfase(t), interpolado en "curva" [t de la camara, desfase]; '
+                                  'la mide herramientas/sincronizar-mic.py --curva')
         with open(a.guardar, 'w') as fh:
             json.dump(cfg, fh, ensure_ascii=False, indent=2)
         print('anotado en', a.guardar)
