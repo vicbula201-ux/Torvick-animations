@@ -19,6 +19,8 @@
    Con --tiempos y --pista (lo usa herramientas/sincronizar.py con tu voz grabada): cada escena
    dura lo que dice --tiempos y deja <id>-voz.mp4 con esa pista de voz tal cual + las X y los
    vistos. --solo-guion escribe las escenas (nombre, duracion, linea) en un JSON y termina.
+   Con --obreros 3 se graban tres tramos a la vez (la maquina necesita un nucleo o mas por obrero).
+   Con --muestras 8 el estilo cine (cine-luz.jsx) promedia 8 fotos por cuadro: mas limpio y mas lento.
    Los videos de estilo 2 se graban a 60 cuadros por segundo (mas fluidos); los demas a 30.
    --fluido: desenfoque de movimiento en el 3D (window.TOR3D_MB): cada cuadro promedia los instantes
    de medio cuadro alrededor, como el obturador de una camara; lo quieto no cambia ni cuesta mas.
@@ -52,7 +54,10 @@ function fmtT(s) {
   // --fluido: desenfoque de movimiento en el 3D (cada cuadro promedia los instantes de medio cuadro; ver tor3d.jsx)
   const fluido = args.includes('--fluido');
   const valor = (op) => { const i = args.indexOf(op); return i >= 0 ? args[i + 1] : null; };
-  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look'];
+  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look', '--obreros', '--muestras'];
+  // --obreros N: N paginas graban a la vez, cada una el siguiente tramo libre (el estilo cine es lento)
+  // --muestras N: cuantas fotos se promedian por cuadro en el estilo cine (cine-luz.jsx)
+  const obreros = Math.max(1, +valor('--obreros') || 1), muestras = +valor('--muestras') || 0;
   const tema = valor('--musica') ? path.resolve(valor('--musica')) : null;
   const pista = valor('--pista') ? path.resolve(valor('--pista')) : null;
   const soloGuion = valor('--solo-guion') ? path.resolve(valor('--solo-guion')) : null;
@@ -65,11 +70,12 @@ function fmtT(s) {
 
   const { chromium } = cargarPlaywright();
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   // si la pagina falla, React desmonta la escena y los cuadros salen vacios: se corta la grabacion
   let errorPagina = null;
-  p.on('pageerror', e => { console.log('error en la pagina:', e.message); if (!errorPagina) errorPagina = e.message; });
   const vendor = process.env.TORVICK_VENDOR;
+  const pagina = async (nav) => {
+  const p = await nav.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  p.on('pageerror', e => { console.log('error en la pagina:', e.message); if (!errorPagina) errorPagina = e.message; });
   if (vendor) {
     await p.route('**/*', r => {
       const u = r.request().url();
@@ -80,7 +86,12 @@ function fmtT(s) {
     });
   }
   if (fluido) await p.addInitScript(() => { window.TOR3D_MB = { fps: 60, obturador: 0.5, max: 8, px: 2.5, registro: [] }; });
-  const abrir = async (durs) => {
+  if (muestras) await p.addInitScript((m) => { window.CINE_MUESTRAS = m; }, muestras);
+  return p;
+  };
+  const p = await pagina(b), primera = p;
+  const abrir = async (durs, p2) => {
+    const p = p2 || primera;
     // --look vivo: la prueba del look vivo (luz, postproduccion y camara en rafagas; ver tor3d.jsx)
     await p.goto('file://' + path.join(raiz, 'reels.html') + (valor('--look') ? '?look=' + encodeURIComponent(valor('--look')) : '') + '#' + id + '/render' + (durs ? '/' + durs.join(',') : ''));
     await p.waitForFunction(() => window.REEL && document.fonts && document.fonts.status === 'loaded', null, { timeout: 60000 });
@@ -126,7 +137,7 @@ function fmtT(s) {
   // desde el ultimo tramo terminado (cada tramo guarda tambien los efectos que marco)
   const mudo = path.join(salida, id + '.mudo.mp4');
   const dirTrozos = path.join(salida, id + '.trozos');
-  const firma = JSON.stringify(Object.assign({ n, fps, total, tiempos, pista, durs }, fluido ? { fluido: true } : {}));
+  const firma = JSON.stringify(Object.assign({ n, fps, total, tiempos, pista, durs }, fluido ? { fluido: true } : {}, muestras ? { muestras } : {}));
   const fFirma = path.join(dirTrozos, 'firma.json');
   if (fs.existsSync(dirTrozos) && (!fs.existsSync(fFirma) || fs.readFileSync(fFirma, 'utf8') !== firma)) {
     fs.rmSync(dirTrozos, { recursive: true, force: true });
@@ -134,43 +145,56 @@ function fmtT(s) {
   fs.mkdirSync(dirTrozos, { recursive: true });
   fs.writeFileSync(fFirma, firma);
   const TROZO = fps * 10;
-  const trozos = [];
+  const trozos = [], pendientes = [];
   for (let c = 0; c * TROZO < n; c++) {
     const nom = path.join(dirTrozos, String(c).padStart(4, '0'));
     trozos.push(nom);
-    if (fs.existsSync(nom + '.mp4') && fs.existsSync(nom + '.cues.json')) continue;
-    if (c === 0 || !fs.existsSync(path.join(dirTrozos, String(c - 1).padStart(4, '0') + '.mp4'))) {
-      console.log(id, 'grabando desde el cuadro', c * TROZO, '/', n);
-    }
-    const parcial = nom + '.parcial.mp4';
-    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps),
-      '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-preset', 'slow', '-tune', 'animation', parcial],
-    { stdio: ['pipe', 'inherit', 'inherit'] });
-    for (let i = c * TROZO; i < Math.min(n, (c + 1) * TROZO); i++) {
-      await p.evaluate((t) => window.REEL.seek(t), i / fps);
-      await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const buf = await p.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 }, type: 'png' });
-      if (errorPagina) {
-        ff.stdin.end(); await new Promise(r => ff.on('close', r)); fs.rmSync(parcial, { force: true });
-        await b.close();
-        throw new Error('la pagina fallo cerca del cuadro ' + i + ' (' + (i / fps).toFixed(2) + ' s): ' + errorPagina);
-      }
-      if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
-      if (i % 300 === 0) {
-        let extra = '';
-        if (fluido) {
-          const r = await p.evaluate(() => { const a = window.TOR3D_MB.registro.splice(0); return [a.length, a.reduce((s, x) => s + x, 0)]; });
-          extra = ' · desenfoque en ' + r[0] + ' cuadros (' + (r[0] ? (r[1] / r[0]).toFixed(1) : 0) + ' muestras)';
-        }
-        console.log(id, 'cuadro', i, '/', n + extra);
-      }
-    }
-    ff.stdin.end();
-    await new Promise(r => ff.on('close', r));
-    // los efectos se marcan mientras se dibuja cada escena
-    fs.writeFileSync(nom + '.cues.json', JSON.stringify(await p.evaluate(() => window.REEL.cues())));
-    fs.renameSync(parcial, nom + '.mp4');
+    if (!(fs.existsSync(nom + '.mp4') && fs.existsSync(nom + '.cues.json'))) pendientes.push(c);
   }
+  if (pendientes.length) console.log(id, 'faltan', pendientes.length, 'de', trozos.length, 'tramos ·', n, 'cuadros');
+  // un obrero: su pagina graba el siguiente tramo libre hasta que no queda ninguno
+  const obrero = async (p) => {
+    while (pendientes.length && !errorPagina) {
+      const c = pendientes.shift(), nom = trozos[c], parcial = nom + '.parcial.mp4';
+      const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps),
+        '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', '-preset', 'slow', '-tune', 'animation', parcial],
+      { stdio: ['pipe', 'inherit', 'inherit'] });
+      for (let i = c * TROZO; i < Math.min(n, (c + 1) * TROZO); i++) {
+        await p.evaluate((t) => window.REEL.seek(t), i / fps);
+        await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const buf = await p.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 }, type: 'png' });
+        if (errorPagina) {
+          ff.stdin.end(); await new Promise(r => ff.on('close', r)); fs.rmSync(parcial, { force: true });
+          throw new Error('la pagina fallo cerca del cuadro ' + i + ' (' + (i / fps).toFixed(2) + ' s): ' + errorPagina);
+        }
+        if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+        if (i % 300 === 0) {
+          let extra = '';
+          if (fluido) {
+            const r = await p.evaluate(() => { const a = window.TOR3D_MB.registro.splice(0); return [a.length, a.reduce((s, x) => s + x, 0)]; });
+            extra = ' · desenfoque en ' + r[0] + ' cuadros (' + (r[0] ? (r[1] / r[0]).toFixed(1) : 0) + ' muestras)';
+          }
+          console.log(id, 'cuadro', i, '/', n + extra);
+        }
+      }
+      ff.stdin.end();
+      await new Promise(r => ff.on('close', r));
+      // los efectos se marcan mientras se dibuja cada escena
+      fs.writeFileSync(nom + '.cues.json', JSON.stringify(await p.evaluate(() => window.REEL.cues())));
+      fs.renameSync(parcial, nom + '.mp4');
+      console.log(id, 'tramo', c + 1, 'de', trozos.length, 'listo · quedan', pendientes.length);
+    }
+  };
+  // cada obrero de mas va en su propio navegador: un solo proceso de dibujo no usa mas de un par de nucleos
+  const extras = [], equipo = [p];
+  for (let k = 1; k < Math.min(obreros, pendientes.length); k++) {
+    const nav = await chromium.launch(); extras.push(nav); const q = await pagina(nav); await abrir(durs || tiempos, q);
+    if (fluido) await q.evaluate((f) => { window.TOR3D_MB.fps = f; }, fps);
+    equipo.push(q);
+  }
+  try { await Promise.all(equipo.map(obrero)); }
+  catch (e) { for (const x of extras.concat([b])) await x.close(); throw e; }
+  for (const x of extras) await x.close();
   const fLista = path.join(dirTrozos, 'lista.txt');
   fs.writeFileSync(fLista, trozos.map(t => "file '" + t + ".mp4'").join('\n') + '\n');
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', fLista, '-c', 'copy', mudo], { stdio: 'inherit' });
@@ -188,7 +212,7 @@ function fmtT(s) {
   // solo suenan las X, los vistos y los efectos que una escena marca a proposito (el "siuuu",
   // la tribuna, un golpe...); los cambios de escena y la marca solo con --con-musica
   const SUENAN = ['error', 'bien', 'siu', 'publico', 'golpe', 'whoosh', 'campana', 'pop',
-    'hipo', 'eructo', 'vomito', 'llanto', 'sirena', 'crunch', 'tos'];
+    'hipo', 'eructo', 'vomito', 'llanto', 'sirena', 'crunch', 'tos', 'arena', 'viento', 'fuego'];
   const fCues = path.join(salida, id + '-cues.json');
   fs.writeFileSync(fCues, JSON.stringify(cues.filter(c => SUENAN.indexOf(c.tipo) >= 0), null, 1));
   const fCuesTodos = path.join(salida, id + '.cues-todos.json');

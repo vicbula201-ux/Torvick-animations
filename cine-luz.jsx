@@ -84,8 +84,10 @@
     '  if (tipo > 3.5 && tipo < 4.5 && vNr.z > 0.05 && vR.z > 0.0) { vec4 q = texture2D(uCara, vec2(vR.x / 0.24 + 0.5, (vR.y - 1.53) / 0.26)); base = mix(base, q.rgb * q.rgb, q.a * smoothstep(0.05, 0.3, vNr.z)); }',
     '  if (tipo > 4.5 && tipo < 5.5 && vNr.z > 0.5) { vec4 q = texture2D(uParche, vec2((vR.x + 0.082) / 0.164 * 0.5, (vR.y - 1.086) / 0.112)); base = mix(base, q.rgb * q.rgb, q.a); }',
     '  if (tipo > 5.5 && tipo < 6.5 && vR.z > 0.05) { vec4 q = texture2D(uParche, vec2(0.5 + clamp((vR.x + 0.05) / 0.1, 0.0, 1.0) * 0.5, clamp((vR.y - 1.742) / 0.075, 0.0, 1.0))); base = mix(base, q.rgb * q.rgb, q.a * smoothstep(0.05, 0.09, vR.z)); }',
-    '  if (tipo > 7.5 && abs(vNr.z) > 0.5) { vec2 k = (vR.xy - uCartelA.xy) / uCartelA.zw; if (vNr.z < 0.0) k.x = 1.0 - k.x; vec4 q = texture2D(uCartel, k); base = mix(base, q.rgb * q.rgb, q.a); }',
+    '  if (tipo > 7.5 && tipo < 8.5 && abs(vNr.z) > 0.5) { vec2 k = (vR.xy - uCartelA.xy) / uCartelA.zw; if (vNr.z < 0.0) k.x = 1.0 - k.x; vec4 q = texture2D(uCartel, k); base = mix(base, q.rgb * q.rgb, q.a); }',
     '  if (tipo > 6.5 && tipo < 7.5) { gl_FragColor = vec4(niebla(base * uBrillo, vW), 1.0); return; }',
+    '  if (tipo > 8.5) { vec3 k = abs(n); vec2 u = k.y > k.x && k.y > k.z ? vW.xz : k.x > k.z ? vW.zy : vW.xy; vec4 a = texture2D(uRuido, u * 0.42), b = texture2D(uRuido, u * 2.1 + 0.3), d = texture2D(uRuido, vec2(vW.x + vW.z, vW.y * 5.0) * 0.35);',
+    '    n = normalize(n + vec3(a.r - 0.5, (b.g - 0.5) * 0.4, a.g - 0.5) * 0.55 + vec3(b.r - 0.5, 0.0, b.g - 0.5) * 0.6); base *= 0.62 + 0.5 * a.r + 0.34 * b.g; base = mix(base, base * vec3(1.18, 0.94, 0.78), smoothstep(0.45, 0.75, d.r)); base = mix(base, vec3(0.62, 0.40, 0.23), smoothstep(0.62, 0.95, n.y) * smoothstep(0.35, 0.7, a.g) * 0.55); }',
     '  float nl = dot(n, uSol), s = nl > -0.2 ? sombra(vW, n) : 0.0;',
     '  float dif = mix(smoothstep(-0.06, 0.62, nl), clamp(nl, 0.0, 1.0), 0.35), luz = dif * s;',
     '  float ab = mix(ao, 1.0, 0.18), up = n.y * 0.5 + 0.5;',
@@ -116,9 +118,10 @@
     '  vec3 n = normalize(vN), v = uOjo - vW; float dist = length(v); v /= dist; float roca = vE.y;',
     '  vec2 vi = uViento, pe = vec2(-vi.y, vi.x), q = vec2(dot(vW.xz, vi), dot(vW.xz, pe));',
     '  vec4 m1 = texture2D(uRuido, vW.xz * 0.021), m2 = texture2D(uRuido, vW.xz * 0.23 + 0.37);',
+    '  { vec2 g2 = vec2(vW.x * 0.83 - vW.z * 0.56, vW.x * 0.56 + vW.z * 0.83); vec4 l1 = texture2D(uRuido, g2 * 0.0043 + 0.19), l2 = texture2D(uRuido, g2 * 0.0131 + 0.61); m1 = mix(m1, clamp(l1 * 0.62 + l2 * 0.38 + (m1 - 0.5) * 0.22, 0.0, 1.0), smoothstep(35.0, 160.0, dist)); m2 = mix(m2, mix(texture2D(uRuido, g2 * 0.047 + 0.4), vec4(0.5), smoothstep(110.0, 320.0, dist) * 0.75), smoothstep(14.0, 60.0, dist)); }',
     '  float cae = smoothstep(0.86, 0.80, n.y);',                                    // la cara que se derrumba no tiene ondas
     '  vec4 o1 = texture2D(uOndas, q / 3.2 + m1.rg * 0.10, -0.6), o2 = texture2D(uOndas, vec2(q.x * 0.93 - q.y * 0.37, q.x * 0.37 + q.y * 0.93) / 21.0 + 0.3);',
-    '  float am = uOnda * (0.45 + 0.9 * m1.g) * (1.0 - cae) * (1.0 - roca) * vE.z; vec2 g = (o1.xy - 0.5) * 2.0 * am * 1.15 + (o2.xy - 0.5) * 0.55 * am;',
+    '  float am = uOnda * (0.45 + 0.9 * m1.g) * (1.0 - cae) * (1.0 - roca) * vE.z; vec2 g = (o1.xy - 0.5) * 2.0 * am * 1.15 * smoothstep(75.0, 18.0, dist) + (o2.xy - 0.5) * 0.55 * am * smoothstep(120.0, 35.0, dist);',
     '  vec3 np = n; np.xz += vi * g.x + pe * g.y; np.xz += (m2.rg - 0.5) * (0.22 + 0.5 * roca + uPiedra * 0.35);',
     '  vec4 hu = vec4(0.0); vec2 uh = (vW.xz - uHueA.xy) / uHueA.z + 0.5; if (uh.x > 0.002 && uh.x < 0.998 && uh.y > 0.002 && uh.y < 0.998) hu = texture2D(uHue, uh);',
     '  float pisa = clamp(-hu.b * 26.0 + abs(hu.r) * 0.2 + abs(hu.g) * 0.2, 0.0, 1.0); np.xz = mix(np.xz, n.xz + (np.xz - n.xz) * 0.25, pisa); np.xz -= hu.rg * 1.15;',
@@ -248,13 +251,17 @@
   function pasada(m, destino, limpia) { G.oPant.material = m; G.r.setRenderTarget(destino || null); if (limpia) { G.r.setClearColor(0, 0); G.r.clear(); } G.r.render(G.plano, G.orto); }
 
   /* ---------------- el numero del dorsal y la T de la gorra ---------------- */
+  // las letras pintadas en texturas (dorsal, gorra, arcos): se repintan cuando la fuente termina de bajar
+  function conLetras(tx, pinta) { pinta(); if (global.document.fonts && global.document.fonts.load) Promise.all([global.document.fonts.load('80px "Archivo Black"'), global.document.fonts.load('700 50px "Barlow Semi Condensed"')]).then(function () { pinta(); tx.needsUpdate = true; }, function () {}); }
   function texParche() {
     var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 352;
-    g.fillStyle = '#FBF8F1'; g.fillRect(0, 0, 512, 352); g.fillStyle = '#FFC800'; g.fillRect(0, 0, 512, 74); g.fillStyle = '#14110F'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    var t = new global.THREE.CanvasTexture(c); t.minFilter = global.THREE.LinearMipmapLinearFilter;
+    conLetras(t, function () {
+    g.clearRect(0, 0, 1024, 352); g.fillStyle = '#FBF8F1'; g.fillRect(0, 0, 512, 352); g.fillStyle = '#FFC800'; g.fillRect(0, 0, 512, 74); g.fillStyle = '#14110F'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = '700 50px "Barlow Semi Condensed", Arial'; g.fillText('SÁHARA', 256, 40); g.font = '176px "Archivo Black", Arial Black, Arial'; g.fillText('250', 256, 206); g.fillStyle = '#D9362B'; g.fillRect(0, 316, 512, 36);
     g.fillStyle = '#14110F'; [[24, 98], [488, 98], [24, 292], [488, 292]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 9, 0, 7); g.fill(); });
-    g.fillStyle = '#FBF8F1'; g.font = '250px "Archivo Black", Arial Black, Arial'; g.fillText('T', 768, 190);
-    var t = new global.THREE.CanvasTexture(c); t.minFilter = global.THREE.LinearMipmapLinearFilter; return t;
+    g.fillStyle = '#FBF8F1'; g.font = '250px "Archivo Black", Arial Black, Arial'; g.fillText('T', 768, 190); });
+    return t;
   }
   /* ---------------- la cara: { mira: [x, y] -1..1, parpado 0..1, cejas (enojo + / sorpresa -), alza, boca: 'sonrisa'|'abierta'|'dientes'|'seria'|'o', abre 0..1 } ---------------- */
   function pintarCara(ca, f) {
@@ -394,7 +401,7 @@
       // la camara
       var c = G.cam, ojo = cam.p, mi = cam.m, dF = cam.foco || largo(sub(mi, ojo)), ade = norma(sub(mi, ojo)), der = norma(cruz(ade, [0, 1, 0])), arr = cruz(der, ade), ro = (cam.rola || 0) * C.G2R; var d2 = add(mul(der, Math.cos(ro)), mul(arr, Math.sin(ro))), a2 = add(mul(arr, Math.cos(ro)), mul(der, -Math.sin(ro)));
       var ap = cam.ap || 0, an = hal(jj, 2) * 6.2832, ra = Math.sqrt((jj + 0.5) / N) * ap, lx = Math.cos(an) * ra, ly = Math.sin(an) * ra, px = N > 1 ? hal(jj, 2) - 0.5 : 0, py = N > 1 ? hal(jj, 3) - 0.5 : 0, o2 = add(ojo, add(mul(d2, lx), mul(a2, ly)));
-      c.fov = cam.fov || 35; c.near = cam.cerca || 0.06; c.far = 7000; c.updateProjectionMatrix(); var pe = c.projectionMatrix.elements; pe[8] += 2 * px / W - lx / dF * pe[0]; pe[9] += 2 * py / H - ly / dF * pe[5]; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+      c.fov = cam.fov || 35; c.near = cam.cerca || 0.06; c.far = 7000; c.updateProjectionMatrix(); var pe = c.projectionMatrix.elements; pe[8] += 2 * px / W - lx / dF * pe[0]; pe[9] += 2 * py / H - ly / dF * pe[5] + 2 * (cam.baja || 0) / H; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
       c.matrixWorld.set(d2[0], a2[0], -ade[0], o2[0], d2[1], a2[1], -ade[1], o2[1], d2[2], a2[2], -ade[2], o2[2], 0, 0, 0, 1); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.matrixWorldAutoUpdate = false; u.uOjo.value.fromArray(o2);
       G.mCielo.uniforms.uInv.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); G.mPolvo.uniforms.uDer.value.fromArray(d2); G.mPolvo.uniforms.uArr.value.fromArray(a2);
       // luces chicas
@@ -428,9 +435,9 @@
     return G.cv;
   }
 
-  function proyectar(cam, p) {   // -> [x, y] en pixeles del lienzo, z > 0 si esta delante
+  function proyectar(cam, p) {   // (cam.baja corre la foto hacia abajo, en pixeles) -> [x, y] en pixeles del lienzo, z > 0 si esta delante
     var ade = norma(sub(cam.m, cam.p)), der = norma(cruz(ade, [0, 1, 0])), arr = cruz(der, ade), ro = (cam.rola || 0) * C.G2R, d2 = add(mul(der, Math.cos(ro)), mul(arr, Math.sin(ro))), a2 = add(mul(arr, Math.cos(ro)), mul(der, -Math.sin(ro))), d = sub(p, cam.p), z = dot(d, ade), f = H / 2 / Math.tan((cam.fov || 35) * C.G2R / 2);
-    return [W / 2 + dot(d, d2) / z * f, H / 2 - dot(d, a2) / z * f, z, f / z];
+    return [W / 2 + dot(d, d2) / z * f, H / 2 - dot(d, a2) / z * f + (cam.baja || 0), z, f / z];
   }
   function tomaDe(video, T) { var to = video.tomas[0]; for (var i = 0; i < video.tomas.length; i++) if (T >= video.tomas[i].de - 1e-6) to = video.tomas[i]; if (to.prepara && !to._lista) { to.prepara(to); to._lista = true; } return to; }
   function Lienzo(p) {
@@ -439,5 +446,5 @@
     return React.createElement('div', { ref: ref, style: { position: 'absolute', left: 0, top: 0, width: W, height: H, background: '#14110F' } });
   }
 
-  Object.assign(C, { preparar: preparar, dibujar: dibujar, Lienzo: Lienzo, juntar: juntar, tela: tela, terreno: terreno, trio: trio, proyectar: proyectar, tomaDe: tomaDe, dibujante: function () { return G; } });
+  Object.assign(C, { preparar: preparar, dibujar: dibujar, Lienzo: Lienzo, juntar: juntar, tela: tela, terreno: terreno, trio: trio, proyectar: proyectar, tomaDe: tomaDe, conLetras: conLetras, dibujante: function () { return G; } });
 })(window);

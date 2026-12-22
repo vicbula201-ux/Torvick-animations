@@ -70,7 +70,8 @@
   }
   // dos huesos: de a hacia t, con la articulacion hacia polo
   function ik(a, t, l1, l2, polo) {
-    var d = sub(t, a), L = largo(d), m = Math.min(L, (l1 + l2) * 0.9995), dir = mul(d, 1 / (L || 1)); m = Math.max(m, Math.abs(l1 - l2) + 0.01);
+    // casi estirada, la articulacion se cierra de a poco (sin el chasquido de la rodilla recta)
+    var d = sub(t, a), L = largo(d), l = l1 + l2, d0 = l * 0.945, d1 = l * 0.99, m = L < d0 ? L : d0 + (d1 - d0) * (1 - Math.exp(-(L - d0) / (d1 - d0))), dir = mul(d, 1 / (L || 1)); m = Math.max(m, Math.abs(l1 - l2) + 0.01);
     var c = (l1 * l1 + m * m - l2 * l2) / (2 * l1 * m), s = Math.sqrt(Math.max(0, 1 - c * c)), p = sub(polo, mul(dir, dot(polo, dir))); p = norma(p);
     var j = add(a, add(mul(dir, l1 * c), mul(p, l1 * s)));
     return { j: j, f: add(a, mul(dir, m)), polo: p };
@@ -157,10 +158,10 @@
            suelo(x, z) -> altura, alza (cuanto sube el pie), hombros, codo, brazo (amplitud), incl (inclina el tronco), cansa 0..1, hunde }
      locomocion(t, A) -> pose (del esqueleto) con .pisa: las pisadas (para huellas y polvo)
      ============================================================ */
-  var CORRE = { v: 3.1, f: 1.4, d: 0.36, alza: 0.33, incl: 8, brazo: 36, codo: 96, osc: 0.042, giroP: 8, giroT: 13, cae: 4.5, ancho: 0.05, bajo: 0.052, talon: 13, despega: 58, abre: 13, hunde: 0.018 };
-  var CAMINA = { v: 1.45, f: 0.92, d: 0.62, alza: 0.115, incl: 5, brazo: 20, codo: 42, osc: -0.02, giroP: 6, giroT: 7, cae: 3.5, ancho: 0.075, bajo: 0.022, talon: 20, despega: 46, abre: 11, hunde: 0.015 };
+  var CORRE = { v: 3.1, f: 1.4, d: 0.36, alza: 0.33, incl: 8, brazo: 36, codo: 96, osc: 0.042, giroP: 8, giroT: 13, cae: 4.5, ancho: 0.05, bajo: 0.052, talon: 13, despega: 58, abre: 13, hunde: 0.018, adelanta: -0.075 };
+  var CAMINA = { v: 1.45, f: 0.92, d: 0.62, alza: 0.115, incl: 5, brazo: 20, codo: 42, osc: -0.02, giroP: 6, giroT: 7, cae: 3.5, ancho: 0.075, bajo: 0.022, talon: 20, despega: 46, abre: 11, hunde: 0.015, adelanta: -0.03 };
   function pasoK(A, o, k) { return (k + A.d / 2 - A.fase - o) / A.f; }   // el segundo en que el pie o (0 izq, 0.5 der) esta a mitad de su apoyo k
-  function actor(base, o) { return Object.assign({ x: 0, z: 0, rumbo: 0, fase: 0, cansa: 0, suelo: function () { return 0; }, adelanta: 0.02 }, base, o); }
+  function actor(base, o) { return Object.assign({ x: 0, z: 0, rumbo: 0, fase: 0, cansa: 0, suelo: function () { return 0; }, adelanta: 0 }, base, o); }
   // A.ruta(s) -> [x, z] si el camino tiene curvas (una cresta); si no, va derecho
   function rumboEn(A, s) { if (!A.ruta) return A.rumbo; var p = A.ruta(s - 0.12), q = A.ruta(s + 0.12); return Math.atan2(q[0] - p[0], q[1] - p[1]) / G2R; }
   function lugarEn(A, s, lado) { var a = rumboEn(A, s) * G2R, dx = Math.sin(a), dz = Math.cos(a), o = A.ruta ? A.ruta(s) : [A.x + dx * s, A.z + dz * s], x = o[0] + dz * lado, z = o[1] - dx * lado; return [x, A.suelo(x, z), z]; }
@@ -174,6 +175,23 @@
     // off: [adelante, arriba] del tobillo respecto del punto de apoyo, en la pendiente
     var cp = Math.cos(pend * G2R), sp = Math.sin(pend * G2R), ad = off[0] * cp - off[1] * sp, ar = off[0] * sp + off[1] * cp;
     return { p: [p[0] + dir[0] * ad, p[1] + ar - A.hunde, p[2] + dir[2] * ad], cab: cab - pend, punta: Math.max(0, cab), base: p, pend: pend, rumbo: rb };
+  }
+  // la altura de la pelvis: el rebote del paso menos lo que tiene que bajar para que cada pierna llegue a su apoyo.
+  // Fuera del apoyo lo que falta se va soltando (el cuerpo empieza a bajar antes del contacto): asi nunca da un tiron
+  function alturaLibre(t, A) {
+    var s = A.v * t, cs = A.cansa || 0; return (lugarEn(A, s - 0.25, 0)[1] + lugarEn(A, s, 0)[1] + lugarEn(A, s + 0.25, 0)[1]) / 3 + 0.955 - A.bajo - 0.02 * cs - A.osc * Math.cos(Math.PI * 4 * (A.f * t + A.fase - A.d / 2));
+  }
+  function alturaPelvis(t, A) {
+    var c0 = A.f * t + A.fase, falta = 0;
+    [0, 0.5].forEach(function (o) {
+      var k0 = Math.floor(c0 + o); [k0, k0 + 1].forEach(function (k) {
+        var f = c0 + o - k, fuera = Math.max(0, -f, f - A.d); if (fuera > 0.28) return;
+        var u = clamp(f / A.d, 0, 1), tE = (k - o - A.fase + u * A.d) / A.f, cen = lugarEn(A, A.v * tE, 0), q = apoyo(A, k, o, u).p, dx = Math.hypot(q[0] - cen[0], q[2] - cen[2]);
+        var d = alturaLibre(tE, A) - (q[1] + Math.sqrt(Math.max(0.05, 0.812 * 0.812 - dx * dx)) + 0.03), g = 1 - fuera / 0.28; d *= g * g * (3 - 2 * g);
+        var e = 0.02, h = clamp(0.5 + 0.5 * (d - falta) / e, 0, 1); falta = lerp(falta, d, h) + e * h * (1 - h);
+      });
+    });
+    return alturaLibre(t, A) - falta;
   }
   function locomocion(t, A) {
     var c0 = A.f * t + A.fase, s = A.v * t, cs = A.cansa || 0, pies = {}, dos = Math.PI * 2;
@@ -192,10 +210,8 @@
     // el centro del cuerpo: avance parejo (frena un poco al apoyar), altura con la pendiente suavizada
     var fr = Math.cos(dos * 2 * (c0 - A.d / 2)), sF = s + 0.012 * Math.sin(dos * 2 * (c0 - A.d / 2) + 0.6);
     var lado = -Math.cos(dos * (c0 - A.d / 2)) * -1 * (A.osc < 0 ? 0.022 : 0.012) * (1 + cs), cen = lugarEn(A, sF, lado);
-    var ys = (lugarEn(A, s - 0.25, 0)[1] + lugarEn(A, s, 0)[1] + lugarEn(A, s + 0.25, 0)[1]) / 3;
-    var y = ys + 0.955 - A.bajo - 0.02 * cs - A.osc * fr;
-    // que las piernas alcancen: la pelvis baja lo que haga falta
-    ['L', 'R'].forEach(function (L) { var q = pies[L]; if (!q.apoyado) return; var dx = Math.hypot(q.p[0] - cen[0], q.p[2] - cen[2]), Lm = 0.8335, m = q.p[1] + Math.sqrt(Math.max(0.05, Lm * Lm - dx * dx)) + 0.032; if (y > m) y = m; });
+    // la altura se promedia en una ventana corta: que la pierna alcance el apoyo no puede sacudir el cuerpo
+    var y = 0, pw = 0; for (var w = -7; w <= 7; w++) { var wg = Math.exp(-w * w / 18); pw += wg; y += wg * alturaPelvis(t + w * 0.012 * (A.blando || 1) / A.f, A); } y /= pw;
     var cC = Math.cos(dos * c0), sC = Math.sin(dos * c0), ret = function (r, m) { return Math.cos(dos * (c0 - r) * (m || 1)); };
     var pend = (lugarEn(A, s + 0.5, 0)[1] - lugarEn(A, s - 0.5, 0)[1]) / 1, incl = A.incl + clamp(pend, -0.5, 0.6) * 30 + 5 * cs;
     var cae = -A.cae * Math.cos(dos * (c0 - A.d / 2)) * -1, giroP = A.giroP * ret(0.02);

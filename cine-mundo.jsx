@@ -143,10 +143,18 @@
     for (j = 0; j < m - 1; j++) for (i = 0; i < n - 1; i++) { var p = j * n + i; I.push(p, p + n + 1, p + 1, p, p + n, p + n + 1); }
     var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(Co), 3)); g.setAttribute('dato', new T.BufferAttribute(new Float32Array(D), 2)); g.setIndex(I); g.computeVertexNormals(); return g;
   }
-  function piedras(L, alto, o) {   // L: [[x, z, tamaño, semilla]]
+  function piedras(L, alto, o) {   // L: [[x, z, tamaño, semilla]]; o.plana: la altura (en tamaños) a la que se corta arriba, para apoyar algo
     var T = global.THREE; o = o || {}; return C.juntar(L.map(function (q) {
-      var g = new T.IcosahedronGeometry(1, q[2] > 0.5 ? 3 : 2), a = g.attributes.position, s = q[3] * 13.7, v = {}; for (var i = 0; i < a.count; i++) { var x = a.getX(i), y = a.getY(i), z = a.getZ(i), n = 1 + (C.fbm(x * 1.3 + s, y * 1.3 + z + s, 3) - 0.5) * 0.95; [[0.8, 0.3, 0.5], [-0.6, 0.55, 0.55], [0.1, 0.92, -0.38], [0.45, 0.1, -0.88], [-0.85, -0.1, -0.5]].forEach(function (c, k) { var d = x * c[0] + y * c[1] + z * c[2], l = 0.62 + 0.22 * azar(s + k); if (d * n > l) n = l / d; }); a.setXYZ(i, x * n, y * n * 0.72, z * n); } g.deleteAttribute('uv'); g.deleteAttribute('normal'); g.computeVertexNormals();
-      return { geo: g, color: (o.tonos || [0x8A5F48, 0x6E4A3A, 0xA0714F])[Math.floor(azar(s) * 3)], p: [q[0], alto(q[0], q[1]) + q[2] * (o.hunde == null ? 0.18 : o.hunde), q[1]], r: [azar(s + 1) * 30 - 15, azar(s + 2) * 360, azar(s + 3) * 24 - 12], s: q[2], ao: function (x, y, z) { return clamp(0.55 + (y - alto(q[0], q[1])) / q[2] * 0.7, 0.45, 1); } };
+      // un canto rodado partido: planos de corte suavizados, bultos y mellas; las normales se juntan para que no se vean los triangulos
+      var g = new T.IcosahedronGeometry(1, q[2] > 0.22 ? 11 : q[2] > 0.09 ? 6 : 4), a = g.attributes.position, s = q[3] * 13.7, i, x, y, z, cortes = [];
+      for (i = 0; i < 9; i++) { var th = azar(s + i * 2.3) * 6.283, ph = azar(s + i * 5.1 + 2) * 1.7 - 0.55, cp = Math.cos(ph); cortes.push([Math.cos(th) * cp, Math.sin(ph), Math.sin(th) * cp, 0.60 + 0.26 * azar(s + i * 1.9 + 7)]); }
+      for (i = 0; i < a.count; i++) {
+        x = a.getX(i); y = a.getY(i); z = a.getZ(i); var n = 1 + (C.fbm(x * 1.2 + s, y * 1.2 + z * 0.9 + s, 3) - 0.5) * 0.8, suma = 0;
+        cortes.forEach(function (c) { var d = x * c[0] + y * c[1] + z * c[2]; if (d > 0.05) suma += Math.pow(d / c[3], 14); }); var tope = suma > 0 ? Math.pow(suma, -1 / 14) : 9, h = clamp(0.5 + (tope - n) / 0.10, 0, 1); n = lerp(tope, n, h) - 0.05 * h * (1 - h);
+        n += (C.fbm(x * 4.1 + s, y * 4.1 - z * 3.3 + s, 3) - 0.5) * 0.09 - 0.05 * suave(0.60, 0.74, C.fbm(x * 2.6 - s, z * 2.6 + y * 1.8, 2)); y *= n * 0.74; if (o.plana && y > o.plana - 0.1) y = o.plana - 0.1 + 0.1 * (1 - Math.exp((o.plana - 0.1 - y) / 0.1)) + 0.25 * (n - 1) * 0.1; a.setXYZ(i, x * n, y, z * n * 0.92);
+      }
+      g.deleteAttribute('uv'); g.deleteAttribute('normal'); g.computeVertexNormals(); var no = g.attributes.normal, su = {}, cl = []; for (i = 0; i < a.count; i++) { var kk = Math.round(a.getX(i) * 4e3) + ',' + Math.round(a.getY(i) * 4e3) + ',' + Math.round(a.getZ(i) * 4e3), v = su[kk] || (su[kk] = [0, 0, 0]); cl.push(v); v[0] += no.getX(i); v[1] += no.getY(i); v[2] += no.getZ(i); } for (i = 0; i < a.count; i++) { var w = cl[i], l = Math.hypot(w[0], w[1], w[2]) || 1; no.setXYZ(i, w[0] / l, w[1] / l, w[2] / l); }
+      return { geo: g, tipo: 9, color: (o.tonos || [0xB98B6A, 0x9A6E54, 0xC79A72])[Math.floor(azar(s) * (o.tonos || [1, 1, 1]).length)], p: [q[0], alto(q[0], q[1]) + q[2] * (o.hunde == null ? 0.18 : o.hunde), q[1]], r: [azar(s + 1) * 30 - 15, azar(s + 2) * 360, azar(s + 3) * 24 - 12], s: q[2], ao: function (x, y, z) { return clamp(0.5 + (y - alto(q[0], q[1])) / q[2] * 0.8, 0.4, 1); } };
     }));
   }
   function regar(n, sem, x0, x1, z0, z1, t0, t1, evita) { var r = []; for (var i = 0; r.length < n && i < n * 6; i++) { var x = lerp(x0, x1, azar(sem + i * 1.31)), z = lerp(z0, z1, azar(sem + i * 2.17 + 5)); if (evita && evita(x, z)) continue; r.push([x, z, lerp(t0, t1, Math.pow(azar(sem + i * 3.7 + 9), 2.4)), i + sem]); } return r; }
@@ -162,7 +170,7 @@
     for (var j = 0; j < 10; j++) for (var i = 0; i < 12; i++) { var u = i / 11, v = j / 9, ph = t * 9.5 * o.fuerza - u * 5.4 + v * 1.3 + f, am = u * 0.095, lat = am * Math.sin(ph) + am * 0.45 * Math.sin(ph * 1.7 + 1), cae = (1 - o.fuerza) * u * 0.25, x = u * o.w * 0.96; pts.set([p[0] + o.dir[0] * x - o.dir[1] * lat, p[1] + o.alto - 0.06 - v * o.h - cae - u * 0.04 + 0.02 * u * Math.sin(ph * 0.8), p[2] + o.dir[1] * x + o.dir[0] * lat], (j * 12 + i) * 3); }
     var M = new T.Matrix4().makeScale(1, o.alto, 1); M.setPosition(p[0], p[1], p[2]); return [{ id: 'bp' + id, geo: _palo, M: M }, { id: 'bt' + id, tela: tl[id], pts: pts }];
   }
-  function cartel(w, h, pinta) { var c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h); var t = new global.THREE.CanvasTexture(c); t.minFilter = global.THREE.LinearMipmapLinearFilter; return t; }
+  function cartel(w, h, pinta) { var c = document.createElement('canvas'); c.width = w; c.height = h; var t = new global.THREE.CanvasTexture(c); t.minFilter = global.THREE.LinearMipmapLinearFilter; C.conLetras(t, function () { pinta(c.getContext('2d'), w, h); }); return t; }
   var _arco = {};
   function arco(texto, color) {   // arco inflable de salida o de meta: { geo, cartel, cartelA }
     if (_arco[texto]) return _arco[texto]; var k = K.prim, R = 0.42, col = color || 0xFFC800, w = 3.1, h = 4.3;

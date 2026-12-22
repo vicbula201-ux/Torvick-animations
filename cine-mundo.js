@@ -624,37 +624,71 @@
     return g;
   }
   function piedras(L, alto, o) {
-    // L: [[x, z, tamaño, semilla]]
+    // L: [[x, z, tamaño, semilla]]; o.plana: la altura (en tamaños) a la que se corta arriba, para apoyar algo
     var T = global.THREE;
     o = o || {};
     return C.juntar(L.map(function (q) {
-      var g = new T.IcosahedronGeometry(1, q[2] > 0.5 ? 3 : 2),
+      // un canto rodado partido: planos de corte suavizados, bultos y mellas; las normales se juntan para que no se vean los triangulos
+      var g = new T.IcosahedronGeometry(1, q[2] > 0.22 ? 11 : q[2] > 0.09 ? 6 : 4),
         a = g.attributes.position,
         s = q[3] * 13.7,
-        v = {};
-      for (var i = 0; i < a.count; i++) {
-        var x = a.getX(i),
-          y = a.getY(i),
-          z = a.getZ(i),
-          n = 1 + (C.fbm(x * 1.3 + s, y * 1.3 + z + s, 3) - 0.5) * 0.95;
-        [[0.8, 0.3, 0.5], [-0.6, 0.55, 0.55], [0.1, 0.92, -0.38], [0.45, 0.1, -0.88], [-0.85, -0.1, -0.5]].forEach(function (c, k) {
-          var d = x * c[0] + y * c[1] + z * c[2],
-            l = 0.62 + 0.22 * azar(s + k);
-          if (d * n > l) n = l / d;
+        i,
+        x,
+        y,
+        z,
+        cortes = [];
+      for (i = 0; i < 9; i++) {
+        var th = azar(s + i * 2.3) * 6.283,
+          ph = azar(s + i * 5.1 + 2) * 1.7 - 0.55,
+          cp = Math.cos(ph);
+        cortes.push([Math.cos(th) * cp, Math.sin(ph), Math.sin(th) * cp, 0.60 + 0.26 * azar(s + i * 1.9 + 7)]);
+      }
+      for (i = 0; i < a.count; i++) {
+        x = a.getX(i);
+        y = a.getY(i);
+        z = a.getZ(i);
+        var n = 1 + (C.fbm(x * 1.2 + s, y * 1.2 + z * 0.9 + s, 3) - 0.5) * 0.8,
+          suma = 0;
+        cortes.forEach(function (c) {
+          var d = x * c[0] + y * c[1] + z * c[2];
+          if (d > 0.05) suma += Math.pow(d / c[3], 14);
         });
-        a.setXYZ(i, x * n, y * n * 0.72, z * n);
+        var tope = suma > 0 ? Math.pow(suma, -1 / 14) : 9,
+          h = clamp(0.5 + (tope - n) / 0.10, 0, 1);
+        n = lerp(tope, n, h) - 0.05 * h * (1 - h);
+        n += (C.fbm(x * 4.1 + s, y * 4.1 - z * 3.3 + s, 3) - 0.5) * 0.09 - 0.05 * suave(0.60, 0.74, C.fbm(x * 2.6 - s, z * 2.6 + y * 1.8, 2));
+        y *= n * 0.74;
+        if (o.plana && y > o.plana - 0.1) y = o.plana - 0.1 + 0.1 * (1 - Math.exp((o.plana - 0.1 - y) / 0.1)) + 0.25 * (n - 1) * 0.1;
+        a.setXYZ(i, x * n, y, z * n * 0.92);
       }
       g.deleteAttribute('uv');
       g.deleteAttribute('normal');
       g.computeVertexNormals();
+      var no = g.attributes.normal,
+        su = {},
+        cl = [];
+      for (i = 0; i < a.count; i++) {
+        var kk = Math.round(a.getX(i) * 4e3) + ',' + Math.round(a.getY(i) * 4e3) + ',' + Math.round(a.getZ(i) * 4e3),
+          v = su[kk] || (su[kk] = [0, 0, 0]);
+        cl.push(v);
+        v[0] += no.getX(i);
+        v[1] += no.getY(i);
+        v[2] += no.getZ(i);
+      }
+      for (i = 0; i < a.count; i++) {
+        var w = cl[i],
+          l = Math.hypot(w[0], w[1], w[2]) || 1;
+        no.setXYZ(i, w[0] / l, w[1] / l, w[2] / l);
+      }
       return {
         geo: g,
-        color: (o.tonos || [0x8A5F48, 0x6E4A3A, 0xA0714F])[Math.floor(azar(s) * 3)],
+        tipo: 9,
+        color: (o.tonos || [0xB98B6A, 0x9A6E54, 0xC79A72])[Math.floor(azar(s) * (o.tonos || [1, 1, 1]).length)],
         p: [q[0], alto(q[0], q[1]) + q[2] * (o.hunde == null ? 0.18 : o.hunde), q[1]],
         r: [azar(s + 1) * 30 - 15, azar(s + 2) * 360, azar(s + 3) * 24 - 12],
         s: q[2],
         ao: function (x, y, z) {
-          return clamp(0.55 + (y - alto(q[0], q[1])) / q[2] * 0.7, 0.45, 1);
+          return clamp(0.5 + (y - alto(q[0], q[1])) / q[2] * 0.8, 0.4, 1);
         }
       };
     }));
@@ -730,9 +764,11 @@
     var c = document.createElement('canvas');
     c.width = w;
     c.height = h;
-    pinta(c.getContext('2d'), w, h);
     var t = new global.THREE.CanvasTexture(c);
     t.minFilter = global.THREE.LinearMipmapLinearFilter;
+    C.conLetras(t, function () {
+      pinta(c.getContext('2d'), w, h);
+    });
     return t;
   }
   var _arco = {};

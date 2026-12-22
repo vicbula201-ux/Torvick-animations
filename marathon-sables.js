@@ -43,6 +43,11 @@
     var y = alto(p[0], p[2]) + (m == null ? 0.25 : m);
     return p[1] < y ? [p[0], y, p[2]] : p;
   }
+  // cuanto abre la boca: la voz casi siempre va llena, asi que se le suma el vaiven de las silabas
+  var labios = function (T) {
+    var v = voz(T);
+    return Math.pow(v, 1.4) * (0.70 + 0.30 * Math.sin(T * 33) * Math.sin(T * 12.3 + 1));
+  };
   var voz = function (T) {
     return global.PS && global.VOCES && global.VOCES[ID] ? global.PS.volumen(global.VOCES[ID], T) : 0;
   };
@@ -187,12 +192,33 @@
     return H;
   }
   var TOMAS = [];
+  // BAJA: cuanto se corre la foto hacia abajo en cada toma (pixeles), para que la cabeza no quede detras del rotulo
+  var BAJA = {
+    filo: 90,
+    corriendo: 120,
+    caminando: 40,
+    escalones: 190,
+    agua: 60,
+    huellas: 200,
+    esfuerzo: 90,
+    carga: 70,
+    'cada cosa': 100,
+    comentarios: 70
+  };
   function toma(de, a, o) {
+    var es = o.estado,
+      ba = BAJA[o.nombre] || 0;
     TOMAS.push(Object.assign({
       de: de,
       a: a,
       nombre: o.nombre
-    }, o));
+    }, o, {
+      estado: function (t, to) {
+        var E = es(t, to);
+        if (E.cam.baja == null) E.cam.baja = ba;
+        return E;
+      }
+    }));
   }
 
   /* ============================================================
@@ -532,7 +558,7 @@
             w = mez(F2, m, k + 0.12 * Math.sin(k * Math.PI));
           p.brazoR = {
             p: w,
-            polo: [-0.75, -0.65, -0.1],
+            polo: mez(norma(sub(F.codoR.o, mez(F.brazoR.o, F.manoR.o, 0.5))), [-0.75, -0.65, -0.1], k),
             dedos: norma(mez(mul(F.manoR.Y, -1), [0.1, 0.03, 1], k)),
             pulgar: norma(mez(F.manoR.Z, [0.5, 0.85, 0], k))
           };
@@ -547,7 +573,7 @@
         F = to.c.en(u, ac, ob, {
           boca: 'sonrisa',
           feliz: true,
-          abre: voz(t) * 1.1,
+          abre: labios(t) * 1.05,
           cejas: 0.25,
           alza: 0.5 * suave(3.95, 4.15, t),
           parpado: C.parpado(t, 0.2)
@@ -983,18 +1009,22 @@
       to.pinT = function (i) {
         return 12.3 + i * 0.3;
       };
+      to.camEn = function (t) {
+        var q = (t - to.de) / (to.a - to.de),
+          e = suave(0, 1, q),
+          z = lerp(-44, 22, e);
+        return {
+          p: [lerp(-26, 14, e), lerp(33, 47, e), z],
+          m: [lerp(-2, 0, e), 0, z + lerp(58, 66, e)],
+          fov: 50,
+          rola: lerp(-5, 3, e),
+          baja: lerp(20, 150, e)
+        };
+      };
     },
     estado: function (t, to) {
-      var q = (t - to.de) / (to.a - to.de),
-        ob = [],
-        e = suave(0, 1, q),
-        z = lerp(-44, 22, e);
-      var cam = {
-        p: [lerp(-26, 14, e), lerp(33, 47, e), z],
-        m: [lerp(-2, 0, e), 0, z + lerp(58, 66, e)],
-        fov: 50,
-        rola: lerp(-5, 3, e)
-      };
+      var ob = [],
+        cam = to.camEn(t);
       to.pts.forEach(function (p, i) {
         var c = 12.25 + i / 74 * 1.55,
           k = C.curva([[0, 0], [0.1, 1.35], [0.2, 0.92], [0.3, 1]], t - c);
@@ -1022,7 +1052,6 @@
           linea: 0.0021
         });
       });
-      to.cam = cam;
       return {
         cam: cam,
         actores: [],
@@ -1190,13 +1219,15 @@
   pista(18.3, 20.22, 'bajada', {
     luz: LUZ.dorada,
     corr: {
-      v: 3.3,
-      f: 1.5,
-      d: 0.36,
+      v: 3.1,
+      f: 1.62,
+      d: 0.38,
       z: -4,
       incl: 12,
       hunde: 0.05,
       alza: 0.24,
+      bajo: 0.11,
+      blando: 1.6,
       retoca: function (p, t) {
         p.brazoL.abre += 34;
         p.brazoR.abre += 30;
@@ -1607,7 +1638,7 @@
         w[1] += 0.03 * Math.sin(k * 3.14);
         if (k > 0) p.brazoR = {
           p: w,
-          polo: C.aMundo(F.torax, [-0.8, -0.55, 0.15]),
+          polo: mez(norma(sub(F.codoR.o, mez(F.brazoR.o, F.manoR.o, 0.5))), C.aMundo(F.torax, [-0.8, -0.55, 0.15]), k),
           dedos: norma(mez(mul(F.manoR.Y, -1), C.aMundo(F.cabeza, [0.75, -0.1, 0.65]), k)),
           pulgar: norma(mez(F.manoR.Z, C.aMundo(F.cabeza, [-0.15, -0.45, -0.88]), k))
         };
@@ -1654,10 +1685,10 @@
     cam: function (g, q, t) {
       var m = mano(t, 0.012, 4);
       return {
-        p: [g[0] - 0.62 + m[0], g[1] + 0.5 + m[1], g[2] + lerp(1.75, 1.45, q)],
-        m: [g[0] - 0.05, g[1] + 0.56, g[2] + 0.05],
-        fov: 33,
-        foco: 1.6,
+        p: [g[0] + lerp(1.55, 1.30, q) + m[0], g[1] + 0.42 + m[1], g[2] + lerp(1.05, 0.95, q)],
+        m: [g[0] - 0.05, g[1] + 0.54, g[2] + 0.17],
+        fov: 35,
+        foco: 1.7,
         ap: 0.014
       };
     },
@@ -2941,8 +2972,8 @@
     prepara: function (to) {
       to.V = C.vestir(function (t) {
         var p = C.parado(t, {
-            p: [-0.30, 0, -0.62],
-            rumbo: 12,
+            p: [-0.40, 0, -0.22],
+            rumbo: 26,
             suelo: LLA,
             ancho: 0.17
           }),
@@ -2973,12 +3004,18 @@
           }
         });
         p.cabeza[0] += 15 + h * 0.6;
-        p.cabeza[1] += 8 + g;
+        p.cabeza[1] += 16 + g;
+        p.cuello[1] += 8;
         p.cuello[0] += 9;
         p.torax[0] += 4;
         return p;
       }, 0, 3.4, {
         mochila: false
+      });
+      to.mesa = C.piedras([[0.40, 0.10, 0.47, 3]], LLA, {
+        plana: 0.66,
+        hunde: 0.16,
+        tonos: [0xB98B6A]
       });
     },
     estado: function (t, to) {
@@ -2986,7 +3023,7 @@
         q = (t - to.de) / 3.2,
         F = to.V.F(u),
         ob = to.V.objetos(u, F),
-        p = [0.12, LLA(0.12, 0.25) - 0.015, 0.25],
+        p = [0.40, LLA(0.40, 0.10) + 0.47 * (0.16 + 0.66) - 0.03, 0.12],
         te = t - to.de - 0.02,
         cae = curva([[0, 0.9], [0.17, 0.0], [0.25, 0.07], [0.34, 0]], te),
         a = 1,
@@ -3002,6 +3039,10 @@
       });
       if (te > 0.17) a -= 0.16 * Math.exp(-(te - 0.17) * 9) * Math.cos((te - 0.17) * 24);
       ob.push({
+        id: 'mesa',
+        geo: to.mesa
+      });
+      ob.push({
         id: 'mochila',
         geo: C.mochilaSola(),
         M: mochilaEn(p, 14 + 4 * Math.sin(t * 0.8), cae, a)
@@ -3011,8 +3052,8 @@
         if (k < 0 || k > 1) return;
         var x = p[0] + e[2] * lerp(0.86, 0, Math.pow(k, 0.85)),
           z = p[2] + lerp(e[3], 0.02, k),
-          y = p[1] + lerp(0.15 + 0.5 * azar(i * 3), 0.40, k) + 4 * 0.60 * k * (1 - k) + 0.05 * k,
-          s = 1.95 * (1 - 0.55 * suave(0.80, 1, k)),
+          y = p[1] + lerp(0.15 + 0.5 * azar(i * 3), 0.40, k) + 4 * (e[2] < 0 ? 0.22 : 0.60) * k * (1 - k) + 0.05 * k,
+          s = 1.7 * (1 - 0.55 * suave(0.80, 1, k)),
           M = new T.Matrix4().makeRotationFromEuler(new T.Euler((1 - k) * 5 * (azar(i) - 0.3), (1 - k) * 6 * e[2], (1 - k) * 4 * (azar(i + 5) - 0.5)));
         M.scale(new T.Vector3(s, s, s));
         M.setPosition(x, y, z);
@@ -3024,12 +3065,13 @@
         });
       });
       var m = mano(t, 0.014, 3),
-        an = lerp(-0.30, 0.20, suave(0, 1, q)),
-        r = lerp(3.0, 2.55, suave(0, 1, q));
+        an = lerp(-0.26, 0.20, suave(0, 1, q)),
+        r = lerp(3.95, 3.55, suave(0, 1, q)),
+        su = LLA(0, 0);
       return {
         cam: {
-          p: [p[0] + Math.sin(an) * r + m[0], p[1] + 0.98 + m[1] + golpe, p[2] + Math.cos(an) * r],
-          m: [0, p[1] + lerp(0.86, 0.82, q) + golpe, 0],
+          p: [Math.sin(an) * r + m[0], su + 1.30 + m[1] + golpe, Math.cos(an) * r],
+          m: [0.02, su + lerp(1.12, 1.08, q) + golpe, 0],
           fov: 44,
           foco: r,
           ap: 0.006
@@ -3783,12 +3825,18 @@
       to.td = td;
       to.lado = pp.lado;
       var vy = 3.5,
-        vz = 4.4;
+        vz = 4.4,
+        vy0 = (C.locomocion(td, A).o[1] - C.locomocion(td - 0.004, A).o[1]) / 0.004;
       to.pose = function (t) {
-        if (t < td - 0.03) return C.locomocion(t, A);
-        var a = Math.max(0, t - td),
-          pr = C.locomocion(Math.min(t, td + 0.02), A),
-          k = suave(-0.03, 0.2, t - td),
+        var pr = C.locomocion(Math.min(t, td), A);
+        if (t < td) {
+          var x = clamp((t - td + 0.2) / 0.2, 0, 1);
+          pr.o[1] += (x * x * x - x * x) * 0.2 * (vy - vy0);
+          pr.o[2] += (x * x * x - x * x) * 0.2 * (vz - 4.4);
+          return pr;
+        }
+        var a = t - td,
+          k = suave(0, 0.24, a),
           o = [p0.o[0], p0.o[1] + vy * a - 4.9 * a * a, p0.o[2] + vz * a],
           w = a * 5.2 + (to.lado > 0 ? Math.PI : 0),
           cae = suave(0.75, 1.15, a);
@@ -3834,7 +3882,9 @@
           hombroL: 8,
           hombroR: 8
         };
-        return C.mezclaPose(pr, q, k);
+        var me = C.mezclaPose(pr, q, k);
+        me.o = o;
+        return me;
       };
       to.V = C.vestir(to.pose, 0.2, td + 1.3, {
         viento: [0.4, 1.4, -1.8]
@@ -3935,7 +3985,7 @@
       w = mez(F.manoR.o, add(F.brazoR.o, adonde), k);
     p.brazoR = {
       p: w,
-      polo: mez([-0.5, -0.8, -0.3], polo || [-0.8, -0.6, -0.1], k),
+      polo: mez(norma(sub(F.codoR.o, mez(F.brazoR.o, F.manoR.o, 0.5))), polo || [-0.8, -0.6, -0.1], k),
       dedos: norma(mez(mul(F.manoR.Y, -1), dedos, k)),
       pulgar: norma(mez(F.manoR.Z, pulgar, k))
     };
@@ -3964,7 +4014,8 @@
             alto: L_HABLA.alto,
             t0: 0,
             t1: a - de + 1,
-            modelo: OTROS[q.c]
+            modelo: OTROS[q.c],
+            caraId: 'otro' + i
           }, q));
         }) : [];
       },
@@ -3983,7 +4034,7 @@
             F: F,
             cara: Object.assign({
               boca: v > 0.06 ? 'abierta' : 'sonrisa',
-              abre: 0.12 + v * 1.1,
+              abre: 0.10 + labios(T) * 1.05,
               feliz: false,
               parpado: C.parpado(T, 0.35),
               cejas: 0.1
@@ -4076,7 +4127,7 @@
       f: 1.33,
       d: 0.39,
       ruta: function (s) {
-        return [-7.6 + s, -3.9];
+        return [-8.5 + s, -3.9];
       },
       fase: 0.7
     }],
@@ -4109,10 +4160,11 @@
         muneca: [0, 0]
       };
       if (loco > 0) {
-        var h = C.esqueleto(p).manoR;
+        var FF = C.esqueleto(p),
+          h = FF.manoR;
         p.brazoR = {
           p: mez(h.o, add(c, [-0.02, 0.022 * Math.sin(an), 0.03 * Math.cos(an)]), loco),
-          polo: [-0.65, -1, 0.15],
+          polo: mez(norma(sub(FF.codoR.o, mez(FF.brazoR.o, h.o, 0.5))), [-0.65, -1, 0.15], loco),
           dedos: norma(mez(mul(h.Y, -1), [0.78, 0.6, -0.2], loco)),
           pulgar: norma(mez(h.Z, [-0.6, 0.75, 0], loco))
         };
@@ -4172,6 +4224,259 @@
       };
     }
   });
+
+  /* ============================================================
+     EL VIDEO: escenas (el guion), rotulos, subtitulos y sonido
+     Las tomas estan escritas en los segundos de la voz de Victor (la duracion de cada escena de abajo). Si
+     una escena se alarga o se acorta, reloj() estira sus tomas, rotulos y sonidos con ella.
+     ============================================================ */
+  var ESCENAS = [{
+    nombre: 'Gancho',
+    dur: 4.72,
+    vo: 'Si estás loco y algún día quieres hacer el Marathon des Sables, mira este video.'
+  }, {
+    nombre: 'Qué es',
+    dur: 5.23,
+    vo: 'Son 250 kilómetros corriendo o caminando en el desierto.'
+  }, {
+    nombre: 'Legendary',
+    dur: 4.83,
+    vo: 'En la modalidad Legendary atraviesas el desierto del Sáhara marroquí en seis etapas.'
+  }, {
+    nombre: 'Etapa 1',
+    dur: 5.44,
+    vo: 'Etapa uno. Primeras dunas. Es el primer contacto que tendrás con la arena del Sáhara.'
+  }, {
+    nombre: 'Etapa 2',
+    dur: 7.2,
+    vo: 'Etapa dos. Jebels y llanuras. Son ascensos rocosos y calor extremo que te encontrarás en esta etapa.'
+  }, {
+    nombre: 'Etapa 3',
+    dur: 5.76,
+    vo: 'Etapa tres. Ergs y arena fina. Es pura navegación entre dunas de arena.'
+  }, {
+    nombre: 'Etapa 4',
+    dur: 8.62,
+    vo: 'Etapa cuatro. La etapa larga. Entre 80 y 90 kilómetros aproximadamente. Día y noche sin parar.'
+  }, {
+    nombre: 'Etapa 5',
+    dur: 4.52,
+    vo: 'Etapa cinco. Maratón final. 42,2 kilómetros.'
+  }, {
+    nombre: 'Etapa 6',
+    dur: 11.4,
+    vo: 'Y por último la etapa seis. Es el tramo final en donde te entregan tu medalla y es un cierre simbólico y de convivencia tras una semana extrema en el desierto del Sáhara.'
+  }, {
+    nombre: 'Comida y agua',
+    dur: 5.03,
+    vo: 'Un detalle importante es la comida y el agua. Todo eso lo cargas tú.'
+  }, {
+    nombre: 'La mochila',
+    dur: 6.67,
+    vo: 'Cada cosa que metes en la mochila te acompañará durante kilómetros, días de pura arena y piedras.'
+  }, {
+    nombre: 'Campamento',
+    dur: 6.58,
+    vo: 'Y cuando llegues al campamento te toca descansar para volver a salir. La verdad, una completa locura.'
+  }, {
+    nombre: '¿Y tú?',
+    dur: 5.06,
+    vo: '¿Y tú? ¿Estás tan loco para hacer un Marathon des Sables? Te leo en los comentarios.'
+  }];
+  var INICIO = [],
+    _s = 0;
+  ESCENAS.forEach(function (e) {
+    INICIO.push(_s);
+    _s += e.dur;
+  });
+  // del segundo del reel al segundo en que estan escritas las tomas, y al reves
+  function reloj(lim, durs) {
+    var n = ESCENAS.length;
+    return {
+      ida: function (T) {
+        var i = 0;
+        while (i < n - 1 && T >= lim[i + 1]) i++;
+        return INICIO[i] + (T - lim[i]) / (T > lim[i] + durs[i] ? 1 : durs[i] / ESCENAS[i].dur);
+      },
+      vuelta: function (t) {
+        var i = 0;
+        while (i < n - 1 && t >= INICIO[i + 1]) i++;
+        return lim[i] + (t - INICIO[i]) * durs[i] / ESCENAS[i].dur;
+      }
+    };
+  }
+
+  /* ---------------- los rotulos ---------------- */
+  var ETAPAS = [[14.80, 20.22, 1, 'PRIMERAS DUNAS'], [20.24, 27.42, 2, 'JEBELS Y LLANURAS'], [27.44, 33.18, 3, 'ERGS Y ARENA FINA'], [33.20, 41.80, 4, 'LA ETAPA LARGA'], [41.82, 46.32, 5, 'MARATÓN FINAL'], [46.36, 53.70, 6, 'LA ÚLTIMA: A LA META']];
+  var ROTS = [[0.10, 2.30, '¿ESTÁS *LOCO*?', 1.25], [2.40, 4.68, 'MARATHON *DES SABLES*', 1.05], [7.30, 9.92, 'CORRIENDO O *CAMINANDO*', 1], [10.0, 12.2, 'MDS *LEGENDARY*', 1.1], [12.26, 14.76, 'EL SÁHARA EN *6 ETAPAS*', 1], [53.74, 57.70, 'UNA *SEMANA* EXTREMA', 1.05], [57.78, 60.88, 'COMIDA Y *AGUA*', 1.1], [60.96, 62.72, 'TODO LO *CARGAS TÚ*', 1.05], [62.80, 69.38, 'CADA GRAMO *CUENTA*', 1.05], [69.46, 73.40, 'EL *CAMPAMENTO*', 1.05], [73.50, 75.98, '¡UNA *LOCURA*!', 1.25], [76.06, 79.64, '¿TE *ATREVERÍAS*?', 1.15], [79.72, null, '¡TE LEO *ABAJO*!', 1.15]];
+  // peso (6,5 a 15 kg sin el agua) y agua en los controles: reglamento del MDS Legendary 2027, articulos 16 y 21
+  var FICHAS = [[10.35, 12.2, 'SÁHARA MARROQUÍ', null, 384], [21.4, 24.36, 'JEBEL = MONTAÑA'], [24.44, 27.38, 'CALOR EXTREMO', 'rojo'], [28.1, 30.18, 'ERG = MAR DE DUNAS'], [30.24, 33.14, 'PURA NAVEGACIÓN'], [35.92, 39.42, '80 A 90 KM, SEGÚN LA EDICIÓN'], [39.5, 41.76, 'DÍA Y NOCHE', 'tinta'], [44.16, 46.28, '42,2 KM'], [48.36, 50.92, '¡TU MEDALLA!', 'verde'], [59.0, 60.88, 'EL AGUA SE RECARGA EN LOS CONTROLES', null, 388], [64.86, 69.38, 'DE 6,5 A 15 KG, SIN EL AGUA', null, 384]];
+  var LLAMADAS = [[62.98, 'SACO DE DORMIR', [0.02, 1.56, -0.22], [270, 500]], [63.32, 'COMIDA', [0.02, 1.36, -0.30], [850, 700]], [63.66, 'EQUIPO OBLIGATORIO', [0.02, 1.17, -0.37], [770, 1290]]];
+  function Rotulos(p) {
+    var t = p.t,
+      H = C.HUD,
+      r = [],
+      to = C.tomaDe(global.MDS, t);
+    ROTS.forEach(function (q, i) {
+      if (t >= q[0] && (q[1] == null || t < q[1])) r.push(/*#__PURE__*/React.createElement(H.Rot, {
+        key: 'r' + i,
+        T: t,
+        text: q[2],
+        s: q[3],
+        cuando: q[0],
+        hasta: q[1]
+      }));
+    });
+    ETAPAS.forEach(function (e, i) {
+      if (t >= e[0] && t < e[1]) r.push(/*#__PURE__*/React.createElement(H.Etapa, {
+        key: 'e' + i,
+        T: t,
+        num: e[2],
+        nombre: e[3],
+        k: (t - e[0]) / (e[1] - e[0]),
+        cuando: e[0],
+        hasta: e[1]
+      }));
+    });
+    FICHAS.forEach(function (q, i) {
+      if (t >= q[0] && t < q[1]) r.push(/*#__PURE__*/React.createElement(H.Ficha, {
+        key: 'f' + i,
+        T: t,
+        text: q[2],
+        color: q[3],
+        y: q[4] || 418,
+        cuando: q[0],
+        hasta: q[1]
+      }));
+    });
+    if (t >= 4.74 && t < 7.26) r.push(/*#__PURE__*/React.createElement(H.Contador, {
+      key: "c",
+      T: t,
+      a: 250,
+      cuando: 4.76,
+      corre: [4.86, 5.92],
+      hasta: 7.24,
+      y: 480
+    }));
+    if (to.nombre === 'mapa') {
+      var cam = to.camEn(t);
+      r.push(/*#__PURE__*/React.createElement("svg", {
+        key: "pin",
+        width: 1080,
+        height: 1920,
+        style: {
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          overflow: 'visible'
+        }
+      }, RUTA6.map(function (q, i) {
+        var y = C.proyectar(cam, [q[0], MAPA(q[0], q[1]) + 7.1, q[1]]);
+        return y[2] > 0 && t > to.pinT(i) + 0.1 ? /*#__PURE__*/React.createElement(H.Pin, {
+          key: i,
+          T: t,
+          cuando: to.pinT(i) + 0.1,
+          n: i + 1,
+          x: y[0],
+          y: y[1],
+          s: y[3] * 1.62 / 46
+        }) : null;
+      }).reverse()));
+    }
+    if (to.nombre === 'cada cosa') {
+      var E = to.estado(t, to),
+        F = E.actores[0].F;
+      LLAMADAS.forEach(function (q, i) {
+        if (t < q[0]) return;
+        var w = C.proyectar(E.cam, C.pegado(F, 'mochila', q[2]));
+        r.push(/*#__PURE__*/React.createElement(H.Llamada, {
+          key: 'l' + i,
+          T: t,
+          cuando: q[0],
+          hasta: 64.78,
+          text: q[1],
+          de: [w[0], w[1]],
+          a: q[3]
+        }));
+      });
+    }
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0
+      }
+    }, r);
+  }
+
+  /* ---------------- el sonido: sin musica; pasos en la arena, viento, golpes, fuego (los sintetiza audio.py) ---------------- */
+  var SUENA = [['golpe', 0.30, 0.9], ['whoosh', 1.16, 0.5], ['whoosh', 3.70, 0.45], ['whoosh', 4.70, 0.4], ['golpe', 5.92, 0.5], ['whoosh', 12.18, 0.4], ['whoosh', 20.2, 0.4], ['whoosh', 27.4, 0.4], ['whoosh', 41.78, 0.4], ['publico', 48.2, 0.32], ['campana', 50.02, 0.35], ['publico', 51.0, 0.2], ['golpe', 57.89, 0.7], ['golpe', 61.55, 1], ['whoosh', 73.75, 0.6], ['whoosh', 76.02, 0.5], ['fuego', 69.6, 0.35], ['fuego', 71.1, 1]];
+  for (var _i = 0; _i < 6; _i++) SUENA.push(['pop', 12.48 + _i * 0.3, 0.45]);
+  ENTRAN.forEach(function (e) {
+    SUENA.push(['arena', e[0] + VUELO, 0.5]);
+  });
+  // el viento en cada escena abierta (g), mas fuerte en las crestas y en las tomas lejanas
+  [[0, 0.7], [2.3, 1], [7.2, 0.6], [9.9, 0.5], [12.2, 0.8], [15.6, 0.8], [18.3, 0.7], [20.3, 0.7], [24.4, 0.7], [27.4, 1], [30.3, 0.7], [33.2, 0.9], [36.2, 0.8], [39.4, 0.9], [42, 0.7], [44.6, 0.7], [53.7, 1], [57.7, 0.5], [62.75, 0.6], [64.9, 0.9], [67.4, 0.7], [72.2, 0.6], [73.5, 1], [76.4, 0.5], [79, 0.5]].forEach(function (q) {
+    SUENA.push(['viento', q[0], q[1]]);
+  });
+  // las pisadas de una toma: el instante del video en que apoya cada pie, mas suaves cuanto mas lejos esta la camara
+  function pasosDe(to) {
+    if (to._pasos) return to._pasos;
+    var r = to._pasos = [],
+      A = to.c && to.c.A;
+    if (!A || to.sinPasos) return r;
+    if (!to.tau) return r;
+    var P = C.pisadas(A, to.tau(to.de), to.tau(to.a)),
+      dt = 1 / 120,
+      u0 = to.tau(to.de);
+    for (var t = to.de + dt; t < to.a; t += dt) {
+      var u1 = to.tau(t);
+      P.forEach(function (p) {
+        if (p.t > u0 && p.t <= u1) {
+          var cam = to.estado(t, to).cam,
+            d = ve.largo ? ve.largo(sub(cam.p, p.p)) : Math.hypot(cam.p[0] - p.p[0], cam.p[1] - p.p[1], cam.p[2] - p.p[2]);
+          r.push(['arena', t, clamp(2.6 / Math.max(1.6, d), 0.05, 1) * (A.v > 2 ? 1 : 0.75)]);
+        }
+      });
+      u0 = u1;
+    }
+    return r;
+  }
+  function suena(t, rel) {
+    var S = global.REELS && global.REELS.ayudas.sonido,
+      to = C.tomaDe(global.MDS, t);
+    if (!S || !/\/render/.test(global.location.hash)) return;
+    SUENA.concat(pasosDe(to)).forEach(function (q) {
+      if (q[1] >= to.de - 0.6 && q[1] < to.a) S(q[0], Math.max(0, rel.vuelta(q[1])), q[2]);
+    });
+  }
+  function Escena(p) {
+    var rel = reloj(p.limites, p.durs),
+      t = Math.max(0, rel.ida(p.T)),
+      voz = global.VOCES && global.VOCES[ID];
+    suena(t, rel);
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        background: '#14110F'
+      }
+    }, /*#__PURE__*/React.createElement(C.Lienzo, {
+      video: global.MDS,
+      T: t
+    }), global.CAPAS_FUERA ? null : /*#__PURE__*/React.createElement(Rotulos, {
+      t: t
+    }), /*#__PURE__*/React.createElement(global.PS.Subtitulos, {
+      T: t,
+      voz: voz,
+      claves: CLAVES,
+      y: 1460
+    }));
+  }
+  var CLAVES = {
+    calor: 'rojo',
+    extremo: 'rojo',
+    medalla: 'verde'
+  };
   global.MDS = {
     id: ID,
     tomas: TOMAS,
@@ -4191,4 +4496,25 @@
     sobre: sobre,
     toma: toma
   };
+  if (global.REELS && global.CINE.HUD) global.REELS.registrar({
+    id: ID,
+    titulo: '¿Te atreves al Marathon des Sables? (cine 3D)',
+    estilo: 2,
+    escenas: ESCENAS.map(function (e, i) {
+      var v = global.VOCES && global.VOCES[ID];
+      return {
+        nombre: e.nombre,
+        vo: e.vo,
+        dur: v && v.durs ? v.durs[i] : e.dur,
+        C: Escena,
+        continua: true
+      };
+    }),
+    accion: {
+      dur: 2.16,
+      pregunta: '¿QUIERES VER MÁS?',
+      vo: '¿Quieres ver más videos similares?'
+    },
+    cierreVo: 'Sígueme para más contenido.'
+  });
 })(window);

@@ -155,12 +155,17 @@
 
   var CUES = {};
   var firmaCues = '';
-  function sonido(tipo, cuando) {
+
+  // g: el volumen de ese efecto (1 = el normal)
+  function sonido(tipo, cuando, g) {
     var k = tipo + '@' + cuando.toFixed(3);
-    if (!CUES[k]) CUES[k] = {
-      tipo: tipo,
-      t: Math.round(cuando * 1000) / 1000
-    };
+    if (!CUES[k]) {
+      CUES[k] = {
+        tipo: tipo,
+        t: Math.round(cuando * 1000) / 1000
+      };
+      if (g != null) CUES[k].g = Math.round(g * 100) / 100;
+    }
   }
   function listaCues() {
     return Object.keys(CUES).map(function (k) {

@@ -19,6 +19,8 @@
   // [ [segundo del video, segundo de la accion], ... ]: camara lenta y rapida sin saltos
   function ritmo(P) { return function (t) { return curva(P, t); }; }
   function arribaDe(alto, p, m) { var y = alto(p[0], p[2]) + (m == null ? 0.25 : m); return p[1] < y ? [p[0], y, p[2]] : p; }
+  // cuanto abre la boca: la voz casi siempre va llena, asi que se le suma el vaiven de las silabas
+  var labios = function (T) { var v = voz(T); return Math.pow(v, 1.4) * (0.70 + 0.30 * Math.sin(T * 33) * Math.sin(T * 12.3 + 1)); };
   var voz = function (T) { return global.PS && global.VOCES && global.VOCES[ID] ? global.PS.volumen(global.VOCES[ID], T) : 0; };
 
   /* ---------------- los corredores ---------------- */
@@ -41,7 +43,9 @@
   function sobre(alto, H) { H.forEach(function (h) { if (!h.p[1]) h.p[1] = alto(h.p[0], h.p[2]); }); return H; }
 
   var TOMAS = [];
-  function toma(de, a, o) { TOMAS.push(Object.assign({ de: de, a: a, nombre: o.nombre }, o)); }
+  // BAJA: cuanto se corre la foto hacia abajo en cada toma (pixeles), para que la cabeza no quede detras del rotulo
+  var BAJA = { filo: 90, corriendo: 120, caminando: 40, escalones: 190, agua: 60, huellas: 200, esfuerzo: 90, carga: 70, 'cada cosa': 100, comentarios: 70 };
+  function toma(de, a, o) { var es = o.estado, ba = BAJA[o.nombre] || 0; TOMAS.push(Object.assign({ de: de, a: a, nombre: o.nombre }, o, { estado: function (t, to) { var E = es(t, to); if (E.cam.baja == null) E.cam.baja = ba; return E; } })); }
 
   /* ============================================================
      EL GANCHO
@@ -78,9 +82,9 @@
   // 4 — de frente: "mira este video", señala a la camara
   toma(3.7, 4.72, { nombre: 'mira', luz: LUZ.dorada,
     lugar: { alto: function (x, z) { return C.manchas(x, z, 9, 0.16, 8) + C.dunas(x + 20, z + 60, { L: 70, H: 12, a: 160, sem: 3 }) * suave(10, 46, Math.hypot(x, z)); }, centro: [0, 0], rumbo: 0, largo: [-8, 8], ancho: [-5, 5], paso: 0.16 },
-    prepara: function (to) { to.c = corredor({ alto: to.lugar.alto, v: 2.7, f: 1.38, d: 0.38, z: -3, t0: 0, t1: 2.5, modelo: { gorra: true, fino: true, manoL: 'puno', manoR: 'senala' }, retoca: function (p, t) { var k = suave(0.95, 1.22, t) ; if (k <= 0) return p; var F = C.esqueleto(p), h = F.brazoR.o, m = [h[0] + 0.05, h[1] + 0.02 + 0.012 * Math.sin(t * 17), h[2] + 0.5]; var b = p.brazoR, F2 = F.manoR.o, w = mez(F2, m, k + 0.12 * Math.sin(k * Math.PI)); p.brazoR = { p: w, polo: [-0.75, -0.65, -0.1], dedos: norma(mez(mul(F.manoR.Y, -1), [0.1, 0.03, 1], k)), pulgar: norma(mez(F.manoR.Z, [0.5, 0.85, 0], k)) }; return p; } }); },
+    prepara: function (to) { to.c = corredor({ alto: to.lugar.alto, v: 2.7, f: 1.38, d: 0.38, z: -3, t0: 0, t1: 2.5, modelo: { gorra: true, fino: true, manoL: 'puno', manoR: 'senala' }, retoca: function (p, t) { var k = suave(0.95, 1.22, t) ; if (k <= 0) return p; var F = C.esqueleto(p), h = F.brazoR.o, m = [h[0] + 0.05, h[1] + 0.02 + 0.012 * Math.sin(t * 17), h[2] + 0.5]; var b = p.brazoR, F2 = F.manoR.o, w = mez(F2, m, k + 0.12 * Math.sin(k * Math.PI)); p.brazoR = { p: w, polo: mez(norma(sub(F.codoR.o, mez(F.brazoR.o, F.manoR.o, 0.5))), [-0.75, -0.65, -0.1], k), dedos: norma(mez(mul(F.manoR.Y, -1), [0.1, 0.03, 1], k)), pulgar: norma(mez(F.manoR.Z, [0.5, 0.85, 0], k)) }; return p; } }); },
     estado: function (t, to) {
-      var u = t - to.de + 0.85, ac = [], ob = [], F = to.c.en(u, ac, ob, { boca: 'sonrisa', feliz: true, abre: voz(t) * 1.1, cejas: 0.25, alza: 0.5 * suave(3.95, 4.15, t), parpado: C.parpado(t, 0.2) }), A = to.c.A, s = A.v * u - 3, q = (t - to.de) / 1.02, m = mano(t, 0.02, 4), y = to.lugar.alto(0, s) + 1.32;
+      var u = t - to.de + 0.85, ac = [], ob = [], F = to.c.en(u, ac, ob, { boca: 'sonrisa', feliz: true, abre: labios(t) * 1.05, cejas: 0.25, alza: 0.5 * suave(3.95, 4.15, t), parpado: C.parpado(t, 0.2) }), A = to.c.A, s = A.v * u - 3, q = (t - to.de) / 1.02, m = mano(t, 0.02, 4), y = to.lugar.alto(0, s) + 1.32;
       return { cam: { p: [0.42 + m[0], y + 0.1 + m[1], s + lerp(2.55, 2.0, suave(0, 1, q))], m: [-0.03, y + 0.02, s], fov: 40, foco: 2.0, ap: 0.012 }, actores: ac, objetos: ob, tiempo: u, sombra: [0, y - 0.4, s, 2.2], huellas: huellas([to.c], u), areaHuellas: [0, s, 10], polvo: function (e) { C.polvoPisadas(e, A, u); C.brisa(e, u, [0, s - 5], to.lugar.alto, { n: 26, radio: 8 }); } };
     } });
 
@@ -135,12 +139,12 @@
   function camino6(u) { var k = u * 5; return [curva(RUTA6.map(function (p, i) { return [i, p[0]]; }), k), curva(RUTA6.map(function (p, i) { return [i, p[1]]; }), k)]; }
   var MAPA = function (x, z) { return C.dunas(x, z, { L: 62, H: 11, a: 60, sem: 12 }) + C.dunas(x, z, { L: 21, H: 0.8, a: 70, sem: 2 }); };
   toma(12.2, 14.78, { nombre: 'mapa', luz: Object.assign({}, LUZ.amanecer, { sol: [-0.8, 0.34, 0.5], dens: 0.0021 }), lugar: { alto: MAPA, centro: [0, 60], rumbo: 0, largo: [-70, 110], ancho: [-60, 60], paso: 1.05, lejos: 1500, vuela: 0, ondas: 0.8 },
-    prepara: function (to) { var T = global.THREE, k = K.prim; to.pin = C.juntar([{ prims: [k.esfera([0, 7.4, 0], 2.2, 'libre', 0.1), k.cono([0, 6.4, 0], [0, 0.4, 0], 1.55, 0.12, 'libre', 0.9)], color: 0xFFC800, tipo: 3, res: 0.2 }, { geo: new T.CylinderGeometry(1.5, 1.5, 4.7, 40), color: 0x14110F, tipo: 3, p: [0, 7.45, 0], r: [90, 0, 0] }]); to.punto = C.juntar([{ geo: new T.SphereGeometry(0.62, 16, 10), color: 0xF4F1EA, tipo: 0, s: [1, 0.55, 1] }]); to.pts = []; for (var i = 0; i <= 74; i++) { var p = camino6(i / 74); to.pts.push([p[0], MAPA(p[0], p[1]) + 0.15, p[1]]); } to.pinT = function (i) { return 12.3 + i * 0.3; }; },
+    prepara: function (to) { var T = global.THREE, k = K.prim; to.pin = C.juntar([{ prims: [k.esfera([0, 7.4, 0], 2.2, 'libre', 0.1), k.cono([0, 6.4, 0], [0, 0.4, 0], 1.55, 0.12, 'libre', 0.9)], color: 0xFFC800, tipo: 3, res: 0.2 }, { geo: new T.CylinderGeometry(1.5, 1.5, 4.7, 40), color: 0x14110F, tipo: 3, p: [0, 7.45, 0], r: [90, 0, 0] }]); to.punto = C.juntar([{ geo: new T.SphereGeometry(0.62, 16, 10), color: 0xF4F1EA, tipo: 0, s: [1, 0.55, 1] }]); to.pts = []; for (var i = 0; i <= 74; i++) { var p = camino6(i / 74); to.pts.push([p[0], MAPA(p[0], p[1]) + 0.15, p[1]]); } to.pinT = function (i) { return 12.3 + i * 0.3; }; to.camEn = function (t) { var q = (t - to.de) / (to.a - to.de), e = suave(0, 1, q), z = lerp(-44, 22, e); return { p: [lerp(-26, 14, e), lerp(33, 47, e), z], m: [lerp(-2, 0, e), 0, z + lerp(58, 66, e)], fov: 50, rola: lerp(-5, 3, e), baja: lerp(20, 150, e) }; }; },
     estado: function (t, to) {
-      var q = (t - to.de) / (to.a - to.de), ob = [], e = suave(0, 1, q), z = lerp(-44, 22, e); var cam = { p: [lerp(-26, 14, e), lerp(33, 47, e), z], m: [lerp(-2, 0, e), 0, z + lerp(58, 66, e)], fov: 50, rola: lerp(-5, 3, e) };
+      var ob = [], cam = to.camEn(t);
       to.pts.forEach(function (p, i) { var c = 12.25 + i / 74 * 1.55, k = C.curva([[0, 0], [0.1, 1.35], [0.2, 0.92], [0.3, 1]], (t - c)); if (t > c) ob.push({ id: 'pt' + i, geo: to.punto, p: p, escala: k, linea: 0.0012 }); });
       RUTA6.forEach(function (p, i) { var te = t - to.pinT(i); if (te < 0) return; var y = MAPA(p[0], p[1]), cae = te < 0.2 ? 24 * Math.pow(1 - te / 0.2, 2) : 0, ap = te < 0.2 ? 1 : 1 + 0.16 * Math.exp(-(te - 0.2) * 9) * Math.cos((te - 0.2) * 34), M = new global.THREE.Matrix4().makeRotationY(Math.atan2(cam.p[0] - p[0], cam.p[2] - p[1])); M.scale(new global.THREE.Vector3(1 / Math.sqrt(ap), ap, 1 / Math.sqrt(ap))); M.setPosition(p[0], y - 0.3 + cae, p[1]); ob.push({ id: 'pin' + i, geo: to.pin, M: M, linea: 0.0021 }); });
-      to.cam = cam; return { cam: cam, actores: [], objetos: ob, tiempo: t, sombra: [cam.m[0], 0, cam.m[2] - 14, 62], huellas: [], areaHuellas: [0, 0, 4], polvo: function (e2) { RUTA6.forEach(function (p, i) { C.estallido(e2, [p[0], MAPA(p[0], p[1]), p[1]], t - to.pinT(i) - 0.19, { n: 0, nubes: 26, v: 11, tam: 6.5, sem: i + 2, vida: 1.1 }); }); } };
+      return { cam: cam, actores: [], objetos: ob, tiempo: t, sombra: [cam.m[0], 0, cam.m[2] - 14, 62], huellas: [], areaHuellas: [0, 0, 4], polvo: function (e2) { RUTA6.forEach(function (p, i) { C.estallido(e2, [p[0], MAPA(p[0], p[1]), p[1]], t - to.pinT(i) - 0.19, { n: 0, nubes: 26, v: 11, tam: 6.5, sem: i + 2, vida: 1.1 }); }); } };
     } });
 
   /* ============================================================
@@ -158,7 +162,7 @@
     cam: function (g, q, t, F, to) { var p = to._p || (to._p = C.pisadas(to.c.A, 1.0, 1.7).filter(function (x) { return x.lado > 0; })[0] || C.pisadas(to.c.A, 1.0, 1.7)[0]); return { p: [p.p[0] + 0.98, p.p[1] + 0.17 + 0.03 * q, p.p[2] + 0.52 - 0.2 * q], m: [p.p[0] - 0.05, p.p[1] + 0.13, p.p[2] + 0.06], fov: 40, foco: 1.05, ap: 0.012, piso: 0.05 }; } });
   // 11 — bajando la cara empinada: la arena se derrumba
   var BAJADA = function (x, z) { return -0.56 * z + 0.25 * Math.sin(x / 3 + z / 4) * suave(1.5, 6, Math.abs(x)) + C.manchas(x, z, 4, 0.08, 6) + C.dunas(x, z, { L: 90, H: 18, a: 100, sem: 4 }) * suave(16, 70, Math.abs(z)) + 0.56 * Math.max(0, z - 15) + 0.4 * Math.min(0, z + 13); };
-  pista(18.3, 20.22, 'bajada', { luz: LUZ.dorada, corr: { v: 3.3, f: 1.5, d: 0.36, z: -4, incl: 12, hunde: 0.05, alza: 0.24, retoca: function (p, t) { p.brazoL.abre += 34; p.brazoR.abre += 30; p.brazoL.codo -= 34; p.brazoR.codo -= 30; p.pelvis[0] -= 9; p.torax[0] += 3; return p; }, viento: [0.6, 0.6, -0.8] }, desde: 0.7,
+  pista(18.3, 20.22, 'bajada', { luz: LUZ.dorada, corr: { v: 3.1, f: 1.62, d: 0.38, z: -4, incl: 12, hunde: 0.05, alza: 0.24, bajo: 0.11, blando: 1.6, retoca: function (p, t) { p.brazoL.abre += 34; p.brazoR.abre += 30; p.brazoL.codo -= 34; p.brazoR.codo -= 30; p.pelvis[0] -= 9; p.torax[0] += 3; return p; }, viento: [0.6, 0.6, -0.8] }, desde: 0.7,
     lugar: { alto: BAJADA, centro: [0, 0], rumbo: 0, largo: [-9, 12], ancho: [-7, 7], paso: 0.16, vuela: 0.3 }, pol: { k: 2.6, granos: 2.2, vida: 1.5 }, viejas: function () { return pisado(30, function (s) { return [0.9, s]; }, -9, 8, 0.6, 4); },
     cara: function () { return { boca: 'sonrisa', feliz: true, abre: 0.85, cejas: -0.25, alza: 0.5 }; },
     cam: function (g, q, t) { var m = mano(t, 0.045, 8); return { p: [g[0] + 1.35 + m[0], g[1] - 1.75 + m[1] + 0.35 * q, g[2] + 3.55 - 0.5 * q], m: [g[0], g[1] - 0.02, g[2]], fov: 47, rola: 5 }; } });
@@ -192,10 +196,10 @@
     arma: function (to) { to.r = rocas(LLANO, 120, 5, -8, 8, -30, 24, 0.22, function (x) { return Math.abs(x) < 0.9; }); }, mas: function (to, u, t, ac, ob) { ob.push({ id: 'rl', geo: to.r }, SIERRA2()); },
     cam: function (g, q, t) { var m = mano(t, 0.02, 2); return { p: [1.2 + m[0], 0.95 + m[1], 24 - 1.5 * q], m: [g[0] + 0.0, g[1] + 0.18, g[2]], fov: 10.5 }; }, reve: function () { return { calor: 1.25, calorY: 0.42, bri: 0.5, umbral: 1.0 }; } });
   // 15 — toma agua: la cara, el sudor
-  pista(25.6, 27.42, 'agua', { luz: Object.assign({}, LUZ.calor, { sol: [-0.55, 0.62, 0.5], dens: 0.007 }), corr: { base: C.CAMINA, v: 1.1, f: 0.85, z: 0, cansa: 0.5, modelo: { gorra: true, fino: true, manoL: 'relajada', manoR: 'agarra' }, retoca: function (p, t) { var k = suave(1.05, 1.5, t) * (1 - suave(2.5, 2.8, t)); p.cuello[0] -= 9 * k; p.cabeza[0] -= 13 * k; var F = C.esqueleto(p), b = C.pegado(F, 'cabeza', [-0.075, 1.665, 0.215]), F2 = F.manoR.o, w = mez(F2, b, k); w[1] += 0.03 * Math.sin(k * 3.14); if (k > 0) p.brazoR = { p: w, polo: C.aMundo(F.torax, [-0.8, -0.55, 0.15]), dedos: norma(mez(mul(F.manoR.Y, -1), C.aMundo(F.cabeza, [0.75, -0.1, 0.65]), k)), pulgar: norma(mez(F.manoR.Z, C.aMundo(F.cabeza, [-0.15, -0.45, -0.88]), k)) }; return p; }, viento: [0.7, 0, -0.3], sudor: 1 }, desde: 0.9, lugar: L_LLANO, area: 10, sombraR: 1.8,
+  pista(25.6, 27.42, 'agua', { luz: Object.assign({}, LUZ.calor, { sol: [-0.55, 0.62, 0.5], dens: 0.007 }), corr: { base: C.CAMINA, v: 1.1, f: 0.85, z: 0, cansa: 0.5, modelo: { gorra: true, fino: true, manoL: 'relajada', manoR: 'agarra' }, retoca: function (p, t) { var k = suave(1.05, 1.5, t) * (1 - suave(2.5, 2.8, t)); p.cuello[0] -= 9 * k; p.cabeza[0] -= 13 * k; var F = C.esqueleto(p), b = C.pegado(F, 'cabeza', [-0.075, 1.665, 0.215]), F2 = F.manoR.o, w = mez(F2, b, k); w[1] += 0.03 * Math.sin(k * 3.14); if (k > 0) p.brazoR = { p: w, polo: mez(norma(sub(F.codoR.o, mez(F.brazoR.o, F.manoR.o, 0.5))), C.aMundo(F.torax, [-0.8, -0.55, 0.15]), k), dedos: norma(mez(mul(F.manoR.Y, -1), C.aMundo(F.cabeza, [0.75, -0.1, 0.65]), k)), pulgar: norma(mez(F.manoR.Z, C.aMundo(F.cabeza, [-0.15, -0.45, -0.88]), k)) }; return p; }, viento: [0.7, 0, -0.3], sudor: 1 }, desde: 0.9, lugar: L_LLANO, area: 10, sombraR: 1.8,
     mas: function (to, u, t, ac, ob, F) { ob.push(SIERRA2()); var h = F.manoR, k = suave(1.05, 1.5, u) * (1 - suave(2.5, 2.8, u)), o = add(h.o, add(mul(h.Y, -0.075), mul(h.X, 0.05))), bo = C.pegado(F, 'cabeza', [0, 1.602, 0.103]), ej = norma(mez(h.Z, norma(sub(bo, o)), suave(0.3, 0.9, k))), oo = mez(o, sub(bo, mul(ej, 0.163)), suave(0.6, 1, k)), X = norma(ve.cruz(ej, [0.2, 0.1, 1])), Zz = ve.cruz(X, ej), M = new global.THREE.Matrix4(); M.set(X[0], ej[0], Zz[0], oo[0], X[1], ej[1], Zz[1], oo[1], X[2], ej[2], Zz[2], oo[2], 0, 0, 0, 1); ob.push({ id: 'botella', geo: COSAS().agua, M: M }); },
     cara: function (t) { var k = suave(25.95, 26.2, t) * (1 - suave(27.2, 27.4, t)); return { boca: k > 0.5 ? 'o' : 'abierta', abre: k > 0.5 ? 0.25 : 0.4, cejas: -0.2, parpado: 0.25 + 0.65 * k, feliz: true }; }, emite: function (e, to, u, t, F) { sudor(e, t, F, 5); },
-    cam: function (g, q, t) { var m = mano(t, 0.012, 4); return { p: [g[0] - 0.62 + m[0], g[1] + 0.5 + m[1], g[2] + lerp(1.75, 1.45, q)], m: [g[0] - 0.05, g[1] + 0.56, g[2] + 0.05], fov: 33, foco: 1.6, ap: 0.014 }; }, reve: function () { return { calor: 0.5, calorY: 0.3 }; } });
+    cam: function (g, q, t) { var m = mano(t, 0.012, 4); return { p: [g[0] + lerp(1.55, 1.30, q) + m[0], g[1] + 0.42 + m[1], g[2] + lerp(1.05, 0.95, q)], m: [g[0] - 0.05, g[1] + 0.54, g[2] + 0.17], fov: 35, foco: 1.7, ap: 0.014 }; }, reve: function () { return { calor: 0.5, calorY: 0.3 }; } });
   var _co = null; function COSAS() { return _co || (_co = C.cosas()); }
 
 
@@ -316,14 +320,14 @@
   var ENTRAN = [[58.12, 'saco', -1, 0.5], [58.34, 'cocina', 1, 0.4], [58.56, 'linterna', -1, 0.9], [58.76, 'brujula', 1, 0.95], [58.94, 'comida', -1, 0.3], [59.12, 'comida2', 1, 0.5], [59.28, 'comida3', -1, 0.8], [59.44, 'comida', 1, 0.7], [59.60, 'comida2', -1, 0.45], [59.90, 'agua', 1, 0.4], [60.06, 'agua', -1, 0.5], [60.22, 'agua', 1, 0.8]], VUELO = 0.68;
   // 29 — todo entra en la mochila, y Tor lo ve entrar
   toma(57.72, 60.92, { nombre: 'mochila', luz: Object.assign({}, LUZ.dia, { sol: [-0.6, 0.5, 0.55] }), lugar: L_BASE,
-    prepara: function (to) { to.V = C.vestir(function (t) { var p = C.parado(t, { p: [-0.30, 0, -0.62], rumbo: 12, suelo: LLA, ancho: 0.17 }), T = t + 57.62; p.brazoR = { flex: 6, abre: 34, codo: 78, adentro: 1.15, giro: 40, muneca: [0, 0] }; p.brazoL = { flex: 6, abre: 34, codo: 78, adentro: 1.15, giro: 40, muneca: [0, 0] }; var g = 0, h = 0; ENTRAN.forEach(function (e) { var k = (T - e[0]) / VUELO; if (k > 0 && k < 1) { g += e[2] * 9 * Math.sin(k * Math.PI) * (1 - k); h += 5 * Math.sin(k * 2 * Math.PI); } }); p.cabeza[0] += 15 + h * 0.6; p.cabeza[1] += 8 + g; p.cuello[0] += 9; p.torax[0] += 4; return p; }, 0, 3.4, { mochila: false }); },
+    prepara: function (to) { to.V = C.vestir(function (t) { var p = C.parado(t, { p: [-0.40, 0, -0.22], rumbo: 26, suelo: LLA, ancho: 0.17 }), T = t + 57.62; p.brazoR = { flex: 6, abre: 34, codo: 78, adentro: 1.15, giro: 40, muneca: [0, 0] }; p.brazoL = { flex: 6, abre: 34, codo: 78, adentro: 1.15, giro: 40, muneca: [0, 0] }; var g = 0, h = 0; ENTRAN.forEach(function (e) { var k = (T - e[0]) / VUELO; if (k > 0 && k < 1) { g += e[2] * 9 * Math.sin(k * Math.PI) * (1 - k); h += 5 * Math.sin(k * 2 * Math.PI); } }); p.cabeza[0] += 15 + h * 0.6; p.cabeza[1] += 16 + g; p.cuello[1] += 8; p.cuello[0] += 9; p.torax[0] += 4; return p; }, 0, 3.4, { mochila: false }); to.mesa = C.piedras([[0.40, 0.10, 0.47, 3]], LLA, { plana: 0.66, hunde: 0.16, tonos: [0xB98B6A] }); },
     estado: function (t, to) {
-      var u = t - to.de + 0.1, q = (t - to.de) / 3.2, F = to.V.F(u), ob = to.V.objetos(u, F), p = [0.12, LLA(0.12, 0.25) - 0.015, 0.25], te = t - to.de - 0.02, cae = curva([[0, 0.9], [0.17, 0.0], [0.25, 0.07], [0.34, 0]], te), a = 1, golpe = 0, co = COSAS(), T = global.THREE;
+      var u = t - to.de + 0.1, q = (t - to.de) / 3.2, F = to.V.F(u), ob = to.V.objetos(u, F), p = [0.40, LLA(0.40, 0.10) + 0.47 * (0.16 + 0.66) - 0.03, 0.12], te = t - to.de - 0.02, cae = curva([[0, 0.9], [0.17, 0.0], [0.25, 0.07], [0.34, 0]], te), a = 1, golpe = 0, co = COSAS(), T = global.THREE;
       ENTRAN.forEach(function (e) { var d = t - e[0] - VUELO; if (d > 0 && d < 0.4) { a -= 0.07 * Math.exp(-d * 11) * Math.cos(d * 30); golpe += Math.exp(-d * 12) * 0.006; } }); if (te > 0.17) a -= 0.16 * Math.exp(-(te - 0.17) * 9) * Math.cos((te - 0.17) * 24);
-      ob.push({ id: 'mochila', geo: C.mochilaSola(), M: mochilaEn(p, 14 + 4 * Math.sin(t * 0.8), cae, a) });
-      ENTRAN.forEach(function (e, i) { var k = (t - e[0]) / VUELO; if (k < 0 || k > 1) return; var x = p[0] + e[2] * lerp(0.86, 0, Math.pow(k, 0.85)), z = p[2] + lerp(e[3], 0.02, k), y = p[1] + lerp(0.15 + 0.5 * azar(i * 3), 0.40, k) + 4 * 0.60 * k * (1 - k) + 0.05 * k, s = 1.95 * (1 - 0.55 * suave(0.80, 1, k)), M = new T.Matrix4().makeRotationFromEuler(new T.Euler((1 - k) * 5 * (azar(i) - 0.3), (1 - k) * 6 * e[2], (1 - k) * 4 * (azar(i + 5) - 0.5))); M.scale(new T.Vector3(s, s, s)); M.setPosition(x, y, z); ob.push({ id: 'en' + i, geo: co[e[1]], M: M, linea: 0.0017 }); });
-      var m = mano(t, 0.014, 3), an = lerp(-0.30, 0.20, suave(0, 1, q)), r = lerp(3.0, 2.55, suave(0, 1, q));
-      return { cam: { p: [p[0] + Math.sin(an) * r + m[0], p[1] + 0.98 + m[1] + golpe, p[2] + Math.cos(an) * r], m: [0, p[1] + lerp(0.86, 0.82, q) + golpe, 0], fov: 44, foco: r, ap: 0.006 }, actores: [{ modelo: { gorra: true, fino: true, mochila: false, manoL: 'puno', manoR: 'puno' }, F: F, cara: { boca: 'sonrisa', feliz: t > 59.1 && t < 60.2, abre: 0.4, alza: 0.4, mira: [0.15, 0.8], parpado: 0.12 + 0.8 * C.parpado(t, 0.9) } }], objetos: ob, tiempo: u, sombra: [0, p[1] + 0.7, -0.2, 2.0], huellas: [], areaHuellas: [0, 0, 5], polvo: function (e) { C.estallido(e, p, te - 0.17, { n: 160, nubes: 26, v: 1.7, sem: 5, vida: 1.1, tam: 0.6 }); C.brisa(e, u, [0, 0], LLA, { n: 16, radio: 6, alfa: 0.05 }); } };
+      ob.push({ id: 'mesa', geo: to.mesa }); ob.push({ id: 'mochila', geo: C.mochilaSola(), M: mochilaEn(p, 14 + 4 * Math.sin(t * 0.8), cae, a) });
+      ENTRAN.forEach(function (e, i) { var k = (t - e[0]) / VUELO; if (k < 0 || k > 1) return; var x = p[0] + e[2] * lerp(0.86, 0, Math.pow(k, 0.85)), z = p[2] + lerp(e[3], 0.02, k), y = p[1] + lerp(0.15 + 0.5 * azar(i * 3), 0.40, k) + 4 * (e[2] < 0 ? 0.22 : 0.60) * k * (1 - k) + 0.05 * k, s = 1.7 * (1 - 0.55 * suave(0.80, 1, k)), M = new T.Matrix4().makeRotationFromEuler(new T.Euler((1 - k) * 5 * (azar(i) - 0.3), (1 - k) * 6 * e[2], (1 - k) * 4 * (azar(i + 5) - 0.5))); M.scale(new T.Vector3(s, s, s)); M.setPosition(x, y, z); ob.push({ id: 'en' + i, geo: co[e[1]], M: M, linea: 0.0017 }); });
+      var m = mano(t, 0.014, 3), an = lerp(-0.26, 0.20, suave(0, 1, q)), r = lerp(3.95, 3.55, suave(0, 1, q)), su = LLA(0, 0);
+      return { cam: { p: [Math.sin(an) * r + m[0], su + 1.30 + m[1] + golpe, Math.cos(an) * r], m: [0.02, su + lerp(1.12, 1.08, q) + golpe, 0], fov: 44, foco: r, ap: 0.006 }, actores: [{ modelo: { gorra: true, fino: true, mochila: false, manoL: 'puno', manoR: 'puno' }, F: F, cara: { boca: 'sonrisa', feliz: t > 59.1 && t < 60.2, abre: 0.4, alza: 0.4, mira: [0.15, 0.8], parpado: 0.12 + 0.8 * C.parpado(t, 0.9) } }], objetos: ob, tiempo: u, sombra: [0, p[1] + 0.7, -0.2, 2.0], huellas: [], areaHuellas: [0, 0, 5], polvo: function (e) { C.estallido(e, p, te - 0.17, { n: 160, nubes: 26, v: 1.7, sem: 5, vida: 1.1, tam: 0.6 }); C.brisa(e, u, [0, 0], LLA, { n: 16, radio: 6, alfa: 0.05 }); } };
     } });
   // 30 — "todo eso lo cargas tu": la mochila le cae encima
   toma(60.92, 62.75, { nombre: 'carga', luz: Object.assign({}, LUZ.dia, { sol: [-0.6, 0.5, 0.55] }), lugar: L_BASE,
@@ -384,10 +388,10 @@
   toma(73.42, 76.0, { nombre: 'salto', luz: Object.assign({}, LUZ.dorada, { sol: [-0.52, 0.42, -0.74], solK: 2.5 }), n: 1.15, lugar: { alto: SALTO, centro: [0, 2], rumbo: 0, largo: [-6, 13], ancho: [-7, 7], paso: 0.13, vuela: 0.6, lejos: 1300 },
     prepara: function (to) {
       var A = C.actor(C.CORRE, { suelo: SALTO, v: 4.4, f: 1.5, d: 0.32, x: 0, z: -4.4 }), ps = C.pisadas(A, 0.4, 1.4).filter(function (p) { return p.p[2] < 0.05; }), pp = ps[ps.length - 1], td = pp.t1 - 0.01, p0 = C.locomocion(td, A); to.td = td; to.lado = pp.lado;
-      var vy = 3.5, vz = 4.4; to.pose = function (t) { if (t < td - 0.03) return C.locomocion(t, A); var a = Math.max(0, t - td), pr = C.locomocion(Math.min(t, td + 0.02), A), k = suave(-0.03, 0.2, t - td), o = [p0.o[0], p0.o[1] + vy * a - 4.9 * a * a, p0.o[2] + vz * a], w = a * 5.2 + (to.lado > 0 ? Math.PI : 0), cae = suave(0.75, 1.15, a);
+      var vy = 3.5, vz = 4.4, vy0 = (C.locomocion(td, A).o[1] - C.locomocion(td - 0.004, A).o[1]) / 0.004; to.pose = function (t) { var pr = C.locomocion(Math.min(t, td), A); if (t < td) { var x = clamp((t - td + 0.2) / 0.2, 0, 1); pr.o[1] += (x * x * x - x * x) * 0.2 * (vy - vy0); pr.o[2] += (x * x * x - x * x) * 0.2 * (vz - 4.4); return pr; } var a = t - td, k = suave(0, 0.24, a), o = [p0.o[0], p0.o[1] + vy * a - 4.9 * a * a, p0.o[2] + vz * a], w = a * 5.2 + (to.lado > 0 ? Math.PI : 0), cae = suave(0.75, 1.15, a);
         var pie = function (s, f) { var c = Math.cos(w + f), se = Math.sin(w + f), z = lerp(0.47 * c, 0.34, cae), y = lerp(-0.62 + 0.20 * Math.max(0, se) + 0.10 * Math.abs(c), -0.78, cae); return { p: add(o, [s * 0.11, y, z]), cab: lerp(26 - 30 * c, -8, cae), gira: s * 6, punta: 0 }; }, br = Math.sin(a * 6.2);
         var q = { o: o, rumbo: 0, pelvis: [6 - 16 * k * (1 - cae), 0, 3 * br], abdomen: [2, 0, 0], torax: [-8 * (1 - cae) + 12 * cae, 6 * br, -4 * br], cuello: [-4, 0, 0], cabeza: [6, 0, 0], pieL: pie(1, 0), pieR: pie(-1, Math.PI), brazoL: { flex: 118 + 50 * br, abre: 52, codo: 26, giro: 0, adentro: 0, muneca: [0, 0] }, brazoR: { flex: 118 - 50 * br, abre: 52, codo: 26, giro: 0, adentro: 0, muneca: [0, 0] }, hombroL: 8, hombroR: 8 };
-        return C.mezclaPose(pr, q, k); };
+        var me = C.mezclaPose(pr, q, k); me.o = o; return me; };
       to.V = C.vestir(to.pose, 0.2, td + 1.3, { viento: [0.4, 1.4, -1.8] }); to.tau = ritmo([[73.3, td - 0.5], [73.42, td - 0.38], [73.72, td - 0.04], [74.05, td + 0.16], [75.2, td + 0.56], [75.7, td + 0.86], [76.0, td + 1.1]]); to.A = A;
     },
     estado: function (t, to) { var u = to.tau(t), F = to.V.F(u), ob = to.V.objetos(u, F), g = F.pelvis.o, a = u - to.td, q = (t - to.de) / 2.58, m = mano(t, 0.02, 1), z0 = lerp(3.7, 4.6, q), ojo = [lerp(1.75, 1.35, q) + m[0], SALTO(1.6, z0) + lerp(0.45, 0.8, q) + m[1], z0];
@@ -395,22 +399,101 @@
         polvo: function (e) { C.polvoPisadas(e, to.A, Math.min(u, to.td + 0.02) , { k: 1.2, granos: 0 }); C.estallido(e, [0, SALTO(0, 0.05), 0.05], a + 0.03, { n: 420, nubes: 34, v: 2.6, sem: 6, vida: 1.5, tam: 0.8, dir: [0, 0.2, 0.3] }); C.brisa(e, u, [0, 1], SALTO, { n: 24, radio: 8, alfa: 0.08 }); }, revelado: { bri: 0.45 } }; } });
   // 38 a 40 — le habla a la camara
   var L_HABLA = { alto: function (x, z) { return C.manchas(x, z, 9, 0.14, 18) + C.dunas(x - 12, z + 70, { L: 72, H: 14, a: 165, sem: 44 }) * suave(10, 50, Math.hypot(x, z)); }, centro: [0, 0], rumbo: 0, largo: [-14, 5], ancho: [-7, 7], paso: 0.17, vuela: 0.3 }, LUZH = Object.assign({}, LUZ.dia, { sol: [0.72, 0.42, 0.45] });
-  function apunta(p, k, adonde, dedos, pulgar, polo) { if (k <= 0) return p; var F = C.esqueleto(p), w = mez(F.manoR.o, add(F.brazoR.o, adonde), k); p.brazoR = { p: w, polo: mez([-0.5, -0.8, -0.3], polo || [-0.8, -0.6, -0.1], k), dedos: norma(mez(mul(F.manoR.Y, -1), dedos, k)), pulgar: norma(mez(F.manoR.Z, pulgar, k)) }; return p; }
+  function apunta(p, k, adonde, dedos, pulgar, polo) { if (k <= 0) return p; var F = C.esqueleto(p), w = mez(F.manoR.o, add(F.brazoR.o, adonde), k); p.brazoR = { p: w, polo: mez(norma(sub(F.codoR.o, mez(F.brazoR.o, F.manoR.o, 0.5))), polo || [-0.8, -0.6, -0.1], k), dedos: norma(mez(mul(F.manoR.Y, -1), dedos, k)), pulgar: norma(mez(F.manoR.Z, pulgar, k)) }; return p; }
   function habla(de, a, nombre, o) { toma(de, a, { nombre: nombre, luz: LUZH, lugar: L_HABLA,
-    prepara: function (to) { var g = de - 76.0; to.V = C.vestir(function (t) { var T = t + 76.0, v = voz(T), p = C.parado(t, { suelo: L_HABLA.alto, ancho: 0.14 }); return o.pose(p, T, v); }, g - 0.05, a - 76.0 + 0.05, { viento: [0.8, 0, 0.1] }); to.r = o.gente ? o.gente.map(function (q, i) { return corredor(Object.assign({ alto: L_HABLA.alto, t0: 0, t1: a - de + 1, modelo: OTROS[q.c] }, q)); }) : []; },
-    estado: function (T, to) { var u = T - 76.0, F = to.V.F(u), ob = to.V.objetos(u, F), v = voz(T), ac = [{ modelo: { gorra: true, fino: true, manoL: 'puno', manoR: o.mano || 'senala' }, F: F, cara: Object.assign({ boca: v > 0.06 ? 'abierta' : 'sonrisa', abre: 0.12 + v * 1.1, feliz: false, parpado: C.parpado(T, 0.35), cejas: 0.1 }, o.cara ? o.cara(T, v) : {}) }], y = L_HABLA.alto(0, 0), q = (T - de) / (a - de), cam = o.cam(q, T, y); to.r.forEach(function (c, i) { c.en(T - de + 0.5, ac, ob, { boca: 'sonrisa' }); });
+    prepara: function (to) { var g = de - 76.0; to.V = C.vestir(function (t) { var T = t + 76.0, v = voz(T), p = C.parado(t, { suelo: L_HABLA.alto, ancho: 0.14 }); return o.pose(p, T, v); }, g - 0.05, a - 76.0 + 0.05, { viento: [0.8, 0, 0.1] }); to.r = o.gente ? o.gente.map(function (q, i) { return corredor(Object.assign({ alto: L_HABLA.alto, t0: 0, t1: a - de + 1, modelo: OTROS[q.c], caraId: 'otro' + i }, q)); }) : []; },
+    estado: function (T, to) { var u = T - 76.0, F = to.V.F(u), ob = to.V.objetos(u, F), v = voz(T), ac = [{ modelo: { gorra: true, fino: true, manoL: 'puno', manoR: o.mano || 'senala' }, F: F, cara: Object.assign({ boca: v > 0.06 ? 'abierta' : 'sonrisa', abre: 0.10 + labios(T) * 1.05, feliz: false, parpado: C.parpado(T, 0.35), cejas: 0.1 }, o.cara ? o.cara(T, v) : {}) }], y = L_HABLA.alto(0, 0), q = (T - de) / (a - de), cam = o.cam(q, T, y); to.r.forEach(function (c, i) { c.en(T - de + 0.5, ac, ob, { boca: 'sonrisa' }); });
       return { cam: cam, actores: ac, objetos: ob, tiempo: u, sombra: [0, y + 0.9, 0, 2.0], huellas: sobre(L_HABLA.alto, to.h || (to.h = pisado(60, function (s) { return [-1.6, s]; }, -8, 3, 2.4, 8))), areaHuellas: [0, -2, 9], polvo: function (e) { to.r.forEach(function (c) { C.polvoPisadas(e, c.A, T - de + 0.5, {}); }); C.brisa(e, u, [0, -3], L_HABLA.alto, { n: 26, radio: 8, alfa: 0.07 }); } }; } }); }
   // 38 — "¿y tu?": gira de golpe y señala
   habla(76.0, 77.3, 'y tu', { pose: function (p, T) { var g = suave(76.02, 76.2, T), k = suave(76.05, 76.27, T) + 0.10 * Math.sin(clamp((T - 76.16) / 0.3, 0, 1) * Math.PI); p.rumbo = lerp(-62, 0, g); p.torax[1] += lerp(-12, 6, g); p.cabeza[1] += lerp(-26, 0, suave(76.0, 76.15, T)); p.cabeza[2] += 5 * suave(76.4, 76.7, T); return apunta(p, k, [0.12, 0.03 + 0.01 * Math.sin(T * 9), 0.51], [0.12, 0.03, 1], [0.5, 0.85, 0]); }, cara: function (T) { return { alza: 0.75 * suave(76.1, 76.3, T), cejas: 0.15 }; },
     cam: function (q, T, y) { var m = mano(T, 0.012, 2), k = suave(76.0, 76.32, T); return { p: [lerp(0.35, 0.12, k) + m[0], y + 1.52 + m[1], lerp(2.7, 1.72, k) - 0.12 * q], m: [-0.02, y + lerp(1.36, 1.46, k), 0], fov: 42, foco: 1.75, ap: 0.012, rola: lerp(0, -3, k) }; } });
   // 39 — "¿estas tan loco...?"
-  habla(77.3, 79.68, 'tan loco', { gente: [{ c: 0, v: 2.8, f: 1.36, d: 0.39, ruta: function (s) { return [-3.4 + s, -3.8]; } }, { c: 2, v: 2.8, f: 1.41, d: 0.39, ruta: function (s) { return [-5.0 + s, -4.6]; }, fase: 0.4 }, { c: 3, v: 2.8, f: 1.33, d: 0.39, ruta: function (s) { return [-7.6 + s, -3.9]; }, fase: 0.7 }],
-    pose: function (p, T, v) { var w = Math.sin((T - 77.3) * 4.4), k = suave(77.25, 77.6, T), loco = suave(77.75, 77.95, T) * (1 - suave(78.35, 78.55, T)); p.torax[0] += 2 * v; p.cabeza[0] += 3 * v - 2; p.cabeza[2] += 3 * w; p.cabeza[1] += 4 * Math.sin((T - 77.3) * 2.6); p.torax[1] += 4 * w; p.brazoL = { flex: 26 + 9 * w, abre: 20, codo: 74 + 12 * w, adentro: 0.1, giro: -20, muneca: [0, 0] }; var F = C.esqueleto(p), c = C.pegado(F, 'cabeza', [-0.285, 1.60, 0.10]), an = T * 15; p.brazoR = { flex: 26 - 9 * w, abre: 20, codo: 74 - 12 * w, adentro: 0.1, giro: -20, muneca: [0, 0] }; if (loco > 0) { var h = C.esqueleto(p).manoR; p.brazoR = { p: mez(h.o, add(c, [-0.02, 0.022 * Math.sin(an), 0.03 * Math.cos(an)]), loco), polo: [-0.65, -1, 0.15], dedos: norma(mez(mul(h.Y, -1), [0.78, 0.6, -0.2], loco)), pulgar: norma(mez(h.Z, [-0.6, 0.75, 0], loco)) }; } return p; }, cara: function (T) { return { alza: 0.5 + 0.4 * Math.sin(T * 5), feliz: T > 78.6 && T < 79.3 }; },
+  habla(77.3, 79.68, 'tan loco', { gente: [{ c: 0, v: 2.8, f: 1.36, d: 0.39, ruta: function (s) { return [-3.4 + s, -3.8]; } }, { c: 2, v: 2.8, f: 1.41, d: 0.39, ruta: function (s) { return [-5.0 + s, -4.6]; }, fase: 0.4 }, { c: 3, v: 2.8, f: 1.33, d: 0.39, ruta: function (s) { return [-8.5 + s, -3.9]; }, fase: 0.7 }],
+    pose: function (p, T, v) { var w = Math.sin((T - 77.3) * 4.4), k = suave(77.25, 77.6, T), loco = suave(77.75, 77.95, T) * (1 - suave(78.35, 78.55, T)); p.torax[0] += 2 * v; p.cabeza[0] += 3 * v - 2; p.cabeza[2] += 3 * w; p.cabeza[1] += 4 * Math.sin((T - 77.3) * 2.6); p.torax[1] += 4 * w; p.brazoL = { flex: 26 + 9 * w, abre: 20, codo: 74 + 12 * w, adentro: 0.1, giro: -20, muneca: [0, 0] }; var F = C.esqueleto(p), c = C.pegado(F, 'cabeza', [-0.285, 1.60, 0.10]), an = T * 15; p.brazoR = { flex: 26 - 9 * w, abre: 20, codo: 74 - 12 * w, adentro: 0.1, giro: -20, muneca: [0, 0] }; if (loco > 0) { var FF = C.esqueleto(p), h = FF.manoR; p.brazoR = { p: mez(h.o, add(c, [-0.02, 0.022 * Math.sin(an), 0.03 * Math.cos(an)]), loco), polo: mez(norma(sub(FF.codoR.o, mez(FF.brazoR.o, h.o, 0.5))), [-0.65, -1, 0.15], loco), dedos: norma(mez(mul(h.Y, -1), [0.78, 0.6, -0.2], loco)), pulgar: norma(mez(h.Z, [-0.6, 0.75, 0], loco)) }; } return p; }, cara: function (T) { return { alza: 0.5 + 0.4 * Math.sin(T * 5), feliz: T > 78.6 && T < 79.3 }; },
     cam: function (q, T, y) { var m = mano(T, 0.014, 5); return { p: [lerp(-0.55, 0.3, suave(0, 1, q)) + m[0], y + 1.34 + m[1], lerp(2.55, 2.25, q)], m: [0, y + 1.30, 0], fov: 43, foco: 2.4, ap: 0.011 }; } });
   // 40 — "te leo en los comentarios": señala para abajo
   habla(79.68, 81.04, 'comentarios', { pose: function (p, T, v) { var k = suave(79.68, 79.95, T), b = 0.05 * Math.abs(Math.sin((T - 79.9) * 7.5)) * suave(79.9, 80, T); p.cabeza[0] += 5 + 3 * v; p.cabeza[2] -= 4; p.torax[0] += 5; p.brazoL = { flex: 8, abre: 32, codo: 80, adentro: 1.1, giro: 40, muneca: [0, 0] }; return apunta(p, k, [0.10, -0.24 - b, 0.40], [0.02, -1, 0.22], [0.75, 0.1, 0.55], [-1, -0.2, -0.1]); }, cara: function () { return { feliz: true, alza: 0.4 }; },
     cam: function (q, T, y) { var m = mano(T, 0.012, 9); return { p: [0.18 + m[0], y + 1.42 + m[1], lerp(2.15, 1.9, q)], m: [0, y + 1.28, 0], fov: 44, foco: 1.9, ap: 0.011, rola: 2 }; } });
 
+  /* ============================================================
+     EL VIDEO: escenas (el guion), rotulos, subtitulos y sonido
+     Las tomas estan escritas en los segundos de la voz de Victor (la duracion de cada escena de abajo). Si
+     una escena se alarga o se acorta, reloj() estira sus tomas, rotulos y sonidos con ella.
+     ============================================================ */
+  var ESCENAS = [
+    { nombre: 'Gancho', dur: 4.72, vo: 'Si estás loco y algún día quieres hacer el Marathon des Sables, mira este video.' },
+    { nombre: 'Qué es', dur: 5.23, vo: 'Son 250 kilómetros corriendo o caminando en el desierto.' },
+    { nombre: 'Legendary', dur: 4.83, vo: 'En la modalidad Legendary atraviesas el desierto del Sáhara marroquí en seis etapas.' },
+    { nombre: 'Etapa 1', dur: 5.44, vo: 'Etapa uno. Primeras dunas. Es el primer contacto que tendrás con la arena del Sáhara.' },
+    { nombre: 'Etapa 2', dur: 7.2, vo: 'Etapa dos. Jebels y llanuras. Son ascensos rocosos y calor extremo que te encontrarás en esta etapa.' },
+    { nombre: 'Etapa 3', dur: 5.76, vo: 'Etapa tres. Ergs y arena fina. Es pura navegación entre dunas de arena.' },
+    { nombre: 'Etapa 4', dur: 8.62, vo: 'Etapa cuatro. La etapa larga. Entre 80 y 90 kilómetros aproximadamente. Día y noche sin parar.' },
+    { nombre: 'Etapa 5', dur: 4.52, vo: 'Etapa cinco. Maratón final. 42,2 kilómetros.' },
+    { nombre: 'Etapa 6', dur: 11.4, vo: 'Y por último la etapa seis. Es el tramo final en donde te entregan tu medalla y es un cierre simbólico y de convivencia tras una semana extrema en el desierto del Sáhara.' },
+    { nombre: 'Comida y agua', dur: 5.03, vo: 'Un detalle importante es la comida y el agua. Todo eso lo cargas tú.' },
+    { nombre: 'La mochila', dur: 6.67, vo: 'Cada cosa que metes en la mochila te acompañará durante kilómetros, días de pura arena y piedras.' },
+    { nombre: 'Campamento', dur: 6.58, vo: 'Y cuando llegues al campamento te toca descansar para volver a salir. La verdad, una completa locura.' },
+    { nombre: '¿Y tú?', dur: 5.06, vo: '¿Y tú? ¿Estás tan loco para hacer un Marathon des Sables? Te leo en los comentarios.' }
+  ];
+  var INICIO = [], _s = 0; ESCENAS.forEach(function (e) { INICIO.push(_s); _s += e.dur; });
+  // del segundo del reel al segundo en que estan escritas las tomas, y al reves
+  function reloj(lim, durs) {
+    var n = ESCENAS.length;
+    return {
+      ida: function (T) { var i = 0; while (i < n - 1 && T >= lim[i + 1]) i++; return INICIO[i] + (T - lim[i]) / (T > lim[i] + durs[i] ? 1 : durs[i] / ESCENAS[i].dur); },
+      vuelta: function (t) { var i = 0; while (i < n - 1 && t >= INICIO[i + 1]) i++; return lim[i] + (t - INICIO[i]) * durs[i] / ESCENAS[i].dur; }
+    };
+  }
+
+  /* ---------------- los rotulos ---------------- */
+  var ETAPAS = [[14.80, 20.22, 1, 'PRIMERAS DUNAS'], [20.24, 27.42, 2, 'JEBELS Y LLANURAS'], [27.44, 33.18, 3, 'ERGS Y ARENA FINA'], [33.20, 41.80, 4, 'LA ETAPA LARGA'], [41.82, 46.32, 5, 'MARATÓN FINAL'], [46.36, 53.70, 6, 'LA ÚLTIMA: A LA META']];
+  var ROTS = [[0.10, 2.30, '¿ESTÁS *LOCO*?', 1.25], [2.40, 4.68, 'MARATHON *DES SABLES*', 1.05], [7.30, 9.92, 'CORRIENDO O *CAMINANDO*', 1], [10.0, 12.2, 'MDS *LEGENDARY*', 1.1], [12.26, 14.76, 'EL SÁHARA EN *6 ETAPAS*', 1], [53.74, 57.70, 'UNA *SEMANA* EXTREMA', 1.05], [57.78, 60.88, 'COMIDA Y *AGUA*', 1.1], [60.96, 62.72, 'TODO LO *CARGAS TÚ*', 1.05], [62.80, 69.38, 'CADA GRAMO *CUENTA*', 1.05], [69.46, 73.40, 'EL *CAMPAMENTO*', 1.05], [73.50, 75.98, '¡UNA *LOCURA*!', 1.25], [76.06, 79.64, '¿TE *ATREVERÍAS*?', 1.15], [79.72, null, '¡TE LEO *ABAJO*!', 1.15]];
+  // peso (6,5 a 15 kg sin el agua) y agua en los controles: reglamento del MDS Legendary 2027, articulos 16 y 21
+  var FICHAS = [[10.35, 12.2, 'SÁHARA MARROQUÍ', null, 384], [21.4, 24.36, 'JEBEL = MONTAÑA'], [24.44, 27.38, 'CALOR EXTREMO', 'rojo'], [28.1, 30.18, 'ERG = MAR DE DUNAS'], [30.24, 33.14, 'PURA NAVEGACIÓN'], [35.92, 39.42, '80 A 90 KM, SEGÚN LA EDICIÓN'], [39.5, 41.76, 'DÍA Y NOCHE', 'tinta'], [44.16, 46.28, '42,2 KM'], [48.36, 50.92, '¡TU MEDALLA!', 'verde'], [59.0, 60.88, 'EL AGUA SE RECARGA EN LOS CONTROLES', null, 388], [64.86, 69.38, 'DE 6,5 A 15 KG, SIN EL AGUA', null, 384]];
+  var LLAMADAS = [[62.98, 'SACO DE DORMIR', [0.02, 1.56, -0.22], [270, 500]], [63.32, 'COMIDA', [0.02, 1.36, -0.30], [850, 700]], [63.66, 'EQUIPO OBLIGATORIO', [0.02, 1.17, -0.37], [770, 1290]]];
+  function Rotulos(p) {
+    var t = p.t, H = C.HUD, r = [], to = C.tomaDe(global.MDS, t);
+    ROTS.forEach(function (q, i) { if (t >= q[0] && (q[1] == null || t < q[1])) r.push(<H.Rot key={'r' + i} T={t} text={q[2]} s={q[3]} cuando={q[0]} hasta={q[1]} />); });
+    ETAPAS.forEach(function (e, i) { if (t >= e[0] && t < e[1]) r.push(<H.Etapa key={'e' + i} T={t} num={e[2]} nombre={e[3]} k={(t - e[0]) / (e[1] - e[0])} cuando={e[0]} hasta={e[1]} />); });
+    FICHAS.forEach(function (q, i) { if (t >= q[0] && t < q[1]) r.push(<H.Ficha key={'f' + i} T={t} text={q[2]} color={q[3]} y={q[4] || 418} cuando={q[0]} hasta={q[1]} />); });
+    if (t >= 4.74 && t < 7.26) r.push(<H.Contador key="c" T={t} a={250} cuando={4.76} corre={[4.86, 5.92]} hasta={7.24} y={480} />);
+    if (to.nombre === 'mapa') { var cam = to.camEn(t); r.push(<svg key="pin" width={1080} height={1920} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>{RUTA6.map(function (q, i) { var y = C.proyectar(cam, [q[0], MAPA(q[0], q[1]) + 7.1, q[1]]); return y[2] > 0 && t > to.pinT(i) + 0.1 ? <H.Pin key={i} T={t} cuando={to.pinT(i) + 0.1} n={i + 1} x={y[0]} y={y[1]} s={y[3] * 1.62 / 46} /> : null; }).reverse()}</svg>); }
+    if (to.nombre === 'cada cosa') { var E = to.estado(t, to), F = E.actores[0].F; LLAMADAS.forEach(function (q, i) { if (t < q[0]) return; var w = C.proyectar(E.cam, C.pegado(F, 'mochila', q[2])); r.push(<H.Llamada key={'l' + i} T={t} cuando={q[0]} hasta={64.78} text={q[1]} de={[w[0], w[1]]} a={q[3]} />); }); }
+    return <div style={{ position: 'absolute', inset: 0 }}>{r}</div>;
+  }
+
+  /* ---------------- el sonido: sin musica; pasos en la arena, viento, golpes, fuego (los sintetiza audio.py) ---------------- */
+  var SUENA = [['golpe', 0.30, 0.9], ['whoosh', 1.16, 0.5], ['whoosh', 3.70, 0.45], ['whoosh', 4.70, 0.4], ['golpe', 5.92, 0.5], ['whoosh', 12.18, 0.4], ['whoosh', 20.2, 0.4], ['whoosh', 27.4, 0.4], ['whoosh', 41.78, 0.4], ['publico', 48.2, 0.32], ['campana', 50.02, 0.35], ['publico', 51.0, 0.2], ['golpe', 57.89, 0.7], ['golpe', 61.55, 1], ['whoosh', 73.75, 0.6], ['whoosh', 76.02, 0.5], ['fuego', 69.6, 0.35], ['fuego', 71.1, 1]];
+  for (var _i = 0; _i < 6; _i++) SUENA.push(['pop', 12.48 + _i * 0.3, 0.45]);
+  ENTRAN.forEach(function (e) { SUENA.push(['arena', e[0] + VUELO, 0.5]); });
+  // el viento en cada escena abierta (g), mas fuerte en las crestas y en las tomas lejanas
+  [[0, 0.7], [2.3, 1], [7.2, 0.6], [9.9, 0.5], [12.2, 0.8], [15.6, 0.8], [18.3, 0.7], [20.3, 0.7], [24.4, 0.7], [27.4, 1], [30.3, 0.7], [33.2, 0.9], [36.2, 0.8], [39.4, 0.9], [42, 0.7], [44.6, 0.7], [53.7, 1], [57.7, 0.5], [62.75, 0.6], [64.9, 0.9], [67.4, 0.7], [72.2, 0.6], [73.5, 1], [76.4, 0.5], [79, 0.5]].forEach(function (q) { SUENA.push(['viento', q[0], q[1]]); });
+  // las pisadas de una toma: el instante del video en que apoya cada pie, mas suaves cuanto mas lejos esta la camara
+  function pasosDe(to) {
+    if (to._pasos) return to._pasos; var r = to._pasos = [], A = to.c && to.c.A; if (!A || to.sinPasos) return r;
+    if (!to.tau) return r; var P = C.pisadas(A, to.tau(to.de), to.tau(to.a)), dt = 1 / 120, u0 = to.tau(to.de);
+    for (var t = to.de + dt; t < to.a; t += dt) { var u1 = to.tau(t); P.forEach(function (p) { if (p.t > u0 && p.t <= u1) { var cam = to.estado(t, to).cam, d = ve.largo ? ve.largo(sub(cam.p, p.p)) : Math.hypot(cam.p[0] - p.p[0], cam.p[1] - p.p[1], cam.p[2] - p.p[2]); r.push(['arena', t, clamp(2.6 / Math.max(1.6, d), 0.05, 1) * (A.v > 2 ? 1 : 0.75)]); } }); u0 = u1; }
+    return r;
+  }
+  function suena(t, rel) { var S = global.REELS && global.REELS.ayudas.sonido, to = C.tomaDe(global.MDS, t); if (!S || !/\/render/.test(global.location.hash)) return; SUENA.concat(pasosDe(to)).forEach(function (q) { if (q[1] >= to.de - 0.6 && q[1] < to.a) S(q[0], Math.max(0, rel.vuelta(q[1])), q[2]); }); }
+
+  function Escena(p) {
+    var rel = reloj(p.limites, p.durs), t = Math.max(0, rel.ida(p.T)), voz = global.VOCES && global.VOCES[ID]; suena(t, rel);
+    return (
+      <div style={{ position: 'absolute', inset: 0, background: '#14110F' }}>
+        <C.Lienzo video={global.MDS} T={t} />
+        {global.CAPAS_FUERA ? null : <Rotulos t={t} />}
+        <global.PS.Subtitulos T={t} voz={voz} claves={CLAVES} y={1460} />
+      </div>
+    );
+  }
+  var CLAVES = { calor: 'rojo', extremo: 'rojo', medalla: 'verde' };
+
   global.MDS = { id: ID, tomas: TOMAS, toma: toma, revelado: {} };
   global.MDS_AYUDAS = { mano: mano, ritmo: ritmo, arribaDe: arribaDe, voz: voz, TOR: TOR, OTROS: OTROS, corredor: corredor, huellas: huellas, pisado: pisado, sobre: sobre, toma: toma };
+  if (global.REELS && global.CINE.HUD) global.REELS.registrar({
+    id: ID, titulo: '¿Te atreves al Marathon des Sables? (cine 3D)', estilo: 2,
+    escenas: ESCENAS.map(function (e, i) { var v = global.VOCES && global.VOCES[ID]; return { nombre: e.nombre, vo: e.vo, dur: v && v.durs ? v.durs[i] : e.dur, C: Escena, continua: true }; }),
+    accion: { dur: 2.16, pregunta: '¿QUIERES VER MÁS?', vo: '¿Quieres ver más videos similares?' }, cierreVo: 'Sígueme para más contenido.'
+  });
 })(window);
