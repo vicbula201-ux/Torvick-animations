@@ -1054,7 +1054,12 @@
   /* ---------------- el terreno: una malla fina cerca del recorrido y cada vez mas suelta hacia el horizonte ----------------
      L = { alto(x, z), roca(x, z) 0..1 (opcional), centro: [x, z], rumbo, largo: [atras, adelante], ancho: [izq, der], paso, lejos } */
   function terreno(L, luz) {
-    if (L._geo) return L._geo;
+    // la sombra de las dunas va horneada en la malla: una por cada sol (varias tomas comparten lugar)
+    var cual = luz.sol.map(function (v) {
+      return v.toFixed(2);
+    }).join();
+    L._geo = L._geo || {};
+    if (L._geo[cual]) return L._geo[cual];
     var T = global.THREE,
       ps = L.paso || 0.22,
       lej = L.lejos || 900,
@@ -1144,7 +1149,7 @@
     g.setAttribute('normal', new T.BufferAttribute(N, 3));
     g.setAttribute('extra', new T.BufferAttribute(E, 4));
     g.setIndex(new T.BufferAttribute(I, 1));
-    return L._geo = g;
+    return L._geo[cual] = g;
   }
 
   /* ---------------- halton: el reparto parejo de las muestras ---------------- */
@@ -1189,7 +1194,8 @@
       to.prepara(to);
       to._lista = true;
     }
-    G.oSuelo.geometry = terreno(to.lugar, Lz);
+    if (to.luzT && !to._luz0) to._luz0 = luzDe(to.luzT(to.de, to));
+    G.oSuelo.geometry = terreno(to.lugar, to._luz0 || Lz);
     G.oSuelo.visible = true;
     var mS = G.uSuelo,
       L = to.lugar,

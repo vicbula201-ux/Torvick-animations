@@ -90,6 +90,7 @@ function fmtT(s) {
   return p;
   };
   const p = await pagina(b), primera = p;
+  const cuadroNuevo = (p) => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
   const abrir = async (durs, p2) => {
     const p = p2 || primera;
     // --look vivo: la prueba del look vivo (luz, postproduccion y camara en rafagas; ver tor3d.jsx)
@@ -98,6 +99,8 @@ function fmtT(s) {
     await p.evaluate(() => document.fonts.ready);
     await p.evaluate(() => window.REEL.setPlaying(false));
     await p.waitForTimeout(300);
+    // con la pagina cargada, el reloj puede dar un ultimo paso despues de la pausa: se espera a que pare
+    for (let k = 0; k < 3; k++) await cuadroNuevo(p);
   };
   await abrir(tiempos);
   if (soloGuion) {
@@ -162,7 +165,9 @@ function fmtT(s) {
       { stdio: ['pipe', 'inherit', 'inherit'] });
       for (let i = c * TROZO; i < Math.min(n, (c + 1) * TROZO); i++) {
         await p.evaluate((t) => window.REEL.seek(t), i / fps);
-        await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+        await cuadroNuevo(p);
+        // el primer cuadro del tramo se pide dos veces: si el reloj se movio, vuelve a su lugar
+        if (i === c * TROZO) { await p.evaluate((t) => window.REEL.seek(t), i / fps); await cuadroNuevo(p); }
         const buf = await p.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 }, type: 'png' });
         if (errorPagina) {
           ff.stdin.end(); await new Promise(r => ff.on('close', r)); fs.rmSync(parcial, { force: true });

@@ -354,7 +354,8 @@
   /* ---------------- el terreno: una malla fina cerca del recorrido y cada vez mas suelta hacia el horizonte ----------------
      L = { alto(x, z), roca(x, z) 0..1 (opcional), centro: [x, z], rumbo, largo: [atras, adelante], ancho: [izq, der], paso, lejos } */
   function terreno(L, luz) {
-    if (L._geo) return L._geo;
+    // la sombra de las dunas va horneada en la malla: una por cada sol (varias tomas comparten lugar)
+    var cual = luz.sol.map(function (v) { return v.toFixed(2); }).join(); L._geo = L._geo || {}; if (L._geo[cual]) return L._geo[cual];
     var T = global.THREE, ps = L.paso || 0.22, lej = L.lejos || 900, ej = function (a, b) { var r = [], s = ps, x = b; for (var y = a; y < b; y += ps) r.push(y); r.push(b); while (x < lej) { s = Math.min(s * 1.085, 26); x += s; r.push(x); } s = ps; x = a; while (x > -lej) { s = Math.min(s * 1.085, 26); x -= s; r.unshift(x); } return r; };
     var U = ej(L.largo[0], L.largo[1]), Vv = ej(L.ancho[0], L.ancho[1]), nu = U.length, nv = Vv.length, n = nu * nv, P = new Float32Array(n * 3), N = new Float32Array(n * 3), E = new Float32Array(n * 4), I = new Uint32Array((nu - 1) * (nv - 1) * 6), a = (L.rumbo || 0) * C.G2R, sa = Math.sin(a), ca = Math.cos(a), i, j, k = 0, S = luz.sol;
     for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) {
@@ -367,7 +368,7 @@
     }
     for (j = 0; j < nv - 1; j++) for (i = 0; i < nu - 1; i++) { var p = j * nu + i; I[k++] = p; I[k++] = p + 1; I[k++] = p + nu + 1; I[k++] = p; I[k++] = p + nu + 1; I[k++] = p + nu; }
     var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('extra', new T.BufferAttribute(E, 4)); g.setIndex(new T.BufferAttribute(I, 1));
-    return (L._geo = g);
+    return (L._geo[cual] = g);
   }
 
   /* ---------------- halton: el reparto parejo de las muestras ---------------- */
@@ -386,7 +387,7 @@
     if (!to._luz && to.luz) to._luz = luzDe(to.luz);
     var Lz = to.luzT ? luzDe(to.luzT(T0, to)) : to._luz, obt = (to.obt || 180) / 360 / 60;
     if (to.prepara && !to._lista) { to.prepara(to); to._lista = true; }
-    G.oSuelo.geometry = terreno(to.lugar, Lz); G.oSuelo.visible = true;
+    if (to.luzT && !to._luz0) to._luz0 = luzDe(to.luzT(to.de, to)); G.oSuelo.geometry = terreno(to.lugar, to._luz0 || Lz); G.oSuelo.visible = true;
     var mS = G.uSuelo, L = to.lugar, cl = (L.roca ? 'R' : '') + (L.piedra ? 'P' : '') + (L.vuela !== 0 ? 'V' : ''); if (!G.mSuelos[cl]) { var de = {}; if (L.roca) de.ROCA = 1; if (L.piedra) de.PIEDRA = 1; if (L.vuela !== 0) de.VUELA = 1; G.mSuelos[cl] = G.mat(VERT_SUELO, FRAG_SUELO, G.uSuelo, { side: TT.DoubleSide, defines: de }); } G.oSuelo.material = G.mSuelos[cl]; mS.uArena.value.copy(C.lin(L.arena || 0xE7A867)); mS.uArena2.value.copy(C.lin(L.arena2 || 0xD98F4E)); mS.uRoca.value.copy(C.lin(L.colRoca || 0x6E4A3A)); mS.uRoca2.value.copy(C.lin(L.colRoca2 || 0xA66E4C)); mS.uViento.value.set((L.viento || [0.94, 0.34])[0], (L.viento || [0.94, 0.34])[1]).normalize(); mS.uOnda.value = L.ondas == null ? 1 : L.ondas; mS.uPiedra.value = L.piedra || 0; mS.uVuela.value = L.vuela == null ? 0.35 : L.vuela;
     var MC = G.mCielo.uniforms, Ci = Lz.cielo; MC.uAlto.value.copy(C.lin(Ci.alto, Ci.k)); MC.uMedio.value.copy(C.lin(Ci.medio, Ci.k)); MC.uBajo.value.copy(C.lin(Ci.bajo, Ci.k)); MC.uHalo.value.copy(C.lin(Ci.halo || 0xFFD9A0, Ci.haloK == null ? 1 : Ci.haloK)); MC.uSolD.value.copy(C.lin(Ci.disco || 0xFFF3D8, Ci.discoK == null ? 14 : Ci.discoK)); MC.uNubeC.value.copy(C.lin(Ci.nube || 0xFFE9D0, Ci.k)); MC.uNubes.value = Ci.nubes || 0; MC.uEstrellas.value = Ci.estrellas || 0; MC.uDisco.value = Math.cos((Ci.tam || 1.5) * C.G2R); MC.uLuna.value = Ci.luna ? 1 : 0;
     u.uSolC.value.copy(C.lin(Lz.solC, Lz.solK)); u.uCielo.value.copy(C.lin(Lz.amb, Lz.ambK)); u.uHoriz.value.copy(C.lin(Lz.hor, Lz.horK)); u.uRebote.value.copy(C.lin(Lz.reb, Lz.rebK)); u.uNiebla.value.copy(C.lin(Lz.niebla, Lz.nieblaK == null ? 1 : Lz.nieblaK)); u.uNieblaSol.value.copy(C.lin(Lz.nieblaSol || Lz.niebla, Lz.nieblaSolK || 1.3)); u.uDens.value = Lz.dens; u.uSuelo0.value = L.base || 0; u.uSomK.value = Lz.sombraK == null ? 1 : Lz.sombraK;
