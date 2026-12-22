@@ -691,6 +691,43 @@ def leer_wav(ruta, dur, fundido=True):
     return x
 
 
+def fx_arena(rng):
+    """un pie que se hunde en la arena seca: un golpe sordo y el roce de los granos"""
+    n = seg(0.24)
+    t = np.arange(n) / SR
+    roce = pasaaltos(pasabajos(rng.standard_normal(n), rng.uniform(3000, 4200)), rng.uniform(500, 800))
+    env = np.minimum(1, t / 0.012) * np.exp(-t / rng.uniform(0.045, 0.065))
+    grano = np.repeat(rng.random(n // 60 + 1), 60)[:n] ** 2 * 0.8 + 0.35
+    sordo = np.sin(2 * np.pi * np.cumsum(62 + 40 * np.exp(-t / 0.02)) / SR) * np.exp(-t / 0.035)
+    x = roce * env * grano
+    x = x / (np.abs(x).max() + 1e-9) + 0.45 * sordo
+    return x / (np.abs(x).max() + 1e-9) * 0.5
+
+
+def fx_viento(rng):
+    """una rafaga del desierto: entra y se va en 4,4 s, con dos soplidos que se mueven de lado a lado"""
+    n = seg(4.4)
+    t = np.arange(n) / SR
+    izq = pasaaltos(pasabajos(rng.standard_normal(n), 620), 90)
+    der = pasaaltos(pasabajos(rng.standard_normal(n), 620), 90)
+    silba = pasaaltos(pasabajos(rng.standard_normal(n), 1500), 800) * 0.22
+    e = np.sin(np.pi * t / t[-1]) ** 1.3
+    sopla = 0.65 + 0.35 * np.sin(2 * np.pi * (0.55 * t + rng.random())) * np.sin(2 * np.pi * 0.23 * t + rng.random())
+    x = np.stack([(izq + silba) * (0.8 + 0.2 * np.sin(t * 1.7)), (der + silba) * (0.8 - 0.2 * np.sin(t * 1.7))], axis=1) * (e * sopla)[:, None]
+    return x / (np.abs(x).max() + 1e-9) * 0.4
+
+
+def fx_fuego(rng):
+    """la fogata: un soplido grave y chasquidos sueltos, 1,7 s"""
+    n = seg(1.7)
+    x = pasabajos(rng.standard_normal(n), 420) * 0.5
+    for _ in range(26):
+        i, m = int(rng.integers(0, n - seg(0.03))), seg(rng.uniform(0.004, 0.018))
+        x[i:i + m] += pasaaltos(rng.standard_normal(m), 900) * decae(m, 0.004) * rng.uniform(0.3, 1.6)
+    e = np.minimum(1, np.minimum(np.arange(n) / seg(0.15), (n - np.arange(n)) / seg(0.4)))
+    return x * e / (np.abs(x).max() + 1e-9) * 0.45
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dur', type=float, required=True)
@@ -724,10 +761,13 @@ def main():
                'marca': fx_marca(), 'golpe': fx_golpe(rng), 'pop': fx_pop(), 'whoosh': fx_whoosh(rng),
                'click': fx_click(), 'campana': fx_campana(), 'subida': fx_subida(rng), 'siu': fx_siu(rng),
                'publico': fx_publico(rng), 'hipo': fx_hipo(rng), 'eructo': fx_eructo(rng), 'vomito': fx_vomito(rng),
-               'llanto': fx_llanto(rng), 'sirena': fx_sirena(), 'crunch': fx_crunch(rng), 'tos': fx_tos(rng)}
+               'llanto': fx_llanto(rng), 'sirena': fx_sirena(), 'crunch': fx_crunch(rng), 'tos': fx_tos(rng),
+               # con variantes: suena una distinta cada vez
+               'arena': [fx_arena(rng) for _ in range(7)], 'viento': [fx_viento(rng) for _ in range(4)], 'fuego': fx_fuego(rng)}
     ganancia = {'error': 0.85, 'bien': 0.75, 'ding': 0.6, 'paso': 0.5, 'marca': 0.7, 'golpe': 0.6,
                 'pop': 0.55, 'whoosh': 0.7, 'click': 0.6, 'campana': 0.6, 'subida': 0.5, 'siu': 0.9, 'publico': 0.75,
-                'hipo': 0.7, 'eructo': 0.75, 'vomito': 0.8, 'llanto': 0.6, 'sirena': 0.45, 'crunch': 0.75, 'tos': 0.75}
+                'hipo': 0.7, 'eructo': 0.75, 'vomito': 0.8, 'llanto': 0.6, 'sirena': 0.45, 'crunch': 0.75, 'tos': 0.75,
+                'arena': 0.22, 'viento': 0.16, 'fuego': 0.35}
     if voz is not None:
         # en los largos los efectos acompanan a la voz: quedan unos dB por debajo
         ganancia.update({'error': 0.3, 'golpe': 0.35, 'ding': 0.45, 'bien': 0.45, 'pop': 0.6, 'whoosh': 0.8,
@@ -738,10 +778,12 @@ def main():
     nivel = 10 ** (a.nivel_efectos / 20)
     with open(a.cues) as fh:
         cues = json.load(fh)
-    for c in cues:
+    for i, c in enumerate(cues):
         x = efectos.get(c['tipo'])
         if x is None:
             continue
+        if isinstance(x, list):
+            x = x[i % len(x)]
         g = ganancia[c['tipo']] * float(c.get('g', 1)) * nivel
         if x.ndim == 2:
             poner2(total, x, max(0.0, float(c['t'])), g)

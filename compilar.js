@@ -23,6 +23,7 @@ const URL_BABEL = 'https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.m
 // (los videos largos: motor -> primitivas -> marca -> largo -> largo-iconos -> largo-plantillas -> largos/<id>/)
 const FUENTES = [
   'primitivas.jsx', 'app.jsx',
+  'cine-tor.jsx', 'cine3d.jsx', 'cine-luz.jsx', 'cine-mundo.jsx', 'cine-hud.jsx', 'marathon-sables.jsx',
   'cuerpo.jsx', 'perfil.jsx', 'frente.jsx', 'equipo.jsx', 'tor.jsx', 'novia.jsx',
   'nutricion.jsx', 'muebles.jsx', 'marca.jsx', 'reel.jsx', 'plantillas.jsx', 'vivo.jsx', 'identidad.jsx', 'tor-hoja.jsx',
   'face-pull.jsx', 'sentadilla-sumo.jsx', 'elevacion-piernas.jsx', 'press-banca.jsx', 'dominadas.jsx',

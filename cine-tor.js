@@ -1,0 +1,1185 @@
+/* GENERADO por compilar.js desde cine-tor.jsx — no editar a mano. */
+/* ============================================================
+   CINE-TOR — window.CINET: Tor esculpido (el cuerpo del motor de cine, cine3d.jsx)
+   Pedido del autor (diciembre de 2026): "una animacion muchisimo mas realista, seguir puliendola", a partir
+   de un video hecho con ChatGPT. El Tor de tor3d.jsx son piezas sueltas (tubos y esferas); este es un solo
+   cuerpo continuo, esculpido con campos de distancia (los musculos se funden unos con otros), convertido en
+   malla (surface nets) y atado a un esqueleto de 33 huesos con pesos suaves (codos, rodillas y hombros
+   llevan un hueso intermedio que gira la mitad, asi no se aplastan al doblar).
+
+     CINET.modelo({ res, piezas })   -> { geo, partes }    la malla con sus huesos (se guarda en memoria)
+     CINET.HUESOS, CINET.BIND        los huesos y su marco en reposo (brazos a 45 grados)
+     CINET.manos(pose)               'puno' | 'relajada' | 'abierta' | 'senala' | 'agarra'
+
+   Unidades: metros, y arriba, Tor mira a +z y mide 1,80. L = su izquierda (+x), R = su derecha (-x).
+   Cada pieza es { prims: [...], color, tipo, res }: tipo 0 liso, 1 piel, 2 tela, 3 brillante, 4 la cara,
+   5 dorsal (textura del numero), 6 gorra (la T).
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  /* ---------------- vectores (arreglos de 3) ---------------- */
+  function sub(a, b) {
+    return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  }
+  function add(a, b) {
+    return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  }
+  function mul(a, k) {
+    return [a[0] * k, a[1] * k, a[2] * k];
+  }
+  function dot(a, b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  }
+  function cruz(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function largo(a) {
+    return Math.sqrt(dot(a, a));
+  }
+  function norma(a) {
+    var l = largo(a) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  }
+  function mez(a, b, k) {
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  }
+
+  /* ---------------- huesos ---------------- */
+  var HUESOS = ['pelvis', 'abdomen', 'torax', 'cuello', 'cabeza'];
+  ['L', 'R'].forEach(function (s) {
+    ['clav', 'hombro', 'brazo', 'codo', 'ante', 'mano', 'cadera', 'muslo', 'rodilla', 'pierna', 'pie', 'punta'].forEach(function (n) {
+      HUESOS.push(n + s);
+    });
+  });
+  HUESOS.push('mochila', 'rollo', 'libre');
+  var IH = {};
+  HUESOS.forEach(function (h, i) {
+    IH[h] = i;
+  });
+
+  // las articulaciones en reposo (lado izquierdo, +x)
+  var A45 = Math.SQRT1_2;
+  var REP = {
+    pelvis: [0, 0.955, 0],
+    abdomen: [0, 1.05, -0.005],
+    torax: [0, 1.19, -0.01],
+    cuello: [0, 1.485, -0.022],
+    cabeza: [0, 1.575, -0.004],
+    clav: [0.03, 1.455, 0],
+    hombro: [0.183, 1.425, -0.012],
+    cadera: [0.092, 0.925, 0],
+    rodilla: [0.092, 0.5, 0.004],
+    tobillo: [0.092, 0.088, -0.012],
+    bola: [0.092, 0.028, 0.118]
+  };
+  var L_BRAZO = 0.285,
+    L_ANTE = 0.262,
+    L_MUSLO = 0.425,
+    L_PIERNA = 0.4125;
+  REP.codo = add(REP.hombro, [A45 * L_BRAZO, -A45 * L_BRAZO, 0]);
+  REP.muneca = add(REP.codo, [A45 * L_ANTE, -A45 * L_ANTE, 0]);
+  function esp(p) {
+    return [-p[0], p[1], p[2]];
+  }
+
+  /* un marco: origen o y ejes X, Y, Z (Y va contra la direccion del hueso: el hueso cuelga hacia -Y) */
+  function marco(o, dir, frente) {
+    var Y = mul(norma(dir), -1),
+      X = norma(cruz(Y, frente)),
+      Z = cruz(X, Y);
+    return {
+      o: o,
+      X: X,
+      Y: Y,
+      Z: Z
+    };
+  }
+  function identidad(o) {
+    return {
+      o: o,
+      X: [1, 0, 0],
+      Y: [0, 1, 0],
+      Z: [0, 0, 1]
+    };
+  }
+  var BIND = {};
+  ['pelvis', 'abdomen', 'torax', 'cuello', 'cabeza'].forEach(function (n) {
+    BIND[n] = identidad(REP[n]);
+  });
+  ['L', 'R'].forEach(function (s) {
+    var g = s === 'L' ? function (p) {
+        return p.slice();
+      } : esp,
+      k = s === 'L' ? 1 : -1;
+    var dB = [k * A45, -A45, 0],
+      F = [0, 0, 1];
+    BIND['clav' + s] = identidad(g(REP.clav));
+    BIND['hombro' + s] = marco(g(REP.hombro), dB, F);
+    BIND['brazo' + s] = marco(g(REP.hombro), dB, F);
+    BIND['codo' + s] = marco(g(REP.codo), dB, F);
+    BIND['ante' + s] = marco(g(REP.codo), dB, F);
+    BIND['mano' + s] = marco(g(REP.muneca), dB, F);
+    var c = g(REP.cadera),
+      r = g(REP.rodilla),
+      t = g(REP.tobillo);
+    BIND['cadera' + s] = marco(c, sub(r, c), F);
+    BIND['muslo' + s] = marco(c, sub(r, c), F);
+    BIND['rodilla' + s] = marco(r, sub(t, r), F);
+    BIND['pierna' + s] = marco(r, sub(t, r), F);
+    BIND['pie' + s] = identidad(t);
+    BIND['punta' + s] = identidad(g(REP.bola));
+  });
+  BIND.mochila = identidad([0, 1.28, -0.12]);
+  BIND.rollo = identidad([0, 1.5, -0.2]);
+  BIND.libre = identidad([0, 0, 0]);
+
+  /* ---------------- primitivas (distancia con signo) ----------------
+     cada una: { f(x,y,z) -> d, h: hueso, k: cuanto se funde, resta: true (talla) , caja: [x0,y0,z0,x1,y1,z1] } */
+  function cono(a, b, r1, r2, h, k, o) {
+    // capsula con dos radios
+    var ba = sub(b, a),
+      l2 = dot(ba, ba),
+      rr = r1 - r2,
+      a2 = l2 - rr * rr,
+      il2 = 1 / l2,
+      R = Math.max(r1, r2);
+    return Object.assign({
+      h: h,
+      k: k == null ? 0.03 : k,
+      f: function (x, y, z) {
+        var px = x - a[0],
+          py = y - a[1],
+          pz = z - a[2],
+          yy = px * ba[0] + py * ba[1] + pz * ba[2],
+          zz = yy - l2;
+        var qx = px * l2 - ba[0] * yy,
+          qy = py * l2 - ba[1] * yy,
+          qz = pz * l2 - ba[2] * yy,
+          x2 = qx * qx + qy * qy + qz * qz;
+        var y2 = yy * yy * l2,
+          z2 = zz * zz * l2,
+          kk = (rr < 0 ? -1 : 1) * rr * rr * x2;
+        if ((zz < 0 ? -1 : 1) * a2 * z2 > kk) return Math.sqrt(x2 + z2) * il2 - r2;
+        if ((yy < 0 ? -1 : 1) * a2 * y2 < kk) return Math.sqrt(x2 + y2) * il2 - r1;
+        return (Math.sqrt(x2 * a2 * il2) + yy * rr) * il2 - r1;
+      },
+      caja: [Math.min(a[0], b[0]) - R, Math.min(a[1], b[1]) - R, Math.min(a[2], b[2]) - R, Math.max(a[0], b[0]) + R, Math.max(a[1], b[1]) + R, Math.max(a[2], b[2]) + R]
+    }, o || {});
+  }
+  function esfera(c, r, h, k, o) {
+    return cono(c, [c[0], c[1] + 1e-4, c[2]], r, r, h, k, o);
+  }
+  // elipsoide; ejes: marco opcional { X, Y, Z } (por defecto los del mundo)
+  function elip(c, r, h, k, ejes, o) {
+    var E = ejes || {
+        X: [1, 0, 0],
+        Y: [0, 1, 0],
+        Z: [0, 0, 1]
+      },
+      X = E.X,
+      Y = E.Y,
+      Z = E.Z,
+      R = Math.max(r[0], r[1], r[2]);
+    return Object.assign({
+      h: h,
+      k: k == null ? 0.03 : k,
+      f: function (x, y, z) {
+        var px = x - c[0],
+          py = y - c[1],
+          pz = z - c[2];
+        var u = (px * X[0] + py * X[1] + pz * X[2]) / r[0],
+          v = (px * Y[0] + py * Y[1] + pz * Y[2]) / r[1],
+          w = (px * Z[0] + py * Z[1] + pz * Z[2]) / r[2];
+        var k0 = Math.sqrt(u * u + v * v + w * w);
+        if (k0 < 1e-6) return -Math.min(r[0], r[1], r[2]);
+        u /= r[0];
+        v /= r[1];
+        w /= r[2];
+        return k0 * (k0 - 1) / Math.sqrt(u * u + v * v + w * w);
+      },
+      caja: [c[0] - R, c[1] - R, c[2] - R, c[0] + R, c[1] + R, c[2] + R]
+    }, o || {});
+  }
+  function cajaR(c, m, r, h, k, ejes, o) {
+    // caja con bordes redondos; m = medias medidas
+    var E = ejes || {
+        X: [1, 0, 0],
+        Y: [0, 1, 0],
+        Z: [0, 0, 1]
+      },
+      X = E.X,
+      Y = E.Y,
+      Z = E.Z,
+      R = Math.sqrt(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
+    return Object.assign({
+      h: h,
+      k: k == null ? 0.01 : k,
+      f: function (x, y, z) {
+        var px = x - c[0],
+          py = y - c[1],
+          pz = z - c[2];
+        var u = Math.abs(px * X[0] + py * X[1] + pz * X[2]) - m[0] + r,
+          v = Math.abs(px * Y[0] + py * Y[1] + pz * Y[2]) - m[1] + r,
+          w = Math.abs(px * Z[0] + py * Z[1] + pz * Z[2]) - m[2] + r;
+        var a = Math.max(u, 0),
+          b = Math.max(v, 0),
+          d = Math.max(w, 0);
+        return Math.sqrt(a * a + b * b + d * d) + Math.min(Math.max(u, v, w), 0) - r;
+      },
+      caja: [c[0] - R, c[1] - R, c[2] - R, c[0] + R, c[1] + R, c[2] + R]
+    }, o || {});
+  }
+  function toro(c, R, r, eje, h, k, o) {
+    var n = norma(eje),
+      S = R + r;
+    return Object.assign({
+      h: h,
+      k: k == null ? 0.01 : k,
+      f: function (x, y, z) {
+        var px = x - c[0],
+          py = y - c[1],
+          pz = z - c[2],
+          t = px * n[0] + py * n[1] + pz * n[2];
+        var q = Math.sqrt(Math.max(0, px * px + py * py + pz * pz - t * t)) - R;
+        return Math.sqrt(q * q + t * t) - r;
+      },
+      caja: [c[0] - S, c[1] - S, c[2] - S, c[0] + S, c[1] + S, c[2] + S]
+    }, o || {});
+  }
+  // corta todo lo que queda del lado n del plano que pasa por p (talla)
+  function corte(p, n, k) {
+    n = norma(n);
+    return {
+      corta: true,
+      k: k || 0.004,
+      f: function (x, y, z) {
+        return (x - p[0]) * n[0] + (y - p[1]) * n[1] + (z - p[2]) * n[2];
+      }
+    };
+  }
+  function resta(prim) {
+    return Object.assign({}, prim, {
+      resta: true
+    });
+  }
+  // el espejo de una primitiva (lado derecho)
+  function espejo(q) {
+    var f = q.f,
+      r = Object.assign({}, q, {
+        f: function (x, y, z) {
+          return f(-x, y, z);
+        }
+      });
+    if (typeof q.h === 'string') r.h = q.h.replace(/L$/, 'R');
+    if (q.caja) r.caja = [-q.caja[3], q.caja[1], q.caja[2], -q.caja[0], q.caja[4], q.caja[5]];
+    return r;
+  }
+  function deLosDos(ps) {
+    return ps.concat(ps.map(espejo));
+  }
+
+  // el campo entero: union suave en orden, tallas y cortes; si w, deja los pesos de cada hueso
+  function campo(ps, x, y, z, w) {
+    var d = 1e3,
+      i,
+      q,
+      e,
+      h,
+      k;
+    if (w) w.fill(0);
+    for (i = 0; i < ps.length; i++) {
+      q = ps[i];
+      k = q.k;
+      if (q.corta) {
+        d = Math.max(d, q.f(x, y, z));
+        continue;
+      }
+      if (q.caja && !q.resta) {
+        var cx = q.caja,
+          dx = Math.max(cx[0] - x, 0, x - cx[3]),
+          dy = Math.max(cx[1] - y, 0, y - cx[4]),
+          dz = Math.max(cx[2] - z, 0, z - cx[5]);
+        var db = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (db > d + k && db > 0) continue;
+      }
+      e = q.f(x, y, z);
+      if (q.resta) {
+        h = Math.max(k - Math.abs(-e - d), 0) / k;
+        d = Math.max(d, -e) + h * h * k * 0.25;
+        continue;
+      }
+      if (d > 900) {
+        d = e;
+        if (w) w[IH[q.h]] = 1;
+        continue;
+      }
+      h = Math.min(1, Math.max(0, 0.5 + 0.5 * (d - e) / k));
+      d = d + (e - d) * h - k * h * (1 - h);
+      if (w && h > 0) {
+        for (var j = 0; j < w.length; j++) w[j] *= 1 - h;
+        w[IH[q.h]] += h;
+      }
+    }
+    return d;
+  }
+
+  /* ---------------- surface nets: del campo a la malla ---------------- */
+  function malla(ps, res, extra) {
+    var c = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
+    ps.forEach(function (q) {
+      if (!q.caja || q.resta) return;
+      for (var i = 0; i < 3; i++) {
+        c[i] = Math.min(c[i], q.caja[i]);
+        c[i + 3] = Math.max(c[i + 3], q.caja[i + 3]);
+      }
+    });
+    var m = res * 2.5,
+      nx = Math.ceil((c[3] - c[0] + 2 * m) / res) + 1,
+      ny = Math.ceil((c[4] - c[1] + 2 * m) / res) + 1,
+      nz = Math.ceil((c[5] - c[2] + 2 * m) / res) + 1;
+    var x0 = c[0] - m,
+      y0 = c[1] - m,
+      z0 = c[2] - m,
+      F = new Float32Array(nx * ny * nz).fill(1);
+    var B = 6,
+      id = function (i, j, k) {
+        return i + nx * (j + ny * k);
+      };
+    // por bloques: donde el campo esta lejos de la superficie no hace falta medirlo punto por punto
+    for (var bk = 0; bk < nz; bk += B) for (var bj = 0; bj < ny; bj += B) for (var bi = 0; bi < nx; bi += B) {
+      var dc = campo(ps, x0 + (bi + B / 2) * res, y0 + (bj + B / 2) * res, z0 + (bk + B / 2) * res),
+        rb = B * res * 0.87 + res * 2;
+      var lejos = Math.abs(dc) > rb * 1.9;
+      for (var k = bk; k < Math.min(nz, bk + B); k++) for (var j = bj; j < Math.min(ny, bj + B); j++) for (var i = bi; i < Math.min(nx, bi + B); i++) F[id(i, j, k)] = lejos ? dc : campo(ps, x0 + i * res, y0 + j * res, z0 + k * res);
+    }
+    var V = new Int32Array(nx * ny * nz).fill(-1),
+      pos = [],
+      tri = [];
+    var E = [[0, 1], [0, 2], [0, 4], [1, 3], [1, 5], [2, 3], [2, 6], [3, 7], [4, 5], [4, 6], [5, 7], [6, 7]],
+      g = new Float32Array(8);
+    for (k = 0; k < nz - 1; k++) for (j = 0; j < ny - 1; j++) for (i = 0; i < nx - 1; i++) {
+      var s = 0;
+      for (var q = 0; q < 8; q++) {
+        g[q] = F[id(i + (q & 1), j + (q >> 1 & 1), k + (q >> 2 & 1))];
+        if (g[q] < 0) s++;
+      }
+      if (s === 0 || s === 8) continue;
+      var px = 0,
+        py = 0,
+        pz = 0,
+        n = 0;
+      for (var e = 0; e < 12; e++) {
+        var a = E[e][0],
+          b = E[e][1];
+        if (g[a] < 0 === g[b] < 0) continue;
+        var t = g[a] / (g[a] - g[b]);
+        px += (a & 1) + t * ((b & 1) - (a & 1));
+        py += (a >> 1 & 1) + t * ((b >> 1 & 1) - (a >> 1 & 1));
+        pz += (a >> 2 & 1) + t * ((b >> 2 & 1) - (a >> 2 & 1));
+        n++;
+      }
+      V[id(i, j, k)] = pos.length / 3;
+      pos.push(x0 + (i + px / n) * res, y0 + (j + py / n) * res, z0 + (k + pz / n) * res);
+    }
+    var cuad = function (a, b, c2, d, inv) {
+      if (a < 0 || b < 0 || c2 < 0 || d < 0) return;
+      if (inv) tri.push(a, c2, b, a, d, c2);else tri.push(a, b, c2, a, c2, d);
+    };
+    for (k = 1; k < nz - 1; k++) for (j = 1; j < ny - 1; j++) for (i = 1; i < nx - 1; i++) {
+      var f0 = F[id(i, j, k)] < 0;
+      if (f0 !== F[id(i + 1, j, k)] < 0) cuad(V[id(i, j - 1, k - 1)], V[id(i, j, k - 1)], V[id(i, j, k)], V[id(i, j - 1, k)], !f0);
+      if (f0 !== F[id(i, j + 1, k)] < 0) cuad(V[id(i - 1, j, k - 1)], V[id(i - 1, j, k)], V[id(i, j, k)], V[id(i, j, k - 1)], !f0);
+      if (f0 !== F[id(i, j, k + 1)] < 0) cuad(V[id(i - 1, j - 1, k)], V[id(i, j - 1, k)], V[id(i, j, k)], V[id(i - 1, j, k)], !f0);
+    }
+    // pega cada vertice a la superficie y saca la normal del campo; pesos y oclusion
+    var N = pos.length / 3,
+      P = new Float32Array(pos),
+      Nn = new Float32Array(N * 3),
+      si = new Float32Array(N * 4),
+      sw = new Float32Array(N * 4),
+      ao = new Float32Array(N),
+      w = new Float32Array(HUESOS.length),
+      h = res * 0.5;
+    var aoPs = extra && extra.ao || ps;
+    for (var v = 0; v < N; v++) {
+      var X = P[v * 3],
+        Y = P[v * 3 + 1],
+        Z = P[v * 3 + 2],
+        gx,
+        gy,
+        gz,
+        l;
+      for (var it = 0; it < 2; it++) {
+        gx = campo(ps, X + h, Y, Z) - campo(ps, X - h, Y, Z);
+        gy = campo(ps, X, Y + h, Z) - campo(ps, X, Y - h, Z);
+        gz = campo(ps, X, Y, Z + h) - campo(ps, X, Y, Z - h);
+        l = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
+        gx /= l;
+        gy /= l;
+        gz /= l;
+        if (it === 0) {
+          var d0 = Math.max(-res, Math.min(res, campo(ps, X, Y, Z))) * 0.9;
+          X -= gx * d0;
+          Y -= gy * d0;
+          Z -= gz * d0;
+        }
+      }
+      P[v * 3] = X;
+      P[v * 3 + 1] = Y;
+      P[v * 3 + 2] = Z;
+      Nn[v * 3] = gx;
+      Nn[v * 3 + 1] = gy;
+      Nn[v * 3 + 2] = gz;
+      var oc = 0,
+        tot = 0;
+      [0.012, 0.03, 0.06, 0.11].forEach(function (r, ii) {
+        var p2 = [0.42, 0.3, 0.18, 0.1][ii];
+        oc += p2 * Math.max(0, Math.min(1, campo(aoPs, X + gx * r, Y + gy * r, Z + gz * r) / r));
+        tot += p2;
+      });
+      ao[v] = oc / tot;
+      campo(ps, X, Y, Z, w);
+      var orden = [0, 0, 0, 0],
+        vals = [0, 0, 0, 0];
+      for (var hh = 0; hh < w.length; hh++) {
+        var vv = w[hh];
+        for (var s4 = 0; s4 < 4; s4++) if (vv > vals[s4]) {
+          for (var u4 = 3; u4 > s4; u4--) {
+            vals[u4] = vals[u4 - 1];
+            orden[u4] = orden[u4 - 1];
+          }
+          vals[s4] = vv;
+          orden[s4] = hh;
+          break;
+        }
+      }
+      var st = vals[0] + vals[1] + vals[2] + vals[3] || 1;
+      for (s4 = 0; s4 < 4; s4++) {
+        si[v * 4 + s4] = orden[s4];
+        sw[v * 4 + s4] = vals[s4] / st;
+      }
+    }
+    return {
+      P: P,
+      N: Nn,
+      si: si,
+      sw: sw,
+      ao: ao,
+      tri: tri,
+      n: N
+    };
+  }
+
+  /* ============================================================
+     EL CUERPO
+     ============================================================ */
+  var DB = [A45, -A45, 0],
+    EJB = {
+      X: [A45, A45, 0],
+      Y: [-A45, A45, 0],
+      Z: [0, 0, 1]
+    }; // el brazo en reposo: Y sube por el brazo, X hacia arriba-afuera
+  function enBrazo(t, x, z) {
+    return add(add(REP.hombro, mul(DB, t)), [x * EJB.X[0], x * EJB.X[1], z]);
+  } // t metros brazo abajo, x hacia arriba (arriba del brazo), z al frente
+  function inclina(c, ax, ay, az) {
+    // ejes girados (grados) x, luego y, luego z
+    var r = Math.PI / 180,
+      cx = Math.cos(ax * r),
+      sx = Math.sin(ax * r),
+      cy = Math.cos(ay * r),
+      sy = Math.sin(ay * r),
+      cz = Math.cos(az * r),
+      sz = Math.sin(az * r);
+    var rot = function (p) {
+      var y = p[1] * cx - p[2] * sx,
+        z = p[1] * sx + p[2] * cx,
+        x = p[0];
+      var x2 = x * cy + z * sy,
+        z2 = -x * sy + z * cy;
+      return [x2 * cz - y * sz, x2 * sz + y * cz, z2];
+    };
+    return {
+      X: rot([1, 0, 0]),
+      Y: rot([0, 1, 0]),
+      Z: rot([0, 0, 1])
+    };
+  }
+  function brazos(vestido) {
+    if (vestido) return deLosDos([cono(enBrazo(0.1, 0, 0), enBrazo(0.16, 0, 0), 0.04, 0.045, 'brazoL', 0.03)].concat(brazoP().slice(3))); // el hombro va debajo de la manga: no se modela, asi no asoma
+    return deLosDos(brazoP());
+  }
+  function brazoP() {
+    return [elip(enBrazo(0.012, 0.004, 0), [0.064, 0.074, 0.066], 'hombroL', 0.03, EJB),
+    // deltoides
+    elip(enBrazo(0.06, 0.012, 0.012), [0.05, 0.075, 0.052], 'brazoL', 0.03, EJB), cono(enBrazo(0.03, 0, 0), enBrazo(0.27, 0, 0), 0.046, 0.037, 'brazoL', 0.03), elip(enBrazo(0.155, 0.0, 0.021), [0.04, 0.082, 0.038], 'brazoL', 0.022, EJB, {
+      musculo: 'biceps'
+    }), elip(enBrazo(0.135, 0.0, -0.022), [0.043, 0.098, 0.036], 'brazoL', 0.025, EJB),
+    // triceps
+    esfera(enBrazo(0.285, 0, -0.002), 0.0385, 'codoL', 0.03), elip(enBrazo(0.292, 0, -0.026), [0.017, 0.02, 0.016], 'codoL', 0.02, EJB),
+    // la punta del codo
+    cono(enBrazo(0.315, 0.002, 0.002), enBrazo(0.535, 0, 0), 0.041, 0.0255, 'anteL', 0.03), elip(enBrazo(0.352, 0.012, 0.010), [0.032, 0.075, 0.036], 'anteL', 0.028, EJB),
+    // la masa del antebrazo
+    elip(enBrazo(0.355, -0.012, -0.012), [0.027, 0.07, 0.03], 'anteL', 0.028, EJB), elip(enBrazo(0.548, 0, 0), [0.0215, 0.03, 0.028], 'manoL', 0.02, EJB)];
+  }
+  function piernas(sinMuslo) {
+    var x = REP.cadera[0];
+    return deLosDos([cono([x + 0.012, 0.9, 0.0], [x, 0.53, 0.004], 0.088, 0.055, 'musloL', 0.04), elip([x + 0.012, 0.735, 0.034], [0.066, 0.165, 0.052], 'musloL', 0.04),
+    // cuadriceps
+    elip([x + 0.045, 0.7, 0.006], [0.038, 0.16, 0.048], 'musloL', 0.03),
+    // vasto externo
+    elip([x - 0.027, 0.588, 0.026], [0.032, 0.058, 0.032], 'musloL', 0.02),
+    // la gota del vasto interno
+    elip([x + 0.005, 0.71, -0.036], [0.055, 0.15, 0.047], 'musloL', 0.04),
+    // isquios
+    esfera([x, 0.503, 0.004], 0.0525, 'rodillaL', 0.035), elip([x, 0.505, 0.042], [0.027, 0.032, 0.016], 'rodillaL', 0.018),
+    // rotula
+    cono([x, 0.46, 0.004], [x, 0.115, -0.01], 0.048, 0.031, 'piernaL', 0.035), elip([x + 0.022, 0.365, -0.03], [0.036, 0.092, 0.039], 'piernaL', 0.022),
+    // gemelos: dos cabezas
+    elip([x - 0.02, 0.352, -0.032], [0.036, 0.098, 0.041], 'piernaL', 0.022), elip([x + 0.004, 0.33, 0.018], [0.026, 0.12, 0.025], 'piernaL', 0.03),
+    // tibia
+    cono([x, 0.2, -0.032], [x, 0.09, -0.04], 0.017, 0.014, 'piernaL', 0.03),
+    // aquiles
+    esfera([x, 0.09, -0.012], 0.034, 'pieL', 0.03)]);
+  }
+  function cuelloP() {
+    return [cono([0, 1.43, -0.02], [0, 1.6, 0.0], 0.066, 0.056, 'cuello', 0.03)].concat(deLosDos([cono([0.018, 1.57, -0.02], [0.05, 1.45, 0.045], 0.017, 0.014, 'cuello', 0.03) // esternocleido
+    ]));
+  }
+  // o.abs: marca el abdomen y el pecho (sin camiseta)
+  function tronco(o) {
+    o = o || {};
+    var p = [elip([0, 0.965, -0.004], [0.147, 0.115, 0.1], 'pelvis', 0.05), elip([0, 1.085, -0.002], [0.126, 0.13, 0.087], 'abdomen', 0.05), elip([0, 1.275, -0.012], [0.162, 0.17, 0.108], 'torax', 0.06), elip([0, 1.39, -0.02], [0.155, 0.07, 0.085], 'torax', 0.05)];
+    p = p.concat(deLosDos([elip([0.118, 1.27, -0.038], [0.055, 0.135, 0.062], 'torax', 0.04, inclina(0, 0, 0, -12)),
+    // dorsal
+    elip([0.077, 1.345, 0.066], [0.09, 0.062, 0.041], 'torax', o.abs ? 0.014 : 0.03, inclina(0, 0, 22, -10)),
+    // pectoral
+    cono([0.02, 1.505, -0.035], [0.15, 1.447, -0.022], 0.042, 0.036, 'clavL', 0.045),
+    // trapecio
+    elip([0.06, 1.36, -0.088], [0.06, 0.09, 0.03], 'torax', 0.03),
+    // escapula
+    elip([0.072, 0.93, -0.066], [0.082, 0.09, 0.07], 'caderaL', 0.03) // gluteo
+    ]));
+    if (o.abs) {
+      p = p.concat(deLosDos([elip([0.034, 1.2, 0.071], [0.037, 0.031, 0.022], 'abdomen', 0.016), elip([0.034, 1.14, 0.069], [0.037, 0.031, 0.022], 'abdomen', 0.016), elip([0.033, 1.082, 0.066], [0.035, 0.03, 0.021], 'abdomen', 0.016), elip([0.03, 1.015, 0.064], [0.034, 0.05, 0.02], 'abdomen', 0.02), elip([0.1, 1.115, 0.028], [0.034, 0.1, 0.05], 'abdomen', 0.028, inclina(0, 0, 0, 12)),
+      // oblicuo
+      elip([0.116, 1.245, 0.043], [0.032, 0.02, 0.034], 'torax', 0.02, inclina(0, 0, 0, -24)), elip([0.121, 1.205, 0.034], [0.03, 0.019, 0.032], 'torax', 0.02, inclina(0, 0, 0, -24)) // serrato
+      ]));
+    }
+    return p;
+  }
+  function cabezaP() {
+    var p = [elip([0, 1.7, -0.012], [0.099, 0.112, 0.114], 'cabeza', 0.05), elip([0, 1.622, 0.016], [0.079, 0.082, 0.083], 'cabeza', 0.06), elip([0, 1.565, 0.05], [0.036, 0.024, 0.03], 'cabeza', 0.045),
+    // menton
+    elip([0, 1.648, 0.108], [0.0125, 0.021, 0.018], 'cabeza', 0.014),
+    // nariz
+    elip([0, 1.704, 0.094], [0.058, 0.013, 0.012], 'cabeza', 0.03) // arco de las cejas
+    ];
+    return p.concat(deLosDos([elip([0.102, 1.655, -0.012], [0.013, 0.036, 0.024], 'cabeza', 0.012, inclina(0, 12, -22, 6)), resta(elip([0.114, 1.659, -0.004], [0.008, 0.023, 0.013], 'cabeza', 0.008, inclina(0, 12, -22, 6)))]));
+  }
+
+  /* ---------------- la mano (en el marco del brazo en reposo: baja por el brazo, palma al cuerpo) ---------------- */
+  // curva: cuanto cierra cada dedo (0 abierto .. 1 puño); pulgar: [cruza, cierra]
+  var MANOS = {
+    puno: {
+      c: [0.93, 0.96, 0.98, 1.0],
+      ab: 0.0,
+      p: [0.85, 0.75]
+    },
+    relajada: {
+      c: [0.62, 0.7, 0.76, 0.8],
+      ab: 0.1,
+      p: [0.45, 0.35]
+    },
+    abierta: {
+      c: [0.04, 0.02, 0.04, 0.08],
+      ab: 1,
+      p: [0.0, 0.05]
+    },
+    senala: {
+      c: [0.02, 0.95, 0.98, 1.0],
+      ab: 0,
+      p: [0.85, 0.7]
+    },
+    agarra: {
+      c: [0.66, 0.68, 0.7, 0.74],
+      ab: 0.05,
+      p: [0.55, 0.5]
+    }
+  };
+  function manoP(pose) {
+    var M = MANOS[pose] || MANOS.relajada,
+      b = add(REP.muneca, mul(DB, 0.0)),
+      Y = DB; // Y: hacia los dedos
+    // palma: mira al cuerpo (-X de EJB, es decir abajo-adentro); el pulgar queda al frente (+z)
+    var nP = mul(EJB.X, -1),
+      Z = [0, 0, 1];
+    var pt = function (y, n, z) {
+      return add(add(add(b, mul(Y, y)), mul(nP, n)), mul(Z, z));
+    };
+    var ps = [cono(pt(-0.03, 0, 0), pt(0.012, 0, 0), 0.0255, 0.026, 'manoL', 0.02), cajaR(pt(0.052, 0.001, 0.001), [0.0145, 0.043, 0.0375], 0.0135, 'manoL', 0.02, {
+      X: EJB.X,
+      Y: EJB.Y,
+      Z: Z
+    }), elip(pt(0.032, 0.012, 0.026), [0.016, 0.03, 0.018], 'manoL', 0.018, EJB),
+    // la base del pulgar
+    elip(pt(0.04, 0.01, -0.024), [0.013, 0.03, 0.014], 'manoL', 0.018, EJB)];
+    var zs = [0.0285, 0.0098, -0.0088, -0.0262],
+      ls = [0.066, 0.073, 0.068, 0.054],
+      rs = [0.0101, 0.0104, 0.0099, 0.0088];
+    zs.forEach(function (z, i) {
+      var c = M.c[i],
+        L = ls[i],
+        r = rs[i],
+        a = [c * 82, c * 100, c * 62],
+        y0 = 0.091 - (i === 3 ? 0.008 : i === 0 ? 0.002 : 0),
+        p = pt(y0, -0.001, z),
+        ang = 0;
+      var abre = (i - 1.4) * -M.ab * 7 * Math.PI / 180;
+      [0.45, 0.3, 0.25].forEach(function (t, s) {
+        ang += a[s] * Math.PI / 180;
+        var dir = add(add(mul(Y, Math.cos(ang) * Math.cos(abre)), mul(nP, Math.sin(ang))), mul(Z, Math.sin(abre) * Math.cos(ang))),
+          q = add(p, mul(dir, L * t));
+        ps.push(cono(p, q, r * (1 - s * 0.06), r * (0.95 - s * 0.07), 'manoL', s === 0 ? 0.007 : 0.004));
+        p = q;
+      });
+    });
+    // pulgar
+    var cz = M.p[0],
+      ci = M.p[1],
+      p0 = pt(0.022, 0.012, 0.03),
+      p1 = pt(0.052, 0.016 + 0.014 * cz, 0.05 - 0.012 * cz),
+      p2 = pt(0.074 - 0.004 * ci, 0.02 + 0.028 * cz, 0.055 - 0.034 * ci),
+      p3 = pt(0.09 - 0.018 * ci, 0.022 + 0.034 * cz, 0.054 - 0.062 * ci);
+    ps.push(cono(p0, p1, 0.0135, 0.0125, 'manoL', 0.012), cono(p1, p2, 0.0118, 0.0112, 'manoL', 0.005), cono(p2, p3, 0.011, 0.0092, 'manoL', 0.004));
+    return ps;
+  }
+
+  /* ---------------- la ropa ---------------- */
+  function camisetaP() {
+    var g = 0.011;
+    var p = [cono([0, 1.005, -0.002], [0, 1.1, -0.002], 0.09, 0.09, 'abdomen', 0.05), elip([0, 1.0, -0.002], [0.146 + g, 0.09, 0.105 + g], 'pelvis', 0.05), elip([0, 1.09, 0.0], [0.133 + g, 0.13, 0.095 + g], 'abdomen', 0.06), elip([0, 1.275, -0.01], [0.165 + g, 0.17, 0.112 + g], 'torax', 0.06), elip([0, 1.392, -0.018], [0.158 + g, 0.075, 0.09 + g], 'torax', 0.05)].concat(deLosDos([elip([0.118, 1.27, -0.036], [0.057 + g, 0.135, 0.062 + g], 'torax', 0.04, inclina(0, 0, 0, -12)), elip([0.077, 1.342, 0.064], [0.09 + g, 0.066, 0.043 + g], 'torax', 0.045, inclina(0, 0, 22, -10)), cono([0.03, 1.488, -0.03], [0.15, 1.45, -0.02], 0.046, 0.042, 'clavL', 0.045), elip([0.06, 1.36, -0.085], [0.06 + g, 0.09, 0.034 + g], 'torax', 0.03), elip(enBrazo(0.012, 0.004, 0), [0.066 + g, 0.076 + g, 0.068 + g], 'hombroL', 0.035, EJB), cono(enBrazo(0.05, 0, 0), enBrazo(0.16, 0.002, 0), 0.066, 0.0635, 'brazoL', 0.03)]));
+    // el ruedo (abajo), el cuello y las mangas se cortan rectos
+    p.push(corte([0, 0.99, 0], [0, -1, 0]));
+    p.push({
+      corta: true,
+      f: function (x, y, z) {
+        var ax = Math.abs(x) - REP.hombro[0];
+        return Math.min(ax * DB[0] + (y - REP.hombro[1]) * DB[1] - 0.158, Math.abs(x) - 0.205);
+      }
+    });
+    p.push(resta(elip([0, 1.535, 0.012], [0.078, 0.06, 0.082], 'cuello', 0.012)));
+    return p;
+  }
+  // un aro que asoma: el borde de la manga y del cuello, un poco mas oscuro
+  function ribeteP() {
+    var p = deLosDos([toro(enBrazo(0.156, 0.002, 0), 0.0605, 0.0062, DB, 'brazoL', 0.004)]).concat([toro([0, 1.4925, 0.006], 0.0725, 0.0075, [0, 1, 0.42], 'cuello', 0.004)]);
+    return p;
+  }
+  function shortP(largo) {
+    var x = REP.cadera[0],
+      y1 = largo || 0.665,
+      p = [elip([0, 0.975, -0.003], [0.16, 0.12, 0.114], 'pelvis', 0.05), cono([0, 1.0, -0.002], [0, 1.035, -0.002], 0.07, 0.07, 'pelvis', 0.05)].concat(deLosDos([elip([0.072, 0.925, -0.066], [0.093, 0.1, 0.081], 'caderaL', 0.035), cono([x + 0.004, 0.9, 0.0], [x + 0.022, y1 - 0.06, 0.002], 0.105, 0.112, 'musloL', 0.05)]));
+    p.push(corte([0, 1.02, 0], [0, 1, 0]));
+    p.push({
+      corta: true,
+      f: function (x2, y, z) {
+        return y1 + Math.max(0, Math.abs(x2) - 0.09) * 0.12 - y;
+      }
+    });
+    // la entrepierna: el corte entre las dos piernas
+    p.push(resta(elip([0, 0.63, 0], [0.014, 0.2, 0.3], 'pelvis', 0.03)));
+    return p;
+  }
+  function ribeteShortP(largo) {
+    var x = REP.cadera[0],
+      y1 = largo || 0.665;
+    return deLosDos([toro([x + 0.0215, y1 + 0.004, 0.002], 0.108, 0.0068, [0.05, 1, 0], 'musloL', 0.004)]).concat([resta(elip([0, 0.63, 0], [0.014, 0.2, 0.3], 'pelvis', 0.02))]);
+  }
+  function cinturaP() {
+    return [toro([0, 1.012, -0.002], 0.001, 0.001, [0, 1, 0], 'pelvis', 0.004), {
+      h: 'pelvis',
+      k: 0.004,
+      f: function (x, y, z) {
+        var q = Math.sqrt(x * x / (0.158 * 0.158) + z * z / (0.112 * 0.112)),
+          r = (q - 1) * 0.125,
+          t = Math.abs(y - 1.008) - 0.014;
+        return Math.max(Math.abs(r) - 0.006, t);
+      },
+      caja: [-0.17, 0.99, -0.125, 0.17, 1.03, 0.125]
+    }];
+  }
+
+  // la zapatilla (pie izquierdo): suela con taco, empeine, puntera y cordones; la punta dobla en la bola del pie
+  function suelaP() {
+    var x = REP.tobillo[0];
+    var suela = function (h, z0, z1, a, b) {
+      return {
+        h: h,
+        k: 0.012,
+        caja: [x - 0.06, -0.01, z0 - 0.02, x + 0.06, 0.05, z1 + 0.02],
+        f: function (X, y, z) {
+          var u = Math.max(0, Math.min(1, (z + 0.075) / 0.27)),
+            ancho = 0.036 + 0.014 * Math.sin(Math.min(1, u * 1.08) * Math.PI * 0.95) * (0.5 + u * 0.75) + 0.002,
+            cx = x + 0.006 * Math.sin(u * Math.PI) + (u > 0.6 ? -(u - 0.6) * 0.02 : 0);
+          var sube = u > 0.82 ? (u - 0.82) * (u - 0.82) * 0.75 : 0,
+            y0 = 0.0 + sube,
+            y1 = 0.026 + (1 - u) * 0.008 + sube;
+          var dz = Math.max(z0 - z, z - z1, 0),
+            dx = Math.abs(X - cx),
+            rr = ancho;
+          // punta y talon redondos
+          var fz = z > 0.142 ? (z - 0.142) / (0.198 - 0.142) : z < -0.045 ? (-0.045 - z) / 0.0325 : 0;
+          fz = Math.min(1.2, Math.max(0, fz));
+          rr = ancho * Math.sqrt(Math.max(0, 1 - fz * fz));
+          if (fz > 1) dz = Math.max(dz, (fz - 1) * 0.04);
+          var a1 = dx - rr,
+            b1 = Math.max(y0 - y, y - y1);
+          return Math.max(a1, b1, -1) < 0 && dz <= 0 ? Math.max(a1, b1) : Math.sqrt(Math.max(a1, 0) * Math.max(a1, 0) + Math.max(b1, 0) * Math.max(b1, 0) + dz * dz);
+        }
+      };
+    };
+    return [suela('pieL', -0.078, 0.118), suela('puntaL', 0.112, 0.2)];
+  }
+  function empeineP() {
+    var x = REP.tobillo[0];
+    return [elip([x, 0.05, -0.032], [0.039, 0.05, 0.05], 'pieL', 0.02),
+    // talon
+    cono([x, 0.075, -0.018], [x + 0.001, 0.045, 0.085], 0.0375, 0.034, 'pieL', 0.03), cono([x + 0.002, 0.043, 0.06], [x, 0.038, 0.135], 0.04, 0.036, 'pieL', 0.03), elip([x - 0.002, 0.036, 0.148], [0.043, 0.029, 0.052], 'puntaL', 0.02), corte([0, 0.022, 0], [0, -1, 0]), resta(elip([x, 0.128, -0.018], [0.036, 0.03, 0.045], 'pieL', 0.01))];
+  }
+  function cordonesP() {
+    var x = REP.tobillo[0],
+      p = [];
+    [[0.083, 0.045], [0.0815, 0.063], [0.077, 0.081], [0.0715, 0.098]].forEach(function (q, i) {
+      p.push(cono([x - 0.017, q[0] - 0.006, q[1]], [x + 0.017, q[0] - 0.0045, q[1] + (i % 2 ? 0.006 : -0.004)], 0.0038, 0.0038, 'pieL', 0.002));
+    });
+    return p;
+  }
+  function detalleP() {
+    // la puntera de goma y el refuerzo del talon
+    var x = REP.tobillo[0];
+    return [elip([x - 0.001, 0.03, 0.156], [0.045, 0.023, 0.05], 'puntaL', 0.004), resta(elip([x, 0.06, 0.1], [0.07, 0.06, 0.066], 'puntaL', 0.004)), corte([0, 0.02, 0], [0, -1, 0])];
+  }
+  function mediaP() {
+    var x = REP.tobillo[0];
+    return [cono([x, 0.075, -0.014], [x, 0.148, -0.01], 0.0425, 0.0365, 'piernaL', 0.02), corte([0, 0.15, 0], [0, 1, 0])];
+  }
+  function polainaP() {
+    // la polaina contra la arena: tapa la boca de la zapatilla y ajusta sobre el tobillo
+    var x = REP.tobillo[0];
+    return [cono([x, 0.062, -0.015], [x, 0.17, -0.011], 0.0535, 0.0395, 'piernaL', 0.02), cono([x, 0.06, -0.012], [x, 0.066, 0.045], 0.047, 0.041, 'pieL', 0.03), elip([x, 0.055, -0.035], [0.043, 0.05, 0.05], 'pieL', 0.02), corte([0, 0.172, 0], [0, 1, 0]), corte([0, 0.042, 0], [0, -1, 0])];
+  }
+
+  // la gorra con visera; la tela de la nuca es una tela con fisica (cine3d.jsx)
+  function gorraP() {
+    return [elip([0, 1.714, -0.012], [0.1065, 0.114, 0.1215], 'cabeza', 0.02), corte([0, 1.722, 0.0], [0, -1, 0.14])];
+  }
+  function viseraP() {
+    return [{
+      h: 'cabeza',
+      k: 0.006,
+      caja: [-0.1, 1.69, 0.06, 0.1, 1.76, 0.22],
+      f: function (x, y, z) {
+        var zz = (z - 0.075) / 0.128,
+          xx = x / 0.09,
+          r = Math.sqrt(xx * xx + Math.max(0, zz) * Math.max(0, zz));
+        var yc = 1.735 - 0.2 * Math.max(0, z - 0.09) - 1.5 * x * x,
+          d1 = (r - 1) * 0.085,
+          d2 = Math.abs(y - yc) - 0.0035,
+          d3 = 0.07 - z;
+        return Math.max(d1, d2, d3) < 0 ? Math.max(d1, d2, d3) : Math.sqrt(Math.max(d1, 0) * Math.max(d1, 0) + Math.max(d2, 0) * Math.max(d2, 0) + Math.max(d3, 0) * Math.max(d3, 0)) - 0.0022;
+      }
+    }];
+  }
+  function botonP() {
+    return [esfera([0, 1.828, -0.016], 0.009, 'cabeza', 0.004), toro([0, 1.7255, -0.011], 0.0001, 0.0001, [0, 1, 0], 'cabeza', 0.004), {
+      h: 'cabeza',
+      k: 0.004,
+      caja: [-0.12, 1.7, -0.145, 0.12, 1.76, 0.125],
+      f: function (x, y, z) {
+        var q = Math.sqrt(x * x / (0.1085 * 0.1085) + (z + 0.012) * (z + 0.012) / (0.1235 * 0.1235)),
+          t = Math.abs(y - (1.7295 + 0.14 * z)) - 0.0075;
+        return Math.max(Math.abs(q - 1) * 0.116 - 0.0028, t);
+      }
+    }];
+  }
+
+  // la mochila: cuerpo, tapa, bolsillo, rollo (el saco de dormir), correas y botellas
+  function mochilaP() {
+    return [cajaR([0, 1.265, -0.215], [0.128, 0.195, 0.085], 0.05, 'mochila', 0.02), elip([0, 1.24, -0.27], [0.1, 0.13, 0.06], 'mochila', 0.04)];
+  }
+  function tapaP() {
+    return [cajaR([0, 1.455, -0.215], [0.125, 0.034, 0.092], 0.03, 'mochila', 0.02), elip([0, 1.46, -0.27], [0.1, 0.035, 0.045], 'mochila', 0.02)];
+  }
+  function bolsilloP() {
+    return [cajaR([0, 1.195, -0.312], [0.088, 0.085, 0.032], 0.025, 'mochila', 0.01)];
+  }
+  function rolloP() {
+    return [cono([-0.155, 1.535, -0.225], [0.155, 1.535, -0.225], 0.055, 0.055, 'rollo', 0.01), corte([0.17, 0, 0], [1, 0, 0]), corte([-0.17, 0, 0], [-1, 0, 0])];
+  }
+  function rolloTapasP() {
+    return deLosDos([toro([0.168, 1.535, -0.225], 0.03, 0.005, [1, 0, 0], 'rollo', 0.004), toro([0.168, 1.535, -0.225], 0.013, 0.004, [1, 0, 0], 'rollo', 0.004)]);
+  }
+  function correasP() {
+    var p = deLosDos([toro([0.085, 1.535, -0.225], 0.0555, 0.0065, [1, 0, 0], 'rollo', 0.004)]);
+    // las correas de los hombros: siguen la camiseta por delante
+    var c = [[0.078, 1.42, -0.135], [0.083, 1.492, -0.075], [0.088, 1.5, -0.01], [0.092, 1.46, 0.065], [0.098, 1.385, 0.107], [0.108, 1.29, 0.112], [0.128, 1.2, 0.088], [0.148, 1.14, 0.03], [0.15, 1.12, -0.05], [0.12, 1.12, -0.14]];
+    var q = [];
+    for (var i = 0; i < c.length - 1; i++) {
+      var a = c[i],
+        b = c[i + 1],
+        m = mez(a, b, 0.5),
+        Y = norma(sub(b, a)),
+        afuera = norma([m[0] * 0.8, i < 3 ? 0.9 : 0.05, m[2] + 0.01]),
+        X = norma(cruz(Y, afuera)),
+        Z = cruz(X, Y);
+      q.push(cajaR(m, [i < 6 ? 0.021 : 0.0085, largo(sub(b, a)) / 2 + 0.006, 0.006], 0.0055, i < 3 ? 'clavL' : 'torax', 0.01, {
+        X: X,
+        Y: Y,
+        Z: Z
+      }));
+    }
+    p = p.concat(deLosDos(q));
+    p.push(cajaR([0, 1.335, 0.122], [0.092, 0.008, 0.0045], 0.004, 'torax', 0.004)); // la correa del pecho
+    return p;
+  }
+  function hebillasP() {
+    return [cajaR([0, 1.335, 0.127], [0.016, 0.012, 0.006], 0.004, 'torax', 0.004)].concat(deLosDos([cajaR([0.048, 1.37, -0.302], [0.009, 0.045, 0.006], 0.004, 'mochila', 0.004)]));
+  }
+  function cinturonP() {
+    return [{
+      h: 'abdomen',
+      k: 0.004,
+      caja: [-0.17, 1.03, -0.14, 0.17, 1.08, 0.14],
+      f: function (x, y, z) {
+        var q = Math.sqrt(x * x / (0.15 * 0.15) + z * z / (0.112 * 0.112)),
+          r = (q - 1) * 0.12,
+          t = Math.abs(y - 1.053) - 0.014;
+        return Math.max(Math.abs(r) - 0.0065, t);
+      }
+    }, cajaR([0, 1.053, 0.118], [0.024, 0.019, 0.006], 0.004, 'abdomen', 0.004)];
+  }
+  function botellasP() {
+    return deLosDos([cono([0.107, 1.255, 0.142], [0.103, 1.345, 0.146], 0.0265, 0.0265, 'torax', 0.004), cono([0.102, 1.362, 0.147], [0.101, 1.385, 0.148], 0.02, 0.012, 'torax', 0.012)]);
+  }
+  function tapitasP() {
+    return deLosDos([cono([0.1005, 1.392, 0.1485], [0.1, 1.412, 0.149], 0.0125, 0.0115, 'torax', 0.003)]);
+  }
+  function fundasP() {
+    return deLosDos([cono([0.107, 1.25, 0.14], [0.105, 1.293, 0.143], 0.0315, 0.032, 'torax', 0.004), corte([0, 1.305, 0], [0, 1, 0])]);
+  }
+  function dorsalP() {
+    return [cajaR([0, 1.142, 0.1115], [0.082, 0.056, 0.003], 0.003, 'abdomen', 0.003, inclina(0, -3, 0, 0))];
+  }
+  function linternaP() {
+    return [cajaR([0, 1.768, 0.112], [0.024, 0.016, 0.014], 0.008, 'cabeza', 0.004)];
+  }
+  function cintaP() {
+    return [{
+      h: 'cabeza',
+      k: 0.004,
+      caja: [-0.12, 1.73, -0.15, 0.12, 1.8, 0.13],
+      f: function (x, y, z) {
+        var q = Math.sqrt(x * x / (0.106 * 0.106) + (z + 0.012) * (z + 0.012) / (0.121 * 0.121)),
+          t = Math.abs(y - 1.765) - 0.01;
+        return Math.max(Math.abs(q - 0.925) * 0.113 - 0.0055, t);
+      }
+    }];
+  }
+  function focoP() {
+    return [esfera([0, 1.768, 0.12], 0.0125, 'cabeza', 0.002)];
+  }
+  function relojP() {
+    return [toro(enBrazo(0.525, 0, 0), 0.0285, 0.0065, DB, 'anteL', 0.004), elip(enBrazo(0.525, 0.032, 0), [0.0075, 0.021, 0.021], 'anteL', 0.004, EJB)];
+  }
+  function munequeraP() {
+    return [espejo({
+      h: 'anteL',
+      k: 0.004,
+      caja: [REP.muneca[0] - 0.09, REP.muneca[1] - 0.05, -0.05, REP.muneca[0] + 0.05, REP.muneca[1] + 0.09, 0.05],
+      f: function (x, y, z) {
+        var px = x - REP.hombro[0],
+          py = y - REP.hombro[1],
+          t = px * DB[0] + py * DB[1],
+          u = px * EJB.X[0] + py * EJB.X[1],
+          r = Math.sqrt(u * u + z * z);
+        return Math.max(r - 0.0345, Math.abs(t - 0.512) - 0.026);
+      }
+    })];
+  }
+
+  /* ---------------- las piezas de cada figura ---------------- */
+  var COL = {
+    piel: 0xF6F2EC,
+    amarillo: 0xFFC800,
+    negro: 0x2B2827,
+    rojo: 0xD9362B,
+    gris: 0xBDB6AA,
+    blanco: 0xF4F1EA,
+    tinta: 0x17130F,
+    verde: 0x14905F,
+    marino: 0x2B3550,
+    agua: 0x7FD0DE,
+    metal: 0xD8D4CC,
+    suela: 0xF2EDE2,
+    arena: 0xC9A46F
+  };
+  // o: { torso: 'camiseta' | 'nada', gorra, mochila, linterna, manoL, manoR, colores: { camiseta, short, gorra, mochila, rollo, polaina, zapato }, fino }
+  function piezas(o) {
+    var c = Object.assign({
+      camiseta: COL.amarillo,
+      short: COL.negro,
+      gorra: COL.rojo,
+      mochila: 0x34302F,
+      tapa: 0x4A4442,
+      bolsillo: 0x4A4442,
+      rollo: COL.rojo,
+      polaina: COL.rojo,
+      zapato: COL.tinta,
+      ribete: 0xE0A800,
+      media: COL.blanco
+    }, o.colores || {});
+    var F = o.lejos ? 2.6 : o.fino ? 1 : 1.62,
+      L = [];
+    var pon = function (prims, color, tipo, res, extra) {
+      L.push(Object.assign({
+        prims: prims,
+        color: color,
+        tipo: tipo,
+        res: (res || 0.008) * (F > 1 && F < 2 && res < 0.0043 && tipo !== 1 ? 1.2 : F)
+      }, extra || {}));
+    };
+    var desnudo = o.torso === 'nada',
+      cuerpo;
+    if (desnudo) cuerpo = tronco({
+      abs: true
+    }).concat(cuelloP(), brazos(), piernas());else cuerpo = cuelloP().concat(brazos(true), piernas());
+    pon(cuerpo, COL.piel, 1, 0.0082, {
+      cuerpo: true
+    });
+    pon(cabezaP(), COL.piel, 4, 0.0056);
+    pon(manoP(o.manoL || 'puno'), COL.piel, 1, 0.0036);
+    pon(manoP(o.manoR || 'puno').map(espejo), COL.piel, 1, 0.0036);
+    if (!desnudo) {
+      pon(camisetaP(), c.camiseta, 2, 0.0085);
+      if (!o.lejos) pon(ribeteP(), c.ribete, 2, 0.0036);
+    }
+    pon(shortP(desnudo ? 0.64 : 0.665), c.short, 2, 0.0085);
+    if (!o.lejos) {
+      pon(ribeteShortP(desnudo ? 0.64 : 0.665), c.ribeteShort || COL.amarillo, 2, 0.004);
+      if (desnudo) pon(cinturaP(), COL.tinta, 2, 0.004);
+    }
+    var doble = function (f, color, tipo, res) {
+      pon(f(), color, tipo, res);
+      pon(f().map(espejo), color, tipo, res);
+    };
+    doble(suelaP, c.suela || COL.suela, 0, 0.0042);
+    doble(empeineP, c.zapato, 2, 0.0048);
+    if (!o.lejos) {
+      doble(cordonesP, COL.blanco, 0, 0.0022);
+      doble(detalleP, c.puntera || COL.amarillo, 0, 0.004);
+    }
+    if (o.polainas === false) doble(mediaP, c.media, 2, 0.0045);else doble(polainaP, c.polaina, 2, 0.0045);
+    if (o.gorra !== false) {
+      pon(gorraP(), c.gorra, 6, 0.0055);
+      pon(viseraP(), c.visera || c.gorra, 2, 0.0036);
+      if (!o.lejos) pon(botonP(), c.gorra, 2, 0.0036);
+    }
+    if (o.mochila !== false) {
+      pon(mochilaP(), c.mochila, 2, 0.009);
+      pon(tapaP(), c.tapa, 2, 0.007);
+      pon(bolsilloP(), c.bolsillo, 2, 0.007);
+      pon(rolloP(), c.rollo, 2, 0.007);
+      pon(correasP(), COL.tinta, 2, 0.0045);
+      if (!o.lejos) {
+        pon(rolloTapasP(), 0xA8251C, 2, 0.0032);
+        pon(hebillasP(), c.hebilla || COL.amarillo, 3, 0.0036);
+        pon(tapitasP(), COL.tinta, 3, 0.003);
+        pon(fundasP(), 0x2F2A28, 2, 0.004);
+      }
+      pon(botellasP(), COL.agua, 3, 0.004);
+      pon(cinturonP(), COL.tinta, 2, 0.004);
+    }
+    if (o.dorsal !== false && !desnudo) pon(dorsalP(), COL.blanco, 5, 0.0036);
+    if (o.linterna) {
+      pon(cintaP(), COL.tinta, 2, 0.004);
+      pon(linternaP(), 0x3A3533, 3, 0.0036);
+      pon(focoP(), 0xFFFFFF, 7, 0.003);
+    }
+    if (!o.lejos) {
+      pon(relojP(), COL.tinta, 3, 0.0032);
+      pon(munequeraP(), COL.amarillo, 2, 0.0042);
+    }
+    return L;
+  }
+  function piezasMochila() {
+    // la mochila sin nadie (para verla en el suelo)
+    return [{
+      prims: mochilaP(),
+      color: 0x34302F,
+      tipo: 2,
+      res: 0.012
+    }, {
+      prims: tapaP(),
+      color: 0x4A4442,
+      tipo: 2,
+      res: 0.009
+    }, {
+      prims: bolsilloP(),
+      color: 0x4A4442,
+      tipo: 2,
+      res: 0.009
+    }, {
+      prims: rolloP(),
+      color: COL.rojo,
+      tipo: 2,
+      res: 0.009
+    }, {
+      prims: rolloTapasP(),
+      color: 0xA8251C,
+      tipo: 2,
+      res: 0.0045
+    }, {
+      prims: deLosDos([toro([0.085, 1.535, -0.225], 0.0555, 0.0065, [1, 0, 0], 'rollo', 0.004), cajaR([0.048, 1.37, -0.302], [0.009, 0.045, 0.006], 0.004, 'mochila', 0.004)]),
+      color: COL.amarillo,
+      tipo: 2,
+      res: 0.0045
+    }, {
+      prims: deLosDos([cono([0.08, 1.42, -0.13], [0.1, 1.33, -0.085], 0.016, 0.016, 'mochila', 0.02), cono([0.1, 1.33, -0.085], [0.12, 1.15, -0.11], 0.015, 0.009, 'mochila', 0.02)]),
+      color: COL.tinta,
+      tipo: 2,
+      res: 0.006
+    }];
+  }
+
+  /* ---------------- todo en una sola geometria ---------------- */
+  var CACHE = {};
+  function modelo(o) {
+    var clave = JSON.stringify(o || {});
+    if (CACHE[clave]) return CACHE[clave];
+    var THREE = global.THREE,
+      L = piezas(o || {}),
+      ms = L.map(function (q) {
+        var kM = q.prims.length + '|' + q.res.toFixed(5) + '|' + (q.prims[0].caja || []).join(',') + '|' + (q.prims[q.prims.length - 1].caja || []).join(',') + '|' + q.tipo + '|' + (o.torso || '') + (q.cuerpo ? 'c' : '') + (q.res < 0.0037 && q.tipo === 1 ? o.manoL + '/' + o.manoR + '/' + (q.prims[0].caja[0] > 0) : '');
+        return CACHE['m' + kM] || (CACHE['m' + kM] = malla(q.prims, q.res));
+      });
+    var nv = 0,
+      nt = 0;
+    ms.forEach(function (m) {
+      nv += m.n;
+      nt += m.tri.length;
+    });
+    var P = new Float32Array(nv * 3),
+      N = new Float32Array(nv * 3),
+      C = new Float32Array(nv * 3),
+      D = new Float32Array(nv * 2),
+      si = new Float32Array(nv * 4),
+      sw = new Float32Array(nv * 4),
+      I = new Uint32Array(nt),
+      a = 0,
+      b = 0;
+    ms.forEach(function (m, i) {
+      var col = new THREE.Color(L[i].color).convertSRGBToLinear();
+      P.set(m.P, a * 3);
+      N.set(m.N, a * 3);
+      si.set(m.si, a * 4);
+      sw.set(m.sw, a * 4);
+      for (var v = 0; v < m.n; v++) {
+        C[(a + v) * 3] = col.r;
+        C[(a + v) * 3 + 1] = col.g;
+        C[(a + v) * 3 + 2] = col.b;
+        D[(a + v) * 2] = L[i].tipo;
+        D[(a + v) * 2 + 1] = m.ao[v];
+      }
+      for (var t = 0; t < m.tri.length; t++) I[b + t] = m.tri[t] + a;
+      a += m.n;
+      b += m.tri.length;
+    });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    g.setAttribute('dato', new THREE.BufferAttribute(D, 2));
+    g.setAttribute('huesos', new THREE.BufferAttribute(si, 4));
+    g.setAttribute('pesos', new THREE.BufferAttribute(sw, 4));
+    g.setIndex(new THREE.BufferAttribute(I, 1));
+    return CACHE[clave] = {
+      geo: g,
+      verts: nv,
+      tris: nt / 3
+    };
+  }
+
+  // hasta donde llega la camiseta por delante en (x, y): para apoyar cintas y medallas
+  var _fr = null,
+    _fN = 33,
+    _fM = 49;
+  function frente(x, y) {
+    if (!_fr) {
+      _fr = new Float32Array(_fN * _fM);
+      var ps = camisetaP();
+      for (var j = 0; j < _fM; j++) for (var i = 0; i < _fN; i++) {
+        var X = -0.16 + 0.32 * i / (_fN - 1),
+          Y = 1.03 + 0.48 * j / (_fM - 1),
+          z = 0.3,
+          d = 0;
+        for (var n = 0; n < 40; n++) {
+          d = campo(ps, X, Y, z);
+          if (d < 0.0006 || z < -0.12) break;
+          z -= Math.max(0.0012, d * 0.8);
+        }
+        _fr[j * _fN + i] = Math.max(z, -0.12);
+      }
+    }
+    var u = Math.min(_fN - 1.001, Math.max(0, (x + 0.16) / 0.32 * (_fN - 1))),
+      v = Math.min(_fM - 1.001, Math.max(0, (y - 1.03) / 0.48 * (_fM - 1))),
+      a = Math.floor(u),
+      b = Math.floor(v),
+      fu = u - a,
+      fv = v - b,
+      g = function (p, q) {
+        return _fr[q * _fN + p];
+      };
+    return (g(a, b) * (1 - fu) + g(a + 1, b) * fu) * (1 - fv) + (g(a, b + 1) * (1 - fu) + g(a + 1, b + 1) * fu) * fv;
+  }
+  global.CINET = {
+    HUESOS: HUESOS,
+    IH: IH,
+    BIND: BIND,
+    REP: REP,
+    L_BRAZO: L_BRAZO,
+    L_ANTE: L_ANTE,
+    L_MUSLO: L_MUSLO,
+    L_PIERNA: L_PIERNA,
+    COL: COL,
+    modelo: modelo,
+    malla: malla,
+    piezasMochila: piezasMochila,
+    campo: campo,
+    frente: frente,
+    marco: marco,
+    identidad: identidad,
+    prim: {
+      cono: cono,
+      esfera: esfera,
+      elip: elip,
+      cajaR: cajaR,
+      toro: toro,
+      corte: corte,
+      resta: resta,
+      espejo: espejo,
+      inclina: inclina
+    },
+    vec: {
+      sub: sub,
+      add: add,
+      mul: mul,
+      dot: dot,
+      cruz: cruz,
+      largo: largo,
+      norma: norma,
+      mez: mez
+    }
+  };
+})(window);

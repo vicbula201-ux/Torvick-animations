@@ -1,0 +1,450 @@
+/* ============================================================
+   CINE-LUZ — agrega a window.CINE el dibujante (three.js r149): materiales, sombras, arena, cielo, polvo y
+   revelado. Va despues de cine3d.jsx. El cuadro es la suma de varias muestras (ver la cabecera de cine3d.jsx).
+
+     CINE.dibujar(video, T, n)     video = { tomas: [{ de, a, ... }] } (ver cine-tomas en cada video)
+     CINE.Lienzo                   <CINE.Lienzo video={...} T={T} />
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var React = global.React, C = global.CINE, K = global.CINET, ve = K.vec, clamp = C.clamp, lerp = C.lerp, suave = C.suave, azar = C.azar, W = C.W, H = C.H, NH = C.NH;
+  var add = ve.add, sub = ve.sub, mul = ve.mul, dot = ve.dot, cruz = ve.cruz, norma = ve.norma, largo = ve.largo, mez = ve.mez;
+  var INK = 0x14110F, G = null;
+
+  /* ---------------- texturas que se calculan una vez ---------------- */
+  function texRuido() {   // r, g: manchas suaves (repiten); b: grano; a: vetas
+    var T = global.THREE, n = 512, d = new Uint8Array(n * n * 4);
+    var per = function (x, y, p, s, p2) { p2 = p2 || p; var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, u = fx * fx * fx * (fx * (fx * 6 - 15) + 10), v = fy * fy * fy * (fy * (fy * 6 - 15) + 10), h = function (i, j) { i = ((i % p) + p) % p; j = ((j % p2) + p2) % p2; var q = (Math.imul(i + s * 57, 374761393) + Math.imul(j + s * 131, 668265263)) | 0; q = Math.imul(q ^ (q >>> 13), 1274126177); return ((q ^ (q >>> 16)) >>> 0) / 4294967296; }; var a = h(ix, iy), b = h(ix + 1, iy), c = h(ix, iy + 1), e = h(ix + 1, iy + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + e) * u * v; };
+    var f = function (x, y, p, s, o) { var r = 0, a = 0.5, t = 0; for (var i = 0; i < o; i++) { r += a * per(x * p, y * p, p, s + i); t += a; a *= 0.5; p *= 2; } return r / t; };
+    for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
+      var x = i / n, y = j / n, k = (j * n + i) * 4;
+      d[k] = clamp((f(x, y, 4, 1, 6) - 0.5) * 1.7 + 0.5, 0, 1) * 255; d[k + 1] = clamp((f(x, y, 4, 21, 6) - 0.5) * 1.7 + 0.5, 0, 1) * 255; d[k + 2] = azar(i * 1.37 + j * 911.3) * 255;
+      d[k + 3] = clamp((f(x, y, 4, 41, 3) * 0.4 + per(x * 6, y * 64, 6, 7, 64) * 0.6 - 0.5) * 1.5 + 0.5, 0, 1) * 255;
+    }
+    return textura(d, n, T.RGBAFormat, T.UnsignedByteType);
+  }
+  function textura(d, n, f, t) { var T = global.THREE, x = new T.DataTexture(d, n, n, f, t); x.wrapS = x.wrapT = T.RepeatWrapping; x.minFilter = T.LinearMipmapLinearFilter; x.magFilter = T.LinearFilter; x.generateMipmaps = true; x.needsUpdate = true; return x; }
+  function texOndas() {   // las ondas del viento en la arena: 3,2 m por lado; rg normal, b altura, a grano
+    var T = global.THREE, n = 1024, h = new Float32Array(n * n), d = new Uint8Array(n * n * 4), dos = Math.PI * 2;
+    for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
+      var x = i / n, y = j / n, wx = 0;
+      wx += 0.62 * Math.sin(dos * (y * 2 + 0.13) + 1.7 * Math.sin(dos * x)) + 0.4 * Math.sin(dos * (y * 3 + x * 2 + 0.41)) + 0.27 * Math.sin(dos * (y * 7 - x * 3 + 0.77)) + 0.15 * Math.sin(dos * (y * 13 + x * 5));
+      var am = 0.72 + 0.28 * Math.sin(dos * (x * 3 + y * 2) + 1.2 * Math.sin(dos * y * 2)), ph = x * 25 + wx * 0.95, u = ph - Math.floor(ph);
+      var p = u < 0.66 ? Math.pow(Math.sin(u / 0.66 * Math.PI / 2), 1.25) : Math.pow(Math.cos((u - 0.66) / 0.34 * Math.PI / 2), 1.1);
+      h[j * n + i] = p * am;
+    }
+    for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
+      var k = (j * n + i) * 4, dx = h[j * n + (i + 1) % n] - h[j * n + (i + n - 1) % n], dy = h[((j + 1) % n) * n + i] - h[((j + n - 1) % n) * n + i];
+      d[k] = clamp(0.5 - dx * 1.9, 0, 1) * 255; d[k + 1] = clamp(0.5 - dy * 1.9, 0, 1) * 255; d[k + 2] = h[j * n + i] * 255; d[k + 3] = (0.5 + (azar(i * 3.1 + j * 517.7) - 0.5) * 0.9) * 255;
+    }
+    var t = textura(d, n, T.RGBAFormat, T.UnsignedByteType); return t;
+  }
+
+  /* ---------------- GLSL comun ---------------- */
+  var LUZ = [
+    'uniform vec3 uSol, uSolC, uCielo, uHoriz, uRebote, uNiebla, uNieblaSol, uOjo; uniform float uDens, uSuelo0;',
+    'uniform mat4 uSomM; uniform sampler2D uSom; uniform vec4 uSomJ; uniform float uSomK;',
+    'uniform vec4 uFoco[2]; uniform vec3 uFocoC[2]; uniform vec4 uFocoD[2];',
+    'float sombra(vec3 w, vec3 n) {',
+    '  vec4 q = uSomM * vec4(w + n * 0.014, 1.0); vec3 p = q.xyz * 0.5 + 0.5;',
+    '  if (p.x < 0.003 || p.x > 0.997 || p.y < 0.003 || p.y > 0.997 || p.z > 1.0) return 1.0;',
+    '  float b = p.z - 0.0009, s = 0.0; vec2 a = uSomJ.xy, c = uSomJ.zw;',
+    '  s += step(b, texture2D(uSom, p.xy + a).r); s += step(b, texture2D(uSom, p.xy + c).r);',
+    '  return mix(1.0, s * 0.5, uSomK); }',
+    'vec3 niebla(vec3 c, vec3 w) { vec3 d = w - uOjo; float r = length(d); vec3 v = d / max(r, 1e-4); float alto = exp(-max(0.0, (w.y - uSuelo0) * 0.5 + (uOjo.y - uSuelo0) * 0.5) * 0.012);',
+    '  float f = 1.0 - exp(-pow(r * uDens, 1.15) * alto); float s = pow(max(0.0, dot(v, uSol)), 6.0); return mix(c, mix(uNiebla, uNieblaSol, s), clamp(f, 0.0, 1.0)); }',
+    // luces chicas (linterna, fogata): xyz lugar, w alcance; D: xyz direccion, w coseno del cono (o -2)
+    'vec3 focos(vec3 w, vec3 n) { vec3 r = vec3(0.0); for (int i = 0; i < 2; i++) { if (uFoco[i].w <= 0.0) continue; vec3 d = uFoco[i].xyz - w; float l = length(d); d /= l; float at = pow(clamp(1.0 - l / uFoco[i].w, 0.0, 1.0), 2.0) / (0.35 + l * l * 0.35); float co = uFocoD[i].w < -1.5 ? 1.0 : smoothstep(uFocoD[i].w, uFocoD[i].w + 0.13, dot(-d, uFocoD[i].xyz)); r += uFocoC[i] * at * co * clamp(dot(n, d) * 0.8 + 0.2, 0.0, 1.0); } return r; }'
+  ].join('\n');
+
+  function vertCuerpo(piel, linea) {
+    return [
+      piel ? 'attribute vec4 huesos, pesos; uniform mat4 uH[' + NH + '];' : 'uniform mat4 uObj;',
+      'attribute vec2 dato; attribute vec3 color; varying vec3 vW, vN, vC, vR; varying vec2 vD; varying vec3 vNr; uniform float uLinea, uTope; uniform vec3 uSacude;',
+      'void main() {',
+      piel ? '  mat4 m = uH[int(huesos.x)] * pesos.x + uH[int(huesos.y)] * pesos.y + uH[int(huesos.z)] * pesos.z + uH[int(huesos.w)] * pesos.w;' : '  mat4 m = uObj;',
+      '  vec4 w = m * vec4(position, 1.0); vec3 n = normalize(mat3(m) * normal);',
+      '  vW = w.xyz; vN = n; vC = color; vD = dato; vR = position; vNr = normal;',
+      linea ? '  vec4 c = viewMatrix * w; w.xyz += n * min(uLinea * -c.z, uTope) * (0.72 + 0.5 * clamp(dot(n, vec3(0.0, -0.6, 0.0)) + 0.3, 0.0, 1.0));' : '',
+      '  gl_Position = projectionMatrix * viewMatrix * w;',
+      linea ? '  gl_Position.z += 0.00004 * gl_Position.w;' : '',
+      '}'
+    ].join('\n');
+  }
+  var FRAG_CUERPO = LUZ + '\n' + [
+    'varying vec3 vW, vN, vC, vR, vNr; varying vec2 vD; uniform sampler2D uCara, uRuido, uParche, uCartel; uniform vec4 uCartelA; uniform float uSudor, uArruga, uBrillo; uniform vec3 uTinte;',
+    'void main() {',
+    '  vec3 n = normalize(vN), v = normalize(uOjo - vW), base = vC * uTinte; float tipo = vD.x, ao = vD.y;',
+    '  if (!gl_FrontFacing) n = -n;',
+    '  float piel = (tipo > 0.5 && tipo < 1.5) || (tipo > 3.5 && tipo < 4.5) ? 1.0 : 0.0, tela = (tipo > 1.5 && tipo < 2.5) || (tipo > 5.5 && tipo < 6.5) ? 1.0 : 0.0, bri = tipo > 2.5 && tipo < 3.5 ? 1.0 : 0.0;',
+    '  if (tela > 0.5) {',
+    '    vec2 u = vec2(vR.x * 1.1 + vR.z * 0.9, vR.y * 0.62 + vR.x * 0.35); float e = 0.012, a = texture2D(uRuido, u + uArruga).r, b = texture2D(uRuido, u + vec2(e, 0.0) + uArruga).r, c = texture2D(uRuido, u + vec2(0.0, e) + uArruga).r;',
+    '    n = normalize(n + (vec3(a - b, a - c, (a - b) * 0.5)) * 1.9); base *= 0.93 + 0.14 * a; }',
+    '  if (tipo > 3.5 && tipo < 4.5 && vNr.z > 0.05 && vR.z > 0.0) { vec4 q = texture2D(uCara, vec2(vR.x / 0.24 + 0.5, (vR.y - 1.53) / 0.26)); base = mix(base, q.rgb * q.rgb, q.a * smoothstep(0.05, 0.3, vNr.z)); }',
+    '  if (tipo > 4.5 && tipo < 5.5 && vNr.z > 0.5) { vec4 q = texture2D(uParche, vec2((vR.x + 0.082) / 0.164 * 0.5, (vR.y - 1.086) / 0.112)); base = mix(base, q.rgb * q.rgb, q.a); }',
+    '  if (tipo > 5.5 && tipo < 6.5 && vR.z > 0.05) { vec4 q = texture2D(uParche, vec2(0.5 + clamp((vR.x + 0.05) / 0.1, 0.0, 1.0) * 0.5, clamp((vR.y - 1.742) / 0.075, 0.0, 1.0))); base = mix(base, q.rgb * q.rgb, q.a * smoothstep(0.05, 0.09, vR.z)); }',
+    '  if (tipo > 7.5 && tipo < 8.5 && abs(vNr.z) > 0.5) { vec2 k = (vR.xy - uCartelA.xy) / uCartelA.zw; if (vNr.z < 0.0) k.x = 1.0 - k.x; vec4 q = texture2D(uCartel, k); base = mix(base, q.rgb * q.rgb, q.a); }',
+    '  if (tipo > 6.5 && tipo < 7.5) { gl_FragColor = vec4(niebla(base * uBrillo, vW), 1.0); return; }',
+    '  if (tipo > 8.5) { vec3 k = abs(n); vec2 u = k.y > k.x && k.y > k.z ? vW.xz : k.x > k.z ? vW.zy : vW.xy; vec4 a = texture2D(uRuido, u * 0.42), b = texture2D(uRuido, u * 2.1 + 0.3), d = texture2D(uRuido, vec2(vW.x + vW.z, vW.y * 5.0) * 0.35);',
+    '    n = normalize(n + vec3(a.r - 0.5, (b.g - 0.5) * 0.4, a.g - 0.5) * 0.55 + vec3(b.r - 0.5, 0.0, b.g - 0.5) * 0.6); base *= 0.62 + 0.5 * a.r + 0.34 * b.g; base = mix(base, base * vec3(1.18, 0.94, 0.78), smoothstep(0.45, 0.75, d.r)); base = mix(base, vec3(0.62, 0.40, 0.23), smoothstep(0.62, 0.95, n.y) * smoothstep(0.35, 0.7, a.g) * 0.55); }',
+    '  float nl = dot(n, uSol), s = nl > -0.2 ? sombra(vW, n) : 0.0;',
+    '  float dif = mix(smoothstep(-0.06, 0.62, nl), clamp(nl, 0.0, 1.0), 0.35), luz = dif * s;',
+    '  float ab = mix(ao, 1.0, 0.18), up = n.y * 0.5 + 0.5;',
+    '  vec3 amb = mix(uRebote, mix(uHoriz, uCielo, up), smoothstep(0.1, 0.75, up)) * ab;',
+    '  vec3 c = base * (amb + uSolC * luz + focos(vW, n));',
+    // el borde de la sombra en la piel se entibia (la luz entra un poco)
+    '  float bor = smoothstep(-0.25, 0.08, nl) * (1.0 - smoothstep(0.08, 0.5, nl)); c += base * uSolC * vec3(0.17, 0.05, 0.025) * bor * piel * (0.4 + 0.6 * s);',
+    '  float fr = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0); float atras = pow(clamp(dot(-v, uSol) * 0.5 + 0.5, 0.0, 1.0), 2.0);',
+    '  c += (uSolC * atras * 0.55 * smoothstep(-0.5, 0.3, nl) + uHoriz * 0.16) * fr * ab * (0.35 + 0.65 * base);',
+    '  vec3 h = normalize(v + uSol); float nh = max(0.0, dot(n, h)); c += uSolC * s * (bri * pow(nh, 60.0) * 1.1 + piel * (0.05 + 0.5 * uSudor) * pow(nh, 26.0) + tela * 0.02 * pow(nh, 8.0));',
+    '  if (piel > 0.5) c = mix(c, c * vec3(0.55, 0.46, 0.42), smoothstep(0.5, 0.2, ao) * 0.75);',
+    '  c += uHoriz * 0.012 * tela * (0.4 + 0.6 * up);',
+    '  gl_FragColor = vec4(niebla(c, vW), 1.0);',
+    '}'
+  ].join('\n');
+  var FRAG_LINEA = LUZ + '\nvarying vec3 vW, vN, vC, vR, vNr; varying vec2 vD; uniform vec3 uTinta; void main() { gl_FragColor = vec4(niebla(uTinta + vC * 0.012, vW), 1.0); }';
+  var FRAG_NADA = 'varying vec3 vW, vN, vC, vR, vNr; varying vec2 vD; void main() { gl_FragColor = vec4(1.0); }';
+
+  /* ---------------- la arena ---------------- */
+  var VERT_SUELO = [
+    'attribute vec4 extra; varying vec3 vW, vN; varying vec4 vE; uniform sampler2D uHue; uniform vec4 uHueA; uniform float uHunde;',
+    'void main() { vec3 p = position; vec2 u = (p.xz - uHueA.xy) / uHueA.z + 0.5; if (uHunde > 0.0 && u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) p.y += texture2D(uHue, u).b * uHunde;',
+    '  vW = p; vN = normal; vE = extra; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }'
+  ].join('\n');
+  var FRAG_SUELO = LUZ + '\n' + [
+    'varying vec3 vW, vN; varying vec4 vE; uniform sampler2D uRuido, uOndas, uHue; uniform vec4 uHueA; uniform vec3 uArena, uArena2, uRoca, uRoca2; uniform vec2 uViento; uniform float uOnda, uPiedra, uVuela, uT, uLejosK;',
+    'void main() {',
+    '  vec3 n = normalize(vN), v = uOjo - vW; float dist = length(v); v /= dist; float roca = vE.y;',
+    '  vec2 vi = uViento, pe = vec2(-vi.y, vi.x), q = vec2(dot(vW.xz, vi), dot(vW.xz, pe));',
+    '  vec4 m1 = texture2D(uRuido, vW.xz * 0.021), m2 = texture2D(uRuido, vW.xz * 0.23 + 0.37);',
+    '  { vec2 g2 = vec2(vW.x * 0.83 - vW.z * 0.56, vW.x * 0.56 + vW.z * 0.83); vec4 l1 = texture2D(uRuido, g2 * 0.0043 + 0.19), l2 = texture2D(uRuido, g2 * 0.0131 + 0.61); m1 = mix(m1, clamp(l1 * 0.62 + l2 * 0.38 + (m1 - 0.5) * 0.22, 0.0, 1.0), smoothstep(35.0, 160.0, dist)); m2 = mix(m2, mix(texture2D(uRuido, g2 * 0.047 + 0.4), vec4(0.5), 0.35 + 0.5 * smoothstep(60.0, 260.0, dist)), smoothstep(14.0, 60.0, dist)); }',
+    '  float cae = smoothstep(0.86, 0.80, n.y);',                                    // la cara que se derrumba no tiene ondas
+    '  vec4 o1 = texture2D(uOndas, q / 3.2 + m1.rg * 0.10, -0.6), o2 = texture2D(uOndas, vec2(q.x * 0.93 - q.y * 0.37, q.x * 0.37 + q.y * 0.93) / 21.0 + 0.3);',
+    '  float am = uOnda * (0.45 + 0.9 * m1.g) * (1.0 - cae) * (1.0 - roca) * vE.z; vec2 g = (o1.xy - 0.5) * 2.0 * am * 1.15 * smoothstep(75.0, 18.0, dist) + (o2.xy - 0.5) * 0.55 * am * smoothstep(120.0, 35.0, dist);',
+    '  vec3 np = n; np.xz += vi * g.x + pe * g.y; np.xz += (m2.rg - 0.5) * (0.22 + 0.5 * roca + uPiedra * 0.35);',
+    '  vec4 hu = vec4(0.0); vec2 uh = (vW.xz - uHueA.xy) / uHueA.z + 0.5; if (uh.x > 0.002 && uh.x < 0.998 && uh.y > 0.002 && uh.y < 0.998) hu = texture2D(uHue, uh);',
+    '  float pisa = clamp(-hu.b * 26.0 + abs(hu.r) * 0.2 + abs(hu.g) * 0.2, 0.0, 1.0); np.xz = mix(np.xz, n.xz + (np.xz - n.xz) * 0.25, pisa); np.xz -= hu.rg * 1.15;',
+    '  np = normalize(np);',
+    '  float nl = dot(np, uSol), s = nl > -0.05 ? sombra(vW, n) * vE.x * smoothstep(-0.03, 0.10, dot(n, uSol)) : 0.0;',
+    '  float grano = (o1.a - 0.5) * smoothstep(14.0, 1.5, dist);',
+    '  vec3 base = mix(uArena, uArena2, clamp(m1.r * 0.75 + (m2.r - 0.5) * 0.45 + (0.5 - o1.b) * 0.22 * am, 0.0, 1.0)); base *= 1.0 + grano * 0.34;',
+    '  base = mix(base, base * vec3(1.08, 0.97, 0.86), cae * 0.5);',
+    // roca: capas horizontales y grietas
+    '#ifdef ROCA\n  if (roca > 0.01) { float ca = vW.y * 0.55 + m1.r * 1.8 + m2.g * 0.35; float ba = texture2D(uRuido, vec2(ca * 0.16, 0.31)).r; vec3 r = mix(uRoca, uRoca2, smoothstep(0.3, 0.7, ba)); r *= 0.72 + 0.56 * m2.r; float gr = texture2D(uRuido, vec2((vW.x + vW.z) * 0.09, vW.y * 0.02)).a; r *= mix(0.62, 1.0, smoothstep(0.25, 0.5, gr)); base = mix(base, r, smoothstep(0.25, 0.75, roca + (m2.g - 0.5) * 0.5)); }\n#endif',
+    '#ifdef PIEDRA\n  { float pi = texture2D(uRuido, vW.xz * 0.83).g; base = mix(base, base * vec3(0.62, 0.57, 0.55), smoothstep(0.58, 0.8, pi) * uPiedra * 0.6 * smoothstep(40.0, 4.0, dist)); }\n#endif',
+    '  float cav = 1.0 - pisa * 0.12 + min(0.0, hu.b) * 7.0; float ao = clamp(vE.w, 0.0, 1.0) * mix(1.0, 0.8 + 0.25 * o1.b, am) * clamp(cav, 0.45, 1.0);',
+    '  float dif = clamp(nl, 0.0, 1.0); dif = mix(dif, smoothstep(-0.05, 0.75, nl), 0.4);',
+    '  float up = np.y * 0.5 + 0.5; vec3 amb = mix(uHoriz * 0.9, uCielo, up) * ao;',
+    '  vec3 c = base * (amb + uSolC * dif * s + focos(vW, np));',
+    '  float co = max(0.0, dot(-v, uSol)); c += base * uSolC * s * pow(co, 5.0) * pow(1.0 - max(0.0, dot(np, v)), 3.0) * 0.5;',   // arena a contraluz
+    '  vec3 h = normalize(v + uSol); float ch = texture2D(uRuido, vW.xz * 5.3 + v.xy * 0.4).b; c += uSolC * s * smoothstep(0.955, 0.985, ch) * pow(max(0.0, dot(np, h)), 5.0) * smoothstep(9.0, 1.5, dist) * 0.9 * (1.0 - roca);',
+    // la arena que vuela al ras
+    '#ifdef VUELA\n  { float ve2 = texture2D(uRuido, vec2(q.x * 0.045 - uT * 0.34, q.y * 0.19 + m1.r * 0.3)).a * texture2D(uRuido, vec2(q.x * 0.11 - uT * 0.62, q.y * 0.07)).r; float k = smoothstep(0.22, 0.5, ve2) * uVuela * smoothstep(1.5, 9.0, dist) * (1.0 - roca * 0.6); c = mix(c, mix(uNiebla, uSolC * uArena2 * 0.85, 0.6 * s + 0.1), k * 0.42 * (0.12 + 0.88 * s) * smoothstep(90.0, 25.0, dist)); }\n#endif',
+    '  gl_FragColor = vec4(niebla(c, vW), 1.0);',
+    '}'
+  ].join('\n');
+
+  /* ---------------- el cielo ---------------- */
+  var VERT_PANT = 'varying vec2 vU; void main() { vU = position.xy; gl_Position = vec4(position.xy, 0.99999, 1.0); }';
+  var FRAG_CIELO = [
+    'varying vec2 vU; uniform mat4 uInv; uniform vec3 uOjo, uSol, uAlto, uMedio, uBajo, uSolD, uHalo, uNubeC; uniform float uNubes, uEstrellas, uDisco, uTC, uLuna; uniform sampler2D uRuido;',
+    'void main() { vec4 p = uInv * vec4(vU, 1.0, 1.0); vec3 d = normalize(p.xyz / p.w - uOjo); float y = d.y;',
+    '  vec3 c = mix(uBajo, uMedio, smoothstep(-0.02, 0.2, y)); c = mix(c, uAlto, smoothstep(0.12, 0.75, y));',
+    '  float s = max(0.0, dot(d, uSol)); c += uHalo * (pow(s, 5.0) * 0.28 + pow(s, 24.0) * 0.45 + pow(s, 180.0) * 0.8);',
+    '  if (uNubes > 0.0 && y > 0.01) { vec2 q = d.xz / (y + 0.13); vec4 a = texture2D(uRuido, q * vec2(0.10, 0.035) + vec2(uTC * 0.0012, 0.2)), b = texture2D(uRuido, q * vec2(0.37, 0.09) + a.rg * 0.12 + vec2(uTC * 0.002, 0.0)); float k = smoothstep(0.44, 0.86, a.r * 0.62 + b.a * 0.22 + b.g * 0.26) * uNubes * smoothstep(0.02, 0.22, y); c = mix(c, uNubeC + uHalo * pow(s, 4.0) * 0.6, k); }',
+    '  if (uEstrellas > 0.0) { vec3 g = d * 210.0, f = floor(g); float h = fract(sin(dot(f, vec3(12.9898, 78.233, 37.719))) * 43758.5453); vec3 e = fract(g) - 0.5; float br = step(0.9935, h) * smoothstep(0.34, 0.0, length(e)); float ti = 0.7 + 0.3 * sin(uTC * (2.0 + h * 7.0) + h * 600.0); float vl = texture2D(uRuido, vec2(d.x * 0.7 + d.y * 0.4, d.z * 0.5)).r; float via = exp(-pow((d.x * 0.62 + d.y * 0.35 - d.z * 0.42) * 3.4, 2.0)); c += uEstrellas * smoothstep(0.02, 0.3, y) * (br * ti * (2.2 + 5.0 * fract(h * 97.0)) * vec3(0.95, 0.97, 1.05) + via * vl * vec3(0.05, 0.055, 0.08)); }',
+    '  float di = smoothstep(uDisco, uDisco + 0.00012 + (1.0 - uDisco) * 0.08, s); if (uLuna > 0.0) { vec4 m = texture2D(uRuido, d.xy * 5.0); c = mix(c, uSolD * (0.75 + 0.4 * m.r), di); } else c += uSolD * di;',
+    '  gl_FragColor = vec4(c, 1.0); }'
+  ].join('\n');
+
+  /* ---------------- polvo, granos, papelitos, chispas ---------------- */
+  var VERT_POLVO = [
+    'attribute vec4 lugar; attribute vec4 forma; attribute vec4 tono; varying vec2 vU; varying vec4 vC; varying float vK, vS, vH; varying vec3 vW; uniform vec3 uDer, uArr;',
+    'void main() { float a = forma.x, c = cos(a), s = sin(a); vec2 p = position.xy * vec2(lugar.w * forma.y, lugar.w); vec2 r = vec2(p.x * c - p.y * s, p.x * s + p.y * c); vec3 w = lugar.xyz + uDer * r.x + uArr * r.y; vU = position.xy; vC = tono; vK = forma.z; vS = forma.w; vW = w; vH = r.y * uArr.y / lugar.w; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }'
+  ].join('\n');
+  var FRAG_POLVO = LUZ + '\n' + [
+    'varying vec2 vU; varying vec4 vC; varying float vK, vS, vH; varying vec3 vW; uniform sampler2D uRuido;',
+    'void main() { float r = length(vU), a = vC.a; vec3 b = vC.rgb;',
+    '  if (vK < 0.5) { vec4 q = texture2D(uRuido, vU * 0.21 + vS); float e = smoothstep(0.98, 0.0, r + (q.r - 0.42) * 1.25); a *= e * e * smoothstep(0.18, 0.72, q.g + 0.18 * (1.0 - r)); a *= smoothstep(-0.62, 0.05, vH); if (a < 0.003) discard; float co = pow(max(0.0, dot(normalize(vW - uOjo), uSol)), 4.0); float lado = 0.55 + 0.45 * dot(normalize(vec3(vU, 0.6)), normalize((viewMatrix * vec4(uSol, 0.0)).xyz)); b *= uHoriz * 0.6 + uCielo * 0.4 + uSolC * (0.42 * lado + 0.9 * co) + focos(vW, normalize(uOjo - vW)); }',
+    '  else if (vK < 1.5) { if (r > 1.0) discard; b *= uHoriz * 0.6 + uSolC * (0.62 + 0.4 * vU.y) + focos(vW, vec3(0.0, 1.0, 0.0)); a *= smoothstep(1.0, 0.7, r); }',
+    '  else if (vK < 2.5) { b *= uHoriz * 0.8 + uSolC * 0.6; }',                                   // papelito
+    '  else { a *= smoothstep(1.0, 0.0, r); gl_FragColor = vec4(b * a, 0.0); return; }',                 // chispa / resplandor (suma)
+    '  b = niebla(b, vW); gl_FragColor = vec4(b * a, a); }'
+  ].join('\n');
+
+  /* ---------------- huellas (una lamina vista desde arriba) ---------------- */
+  var VERT_HUELLA = 'attribute vec4 lugar; attribute vec4 forma; varying vec2 vU; varying float vA, vK, vL; varying vec2 vG; uniform vec4 uHueA; void main() { float c = cos(lugar.z), s = sin(lugar.z); vec2 p = position.xy * vec2(0.095, 0.2); vec2 r = vec2(p.x * c + p.y * s, -p.x * s + p.y * c); vU = p; vA = lugar.w; vK = forma.x; vL = forma.y; vG = vec2(c, s); vec2 q = (lugar.xy + r - uHueA.xy) / uHueA.z * 2.0; gl_Position = vec4(q, 0.0, 1.0); }';
+  var FRAG_HUELLA = [
+    'varying vec2 vU; varying float vA, vK, vL; varying vec2 vG;',
+    'float suela(vec2 p) { p.x *= vL; float u = clamp((p.y + 0.135) / 0.27, 0.0, 1.0); float w = 0.035 + 0.0135 * sin(min(1.0, u * 1.08) * 2.98) * (0.5 + u * 0.75); float cx = 0.006 * sin(u * 3.14159); vec2 q = vec2(abs(p.x - cx) - w, abs(p.y) - 0.135 + 0.03); float d = length(max(vec2(q.x + 0.03, q.y), 0.0)) + min(max(q.x + 0.03, q.y), 0.0) - 0.03; return d; }',
+    'float alto(vec2 p) { float d = suela(p); float h = -0.026 * smoothstep(0.007, -0.012, d) + 0.0095 * exp(-pow((d - 0.014) / 0.012, 2.0)) * (0.7 + 0.5 * smoothstep(0.05, -0.14, p.y)); float t = smoothstep(-0.004, -0.012, d); h += t * 0.0042 * smoothstep(-0.2, 0.5, sin((p.y + abs(p.x) * 0.8) * 300.0)); h -= t * 0.007 * smoothstep(0.03, 0.12, p.y); return h; }',
+    'void main() { float e = 0.0035, a = alto(vU), b = alto(vU + vec2(e, 0.0)), c = alto(vU + vec2(0.0, e)); vec2 g = vec2(b - a, c - a) / e; g = vec2(g.x * vG.x + g.y * vG.y, -g.x * vG.y + g.y * vG.x); gl_FragColor = vec4(g * vA, a * vA, 1.0); }'
+  ].join('\n');
+
+  /* ---------------- acumular y revelar ---------------- */
+  var VERT_2D = 'varying vec2 vU; void main() { vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  var FRAG_COPIA = 'varying vec2 vU; uniform sampler2D uA; uniform float uK; void main() { vec3 c = min(texture2D(uA, vU).rgb, vec3(24.0)); gl_FragColor = vec4(c * uK, uK); }';
+  var FRAG_BAJA = 'varying vec2 vU; uniform sampler2D uA; uniform vec2 uP; uniform float uU; void main() { vec3 c = vec3(0.0); c += texture2D(uA, vU + uP * vec2(-1.0, -1.0)).rgb; c += texture2D(uA, vU + uP * vec2(1.0, -1.0)).rgb; c += texture2D(uA, vU + uP * vec2(-1.0, 1.0)).rgb; c += texture2D(uA, vU + uP * vec2(1.0, 1.0)).rgb; c *= 0.25; float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uU, uU + 0.9, l); gl_FragColor = vec4(min(c, vec3(9.0)), 1.0); }';
+  var FRAG_BORRA = 'varying vec2 vU; uniform sampler2D uA; uniform vec2 uP; void main() { vec3 c = texture2D(uA, vU).rgb * 0.1964; c += (texture2D(uA, vU + uP * 1.411).rgb + texture2D(uA, vU - uP * 1.411).rgb) * 0.2969; c += (texture2D(uA, vU + uP * 3.294).rgb + texture2D(uA, vU - uP * 3.294).rgb) * 0.0945; c += (texture2D(uA, vU + uP * 5.18).rgb + texture2D(uA, vU - uP * 5.18).rgb) * 0.0104; gl_FragColor = vec4(c, 1.0); }';
+  var FRAG_REVELA = [
+    'varying vec2 vU; uniform sampler2D uA, uB1, uB2, uRuido; uniform float uExp, uBri, uVin, uSat, uGrano, uT, uCalor, uCalorY, uContr, uFundido; uniform vec3 uSombraT, uLuzT;',
+    'vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }',
+    'void main() { vec2 u = vU; if (uCalor > 0.0) { float k = uCalor * exp(-pow((u.y - uCalorY) * 7.0, 2.0)); vec2 q = texture2D(uRuido, vec2(u.x * 0.55, u.y * 1.5 - uT * 0.085)).rg - 0.5; u += q * vec2(0.011, 0.006) * k; }',
+    '  vec3 c = texture2D(uA, u).rgb; c += texture2D(uB1, u).rgb * uBri * 0.55 + texture2D(uB2, u).rgb * uBri * 0.75; c *= uExp;',
+    '  vec2 d = (vU - 0.5) * vec2(0.72, 1.0); c *= mix(1.0, smoothstep(0.86, 0.22, length(d)), uVin);',
+    '  c = aces(c * 0.72); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat); c = mix(c * (1.0 + uSombraT * (1.0 - l) * (1.0 - l)), c * (1.0 + uLuzT * l), 0.5) ; c = mix(c, c * c * (3.0 - 2.0 * c), uContr);',
+    '  c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); float g = texture2D(uRuido, vU * vec2(2.11, 3.75) + vec2(fract(uT * 7.13), fract(uT * 3.77))).b - 0.5; c += g * uGrano; gl_FragColor = vec4(c * uFundido, 1.0); }'
+  ].join('\n');
+
+  /* ============================================================
+     PREPARAR (una vez)
+     ============================================================ */
+  function preparar() {
+    if (G) return G;
+    var T = global.THREE, cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.cssText = 'display:block;width:100%;height:100%';
+    var r = new T.WebGLRenderer({ canvas: cv, antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', depth: false, stencil: false });
+    r.setPixelRatio(1); r.setSize(W, H, false); r.autoClear = false; r.outputEncoding = T.LinearEncoding; r.toneMapping = T.NoToneMapping;
+    var rt = function (w, h, tipo, prof, filtro) { return new T.WebGLRenderTarget(w, h, { type: tipo, format: T.RGBAFormat, minFilter: filtro || T.LinearFilter, magFilter: filtro || T.LinearFilter, depthBuffer: !!prof, stencilBuffer: false, generateMipmaps: false }); };
+    G = { T: T, r: r, cv: cv, escena: new T.Scene(), sombra: new T.Scene(), plano: new T.Scene(), orto: new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), cam: new T.PerspectiveCamera(40, W / H, 0.05, 6000) };
+    G.escena.matrixAutoUpdate = G.sombra.matrixAutoUpdate = false; G.cam.matrixAutoUpdate = false;
+    G.hdr = rt(W, H, T.HalfFloatType, true); G.acum = rt(W, H, T.FloatType, false, T.NearestFilter);
+    try { G.r.setRenderTarget(G.acum); } catch (e) {}
+    G.b1 = rt(W / 4, H / 4, T.HalfFloatType); G.b1b = rt(W / 4, H / 4, T.HalfFloatType); G.b2 = rt(W / 16 | 0, H / 16 | 0, T.HalfFloatType); G.b2b = rt(W / 16 | 0, H / 16 | 0, T.HalfFloatType);
+    G.som = new T.WebGLRenderTarget(2048, 2048, { depthBuffer: true, stencilBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false }); G.som.depthTexture = new T.DepthTexture(2048, 2048, T.UnsignedIntType); G.som.depthTexture.minFilter = G.som.depthTexture.magFilter = T.NearestFilter;
+    G.hue = new T.WebGLRenderTarget(1536, 1536, { type: T.HalfFloatType, format: T.RGBAFormat, depthBuffer: false, stencilBuffer: false, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true });
+    G.ruido = texRuido(); G.ondas = texOndas();
+    var V3 = function (x, y, z) { return new T.Vector3(x || 0, y || 0, z || 0); }, u = G.u = {
+      uSol: { value: V3(0, 1, 0) }, uSolC: { value: V3(1, 1, 1) }, uCielo: { value: V3(1, 1, 1) }, uHoriz: { value: V3(1, 1, 1) }, uRebote: { value: V3(1, 1, 1) }, uNiebla: { value: V3() }, uNieblaSol: { value: V3() }, uOjo: { value: V3() }, uDens: { value: 0 }, uSuelo0: { value: 0 },
+      uSomM: { value: new T.Matrix4() }, uSom: { value: G.som.depthTexture }, uSomJ: { value: new T.Vector4() }, uSomK: { value: 1 }, uRuido: { value: G.ruido }, uOndas: { value: G.ondas }, uT: { value: 0 },
+      uFoco: { value: [new T.Vector4(), new T.Vector4()] }, uFocoC: { value: [V3(), V3()] }, uFocoD: { value: [new T.Vector4(0, 0, 0, -2), new T.Vector4(0, 0, 0, -2)] },
+      uHue: { value: G.hue.texture }, uHueA: { value: new T.Vector4(0, 0, 16, 0) }, uHunde: { value: 0 }
+    };
+    var mat = G.mat = function (v, f, un, o) { return new T.ShaderMaterial(Object.assign({ vertexShader: v, fragmentShader: f, uniforms: Object.assign({}, u, un || {}) }, o || {})); };
+    // el suelo
+    G.mSuelos = {}; G.uSuelo = { uArena: { value: V3() }, uArena2: { value: V3() }, uRoca: { value: V3() }, uRoca2: { value: V3() }, uViento: { value: new T.Vector2(1, 0) }, uOnda: { value: 1 }, uPiedra: { value: 0 }, uVuela: { value: 0 }, uLejosK: { value: 0 } };
+    // el cielo
+    G.mCielo = mat(VERT_PANT, FRAG_CIELO, { uInv: { value: new T.Matrix4() }, uAlto: { value: V3() }, uMedio: { value: V3() }, uBajo: { value: V3() }, uSolD: { value: V3() }, uHalo: { value: V3() }, uNubeC: { value: V3() }, uNubes: { value: 0 }, uEstrellas: { value: 0 }, uTC: { value: 0 }, uDisco: { value: 0.9994 }, uLuna: { value: 0 } }, { depthWrite: false, depthFunc: T.LessEqualDepth });
+    var tri = new T.BufferGeometry(); tri.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    G.tri = tri; G.oCielo = new T.Mesh(tri, G.mCielo); G.oCielo.frustumCulled = false; G.oCielo.renderOrder = 50; G.escena.add(G.oCielo);
+    G.oSuelo = new T.Mesh(new T.BufferGeometry(), G.mCielo); G.oSuelo.frustumCulled = false; G.oSuelo.renderOrder = 40; G.escena.add(G.oSuelo);
+    // polvo
+    var MAXP = G.MAXP = 5000, pg = new T.InstancedBufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); pg.setIndex([0, 1, 2, 0, 2, 3]);
+    ['lugar', 'forma', 'tono'].forEach(function (n) { var a = new T.InstancedBufferAttribute(new Float32Array(MAXP * 4), 4); a.setUsage(T.DynamicDrawUsage); pg.setAttribute(n, a); });
+    G.mPolvo = mat(VERT_POLVO, FRAG_POLVO, { uDer: { value: V3(1, 0, 0) }, uArr: { value: V3(0, 1, 0) } }, { transparent: true, depthWrite: false, premultipliedAlpha: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, side: T.DoubleSide });
+    G.oPolvo = new T.Mesh(pg, G.mPolvo); G.oPolvo.frustumCulled = false; G.oPolvo.renderOrder = 60; G.escena.add(G.oPolvo);
+    // huellas
+    var MAXH = G.MAXH = 700, hg = new T.InstancedBufferGeometry(); hg.setAttribute('position', pg.getAttribute('position')); hg.setIndex([0, 1, 2, 0, 2, 3]); ['lugar', 'forma'].forEach(function (n) { hg.setAttribute(n, new T.InstancedBufferAttribute(new Float32Array(MAXH * 4), 4)); });
+    G.mHuella = new T.ShaderMaterial({ vertexShader: VERT_HUELLA, fragmentShader: FRAG_HUELLA, uniforms: { uHueA: u.uHueA }, depthTest: false, depthWrite: false, side: T.DoubleSide, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
+    G.oHuella = new T.Mesh(hg, G.mHuella); G.oHuella.frustumCulled = false; G.esHuella = new T.Scene(); G.esHuella.add(G.oHuella);
+    // pasadas de pantalla
+    var p2 = function (f, un, o) { return new T.ShaderMaterial(Object.assign({ vertexShader: VERT_2D, fragmentShader: f, uniforms: un, depthTest: false, depthWrite: false }, o || {})); };
+    G.mCopia = p2(FRAG_COPIA, { uA: { value: null }, uK: { value: 1 } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
+    G.mBaja = p2(FRAG_BAJA, { uA: { value: null }, uP: { value: new T.Vector2() }, uU: { value: 0.9 } }); G.mBorra = p2(FRAG_BORRA, { uA: { value: null }, uP: { value: new T.Vector2() } });
+    G.mRevela = p2(FRAG_REVELA, { uA: { value: null }, uB1: { value: null }, uB2: { value: null }, uRuido: { value: G.ruido }, uExp: { value: 1 }, uBri: { value: 0.3 }, uVin: { value: 0.35 }, uSat: { value: 1.08 }, uGrano: { value: 0.02 }, uT: { value: 0 }, uCalor: { value: 0 }, uCalorY: { value: 0.5 }, uContr: { value: 0.25 }, uFundido: { value: 1 }, uSombraT: { value: V3(0.02, -0.01, 0.06) }, uLuzT: { value: V3(0.03, 0.01, -0.05) } });
+    G.oPant = new T.Mesh(tri, G.mCopia); G.oPant.frustumCulled = false; G.plano.add(G.oPant);
+    G.parche = texParche(); G.caras = {}; G.pool = { actor: [], obj: {} };
+    G.camS = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
+    G.linMats = [];
+    return G;
+  }
+  function pasada(m, destino, limpia) { G.oPant.material = m; G.r.setRenderTarget(destino || null); if (limpia) { G.r.setClearColor(0, 0); G.r.clear(); } G.r.render(G.plano, G.orto); }
+
+  /* ---------------- el numero del dorsal y la T de la gorra ---------------- */
+  // las letras pintadas en texturas (dorsal, gorra, arcos): se repintan cuando la fuente termina de bajar
+  function conLetras(tx, pinta) { pinta(); if (global.document.fonts && global.document.fonts.load) Promise.all([global.document.fonts.load('80px "Archivo Black"'), global.document.fonts.load('700 50px "Barlow Semi Condensed"')]).then(function () { pinta(); tx.needsUpdate = true; }, function () {}); }
+  function texParche() {
+    var c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 352;
+    var t = new global.THREE.CanvasTexture(c); t.minFilter = global.THREE.LinearMipmapLinearFilter;
+    conLetras(t, function () {
+    g.clearRect(0, 0, 1024, 352); g.fillStyle = '#FBF8F1'; g.fillRect(0, 0, 512, 352); g.fillStyle = '#FFC800'; g.fillRect(0, 0, 512, 74); g.fillStyle = '#14110F'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 50px "Barlow Semi Condensed", Arial'; g.fillText('SÁHARA', 256, 40); g.font = '176px "Archivo Black", Arial Black, Arial'; g.fillText('250', 256, 206); g.fillStyle = '#D9362B'; g.fillRect(0, 316, 512, 36);
+    g.fillStyle = '#14110F'; [[24, 98], [488, 98], [24, 292], [488, 292]].forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 9, 0, 7); g.fill(); });
+    g.fillStyle = '#FBF8F1'; g.font = '250px "Archivo Black", Arial Black, Arial'; g.fillText('T', 768, 190); });
+    return t;
+  }
+  /* ---------------- la cara: { mira: [x, y] -1..1, parpado 0..1, cejas (enojo + / sorpresa -), alza, boca: 'sonrisa'|'abierta'|'dientes'|'seria'|'o', abre 0..1 } ---------------- */
+  function pintarCara(ca, f) {
+    f = f || {}; var g = ca.g, n = 512, X = function (x) { return (x / 0.24 + 0.5) * n; }, Y = function (y) { return (1 - (y - 1.53) / 0.26) * n; }, e = n / 0.24; g.clearRect(0, 0, n, n);
+    var mx = (f.mira || [0, 0])[0] * 0.006, my = (f.mira || [0, 0])[1] * 0.005, cierra = clamp(f.parpado || 0, 0, 1), en = f.cejas == null ? 0.35 : f.cejas, al = f.alza || 0;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    [-1, 1].forEach(function (s) {
+      var x = X(s * 0.0345 + mx), y = Y(1.676 + my), rx = 0.0088 * e, ry = 0.0158 * (1 - cierra) * e * (f.ojos || 1);
+      g.fillStyle = '#14110F'; g.strokeStyle = '#14110F';
+      if (cierra > 0.82) { g.lineWidth = 7; g.beginPath(); g.moveTo(x - rx * 1.25, y); g.quadraticCurveTo(x, y + (f.feliz ? -11 : 7), x + rx * 1.25, y); g.stroke(); }
+      else { g.beginPath(); g.ellipse(x, y, rx, Math.max(3, ry), 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x + rx * 0.3, y - ry * 0.42, rx * 0.34, Math.max(0.1, ry * 0.24), 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x - rx * 0.32, y + ry * 0.42, rx * 0.16, Math.max(0.1, ry * 0.11), 0, 0, 7); g.fill(); }
+      // ceja: gruesa adentro, fina afuera
+      var bx = X(s * 0.0355), by = Y(1.7085 + al * 0.012), an = en * 0.0085; g.fillStyle = '#14110F'; g.beginPath(); var x0 = bx - s * 0.0185 * e, x1 = bx + s * 0.021 * e;
+      g.moveTo(x0, by + an * e); g.quadraticCurveTo(bx, by - (0.005 + 0.004 * al) * e, x1, by + (0.001 - an * 0.3) * e); g.quadraticCurveTo(bx, by + (0.0015 - 0.004 * al) * e, x0, by + (an + 0.0072) * e); g.closePath(); g.fill();
+    });
+    // la nariz: un trazo corto debajo
+    g.strokeStyle = 'rgba(20,17,15,0.72)'; g.lineWidth = 5; g.beginPath(); g.arc(X(0), Y(1.6385), 0.0085 * e, Math.PI * 0.18, Math.PI * 0.82); g.stroke();
+    var by2 = Y(1.603), ab = clamp(f.abre || 0, 0, 1), b = f.boca || 'sonrisa', w = 0.026 * e; g.strokeStyle = g.fillStyle = '#14110F'; g.lineWidth = 7.5;
+    if (b === 'dientes') { g.beginPath(); rr(g, X(0) - w * 1.02, by2 - 0.009 * e, w * 2.04, 0.0195 * e, 0.008 * e); g.fill(); g.fillStyle = '#fff'; rr(g, X(0) - w * 0.88, by2 - 0.0058 * e, w * 1.76, 0.0128 * e, 0.004 * e); g.fill(); g.lineWidth = 3; g.beginPath(); g.moveTo(X(0) - w * 0.85, by2 + 1); g.lineTo(X(0) + w * 0.85, by2 + 1); for (var i = -2; i <= 2; i++) { g.moveTo(X(0) + i * w * 0.33, by2 - 0.005 * e); g.lineTo(X(0) + i * w * 0.33, by2 + 0.006 * e); } g.stroke(); }
+    else if (ab > 0.06 || b === 'abierta' || b === 'o') {
+      var hh = Math.max(ab, b === 'o' ? 0.6 : 0) * 0.019 * e + 4, ww = w * (b === 'o' ? 0.5 : 1.0 - 0.18 * ab), ale = b === 'sonrisa' || f.feliz ? 1 : 0.45;
+      g.beginPath(); g.moveTo(X(0) - ww, by2 - 5 * ale); g.quadraticCurveTo(X(0), by2 - (b === 'o' ? hh * 1.3 : 1), X(0) + ww, by2 - 5 * ale); g.quadraticCurveTo(X(0) + ww * 0.72, by2 + hh * 1.5, X(0), by2 + hh * 1.55); g.quadraticCurveTo(X(0) - ww * 0.72, by2 + hh * 1.5, X(0) - ww, by2 - 5 * ale); g.closePath(); g.save(); g.fill(); g.clip();
+      g.fillStyle = '#fff'; g.fillRect(X(0) - ww * 0.8, by2 - 12, ww * 1.6, 12 + hh * 0.3); g.fillStyle = '#C9463C'; g.beginPath(); g.ellipse(X(0), by2 + hh * 1.55, ww * 0.62, hh * 0.62, 0, 0, 7); g.fill(); g.restore(); g.lineWidth = 6; g.beginPath(); g.moveTo(X(0) - ww, by2 - 5 * ale); g.quadraticCurveTo(X(0), by2 - 1, X(0) + ww, by2 - 5 * ale); g.stroke();
+    } else if (b === 'seria') { g.beginPath(); g.moveTo(X(0) - w * 0.7, by2 + 1); g.quadraticCurveTo(X(0), by2 - 4, X(0) + w * 0.7, by2 + 1); g.stroke(); }
+    else { g.beginPath(); g.moveTo(X(0) - w * 0.86, by2 - 5); g.quadraticCurveTo(X(0) + 3, by2 + 13, X(0) + w * 0.92, by2 - 8); g.stroke(); }
+    ca.t.needsUpdate = true;
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function cara(id) { if (!G.caras[id]) { var c = document.createElement('canvas'); c.width = c.height = 512; var t = new G.T.CanvasTexture(c); t.minFilter = G.T.LinearMipmapLinearFilter; G.caras[id] = { c: c, g: c.getContext('2d'), t: t }; } return G.caras[id]; }
+
+  /* ---------------- actores y objetos: mallas con su contorno y su sombra ---------------- */
+  function trio(geo, piel, un) {   // la malla, su contorno de tinta y la que hace sombra
+    var T = G.T, u = Object.assign({ uTope: { value: piel ? 0.0125 : 0.5 }, uLinea: { value: 0.0022 }, uSacude: { value: new T.Vector3() }, uTinta: { value: C.lin(INK, 0.6) }, uCara: { value: null }, uParche: { value: G.parche }, uCartel: { value: null }, uCartelA: { value: new T.Vector4(0, 0, 1, 1) }, uSudor: { value: 0 }, uArruga: { value: 0 }, uTinte: { value: new T.Vector3(1, 1, 1) }, uBrillo: { value: 6 } }, un), o = {};
+    o.u = u; o.m = new T.Mesh(geo, G.mat(vertCuerpo(piel, false), FRAG_CUERPO, u, { side: T.DoubleSide })); o.l = new T.Mesh(geo, G.mat(vertCuerpo(piel, true), FRAG_LINEA, u, { side: T.BackSide })); o.s = new T.Mesh(geo, G.mat(vertCuerpo(piel, false), FRAG_NADA, u, { side: T.DoubleSide }));
+    [o.m, o.l, o.s].forEach(function (x) { x.frustumCulled = false; x.matrixAutoUpdate = false; }); o.m.renderOrder = 10; o.l.renderOrder = 11; G.escena.add(o.m, o.l); G.sombra.add(o.s);
+    o.ver = function (v, linea, som) { o.m.visible = v; o.l.visible = v && linea !== false; o.s.visible = v && som !== false; }; return o;
+  }
+  function ponerActor(i, a, F, k) {
+    var p = G.pool.actor[i]; if (!p) { var hs = []; for (var j = 0; j < NH; j++) hs.push(new G.T.Matrix4()); p = G.pool.actor[i] = trio(new G.T.BufferGeometry(), true, { uH: { value: hs } }); p.arr = new Float32Array(NH * 16); }
+    p.m.geometry = p.l.geometry = p.s.geometry = K.modelo(a.modelo || {}).geo;
+    C.matrices(F, p.arr); for (j = 0; j < NH; j++) p.u.uH.value[j].fromArray(p.arr, j * 16);
+    var ca = cara(a.caraId || 'tor'); if (k === 0) pintarCara(ca, a.cara); p.u.uCara.value = ca.t; p.u.uLinea.value = (a.linea == null ? 0.0019 : a.linea) * G.lenteK; p.u.uSudor.value = a.sudor || 0; p.u.uArruga.value = a.arruga || 0; p.u.uBrillo.value = a.brillo || 6;
+    p.ver(true, a.linea !== 0, a.sombra);
+  }
+  // objetos: { id, geo, M (Matrix4 | [x,y,z] ), rumbo, escala, linea, sombra }
+  function ponerObjeto(o) {
+    if (o.tela) { o.tela.poner(o.pts); o = Object.assign({}, o, { geo: o.tela.geo }); }
+    var p = G.pool.obj[o.id]; if (!p) p = G.pool.obj[o.id] = trio(o.geo, false, { uObj: { value: new G.T.Matrix4() } });
+    if (p.m.geometry !== o.geo) p.m.geometry = p.l.geometry = p.s.geometry = o.geo;
+    var m = p.u.uObj.value; if (o.M) m.copy(o.M); else { m.makeRotationY((o.rumbo || 0) * C.G2R); var e = o.escala || 1; m.scale(new G.T.Vector3(e, e, e)); m.setPosition((o.p || [0, 0, 0])[0], (o.p || [0, 0, 0])[1], (o.p || [0, 0, 0])[2]); }
+    p.u.uLinea.value = (o.linea == null ? 0.0019 : o.linea) * G.lenteK; p.u.uBrillo.value = o.brillo || 6; if (o.tinte) p.u.uTinte.value.fromArray(o.tinte); if (o.cartel) { p.u.uCartel.value = o.cartel; p.u.uCartelA.value.fromArray(o.cartelA); } if (o.sudor) p.u.uSudor.value = o.sudor; p.usado = true; p.ver(true, o.linea !== 0, o.sombra);
+  }
+
+  /* ---------------- geometrias sueltas ---------------- */
+  // junta: [{ geo (three) | prims, color, tipo, ao, p, r (grados), s }] -> una sola geometria con los atributos del cuerpo
+  function juntar(L) {
+    var T = global.THREE, P = [], N = [], Co = [], D = [], I = [], base = 0;
+    L.forEach(function (q) {
+      var col = new T.Color(q.color).convertSRGBToLinear(), t = q.tipo || 0, i, n;
+      if (q.prims) { var m = K.malla(q.prims, q.res || 0.02); n = m.n; for (i = 0; i < n * 3; i++) { P.push(m.P[i]); N.push(m.N[i]); } for (i = 0; i < n; i++) { Co.push(col.r, col.g, col.b); D.push(t, m.ao[i]); } for (i = 0; i < m.tri.length; i++) I.push(m.tri[i] + base); base += n; return; }
+      var g = q.geo.clone(); if (!g.index) { var ix = []; for (i = 0; i < g.attributes.position.count; i++) ix.push(i); g.setIndex(ix); }
+      var M = new T.Matrix4().compose(new T.Vector3().fromArray(q.p || [0, 0, 0]), new T.Quaternion().setFromEuler(new T.Euler(((q.r || [0, 0, 0])[0]) * C.G2R, ((q.r || [0, 0, 0])[1]) * C.G2R, ((q.r || [0, 0, 0])[2]) * C.G2R, 'YXZ')), new T.Vector3().fromArray(q.s ? (q.s.length ? q.s : [q.s, q.s, q.s]) : [1, 1, 1])); g.applyMatrix4(M);
+      var a = g.attributes.position, b = g.attributes.normal; n = a.count;
+      for (i = 0; i < n; i++) { P.push(a.getX(i), a.getY(i), a.getZ(i)); N.push(b.getX(i), b.getY(i), b.getZ(i)); Co.push(col.r, col.g, col.b); D.push(t, q.ao == null ? 1 : typeof q.ao === 'function' ? q.ao(a.getX(i), a.getY(i), a.getZ(i)) : q.ao); }
+      for (i = 0; i < g.index.count; i++) I.push(g.index.getX(i) + base); base += n;
+    });
+    var r = new T.BufferGeometry(); r.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); r.setAttribute('normal', new T.BufferAttribute(new Float32Array(N), 3)); r.setAttribute('color', new T.BufferAttribute(new Float32Array(Co), 3)); r.setAttribute('dato', new T.BufferAttribute(new Float32Array(D), 2)); r.setIndex(new T.BufferAttribute(new Uint32Array(I), 1)); return r;
+  }
+  /* una tela: nu x nv puntos en el mundo -> malla cerrada de dos caras (asi lleva contorno) */
+  function tela(nu, nv, color, tipo, grueso, franjas) {
+    var T = global.THREE, n = nu * nv, g = new T.BufferGeometry(), P = new Float32Array(n * 6), N = new Float32Array(n * 6), Co = new Float32Array(n * 6), D = new Float32Array(n * 4), I = [], i, j;
+    var pinta = function (k, u, v) { var c = new T.Color(franjas ? franjas(u, v) : color).convertSRGBToLinear(); Co[k * 3] = c.r; Co[k * 3 + 1] = c.g; Co[k * 3 + 2] = c.b; D[k * 2] = tipo == null ? 2 : tipo; D[k * 2 + 1] = 1; };
+    for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) { pinta(j * nu + i, i / (nu - 1), j / (nv - 1)); pinta(n + j * nu + i, i / (nu - 1), j / (nv - 1)); }
+    for (j = 0; j < nv - 1; j++) for (i = 0; i < nu - 1; i++) { var a = j * nu + i, b = a + 1, c = a + nu, d = c + 1; I.push(a, b, d, a, d, c, n + a, n + d, n + b, n + a, n + c, n + d); }
+    var borde = function (a, b) { I.push(a, n + a, n + b, a, n + b, b); };
+    for (i = 0; i < nu - 1; i++) { borde(i + 1, i); borde((nv - 1) * nu + i, (nv - 1) * nu + i + 1); } for (j = 0; j < nv - 1; j++) { borde(j * nu, (j + 1) * nu); borde((j + 1) * nu + nu - 1, j * nu + nu - 1); }
+    [['position', P, 3], ['normal', N, 3], ['color', Co, 3], ['dato', D, 2]].forEach(function (q) { g.setAttribute(q[0], new T.BufferAttribute(q[1], q[2])); }); g.setIndex(I); g.attributes.position.setUsage(T.DynamicDrawUsage); g.attributes.normal.setUsage(T.DynamicDrawUsage);
+    var h = (grueso || 0.005) / 2;
+    return { geo: g, poner: function (pts) {   // pts: Float32Array(n * 3)
+      for (var j = 0; j < nv; j++) for (var i = 0; i < nu; i++) {
+        var k = j * nu + i, a = (j * nu + Math.max(0, i - 1)) * 3, b = (j * nu + Math.min(nu - 1, i + 1)) * 3, c = (Math.max(0, j - 1) * nu + i) * 3, d = (Math.min(nv - 1, j + 1) * nu + i) * 3;
+        var ux = pts[b] - pts[a], uy = pts[b + 1] - pts[a + 1], uz = pts[b + 2] - pts[a + 2], vx = pts[d] - pts[c], vy = pts[d + 1] - pts[c + 1], vz = pts[d + 2] - pts[c + 2];
+        var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l; var q = k * 3, r = (n + k) * 3;
+        P[q] = pts[q] + nx * h; P[q + 1] = pts[q + 1] + ny * h; P[q + 2] = pts[q + 2] + nz * h; N[q] = nx; N[q + 1] = ny; N[q + 2] = nz; P[r] = pts[q] - nx * h; P[r + 1] = pts[q + 1] - ny * h; P[r + 2] = pts[q + 2] - nz * h; N[r] = -nx; N[r + 1] = -ny; N[r + 2] = -nz;
+      }
+      g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true;
+    } };
+  }
+
+  /* ---------------- el terreno: una malla fina cerca del recorrido y cada vez mas suelta hacia el horizonte ----------------
+     L = { alto(x, z), roca(x, z) 0..1 (opcional), centro: [x, z], rumbo, largo: [atras, adelante], ancho: [izq, der], paso, lejos } */
+  function terreno(L, luz) {
+    if (L._geo) return L._geo;
+    var T = global.THREE, ps = L.paso || 0.22, lej = L.lejos || 900, ej = function (a, b) { var r = [], s = ps, x = b; for (var y = a; y < b; y += ps) r.push(y); r.push(b); while (x < lej) { s = Math.min(s * 1.085, 26); x += s; r.push(x); } s = ps; x = a; while (x > -lej) { s = Math.min(s * 1.085, 26); x -= s; r.unshift(x); } return r; };
+    var U = ej(L.largo[0], L.largo[1]), Vv = ej(L.ancho[0], L.ancho[1]), nu = U.length, nv = Vv.length, n = nu * nv, P = new Float32Array(n * 3), N = new Float32Array(n * 3), E = new Float32Array(n * 4), I = new Uint32Array((nu - 1) * (nv - 1) * 6), a = (L.rumbo || 0) * C.G2R, sa = Math.sin(a), ca = Math.cos(a), i, j, k = 0, S = luz.sol;
+    for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) {
+      var x = L.centro[0] + sa * U[i] + ca * Vv[j], z = L.centro[1] + ca * U[i] - sa * Vv[j], y = L.alto(x, z), q = (j * nu + i), e = Math.max(0.06, 0.004 * (Math.abs(U[i]) + Math.abs(Vv[j])));
+      P[q * 3] = x; P[q * 3 + 1] = y; P[q * 3 + 2] = z; var hx = (L.alto(x + e, z) - L.alto(x - e, z)) / (2 * e), hz = (L.alto(x, z + e) - L.alto(x, z - e)) / (2 * e), l = Math.sqrt(hx * hx + hz * hz + 1); N[q * 3] = -hx / l; N[q * 3 + 1] = 1 / l; N[q * 3 + 2] = -hz / l;
+      // sombra propia de las dunas: marcha hacia el sol; borde suave segun lo cerca que pasa
+      var s = 1, ao = 1; if (L.propia !== false && S[1] > 0.01) { var d = 0.35 + 0.004 * (Math.abs(U[i]) + Math.abs(Vv[j])), hs = Math.sqrt(S[0] * S[0] + S[2] * S[2]) || 1; for (var c = 0; c < 26; c++) { var al = L.alto(x + S[0] / hs * d, z + S[2] / hs * d) - y, su = S[1] / hs * d; s = Math.min(s, clamp(0.5 + (su - al) / (0.06 * d + 0.03), 0, 1)); if (s <= 0) break; d *= 1.28; } }
+      var curvat = (L.alto(x + 3, z) + L.alto(x - 3, z) + L.alto(x, z + 3) + L.alto(x, z - 3)) / 4 - y; ao = clamp(1 - curvat * 0.35, 0.55, 1.12);
+      E[q * 4] = s; E[q * 4 + 1] = L.roca ? L.roca(x, z, y, N[q * 3 + 1]) : 0; E[q * 4 + 2] = L.onda ? L.onda(x, z) : 1; E[q * 4 + 3] = ao;
+    }
+    for (j = 0; j < nv - 1; j++) for (i = 0; i < nu - 1; i++) { var p = j * nu + i; I[k++] = p; I[k++] = p + 1; I[k++] = p + nu + 1; I[k++] = p; I[k++] = p + nu + 1; I[k++] = p + nu; }
+    var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('extra', new T.BufferAttribute(E, 4)); g.setIndex(new T.BufferAttribute(I, 1));
+    return (L._geo = g);
+  }
+
+  /* ---------------- halton: el reparto parejo de las muestras ---------------- */
+  function hal(i, b) { var f = 1, r = 0; i++; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
+
+  /* ============================================================
+     DIBUJAR UN CUADRO
+     video.tomas: [{ de, a, luz, lugar, estado(t, toma) -> { cam, actores, objetos, polvo(out), huellas, focos, sombra: [x, y, z, radio] }, obt (grados), n }]
+     ============================================================ */
+  function luzDe(l) { var s = norma(l.sol); return Object.assign({}, l, { sol: s }); }
+  function dibujar(video, T0, n) {
+    preparar(); var r = G.r, u = G.u, TT = G.T, to = null, i, k;
+    for (i = 0; i < video.tomas.length; i++) if (T0 >= video.tomas[i].de - 1e-6) to = video.tomas[i];
+    if (!to) to = video.tomas[0];
+    var N = n || 8; if (to.n) N = Math.max(1, Math.round(N * to.n));
+    if (!to._luz && to.luz) to._luz = luzDe(to.luz);
+    var Lz = to.luzT ? luzDe(to.luzT(T0, to)) : to._luz, obt = (to.obt || 180) / 360 / 60;
+    if (to.prepara && !to._lista) { to.prepara(to); to._lista = true; }
+    G.oSuelo.geometry = terreno(to.lugar, Lz); G.oSuelo.visible = true;
+    var mS = G.uSuelo, L = to.lugar, cl = (L.roca ? 'R' : '') + (L.piedra ? 'P' : '') + (L.vuela !== 0 ? 'V' : ''); if (!G.mSuelos[cl]) { var de = {}; if (L.roca) de.ROCA = 1; if (L.piedra) de.PIEDRA = 1; if (L.vuela !== 0) de.VUELA = 1; G.mSuelos[cl] = G.mat(VERT_SUELO, FRAG_SUELO, G.uSuelo, { side: TT.DoubleSide, defines: de }); } G.oSuelo.material = G.mSuelos[cl]; mS.uArena.value.copy(C.lin(L.arena || 0xE7A867)); mS.uArena2.value.copy(C.lin(L.arena2 || 0xD98F4E)); mS.uRoca.value.copy(C.lin(L.colRoca || 0x6E4A3A)); mS.uRoca2.value.copy(C.lin(L.colRoca2 || 0xA66E4C)); mS.uViento.value.set((L.viento || [0.94, 0.34])[0], (L.viento || [0.94, 0.34])[1]).normalize(); mS.uOnda.value = L.ondas == null ? 1 : L.ondas; mS.uPiedra.value = L.piedra || 0; mS.uVuela.value = L.vuela == null ? 0.35 : L.vuela;
+    var MC = G.mCielo.uniforms, Ci = Lz.cielo; MC.uAlto.value.copy(C.lin(Ci.alto, Ci.k)); MC.uMedio.value.copy(C.lin(Ci.medio, Ci.k)); MC.uBajo.value.copy(C.lin(Ci.bajo, Ci.k)); MC.uHalo.value.copy(C.lin(Ci.halo || 0xFFD9A0, Ci.haloK == null ? 1 : Ci.haloK)); MC.uSolD.value.copy(C.lin(Ci.disco || 0xFFF3D8, Ci.discoK == null ? 14 : Ci.discoK)); MC.uNubeC.value.copy(C.lin(Ci.nube || 0xFFE9D0, Ci.k)); MC.uNubes.value = Ci.nubes || 0; MC.uEstrellas.value = Ci.estrellas || 0; MC.uDisco.value = Math.cos((Ci.tam || 1.5) * C.G2R); MC.uLuna.value = Ci.luna ? 1 : 0;
+    u.uSolC.value.copy(C.lin(Lz.solC, Lz.solK)); u.uCielo.value.copy(C.lin(Lz.amb, Lz.ambK)); u.uHoriz.value.copy(C.lin(Lz.hor, Lz.horK)); u.uRebote.value.copy(C.lin(Lz.reb, Lz.rebK)); u.uNiebla.value.copy(C.lin(Lz.niebla, Lz.nieblaK == null ? 1 : Lz.nieblaK)); u.uNieblaSol.value.copy(C.lin(Lz.nieblaSol || Lz.niebla, Lz.nieblaSolK || 1.3)); u.uDens.value = Lz.dens; u.uSuelo0.value = L.base || 0; u.uSomK.value = Lz.sombraK == null ? 1 : Lz.sombraK;
+
+    r.setRenderTarget(G.acum); r.setClearColor(0, 0); r.clear(); var est0 = null;
+    for (k = 0; k < N; k++) {
+      var tk = clamp(T0 + ((k + 0.5) / N - 0.5) * obt * (N > 1 ? 1 : 0), to.de, to.a - 1e-5), E = to.estado(tk, to), cam = E.cam, jj = (k * 5) % N;
+      if (k === 0) est0 = E;
+      u.uT.value = E.tiempo == null ? tk : E.tiempo; MC.uTC.value = E.cieloT == null ? tk : E.cieloT;
+      // el sol se mueve dentro de su disco: sombras blandas
+      var sx = Lz.sol, bl = Lz.blando == null ? 0.018 : Lz.blando, a1 = hal(k, 2) * 6.2832, r1 = Math.sqrt(hal(k, 3)) * bl, e1 = norma(cruz(sx, [0.3, 1, 0.2])), e2 = cruz(sx, e1), sj = norma(add(sx, add(mul(e1, Math.cos(a1) * r1), mul(e2, Math.sin(a1) * r1)))); u.uSol.value.fromArray(sx);
+      // la camara
+      var c = G.cam, ojo = cam.p, mi = cam.m, dF = cam.foco || largo(sub(mi, ojo)), ade = norma(sub(mi, ojo)), der = norma(cruz(ade, [0, 1, 0])), arr = cruz(der, ade), ro = (cam.rola || 0) * C.G2R; var d2 = add(mul(der, Math.cos(ro)), mul(arr, Math.sin(ro))), a2 = add(mul(arr, Math.cos(ro)), mul(der, -Math.sin(ro)));
+      var ap = cam.ap || 0, an = hal(jj, 2) * 6.2832, ra = Math.sqrt((jj + 0.5) / N) * ap, lx = Math.cos(an) * ra, ly = Math.sin(an) * ra, px = N > 1 ? hal(jj, 2) - 0.5 : 0, py = N > 1 ? hal(jj, 3) - 0.5 : 0, o2 = add(ojo, add(mul(d2, lx), mul(a2, ly)));
+      c.fov = cam.fov || 35; c.near = cam.cerca || 0.06; c.far = 7000; c.updateProjectionMatrix(); var pe = c.projectionMatrix.elements; pe[8] += 2 * px / W - lx / dF * pe[0]; pe[9] += 2 * py / H - ly / dF * pe[5] + 2 * (cam.baja || 0) / H; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+      c.matrixWorld.set(d2[0], a2[0], -ade[0], o2[0], d2[1], a2[1], -ade[1], o2[1], d2[2], a2[2], -ade[2], o2[2], 0, 0, 0, 1); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.matrixWorldAutoUpdate = false; u.uOjo.value.fromArray(o2);
+      G.mCielo.uniforms.uInv.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); G.mPolvo.uniforms.uDer.value.fromArray(d2); G.mPolvo.uniforms.uArr.value.fromArray(a2);
+      // luces chicas
+      for (i = 0; i < 2; i++) { var fo = (E.focos || [])[i]; if (fo) { u.uFoco.value[i].set(fo.p[0], fo.p[1], fo.p[2], fo.alcance); u.uFocoC.value[i].copy(C.lin(fo.color, fo.k)); if (fo.dir) { var df = norma(fo.dir); u.uFocoD.value[i].set(df[0], df[1], df[2], fo.cono == null ? 0.86 : fo.cono); } else u.uFocoD.value[i].set(0, 0, 0, -2); } else u.uFoco.value[i].w = 0; }
+      G.lenteK = Math.tan((cam.fov || 35) * C.G2R / 2) / 0.3153;
+      // quien esta en escena
+      (E.actores || []).forEach(function (a, q) { ponerActor(q, a, a.F || C.esqueleto(a.pose), k); }); for (i = (E.actores || []).length; i < G.pool.actor.length; i++) G.pool.actor[i].ver(false);
+      for (var id in G.pool.obj) G.pool.obj[id].usado = false; (E.objetos || []).forEach(ponerObjeto); for (id in G.pool.obj) if (!G.pool.obj[id].usado) G.pool.obj[id].ver(false);
+      // polvo
+      var B = G.buf || (G.buf = { l: G.oPolvo.geometry.attributes.lugar.array, f: G.oPolvo.geometry.attributes.forma.array, c: G.oPolvo.geometry.attributes.tono.array, n: 0 }); B.n = 0; if (E.polvo) { E.polvo(function (x, y, z, tam, ang, asp, tipo, sem, cr, cg, cb, ca) { if (B.n >= G.MAXP || ca <= 0.002) return; var o = B.n * 4; B.l[o] = x; B.l[o + 1] = y; B.l[o + 2] = z; B.l[o + 3] = tam; B.f[o] = ang; B.f[o + 1] = asp; B.f[o + 2] = tipo; B.f[o + 3] = sem; B.c[o] = cr; B.c[o + 1] = cg; B.c[o + 2] = cb; B.c[o + 3] = ca; B.n++; }, { ojo: o2, ade: ade }); }
+      G.oPolvo.geometry.instanceCount = B.n; G.oPolvo.visible = B.n > 0; ['lugar', 'forma', 'tono'].forEach(function (q) { G.oPolvo.geometry.attributes[q].needsUpdate = true; });
+      // huellas (una vez por cuadro)
+      if (k === 0) { var hs = E.huellas || [], hl = G.oHuella.geometry.attributes.lugar, hf = G.oHuella.geometry.attributes.forma, nh = Math.min(hs.length, G.MAXH), ar = E.areaHuellas || [ojo[0], ojo[2], 16]; u.uHueA.value.set(ar[0], ar[1], ar[2], 0); for (i = 0; i < nh; i++) { var hh = hs[i]; hl.array[i * 4] = hh.p[0]; hl.array[i * 4 + 1] = hh.p[2]; hl.array[i * 4 + 2] = hh.rumbo * C.G2R; hl.array[i * 4 + 3] = hh.k == null ? 1 : hh.k; hf.array[i * 4 + 1] = hh.lado || 1; } hl.needsUpdate = hf.needsUpdate = true; G.oHuella.geometry.instanceCount = nh; r.setRenderTarget(G.hue); r.setClearColor(0, 0); r.clear(); if (nh) r.render(G.esHuella, G.orto); u.uHunde.value = E.hunde || 0; }
+      // sombra
+      var so = E.sombra || [mi[0], mi[1], mi[2], 4], cs = G.camS, R = so[3], cen = [so[0], so[1], so[2]], px2 = 2 * R / 2048, sd = norma(cruz([0, 1, 0.001], sj)), sa2 = cruz(sj, sd); cen = add(add(mul(sd, Math.round(dot(cen, sd) / px2) * px2), mul(sa2, Math.round(dot(cen, sa2) / px2) * px2)), mul(sj, dot(cen, sj)));
+      cs.left = -R; cs.right = R; cs.top = R; cs.bottom = -R; cs.near = 0.1; cs.far = 12 + R * 4; cs.updateProjectionMatrix(); var po = add(cen, mul(sj, 6 + R * 2)); cs.matrixAutoUpdate = false; cs.matrixWorld.set(sd[0], sa2[0], sj[0], po[0], sd[1], sa2[1], sj[1], po[1], sd[2], sa2[2], sj[2], po[2], 0, 0, 0, 1); cs.matrixWorldInverse.copy(cs.matrixWorld).invert(); cs.matrixWorldAutoUpdate = false; u.uSomM.value.multiplyMatrices(cs.projectionMatrix, cs.matrixWorldInverse);
+      var tx = 1.1 / 2048, gi = hal(k, 5) * 3.1416; u.uSomJ.value.set(Math.cos(gi) * tx * 0.7, Math.sin(gi) * tx * 0.7, -Math.sin(gi) * tx * 1.6, Math.cos(gi) * tx * 1.6);
+      r.setRenderTarget(G.som); r.setClearColor(0xffffff, 1); r.clear(); u.uSom.value = null; r.render(G.sombra, cs); u.uSom.value = G.som.depthTexture;
+      // el cuadro
+      r.setRenderTarget(G.hdr); r.setClearColor(0, 1); r.clear(); r.render(G.escena, c);
+      G.mCopia.uniforms.uA.value = G.hdr.texture; G.mCopia.uniforms.uK.value = 1 / N; pasada(G.mCopia, G.acum);
+    }
+    // resplandor y revelado
+    var R2 = Object.assign({ exp: 1, bri: 0.3, vin: 0.45, sat: 1.0, grano: 0.018, contr: 0.3, umbral: 1.1 }, video.revelado, to.revelado, est0.revelado);
+    G.mBaja.uniforms.uA.value = G.acum.texture; G.mBaja.uniforms.uP.value.set(1 / W, 1 / H); G.mBaja.uniforms.uU.value = R2.umbral; pasada(G.mBaja, G.b1);
+    var bor = function (a, b, dx, dy) { G.mBorra.uniforms.uA.value = a.texture; G.mBorra.uniforms.uP.value.set(dx, dy); pasada(G.mBorra, b); };
+    bor(G.b1, G.b1b, 4 / W, 0); bor(G.b1b, G.b1, 0, 4 / H); bor(G.b1, G.b1b, 8 / W, 0); bor(G.b1b, G.b1, 0, 8 / H);
+    G.mBaja.uniforms.uA.value = G.b1.texture; G.mBaja.uniforms.uP.value.set(4 / W, 4 / H); G.mBaja.uniforms.uU.value = 0; pasada(G.mBaja, G.b2); bor(G.b2, G.b2b, 16 / W, 0); bor(G.b2b, G.b2, 0, 16 / H); bor(G.b2, G.b2b, 34 / W, 0); bor(G.b2b, G.b2, 0, 34 / H);
+    var V = G.mRevela.uniforms; V.uA.value = G.acum.texture; V.uB1.value = G.b1.texture; V.uB2.value = G.b2.texture; V.uExp.value = R2.exp; V.uBri.value = R2.bri; V.uVin.value = R2.vin; V.uSat.value = R2.sat; V.uGrano.value = R2.grano; V.uContr.value = R2.contr; V.uT.value = Math.round(T0 * 60) * 0.0137; V.uCalor.value = R2.calor || 0; V.uCalorY.value = R2.calorY || 0.5; V.uFundido.value = R2.fundido == null ? 1 : R2.fundido; if (R2.sombraT) V.uSombraT.value.fromArray(R2.sombraT); if (R2.luzT) V.uLuzT.value.fromArray(R2.luzT);
+    pasada(G.mRevela, null);
+    return G.cv;
+  }
+
+  function proyectar(cam, p) {   // (cam.baja corre la foto hacia abajo, en pixeles) -> [x, y] en pixeles del lienzo, z > 0 si esta delante
+    var ade = norma(sub(cam.m, cam.p)), der = norma(cruz(ade, [0, 1, 0])), arr = cruz(der, ade), ro = (cam.rola || 0) * C.G2R, d2 = add(mul(der, Math.cos(ro)), mul(arr, Math.sin(ro))), a2 = add(mul(arr, Math.cos(ro)), mul(der, -Math.sin(ro))), d = sub(p, cam.p), z = dot(d, ade), f = H / 2 / Math.tan((cam.fov || 35) * C.G2R / 2);
+    return [W / 2 + dot(d, d2) / z * f, H / 2 - dot(d, a2) / z * f + (cam.baja || 0), z, f / z];
+  }
+  function tomaDe(video, T) { var to = video.tomas[0]; for (var i = 0; i < video.tomas.length; i++) if (T >= video.tomas[i].de - 1e-6) to = video.tomas[i]; if (to.prepara && !to._lista) { to.prepara(to); to._lista = true; } return to; }
+  function Lienzo(p) {
+    var ref = React.useRef(null);
+    React.useLayoutEffect(function () { if (!global.THREE || !ref.current) return; preparar(); if (G.cv.parentNode !== ref.current) ref.current.appendChild(G.cv); var render = /\/render/.test(global.location.hash); dibujar(p.video, p.T, p.n || global.CINE_MUESTRAS || (render ? 8 : 2)); });
+    return React.createElement('div', { ref: ref, style: { position: 'absolute', left: 0, top: 0, width: W, height: H, background: '#14110F' } });
+  }
+
+  Object.assign(C, { preparar: preparar, dibujar: dibujar, Lienzo: Lienzo, juntar: juntar, tela: tela, terreno: terreno, trio: trio, proyectar: proyectar, tomaDe: tomaDe, conLetras: conLetras, dibujante: function () { return G; } });
+})(window);

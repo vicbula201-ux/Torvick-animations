@@ -126,6 +126,10 @@ garmin.jsx, apple-garmin.jsx     los videos de relojes (diciembre de 2026): ¿qu
                                  versus Garmin (PT.concepto, un minuto como máximo; ver "Los videos de relojes")
 hyrox.jsx                        ¿quieres hacer un HYROX? (diciembre de 2026): el ESTILO ARENA, el de ahora en adelante
                                  (imita un video que el autor hizo con ChatGPT; ver "El estilo arena")
+cine-tor.jsx, cine3d.jsx, cine-luz.jsx, cine-mundo.jsx, cine-hud.jsx
+                                 el ESTILO CINE (diciembre de 2026): Tor esculpido con volumen, sol, arena, tela y
+                                 desenfoque; ver docs/3d.md
+marathon-sables.jsx              el Marathon des Sables en 40 tomas (la referencia del estilo cine)
 voy-pa-adentro.jsx               la parodia cantada: Tor entra al gimnasio al ritmo de una base de dembow ORIGINAL
                                  (audio.dembow) con la letra a tiempo (herramientas/cancion.py)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
