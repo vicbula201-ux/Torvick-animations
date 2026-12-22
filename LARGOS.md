@@ -201,6 +201,13 @@ Reglas automáticas (no hace falta cuidarlas a mano):
 - dos cosas en la misma zona no se pisan: la anterior se va justo antes;
 - las plantillas muestran su primera pieza apenas terminan de entrar (una
   escena nunca entra vacía);
+- **ningún encuadre cambia durante una transición**: el zoom de `p.camara` espera a que la escena tape la cámara (o ya
+  está puesto cuando la destapa); los textos se van antes de que la cámara empiece a achicarse;
+- **dos escenas con tarjeta seguidas** (`der`, `izq`, `pip`, en cualquier orden): la cámara viaja directo de una tarjeta a
+  la otra, sin volver a crecer; el dibujo de una se funde con el de la otra;
+- menos de 0,65 s de cámara entre dos escenas no se ve (una transición pisa a la otra): el motor las pega;
+- el volumen final queda en -14 LUFS con una ganancia pareja (hasta diciembre de 2026 salía en -19: "El rumbo del
+  canal" quedó así);
 - `grabar-largo.js` calcula solo las máscaras que piden los `detras` (si las que hay salieron de la copia liviana,
   bórralas de `media/recorte/` antes del export: las que existen no se rehacen).
 

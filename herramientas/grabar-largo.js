@@ -350,9 +350,18 @@ function leerTranscripcion(id) {
   else if (!o.musica) args.push('--sin-musica');
   execFileSync('python3', args, { stdio: 'inherit' });
 
+  // volumen final: -14 LUFS, lo que usa YouTube (que baja lo que suena fuerte, pero no sube lo que suena bajo). Solo
+  // una ganancia pareja para todo, sin pasar de -1 dBFS de pico: la voz no se comprime ni se toca
+  const med = require('child_process').spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', mezcla, '-af', 'ebur128=peak=true', '-f', 'null', '-'],
+    { maxBuffer: 1 << 28 }).stderr.toString();
+  const resumen = med.slice(med.lastIndexOf('Summary:'));
+  const lufs = parseFloat((/I:\s*(-?[\d.]+) LUFS/.exec(resumen) || [])[1]), pico = parseFloat((/Peak:\s*(-?[\d.]+) dBFS/.exec(resumen) || [])[1]);
+  const gana = isFinite(lufs) && isFinite(pico) && lufs > -50 ? Math.min(-14 - lufs, -1 - pico) : 0;
+  console.log('volumen: ' + lufs + ' LUFS, pico ' + pico + ' -> ' + (gana >= 0 ? '+' : '') + gana.toFixed(1) + ' dB');
+
   const final = path.join(salida, id + sufijo + '.mp4');
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', mudo, '-i', mezcla, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-    '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', final], { stdio: 'inherit' });
+    '-af', 'volume=' + gana.toFixed(2) + 'dB', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', final], { stdio: 'inherit' });
 
   const tr = leerTranscripcion(id);
   if (tr && !sufijo) fs.writeFileSync(path.join(salida, id + '.srt'), srt(tr));

@@ -1530,6 +1530,12 @@
       fill: "none",
       stroke: "rgba(20,17,15,0.10)",
       strokeWidth: 34
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 0 -166 L 0 -206",
+      stroke: RED,
+      strokeWidth: 15,
+      strokeLinecap: "round",
+      transform: 'rotate(' + ((T - at) * 100 % 360).toFixed(1) + ')'
     }), /*#__PURE__*/React.createElement("circle", {
       r: 186,
       fill: "none",

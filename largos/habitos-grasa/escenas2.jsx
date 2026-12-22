@@ -424,6 +424,7 @@
               <path d="M 0 -262 L 0 -226 M -40 -272 L 40 -272" stroke={INK} strokeWidth={22} strokeLinecap="round" />
               <circle r={224} fill={BLANCO} stroke={INK} strokeWidth={13} />
               <circle r={186} fill="none" stroke="rgba(20,17,15,0.10)" strokeWidth={34} />
+              <path d="M 0 -166 L 0 -206" stroke={RED} strokeWidth={15} strokeLinecap="round" transform={'rotate(' + (((T - at) * 100) % 360).toFixed(1) + ')'} />
               <circle r={186} fill="none" stroke={YEL} strokeWidth={34} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - clamp(minutos / 6, 0, 1)} transform="rotate(-90)" strokeLinecap="round" opacity={minutos > 0.02 ? 1 : 0} />
             </g>
           </Svg>
