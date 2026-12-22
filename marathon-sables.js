@@ -3517,7 +3517,6 @@
       };
     var p = {
         o: [o.p[0], y + 0.125, o.p[1]],
-        choca: false,
         rumbo: o.rumbo,
         pelvis: [-14, 0, 0],
         abdomen: [14, 0, 0],
@@ -3525,14 +3524,16 @@
         cuello: [-4, 0, 0],
         cabeza: [-4 + r, o.gira || 0, 0],
         pieL: {
-          p: P(0.17, 0.088, 0.50),
+          p: P(0.17, 0.088, 0.64),
           cab: 0,
-          gira: 14
+          gira: 14,
+          polo: add(add(mul(X, 0.35), mul(Z, 0.5)), [0, 1, 0])
         },
         pieR: {
-          p: P(-0.17, 0.088, 0.55),
+          p: P(-0.17, 0.088, 0.69),
           cab: 0,
-          gira: -14
+          gira: -14,
+          polo: add(add(mul(X, -0.35), mul(Z, 0.5)), [0, 1, 0])
         },
         brazoL: {
           flex: 30,
@@ -3554,13 +3555,13 @@
       var s = S === 'L' ? 1 : -1,
         k = F['rodilla' + S].o;
       p['brazo' + S] = o.lleva === 'fuego' ? {
-        p: add(add(F.torax.o, C.aMundo(F.torax, [s * 0.10, -0.02, 0.42])), [0, 0.012 * Math.sin(t * 7 + s), 0]),
-        polo: C.aMundo(F.torax, [s * 0.8, -0.7, -0.2]),
+        p: add(add(F.torax.o, C.aMundo(F.torax, [s * 0.12, 0.10, 0.46])), [0, 0.012 * Math.sin(t * 7 + s), 0]),
+        polo: C.aMundo(F.torax, [s * 1, -0.05, -0.2]),
         dedos: norma(add(Z, mul(X, -s * 0.18))),
         pulgar: norma(add([0, 0.6, 0], mul(X, -s)))
       } : {
-        p: add(k, add([0, 0.07, 0], mul(Z, -0.05))),
-        polo: C.aMundo(F.torax, [s, -0.4, 0]),
+        p: add(k, add([0, 0.115, 0], mul(Z, -0.05))),
+        polo: C.aMundo(F.torax, [s, 0.05, 0]),
         dedos: norma(add(mul(Z, 0.9), add([0, -0.35, 0], mul(X, -s * 0.5)))),
         pulgar: norma(add([0, 0.4, 0], mul(X, -s)))
       };
