@@ -3055,7 +3055,7 @@
       ENTRAN.forEach(function (e, i) {
         var k = (t - e[0]) / VUELO;
         if (k < 0 || k > 1) return;
-        var x = p[0] + e[2] * lerp(0.86, 0, Math.pow(k, 0.85)),
+        var x = p[0] + e[2] * lerp(e[2] < 0 ? 1.75 : 1.0, 0, Math.pow(k, 0.85)),
           z = p[2] + lerp(e[3], 0.02, k),
           y = p[1] + lerp(0.15 + 0.5 * azar(i * 3), 0.40, k) + 4 * (e[2] < 0 ? 0.22 : 0.60) * k * (1 - k) + 0.05 * k,
           s = 1.7 * (1 - 0.55 * suave(0.80, 1, k)),
