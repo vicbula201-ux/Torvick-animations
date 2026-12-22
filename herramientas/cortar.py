@@ -43,6 +43,7 @@ La copia de trabajo sale del original (4K HDR HLG del iPhone) con:
 """
 import argparse
 import bisect
+import hashlib
 import json
 import math
 import os
@@ -256,10 +257,11 @@ def pulir_voz(y, salida):
 
 
 def bloques(cuadros):
-    """tramos seguidos en orden creciente: cada bloque sale de una sola pasada de ffmpeg"""
+    """tramos seguidos en orden creciente: cada bloque sale de una sola pasada de ffmpeg. Un hueco largo (tomas
+    descartadas) abre otro bloque: saltar con -ss es mucho mas rapido que decodificar lo que no se usa"""
     out = [[cuadros[0]]]
     for c in cuadros[1:]:
-        if c[0] >= out[-1][-1][1]:
+        if 0 <= c[0] - out[-1][-1][1] <= 6 * FPS:
             out[-1].append(c)
         else:
             out.append([c])
@@ -287,29 +289,40 @@ def recortar_rango(cuadros, A, B):
 def armar_video(cuadros, de, salida, modo, voz):
     w, h = (1280, 720) if modo == 'liviano' else (1920, 1080)
     hdr = es_hdr(de)
-    tmpd = tempfile.mkdtemp(prefix='corte-')
+    # los bloques terminados quedan en media/partes-<modo>/ hasta el final: si la maquina se reinicia, la misma
+    # orden sigue desde el ultimo (el nombre lleva la huella del bloque: si cambia el corte, se rehace solo ese)
+    tmpd = os.path.join(os.path.dirname(salida), 'partes-' + modo)
+    os.makedirs(tmpd, exist_ok=True)
     partes = []
     for k, bl in enumerate(bloques(cuadros)):
         ini = max(0.0, bl[0][0] / FPS - 2.0)
         sel = '+'.join('between(t,%.5f,%.5f)' % (fa / FPS - 0.5 / FPS, fb / FPS - 0.5 / FPS) for fa, fb in bl)
+        # primero se eligen los cuadros y despues se pasan a SDR / se achican: la conversion de color es lo
+        # caro y asi solo se hace sobre lo que queda (en una grabacion de una hora con muchas tomas descartadas
+        # es varias veces mas rapido)
+        vf = "fps=%d,select='%s',setpts=N/%d/TB" % (FPS, sel, FPS)
         if hdr:
-            vf = 'fps=%d,%s' % (FPS, HDR_A_SDR.format(w=w, h=h))
-        else:
-            vf = 'fps=%d' % FPS + ('' if modo == 'master' else ',scale=%d:%d:flags=lanczos' % (w, h))
-        vf += ",select='%s',setpts=N/%d/TB" % (sel, FPS)
-        script = os.path.join(tmpd, 'f%02d.txt' % k)
+            vf += ',' + HDR_A_SDR.format(w=w, h=h)
+        elif modo != 'master':
+            vf += ',scale=%d:%d:flags=lanczos' % (w, h)
+        huella = hashlib.sha1((vf + de + modo).encode()).hexdigest()[:12]
+        script = os.path.join(tmpd, 'f%03d.txt' % k)
         with open(script, 'w') as fh:
             fh.write(vf)
-        parte = os.path.join(tmpd, 'p%02d.mp4' % k)
+        parte = os.path.join(tmpd, 'p-%s.mp4' % huella)
+        if os.path.exists(parte):
+            partes.append(parte)
+            continue
         cod = (['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23'] if modo == 'liviano' else
                ['-c:v', 'libx264', '-preset', 'medium', '-crf', '14'])
         n = sum(fb - fa for fa, fb in bl)
         print('  bloque', k + 1, ':', len(bl), 'tramos,', round(n / FPS, 1), 's', file=sys.stderr)
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-stats', '-ss', '%.4f' % ini, '-copyts', '-i', de,
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-nostats', '-ss', '%.4f' % ini, '-copyts', '-i', de,
                         '-map', '0:v:0', '-an', '-filter_script:v', script, '-frames:v', str(n),
                         '-r', str(FPS), '-fps_mode', 'cfr'] + cod +
                        ['-pix_fmt', 'yuv420p', '-g', str(FPS), '-color_primaries', 'bt709', '-color_trc', 'bt709',
-                        '-colorspace', 'bt709', '-video_track_timescale', '15360', parte], check=True)
+                        '-colorspace', 'bt709', '-video_track_timescale', '15360', parte + '.tmp.mp4'], check=True)
+        os.replace(parte + '.tmp.mp4', parte)
         partes.append(parte)
     lista = os.path.join(tmpd, 'lista.txt')
     with open(lista, 'w') as fh:
@@ -318,8 +331,6 @@ def armar_video(cuadros, de, salida, modo, voz):
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lista, '-i', voz,
                     '-map', '0:v', '-map', '1:a', '-c:v', 'copy'] + acod +
                    ['-shortest', '-movflags', '+faststart', salida], check=True)
-    for p in partes + [lista]:
-        os.remove(p)
     for f in os.listdir(tmpd):
         os.remove(os.path.join(tmpd, f))
     os.rmdir(tmpd)
@@ -403,18 +414,41 @@ def main():
     # 4) transcripcion en la linea de tiempo del corte
     tr = json.load(open(ruta(cfg['transcripcion'])))
     corr = cfg.get('correcciones', [])
+    # cada palabra va al tramo con el que mas se solapa. El reconocedor estira la ultima palabra de una toma
+    # sobre el silencio que sigue ("dias." de 292,29 a 293,25 cuando la voz termina en 292,46) y adelanta la
+    # primera ~0,3 s: con "el centro adentro del tramo" esas palabras se perdian del texto aunque suenan. Las
+    # palabras de lo que se quita (su centro en un rango de quitar) no entran nunca.
+    mid = lambda w: (w['ini'] + w['fin']) / 2
+    mudo = lambda a, b: b - 0.04 <= a or env[int(a * 100):max(int(a * 100) + 1, int((b - 0.04) * 100))].max() < -46
+    dueno = {}
+    for i, w in enumerate(tr['palabras']):
+        if any(qa <= mid(w) <= qb for qa, qb in quitar):
+            continue
+        mejor, k_mejor = 0.0, None
+        for k, tm in enumerate(tramos):
+            s = min(w['fin'], tm['a']) - max(w['ini'], tm['de'])
+            if s > mejor:
+                mejor, k_mejor = s, k
+        if k_mejor is None:
+            # la primera palabra corta de una frase ("Y", "No", "En") puede quedar entera antes del tramo en los
+            # tiempos del reconocedor, aunque suena adentro: si termina a menos de 0,25 s del comienzo y ese hueco
+            # es silencio en el audio, es la primera palabra del tramo
+            for k, tm in enumerate(tramos):
+                if 0 <= tm['de'] - w['fin'] <= 0.25 and tm['de'] - w['ini'] <= 0.6 and mudo(w['ini'] + 0.05, tm['de']):
+                    k_mejor = k
+                    break
+        if k_mejor is not None:
+            dueno.setdefault(k_mejor, []).append(w)
     pal = []
-    for tm in tramos:
+    for k, tm in enumerate(tramos):
         a0, b0, t0 = tm['de'], tm['a'], tm['t']
-        for w in tr['palabras']:
-            mid = (w['ini'] + w['fin']) / 2
-            if a0 <= mid < b0:
-                p = w['p']
-                for c in corr:
-                    if c['de'] <= w['ini'] <= c['a'] and c['busca'] in p:
-                        p = p.replace(c['busca'], c['pon'])
-                pal.append({'p': p, 'ini': round(t0 + max(w['ini'], a0) - a0, 3),
-                            'fin': round(t0 + min(w['fin'], b0) - a0, 3)})
+        for w in dueno.get(k, []):
+            p = w['p']
+            for c in corr:
+                if c['de'] <= w['ini'] <= c['a'] and c['busca'] in p:
+                    p = p.replace(c['busca'], c['pon'])
+            pal.append({'p': p, 'ini': round(t0 + max(w['ini'], a0) - a0, 3),
+                        'fin': round(t0 + min(w['fin'], b0) - a0, 3)})
     fr = frases(pal)
     out = os.path.join(carpeta, 'transcripcion.json')
     with open(out, 'w') as fh:
@@ -444,16 +478,22 @@ def main():
             # son milesimas de muestra; asetrate de ffmpeg redondea la frecuencia y no la corregia)
             xv = np.zeros_like(x)
             d0, k = v['desfase'] * SR, 1.0 + v.get('deriva', 0.0)
+            curva = v.get('curva')
+            if curva:
+                # el desfase medido ventana por ventana (sincronizar-mic.py --curva), interpolado
+                ct = np.array([c[0] for c in curva], np.float64) * SR
+                cd = np.array([c[1] for c in curva], np.float64) * SR
             idx = np.arange(len(xm), dtype=np.float64)
             for c0 in range(0, len(x), SR * 60):
                 t = np.arange(c0, min(len(x), c0 + SR * 60), dtype=np.float64)
-                m = d0 + t * k
+                m = t + np.interp(t, ct, cd) if curva else d0 + t * k
                 for ch in range(2):
                     xv[c0:c0 + len(t), ch] = np.interp(m, idx, xm[:, ch], left=0.0, right=0.0)
-            print('voz del microfono: %s (desfase %+.4f s, deriva %.2e)' % (v['archivo'], v['desfase'], v.get('deriva', 0.0)),
-                  file=sys.stderr)
+            print('voz del microfono: %s (%s)' % (v['archivo'], ('curva de %d puntos' % len(curva)) if curva else
+                  ('desfase %+.4f s, deriva %.2e' % (v['desfase'], v.get('deriva', 0.0)))), file=sys.stderr)
         y = armar_voz(xv, cuadros)
         j = pulir_voz(y, voz)
+        xv = y = None        # varios GB: se sueltan antes del video
         print('voz: %s (estaba en %s LUFS, pico %s dBTP)' % (voz, j['input_i'], j['input_tp']), file=sys.stderr)
     del x
 

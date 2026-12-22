@@ -17,8 +17,8 @@ del plan. Lo esencial:
   valiendo `f(fracción)` o los tiempos de `t()`; nunca segundos inventados.
 - Flujo: `herramientas/transcribir.py` → `largos/<id>/plan.jsx` →
   `node compilar.js && node herramientas/revisar-largo.js <id>` →
-  `largo.html#<id>` → `node herramientas/grabar-largo.js <id> [--fuente master.mp4 --4k]`
-  (MP4 + .srt en `videos/`).
+  `largo.html#<id>` → `node herramientas/grabar-largo.js <id> [--fuente master.mp4 --fps 60 --4k]`
+  (MP4 + .srt en `videos/`; graba por trozos: se retoma, y `--rehacer a-b` corrige solo un pedazo).
 - El estilo parte de las animaciones **originales** de disciplina (línea de
   tinta, monigotes, dianas, barras, etiquetas negras con flechita) llevadas a
   nivel profesional: Inter Tight 900/800 + IBM Plex Mono, palabra clave en
@@ -39,4 +39,5 @@ del plan. Lo esencial:
   recrea cada animación vieja, tapa los insertos (`fuente-tramos.json`,
   `p.mantener`) y esconde las placas viejas con primeros planos. Para videos
   nuevos no hace falta.
-
+- `largos/habitos-grasa/` es la referencia de un largo desde la grabación cruda, a 60 cuadros, con escenas propias en
+  varios archivos; lo aprendido está en `LARGOS.md`.

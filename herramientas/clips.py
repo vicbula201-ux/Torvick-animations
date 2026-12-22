@@ -14,6 +14,11 @@ clips.json:
 Deja largos/<id>/media/clips/<n>/00001.jpg… (30 fps; no van a git) y
 largos/<id>/clips.js con cuantos cuadros tiene cada uno (ese si va a git).
 Un clip que ya esta con los mismos parametros no se rehace.
+
+Los videos del iPhone (HDR HLG) se pasan a SDR con el mismo tono que el corte
+(cortar.HDR_A_SDR); los grabados en vertical (rotacion -90) salen verticales.
+"fps": 60 en un clip de 60 cuadros deja hacer camara lenta suave (K.Clip con
+velocidad 0.5).
 """
 import argparse
 import json
@@ -21,7 +26,23 @@ import os
 import subprocess
 import sys
 
+from cortar import HDR_A_SDR, es_hdr
+
 raiz = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+
+
+def medidas(ruta):
+    """ancho y alto como se ve (con la rotacion del celular aplicada)"""
+    out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                          'stream=width,height:stream_side_data=rotation', '-of', 'json', ruta],
+                         capture_output=True, text=True).stdout
+    st = json.loads(out)['streams'][0]
+    w, h = st['width'], st['height']
+    rot = 0
+    for sd in st.get('side_data_list', []):
+        if 'rotation' in sd:
+            rot = int(sd['rotation'])
+    return (h, w) if abs(rot) % 180 == 90 else (w, h)
 
 
 def main():
@@ -39,17 +60,28 @@ def main():
         fps = c.get('fps', 30)
         rel = base + '/' + n
         carpeta = os.path.join(raiz, rel)
-        firma = json.dumps(c, sort_keys=True)
+        firma = json.dumps(dict(c, matriz='bt601'), sort_keys=True)
         marca = os.path.join(carpeta, '.firma')
         hecho = os.path.exists(marca) and open(marca).read() == firma
         if not hecho and (solo is None or n in solo):
             os.makedirs(carpeta, exist_ok=True)
             for f in os.listdir(carpeta):
                 os.remove(os.path.join(carpeta, f))
-            vf = 'fps=%d,scale=%d:-2:flags=lanczos' % (fps, c.get('ancho', 540))
+            fuente = os.path.join(raiz, c['fuente'])
+            ancho = c.get('ancho', 540)
+            if es_hdr(fuente):
+                fw, fh = medidas(fuente)
+                if c.get('recorte'):
+                    fw, fh = [int(v) for v in c['recorte'].split(':')[:2]]
+                alto = int(round(ancho * fh / fw / 2)) * 2
+                vf = 'fps=%d,%s' % (fps, HDR_A_SDR.format(w=ancho, h=alto))
+            else:
+                vf = 'fps=%d,scale=%d:-2:flags=lanczos' % (fps, ancho)
             if c.get('recorte'):
                 vf = 'crop=%s,' % c['recorte'] + vf
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(c['desde']), '-to', str(c['hasta']), '-i', os.path.join(raiz, c['fuente']),
+            # un JPEG siempre se lee como BT.601: sin esto las tomas en HD salen palidas en el navegador
+            vf += ',scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p'
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(c['desde']), '-to', str(c['hasta']), '-i', fuente,
                             '-an', '-vf', vf, '-q:v', str(c.get('calidad', 3)), os.path.join(carpeta, '%05d.jpg')], check=True)
             open(marca, 'w').write(firma)
             print('clip', n, file=sys.stderr)

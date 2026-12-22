@@ -440,6 +440,9 @@
   function capaDe(b) { return !b.camara ? 'full' : esPip(b.camara) ? 'pip' : 'dividida'; }
   var T_TARJETA = 0.34;  // media duracion del paso pantalla completa <-> tarjeta
 
+  function rectDe(b) { return typeof b.camara === 'object' ? b.camara : (TARJETA[b.camara] || TARJETA.der); }
+  function focoDe(b) { return b.focoCamara || (esPip(b.camara) ? [0.5, 0.4] : [0.5, 0.42]); }
+
   function estadoCamara(T, def) {
     var base = def.encuadre || {};
     var z0 = base.zoom || 1, f0 = base.foco || [0.5, 0.5];
@@ -478,14 +481,36 @@
     def.pantallas.forEach(function (b) {
       if (!b.camara) return;
       if (T < b.ini - T_TARJETA || T > b.fin + T_TARJETA) return;
+      // pegada a otra escena con tarjeta: la camara va directo de una tarjeta a la otra, sin volver a crecer
+      if (b.sigueTarj && T > b.fin) return;
+      if (b.vieneTarj && T < b.ini) return;
+      // pegada a una escena a pantalla completa: la camara ya esta (o se queda) en su tarjeta mientras la otra pasa por encima
+      if (b.pegIni && T < b.ini - b.pegIni) return;
+      if (b.pegFin && T > b.fin + b.pegFin) return;
       // con salida 'corte' la camara no vuelve a crecer: la escena se corta tal cual
-      var kSale = b.sale === 'corte' ? (T < b.fin ? 1 : 0) : Easing.easeInOutCubic(clamp((b.fin + T_TARJETA - T) / (2 * T_TARJETA), 0, 1));
-      var k = Math.min(Easing.easeInOutCubic(clamp((T - (b.ini - T_TARJETA)) / (2 * T_TARJETA), 0, 1)), kSale);
-      // dos escenas divididas pegadas: manda la que tiene la camara mas chica (no salta a pantalla completa)
+      var kSale = b.pegFin && T > (b.ini + b.fin) / 2 ? 1 : b.sale === 'corte' ? (T < b.fin ? 1 : 0) : Easing.easeInOutCubic(clamp((b.fin + T_TARJETA - T) / (2 * T_TARJETA), 0, 1));
+      var kEntra = b.pegIni && T < (b.ini + b.fin) / 2 ? 1 : Easing.easeInOutCubic(clamp((T - (b.ini - T_TARJETA)) / (2 * T_TARJETA), 0, 1));
+      if (b.sigueTarj) kSale = 1;
+      if (b.vieneTarj) kEntra = 1;
+      var k = Math.min(kEntra, kSale);
       if (k <= 0 || k <= st.tarjeta) return;
       st.tarjeta = k;
-      st.rect = typeof b.camara === 'object' ? b.camara : (TARJETA[b.camara] || TARJETA.der);
-      st.focoTarjeta = b.focoCamara || (esPip(b.camara) ? [0.5, 0.4] : [0.5, 0.42]);
+      st.rect = rectDe(b);
+      st.focoTarjeta = focoDe(b);
+      var otra = b.sigueTarj && T > b.fin - T_TARJETA ? b.sigueTarj : b.vieneTarj && T < b.ini + T_TARJETA ? b.vieneTarj : null;
+      if (otra) {
+        // el viaje dura 2 * T_TARJETA y cruza por la mitad justo en la union
+        var A = otra === b.sigueTarj ? b : otra, B = A === b ? otra : b, union = B.ini;
+        var m = Easing.easeInOutCubic(clamp((T - (union - T_TARJETA)) / (2 * T_TARJETA), 0, 1));
+        var ra = rectDe(A), rb = rectDe(B), fa = focoDe(A), fb = focoDe(B);
+        var nr = {};
+        [['x'], ['y'], ['w'], ['h'], ['radio', 40], ['borde', 0]].forEach(function (q) {
+          nr[q[0]] = lerp(ra[q[0]] == null ? q[1] : ra[q[0]], rb[q[0]] == null ? q[1] : rb[q[0]], m);
+        });
+        nr.pip = m < 0.5 ? ra.pip : rb.pip;
+        st.rect = nr;
+        st.focoTarjeta = [lerp(fa[0], fb[0], m), lerp(fa[1], fb[1], m)];
+      }
     });
     return st;
   }
@@ -494,7 +519,7 @@
   function camaraLimpia(st, ext) {
     return Math.abs(st.zoom - 1) < 1e-4 && st.bn === 0 && st.desenfoque === 0 && st.oscuro === 0 &&
       Math.abs(st.dx) < 0.05 && Math.abs(st.dy) < 0.05 && st.tarjeta === 0 &&
-      (!ext || (Math.abs(ext.dx) < 0.05 && ext.blur < 0.05 && Math.abs(ext.escala - 1) < 1e-4 && ext.opacidad >= 1));
+      (!ext || (Math.abs(ext.dx) < 0.05 && Math.abs(ext.dy) < 0.05 && ext.bx + ext.by < 0.05 && ext.blur < 0.05 && Math.abs(ext.escala - 1) < 1e-4 && ext.opacidad >= 1));
   }
 
   // rectangulo de pantalla y transformacion del cuadro dentro de el
@@ -516,7 +541,7 @@
     tx = clamp(tx, R.w - vw, 0);
     ty = clamp(ty, R.h - vh, 0);
     tx += st.dx + (ext ? ext.dx : 0);
-    ty += st.dy;
+    ty += st.dy + (ext ? ext.dy : 0);
     var radio = 40, borde = 0;
     if (k > 0 && st.rect) { radio = st.rect.radio == null ? 40 : st.rect.radio; borde = st.rect.borde || 0; }
     return { R: R, k: k, s: s, tx: tx, ty: ty, radio: radio * k, borde: borde * k };
@@ -527,8 +552,22 @@
     if (st.bn > 0) filtros.push('grayscale(' + st.bn.toFixed(2) + ') contrast(' + (1 + 0.12 * st.bn).toFixed(2) + ')');
     var bl = st.desenfoque + (ext ? ext.blur : 0);
     if (bl > 0.1) filtros.push('blur(' + bl.toFixed(1) + 'px)');
-    if (st.oscuro > 0) filtros.push('brightness(' + (1 - st.oscuro).toFixed(2) + ')');
+    var osc = 1 - (1 - st.oscuro) * (1 - (ext ? ext.sombra || 0 : 0));
+    if (osc > 0.002) filtros.push('brightness(' + (1 - osc).toFixed(3) + ')');
+    if (ext && ext.bx + ext.by > 0.3) filtros.push('url(#dir-cam)');
     return filtros.length ? filtros.join(' ') : undefined;
+  }
+
+  // desenfoque en la direccion del movimiento (el de una camara de verdad, no el borroso parejo)
+  function FiltroDir(props) {
+    if (!(props.bx + props.by > 0.3)) return null;
+    return (
+      <svg width="0" height="0" style={{ position: 'absolute' }}>
+        <filter id={props.id} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
+          <feGaussianBlur stdDeviation={props.bx.toFixed(1) + ' ' + props.by.toFixed(1)} />
+        </filter>
+      </svg>
+    );
   }
 
   function MarcoCamara(props) {
@@ -559,11 +598,14 @@
     var filtro = filtrosCamara(st, ext);
     if (props.atenuar > 0.002) filtro = (filtro ? filtro + ' ' : '') + 'brightness(' + (1 - 0.28 * props.atenuar).toFixed(3) + ')';
     return (
+      <React.Fragment>
+      {ext ? <FiltroDir id="dir-cam" bx={ext.bx} by={ext.by} /> : null}
       <MarcoCamara g={g} filtro={filtro} sombra opacidad={ext ? ext.opacidad : 1}>
         {props.render
           ? <img ref={props.medioRef} style={estiloMedio} alt="" />
           : <video ref={props.medioRef} src={props.def.video} style={estiloMedio} playsInline preload="auto" />}
       </MarcoCamara>
+      </React.Fragment>
     );
   }
 
@@ -602,7 +644,7 @@
   function Frente(props) {
     var ref = useRef(null);
     var T = props.T, def = props.def;
-    var idx = Math.round(T * FPS);
+    var idx = Math.floor(T * FPS + 0.01);   // el mismo cuadro de camara que se ve (al exportar a 60, va dos veces)
     var url = 'largos/' + def.id + '/media/recorte/' + String(idx).padStart(6, '0') + '.png';
     var dpr = global.devicePixelRatio || 1;
     useLayoutEffect(function () {
@@ -637,7 +679,6 @@
     var g = geometriaCamara(props.st, props.ext);
     return (
       <MarcoCamara g={g} filtro={filtrosCamara(props.st, props.ext)}>
-        <FiltroMascara />
         <canvas ref={ref} width={Math.round(ANCHO * dpr)} height={Math.round(ALTO * dpr)}
           style={{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO }} />
       </MarcoCamara>
@@ -728,10 +769,21 @@
        latigo   paneo rapido con desenfoque (la camara se va y la escena entra)
        barrido  panel amarillo con filo de tinta que cruza en diagonal
        zoom     la camara se acerca y se desenfoca; la escena llega desde grande
+       desliza  la escena entra entera desde la derecha y empuja a la camara, que se va mas lento
+                (dos planos con distinta velocidad); el desenfoque va en la direccion del movimiento
+       sube     lo mismo hacia arriba (baja: hacia abajo)
+       iris     un circulo con aro amarillo se abre desde un punto (b.iris = [x, y], por defecto el
+                centro); de salida, el circulo se abre sobre la cara
        fundido · pop · corte
      ========================================================= */
 
-  var VENTANA = { latigo: 0.2, barrido: 0.26, zoom: 0.22, fundido: 0.16, pop: 0.2, corte: 0 };
+  var VENTANA = { latigo: 0.2, barrido: 0.26, zoom: 0.22, fundido: 0.16, pop: 0.2, corte: 0, desliza: 0.3, sube: 0.3, baja: 0.3, iris: 0.3 };
+  // empujes: hacia donde va cada uno (la escena entra desde el lado contrario)
+  var EMPUJE = { desliza: [-1, 0], sube: [0, -1], baja: [0, 1] };
+  var PARALAJE = 0.34;
+  function curvaEmpuje(u) { return Easing.easeInOutQuart(u); }
+  // cuanto corre en ese instante (0..1), para el desenfoque
+  function velEmpuje(u) { return clamp((curvaEmpuje(clamp(u + 0.02, 0, 1)) - curvaEmpuje(clamp(u - 0.02, 0, 1))) / 0.16, 0, 1); }
   var BANDA = 300, INCLINA = 140, FILO = 44;
 
   function bordeBarrido(p) {
@@ -765,6 +817,7 @@
     if (b.camara) { he = 0; hs = 0; entraT = 'dividida'; saleT = 'dividida'; }
     var desde = entraT === 'pop' ? b.ini : b.ini - he;
     var hasta = saleT === 'pop' ? b.fin : saleT === 'corte' ? b.fin + 1 / 30 : b.fin + hs;
+    if (b.camara) { desde -= b.pegIni || (esPip(b.camara) ? 0.1 : 0); hasta += b.pegFin || (esPip(b.camara) && b.sale !== 'corte' ? 0.1 : 0); }
     if (T < desde || T >= hasta) return null;
     if (entraT !== 'corte' && he > 0 && T < b.ini + he) return { fase: 'entra', u: clamp((T - (b.ini - he)) / (2 * he), 0, 1), tipo: entraT, h: he };
     if (saleT !== 'corte' && hs > 0 && T >= b.fin - hs) return { fase: 'sale', u: clamp((T - (b.fin - hs)) / (2 * hs), 0, 1), tipo: saleT, h: hs };
@@ -773,7 +826,7 @@
 
   // lo que la transicion le hace a la camara (latigo y zoom la mueven)
   function extCamara(T, def) {
-    var ext = { dx: 0, blur: 0, escala: 1, opacidad: 1 };
+    var ext = { dx: 0, dy: 0, bx: 0, by: 0, blur: 0, escala: 1, opacidad: 1, sombra: 0 };
     def.pantallas.forEach(function (b) {
       var fz = faseEscena(b, T);
       if (!fz || fz.fase === 'dentro') return;
@@ -781,8 +834,19 @@
       // la camara se ve en la mitad de la transicion que da hacia ella
       if (fz.tipo === 'latigo') {
         var e = Easing.easeInOutCubic(u);
-        if (fz.fase === 'entra') { ext.dx += -ANCHO * 0.45 * e; ext.blur += 36 * Math.sin(Math.PI * Math.min(1, u * 1.2)); }
-        else { ext.dx += ANCHO * 0.45 * (1 - e); ext.blur += 36 * Math.sin(Math.PI * Math.max(0, u * 1.2 - 0.2)); }
+        if (fz.fase === 'entra') { ext.dx += -ANCHO * 0.45 * e; ext.bx += 58 * Math.sin(Math.PI * Math.min(1, u * 1.2)); ext.blur += 5 * Math.sin(Math.PI * Math.min(1, u * 1.2)); }
+        else { ext.dx += ANCHO * 0.45 * (1 - e); ext.bx += 58 * Math.sin(Math.PI * Math.max(0, u * 1.2 - 0.2)); ext.blur += 5 * Math.sin(Math.PI * Math.max(0, u * 1.2 - 0.2)); }
+      } else if (EMPUJE[fz.tipo]) {
+        var dirE = EMPUJE[fz.tipo], eE = curvaEmpuje(u), vE = velEmpuje(u);
+        var kE = fz.fase === 'entra' ? eE : eE - 1;
+        ext.dx += dirE[0] * ANCHO * PARALAJE * kE;
+        ext.dy += dirE[1] * ALTO * PARALAJE * kE;
+        ext.bx += Math.abs(dirE[0]) * 26 * vE;
+        ext.by += Math.abs(dirE[1]) * 22 * vE;
+        ext.sombra = Math.max(ext.sombra, 0.35 * Math.abs(kE));
+      } else if (fz.tipo === 'iris') {
+        var eI = Easing.easeInOutCubic(u);
+        ext.escala *= 1 + 0.1 * (fz.fase === 'entra' ? eI : 1 - eI);
       } else if (fz.tipo === 'zoom') {
         var z = fz.fase === 'entra' ? Easing.easeInCubic(u) : 1 - Easing.easeOutCubic(u);
         ext.escala *= 1 + 0.18 * z;
@@ -835,15 +899,51 @@
   // escenas a pantalla completa con su entrada y salida
   function CapaEscenas(props) {
     var T = props.T, def = props.def;
-    var capas = [], bandas = [];
+    var capas = [], bandas = [], filtrosDir = [];
     var quiero = props.capa || (props.divididas ? 'dividida' : 'full');
     def.pantallas.forEach(function (b, i) {
       if (capaDe(b) !== quiero) return;
       var fz = faseEscena(b, T);
       if (!fz) return;
       var estilo = { position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO, overflow: 'hidden' };
+      var empujon = null;
       var u = fz.u;
-      if (fz.fase === 'entra') {
+      if (EMPUJE[fz.tipo]) {
+        var dE = EMPUJE[fz.tipo], ke2 = curvaEmpuje(u), vel = velEmpuje(u);
+        var kk = fz.fase === 'entra' ? ke2 - 1 : ke2;
+        // el filtro va adentro (dibujo quieto) y el desplazamiento afuera: el borde no se funde con el negro
+        estilo.transform = 'translate(' + (dE[0] * ANCHO * kk).toFixed(1) + 'px,' + (dE[1] * ALTO * kk).toFixed(1) + 'px)';
+        estilo.overflow = 'visible';
+        estilo.boxShadow = '0 0 90px rgba(12,10,9,' + (0.5 * (fz.fase === 'entra' ? 1 - ke2 : ke2)).toFixed(2) + ')';
+        empujon = { bx: Math.abs(dE[0]) * 34 * vel, by: Math.abs(dE[1]) * 28 * vel };
+      } else if (fz.fase === 'sale' && b.sigueFull && fz.tipo !== 'latigo') {
+        // la que sigue entra por encima: esta se queda opaca (y en el zoom, la camara la atraviesa)
+        var ka = Easing.easeInCubic(clamp(u / 0.75, 0, 1));
+        estilo.transform = 'scale(' + (1 + (fz.tipo === 'zoom' ? 0.24 : 0.03) * ka).toFixed(4) + ')';
+        if (fz.tipo === 'zoom' && ka > 0.02) estilo.filter = 'blur(' + (15 * ka).toFixed(1) + 'px)';
+      } else if (fz.fase === 'entra' && b.vieneFull && fz.tipo === 'zoom') {
+        var kv = Easing.easeOutCubic(clamp((u - 0.32) / 0.68, 0, 1));
+        estilo.opacity = clamp((u - 0.32) / 0.3, 0, 1);
+        estilo.transform = 'scale(' + (0.88 + 0.12 * kv).toFixed(4) + ')';
+        if (kv < 0.98) estilo.filter = 'blur(' + (14 * (1 - kv)).toFixed(1) + 'px)';
+      } else if (fz.tipo === 'iris') {
+        var foco = b.iris || [ANCHO / 2, ALTO / 2];
+        if (fz.fase === 'sale') foco = b.irisSale || [ANCHO * 0.48, ALTO * 0.42];
+        var rMax = Math.sqrt(Math.pow(Math.max(foco[0], ANCHO - foco[0]), 2) + Math.pow(Math.max(foco[1], ALTO - foco[1]), 2)) + 80;
+        var rI = rMax * Easing.easeInOutCubic(u);
+        if (fz.fase === 'entra') estilo.clipPath = 'circle(' + rI.toFixed(1) + 'px at ' + foco[0] + 'px ' + foco[1] + 'px)';
+        else {
+          var mk = 'radial-gradient(circle at ' + foco[0] + 'px ' + foco[1] + 'px, transparent ' + rI.toFixed(1) + 'px, #000 ' + (rI + 1.5).toFixed(1) + 'px)';
+          estilo.maskImage = mk; estilo.WebkitMaskImage = mk;
+        }
+        var gA = 46 * Math.sin(Math.PI * clamp(u, 0, 1)) + 4;
+        bandas.push(
+          <svg key={'i' + i} width={ANCHO} height={ALTO} style={{ position: 'absolute', left: 0, top: 0 }}>
+            <circle cx={foco[0]} cy={foco[1]} r={rI + gA * 0.5} fill="none" stroke={YEL} strokeWidth={gA} />
+            <circle cx={foco[0]} cy={foco[1]} r={rI + gA * 1.12} fill="none" stroke={INK} strokeWidth={gA * 0.26} />
+          </svg>
+        );
+      } else if (fz.fase === 'entra') {
         if (fz.tipo === 'barrido') {
           var xa = bordeBarrido(u);
           estilo.clipPath = recorte(xa, 'izq');
@@ -851,8 +951,8 @@
         } else if (fz.tipo === 'latigo') {
           var e = Easing.easeInOutCubic(u);
           estilo.transform = 'translateX(' + (ANCHO * 0.55 * (1 - e)).toFixed(1) + 'px)';
-          var bl = 36 * Math.cos(Math.PI / 2 * clamp((u - 0.5) / 0.5, 0, 1));
-          if (bl > 0.2) estilo.filter = 'blur(' + bl.toFixed(1) + 'px)';
+          var bl = 52 * Math.cos(Math.PI / 2 * clamp((u - 0.5) / 0.5, 0, 1));
+          if (bl > 0.3) { filtrosDir.push(<FiltroDir key={'fe' + i} id={'dir-e' + i} bx={bl} by={0} />); estilo.filter = 'url(#dir-e' + i + ')'; }
           estilo.opacity = clamp(u * 2.2, 0, 1);
         } else if (fz.tipo === 'zoom') {
           var kz = Easing.easeOutCubic(clamp((u - 0.3) / 0.7, 0, 1));
@@ -874,8 +974,8 @@
         } else if (fz.tipo === 'latigo') {
           var es = Easing.easeInOutCubic(u);
           estilo.transform = 'translateX(' + (-ANCHO * 0.55 * es).toFixed(1) + 'px)';
-          var bs = 36 * Math.sin(Math.PI / 2 * Math.min(1, u * 2));
-          if (bs > 0.2) estilo.filter = 'blur(' + bs.toFixed(1) + 'px)';
+          var bs = 52 * Math.sin(Math.PI / 2 * Math.min(1, u * 2));
+          if (bs > 0.3) { filtrosDir.push(<FiltroDir key={'fs' + i} id={'dir-s' + i} bx={bs} by={0} />); estilo.filter = 'url(#dir-s' + i + ')'; }
           estilo.opacity = clamp((1 - u) * 2.2, 0, 1);
         } else if (fz.tipo === 'zoom') {
           var ks = Easing.easeInCubic(clamp(u / 0.7, 0, 1));
@@ -893,11 +993,13 @@
       // dividida: el contenido entra cuando la camara ya se achico y se va antes de que crezca
       // (si no, el contenido queda dibujado encima de la cara mientras la camara cambia de tamano)
       if (quiero === 'dividida') {
-        var sigue = def.pantallas.some(function (o) { return o !== b && o.camara && capaDe(o) === 'dividida' && Math.abs(o.ini - b.fin) < 0.05; });
-        var vino = def.pantallas.some(function (o) { return o !== b && o.camara && capaDe(o) === 'dividida' && Math.abs(o.fin - b.ini) < 0.05; });
+        // (del lado contrario, espera a que la camara haya cruzado)
+        var mismoLado = function (o) { return o && Math.abs(rectDe(o).x - rectDe(b).x) < 500; };
+        var sigue = mismoLado(b.sigueTarj), vino = mismoLado(b.vieneTarj);
         // pegada a otra dividida: la camara no se mueve y el contenido se funde con el de la otra
         var ke = vino ? Easing.easeOutCubic(clamp((T - b.ini) / 0.25, 0, 1)) : Easing.easeOutCubic(clamp((T - (b.ini + 0.16)) / 0.3, 0, 1));
-        var corta = b.sale === 'corte';
+        var corta = b.sale === 'corte' || !!b.pegFin;
+        if (b.pegIni) ke = Easing.easeOutCubic(clamp((T - (b.ini - 0.12)) / 0.3, 0, 1));
         var ks2 = corta ? 0 : sigue ? Easing.easeInCubic(clamp((T - (b.fin - 0.22)) / 0.22, 0, 1)) : Easing.easeInCubic(clamp((T - (b.fin - 0.46)) / 0.26, 0, 1));
         sigue = sigue || corta;
         if (ke < 1 || ks2 > 0) {
@@ -908,16 +1010,29 @@
         }
         if (T >= b.fin - 0.2 && !sigue) return;
       }
+      // pip: el dibujo va debajo de la camara; se funde mientras la camara se achica, y se retira cuando vuelve a crecer
+      if (quiero === 'pip') {
+        var kp1 = b.pegIni ? 1 : Easing.easeOutCubic(clamp((T - (b.ini - 0.1)) / 0.34, 0, 1));
+        var kp2 = b.pegFin || b.sale === 'corte' ? 0 : Easing.easeInOutQuad(clamp((T - (b.fin - 0.2)) / 0.3, 0, 1));
+        if (kp1 < 1 || kp2 > 0) {
+          estilo.opacity = kp1 * (1 - kp2);
+          estilo.transform = 'translateY(' + (34 * (1 - kp1) - 26 * kp2).toFixed(1) + 'px) scale(' + (1 - 0.025 * kp2).toFixed(4) + ')';
+          var bp = 8 * (1 - kp1) + 9 * kp2;
+          if (bp > 0.2) estilo.filter = 'blur(' + bp.toFixed(1) + 'px)';
+        }
+      }
       var C = b.C;
       var lado = typeof b.camara === 'string' && b.camara.indexOf('izq') >= 0 ? 'izq' : 'der';
       var extra = quiero === 'pip' ? { pip: lado } : b.camara ? { dividida: true, lado: lado } : {};
-      capas.push(
-        <div key={i} style={estilo}>
-          <C T={T} at={b.ini} dur={b.fin - b.ini} {...(b.props || {})} {...extra} />
-        </div>
-      );
+      var dentro = <C T={T} at={b.ini} dur={b.fin - b.ini} {...(b.props || {})} {...extra} />;
+      if (empujon) {
+        var hayDir = empujon.bx + empujon.by > 0.3;
+        if (hayDir) filtrosDir.push(<FiltroDir key={'fp' + i} id={'dir-p' + i} bx={empujon.bx} by={empujon.by} />);
+        dentro = <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', filter: hayDir ? 'url(#dir-p' + i + ')' : undefined }}>{dentro}</div>;
+      }
+      capas.push(<div key={i} style={estilo}>{dentro}</div>);
     });
-    return <React.Fragment>{capas}{bandas}</React.Fragment>;
+    return <React.Fragment>{filtrosDir}{capas}{bandas}</React.Fragment>;
   }
 
   // fondo de las escenas divididas: va DEBAJO de la camara (que se achica a su tarjeta)
@@ -1988,6 +2103,54 @@
     d.sacudidas = beats.filter(function (b) { return b.tipo === 'sacudida'; }).map(function (b) { return { t: b.ini, fuerza: b.fuerza }; });
     d.flashes = beats.filter(function (b) { return b.tipo === 'flash'; }).map(function (b) { return { t: b.ini }; });
     d.mantener = beats.filter(function (b) { return b.tipo === 'mantener'; });
+    // dos escenas a pantalla completa seguidas son UNA transicion (la que pide la que entra): la que sale queda
+    // opaca debajo, asi la camara no se asoma entre las dos
+    d.pantallas.sort(function (a, b) { return a.ini - b.ini; });
+    d.pantallas.forEach(function (b) { b.sigueFull = false; b.vieneFull = false; b.sigueTarj = null; b.vieneTarj = null; });
+    // menos de 0,65 s de camara entre dos escenas no se llega a ver (una transicion pisa a la otra): se pegan
+    d.pantallas.forEach(function (b, i) {
+      var o = d.pantallas[i + 1];
+      if (!o || b.sale === 'corte' || o.entra === 'corte') return;
+      if (o.ini - b.fin > 0 && o.ini - b.fin < 0.65) b.fin = o.ini;
+      if (b.camara && o.camara && Math.abs(o.ini - b.fin) <= 0.15) { b.fin = o.ini; b.sigueTarj = o; o.vieneTarj = b; }
+    });
+    d.pantallas.forEach(function (b) {
+      if (b.camara || b.sale === 'corte') return;
+      d.pantallas.forEach(function (o) {
+        if (o === b || o.camara || o.ini <= b.ini || Math.abs(o.ini - b.fin) > 0.2 || !VENTANA[o.entra || 'latigo']) return;
+        b.fin = o.ini; b.sale = o.entra || 'latigo'; b.sigueFull = true; o.vieneFull = true;
+      });
+    });
+    // escena con la camara en su tarjeta pegada a otra a pantalla completa (antes o despues): cuanto se superponen
+    d.pantallas.forEach(function (b) {
+      b.pegIni = 0; b.pegFin = 0;
+      if (!b.camara) return;
+      d.pantallas.forEach(function (o) {
+        if (o === b || o.camara) return;
+        if (Math.abs(o.ini - b.fin) <= 0.15) b.pegFin = Math.max(0.02, (VENTANA[o.entra || 'latigo'] || 0) + o.ini - b.fin);
+        if (Math.abs(b.ini - o.fin) <= 0.15) b.pegIni = Math.max(0.02, (VENTANA[o.sale || 'latigo'] || 0) + b.ini - o.fin);
+      });
+    });
+    // ningun encuadre cambia mientras una transicion esta en curso: el zoom espera a que la escena tape la camara
+    // (o ya esta puesto cuando la destapa)
+    d.camaras = d.camaras.map(function (c) { return Object.assign({}, c); });
+    d.pantallas.forEach(function (pn) {
+      var ve = pn.camara ? (pn.pegIni || pn.vieneTarj ? 0 : T_TARJETA) : pn.vieneFull ? 0 : (VENTANA[pn.entra || 'latigo'] || 0);
+      var vs = pn.camara ? (pn.pegFin || pn.sigueTarj || pn.sale === 'corte' ? 0 : T_TARJETA) : pn.sigueFull ? 0 : (VENTANA[pn.sale || 'latigo'] || 0);
+      var e0 = pn.ini - ve, e1 = pn.ini + ve, x0 = pn.fin - vs, x1 = pn.fin + vs;
+      d.camaras.forEach(function (c) {
+        if (pn.camara && (c.bn || c.desenfoque || c.oscuro)) return;
+        if (ve > 0) {
+          if (c.ini > e0 - 0.12 && c.ini < e1) c.ini = Math.min(c.fin, e1);
+          else if (c.ini < e0 && c.fin > e0 - 0.45 && c.fin < e1 &&
+            !d.camaras.some(function (o) { return o !== c && o.ini >= c.fin - 0.05 && o.ini < e0 - 0.12 && o.fin > o.ini; })) c.fin = e1;
+        }
+        if (vs > 0) {
+          if (c.ini > x0 - 0.05 && c.ini < x1 + 0.1) c.ini = x0 - 0.25;
+          else if (c.ini < x0 && c.fin > x0 - 0.02 && c.fin < x1 + 0.1) c.fin = x0 - 0.02;
+        }
+      });
+    });
     d.capitulos = d.pantallas.filter(function (b) { return b.capitulo; }).map(function (b) {
       // el rotulo chico se retira antes de la proxima escena a pantalla completa
       var hasta = b.fin + 4.4;
@@ -2003,7 +2166,13 @@
     d.encima.concat(d.detras).forEach(function (b) {
       if (b.sobreEscena) return;
       d.pantallas.forEach(function (pn) {
-        if (pn.camara) return;
+        if (pn.camara) {
+          // con la camara achicandose tambien: el texto ya se esta yendo cuando empieza, y no entra hasta que volvio a crecer
+          var c0 = pn.ini - T_TARJETA, c1 = pn.fin + T_TARJETA;
+          if (!pn.vieneTarj && !pn.pegIni && b.ini < c0 && b.fin > c0 - (b.tipo === 'detras' ? 0.34 : 0.1) && b.fin < pn.fin) b.fin = c0 - (b.tipo === 'detras' ? 0.34 : 0.1);
+          if (!pn.sigueTarj && !pn.pegFin && pn.sale !== 'corte' && b.ini > pn.fin - T_TARJETA && b.ini < c1 - 0.14 && b.fin > c1) b.ini = c1 - 0.14;
+          return;
+        }
         var vent = VENTANA[pn.entra || 'latigo'] || 0;
         var corte = pn.ini - vent;
         // la salida (~0,3 s) termina antes de que arranque la transicion
@@ -2066,10 +2235,12 @@
         if (en === 'barrido') cue('whoosh', b.ini - VENTANA.barrido, 0.55);
         else if (en === 'latigo') cue('whoosh', b.ini - VENTANA.latigo, 0.5);
         else if (en === 'zoom') cue('whoosh', b.ini - VENTANA.zoom, 0.35);
+        else if (EMPUJE[en] || en === 'iris') cue('whoosh', b.ini - VENTANA[en] + 0.05, 0.38);
         else if (en === 'pop') cue('pop', b.ini, 0.35);
         if (sa === 'barrido') cue('whoosh', b.fin - VENTANA.barrido, 0.35);
         else if (sa === 'latigo') cue('whoosh', b.fin - VENTANA.latigo, 0.35);
         else if (sa === 'zoom') cue('whoosh', b.fin - VENTANA.zoom, 0.25);
+        else if (EMPUJE[sa] || sa === 'iris') cue('whoosh', b.fin - VENTANA[sa] + 0.05, 0.28);
       } else if (b.tipo === 'camara' && b.mov === 'golpe') cue('golpe', b.ini, 0.4);
       else if (b.tipo === 'suscribete') { cue('whoosh', b.ini, 0.5); cue('click', b.ini + (b.fin - b.ini) * 0.42, 1); cue('campana', b.ini + (b.fin - b.ini) * 0.46, 0.7); }
       else if (b.tipo === 'meta') cue('subida', b.ini + (b.fin - b.ini) * 0.2, 0.6);
@@ -2108,6 +2279,7 @@
     var T = props.T, def = props.def;
     var st = estadoCamara(T, def);
     var ext = extCamara(T, def);
+    var corrido = Math.abs(ext.dx) + Math.abs(ext.dy) > 0.05 ? 'translate(' + ext.dx.toFixed(1) + 'px,' + ext.dy.toFixed(1) + 'px)' : undefined;
     var detras = def.detras.filter(function (b) { return T >= b.ini - 0.05 && T <= b.fin + 0.45; });
     var encima = def.encima.map(function (b, i) {
       if (b.tipo === 'texto') return <TextoClave key={i} T={T} b={b} />;
@@ -2126,8 +2298,13 @@
     });
     return (
       <div style={{ position: 'absolute', left: 0, top: 0, width: ANCHO, height: ALTO, overflow: 'hidden', background: INK }}>
-        <FondoDivididas T={T} def={def} />
-        <CapaEscenas T={T} def={def} capa="pip" />
+        {/* siempre montado: si aparece junto con el texto, el primer cuadro sale sin recortar */}
+        {def.detras.length ? <FiltroMascara /> : null}
+        {/* lo que va con la camara en su tarjeta se corre con ella cuando otra escena la empuja */}
+        <div style={{ position: 'absolute', inset: 0, transform: corrido }}>
+          <FondoDivididas T={T} def={def} />
+          <CapaEscenas T={T} def={def} capa="pip" />
+        </div>
         <Camara T={T} def={def} st={st} ext={ext} render={props.render} medioRef={props.medioRef}
           atenuar={detras.reduce(function (m, b) { return Math.max(m, Math.min(clamp((T - b.ini + 0.05) / 0.35, 0, 1), 1 - clamp((T - b.fin) / 0.4, 0, 1))); }, 0)} />
         {detras.length ? (
@@ -2136,7 +2313,7 @@
             <Frente T={T} def={def} st={st} ext={ext} medioRef={props.medioRef} />
           </React.Fragment>
         ) : null}
-        <CapaEscenas T={T} def={def} divididas />
+        <div style={{ position: 'absolute', inset: 0, transform: corrido }}><CapaEscenas T={T} def={def} divididas /></div>
         <CapaEscenas T={T} def={def} divididas={false} />
         {encima}
         <RotuloCapitulo T={T} def={def} />

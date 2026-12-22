@@ -178,7 +178,7 @@ segundo buscar. `t.fin('frase')` da el final de la frase.
 | `texto(ini, fin, txt, o)` | frase clave abajo al ritmo de la voz. `o`: `marcadas` (palabras en caja amarilla; `'qué'` con tilde no marca `'que'`; `'palabra:verde'` cambia el color de la caja), `pos`, `tam`, `color`, `voz: false` (entra toda junta, sin esperar a la voz) |
 | `titular(ini, fin, txt, o)` | texto grande al costado. `lado` izq/der, `sub` (+ `cSub`: cuándo entra), `barra` (0..1), `marcadas`, `tam` |
 | `caja` · `etiqueta` | tinta sobre amarillo · la negra con flechita (`dir`, `pos`) |
-| `detras(ini, fin, txt, o)` | palabra gigante detrás de la persona. `color`, `x`, `y`, `tam`. La cabeza tapa ~300 px: mejor palabras largas y grandes, o dos palabras con espacios de más para que la cabeza caiga en el hueco (`'¿POR   QUÉ?'`). Estilo miniatura "gritada": `fondo: 'rayos'` (el cuarto desaparece y gira un fondo de rayos rojo y amarillo; `alarma: t` lo pasa a rayos oscuros que giran rápido), `contorno: true`, `fuente: 'cond'`, `italica: true` |
+| `detras(ini, fin, txt, o)` | palabra gigante detrás de la persona. `color`, `x`, `y`, `tam` (**en píxeles**; sin `tam` se ajusta sola). Con la cara centrada, `y: 196` deja la palabra legible por encima de la cabeza. La cabeza tapa ~300 px: mejor palabras largas y grandes, o dos palabras con espacios de más para que la cabeza caiga en el hueco (`'¿POR   QUÉ?'`). Estilo miniatura "gritada": `fondo: 'rayos'` (el cuarto desaparece y gira un fondo de rayos rojo y amarillo; `alarma: t` lo pasa a rayos oscuros que giran rápido), `contorno: true`, `fuente: 'cond'`, `italica: true` |
 | `capa(ini, fin, C, props)` | un componente propio encima de la cámara, sin escena (`K.CapaLike`, `K.CapaFlechas`, `K.CapaSello`); recibe `T`, `at` y `dur` |
 | `tarjeta(ini, fin, o)` | tarjeta blanca flotante: `lado`, `etiqueta`, `titulo`, `valor` + `unidad`, `texto`, `items: [{ texto, bien, mal }]`, `barra` |
 | `dato(ini, fin, o)` | caja oscura: `filas: [{ etiqueta, valor, unidad, color }]`, `lado` |
@@ -201,7 +201,15 @@ Reglas automáticas (no hace falta cuidarlas a mano):
 - dos cosas en la misma zona no se pisan: la anterior se va justo antes;
 - las plantillas muestran su primera pieza apenas terminan de entrar (una
   escena nunca entra vacía);
-- `grabar-largo.js` calcula solo las máscaras que piden los `detras`.
+- **ningún encuadre cambia durante una transición**: el zoom de `p.camara` espera a que la escena tape la cámara (o ya
+  está puesto cuando la destapa); los textos se van antes de que la cámara empiece a achicarse;
+- **dos escenas con tarjeta seguidas** (`der`, `izq`, `pip`, en cualquier orden): la cámara viaja directo de una tarjeta a
+  la otra, sin volver a crecer; el dibujo de una se funde con el de la otra;
+- menos de 0,65 s de cámara entre dos escenas no se ve (una transición pisa a la otra): el motor las pega;
+- el volumen final queda en -14 LUFS con una ganancia pareja (hasta diciembre de 2026 salía en -19: "El rumbo del
+  canal" quedó así);
+- `grabar-largo.js` calcula solo las máscaras que piden los `detras` (si las que hay salieron de la copia liviana,
+  bórralas de `media/recorte/` antes del export: las que existen no se rehacen).
 
 ### Escenas armadas (`LARGOS.X`)
 
@@ -277,6 +285,30 @@ sin tocar el original. Los tramos y lo que se quita salen de `cortes.json`, y lo
 bordes caen entre palabras. Deja la transcripción y la voz (-14 LUFS) en tiempo de
 corte. Con `--video liviano` hace la copia para planificar y con `--video master`
 la del export.
+
+## Exportar a 60 cuadros, por trozos
+
+`--fps 60` dibuja las animaciones, los zooms y las transiciones a 60 (la cámara sigue a 30, cada cuadro va dos
+veces): es lo que más se nota en los látigos y los empujes. Si el original es 1080p no se exporta en 4K.
+`grabar-largo.js` graba en trozos de 20 s en `<salida>/<id>.trozos/`: si se corta, la misma orden sigue donde quedó,
+y para una corrección `--rehacer 340-362,910-925` graba solo esos segundos y vuelve a unir. **El color:** un JPEG se
+lee siempre como BT.601 y el video HD es BT.709; la conversión va en `clips.py` y en `grabar-largo.js` (sin ella el
+amarillo de la marca salía `255,203,0` y la cámara pálida). Si se agrega otro paso con JPEG, que la lleve también.
+
+## Lo que se aprendió con "8 hábitos para perder grasa" (`largos/habitos-grasa/`)
+
+23,5 minutos, 78 escenas propias repartidas en `escenas.jsx`, `escenas2.jsx` y `escenas3.jsx` (el plan solo las llama).
+- **Una escena nunca entra vacía**: algo de lo que se nombra ya está (en gris, punteado o a medio dibujar) cuando la
+  transición termina, y se completa con la palabra. Los huecos punteados del rompecabezas y los platos vacíos salen de ahí.
+- **Una escena de más de ~15 s se parte en dos con un momento de cámara** en el remate ("¿Y qué sucedió?"). La segunda
+  mitad es la misma escena con la prop `desde` (el `at` original): lo que ya había entrado está puesto y no se repite.
+  El título de la primera mitad no se vuelve a dibujar en la segunda.
+- **Cuidado con `t('frase')` sin `desde`**: encuentra la primera vez que se dice. Una frase corriente ("que disfrutes")
+  cayó cinco segundos antes; siempre con `desde` si no es única.
+- **Las tomas de apoyo** entran a pantalla llena (una por capítulo, con el movimiento de `K.Clip`), con la frase clave
+  encima. Lo gráfico que YouTube limita por edad (heridas) se corta en `clips.json`, no se difumina.
+- **Las analogías** (la Odisea, la casa de los dos, el rompecabezas) son dibujo propio: nada de fotogramas ni personajes ajenos.
+- **La sección final no lleva placa de capítulo** (lo pidió en la grabación): transición natural.
 
 ## Reeditar un video que ya tiene edición
 
