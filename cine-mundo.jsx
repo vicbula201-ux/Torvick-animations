@@ -225,7 +225,7 @@
   };
   function mezclaLuz(a, b, k) {   // de una luz a otra (para el dia que se vuelve noche)
     var T = global.THREE, m = function (x, y) { if (typeof x === 'number' && typeof y === 'number') return x + (y - x) * k; return k < 0.5 ? x : y; }, col = function (x, y) { return new T.Color(x == null ? y : x).lerp(new T.Color(y == null ? x : y), k).getHex(); }, r = {}, CO = { solC: 1, amb: 1, hor: 1, reb: 1, niebla: 1, nieblaSol: 1, alto: 1, medio: 1, bajo: 1, halo: 1, nube: 1, disco: 1 };
-    for (var n in b) { if (n === 'cielo') { r.cielo = {}; for (var q in b.cielo) r.cielo[q] = CO[q] ? col(a.cielo[q], b.cielo[q]) : m(a.cielo[q] == null ? (q === 'estrellas' || q === 'nubes' ? 0 : b.cielo[q]) : a.cielo[q], b.cielo[q]); } else if (n === 'sol') r.sol = norma(mez(norma(a.sol), norma(b.sol), k)); else r[n] = CO[n] ? col(a[n], b[n]) : m(a[n] == null ? b[n] : a[n], b[n]); } return r;
+    for (var n in b) { if (n === 'cielo') { r.cielo = {}; for (var q in b.cielo) r.cielo[q] = CO[q] ? col(a.cielo[q], b.cielo[q]) : m(a.cielo[q] == null ? (q === 'estrellas' || q === 'nubes' ? 0 : q === 'haloK' ? 1 : b.cielo[q]) : a.cielo[q], b.cielo[q]); } else if (n === 'sol') r.sol = norma(mez(norma(a.sol), norma(b.sol), k)); else r[n] = CO[n] ? col(a[n], b[n]) : m(a[n] == null ? b[n] : a[n], b[n]); } return r;
   }
 
   /* ============================================================

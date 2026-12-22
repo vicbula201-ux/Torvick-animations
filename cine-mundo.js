@@ -1268,7 +1268,7 @@
     for (var n in b) {
       if (n === 'cielo') {
         r.cielo = {};
-        for (var q in b.cielo) r.cielo[q] = CO[q] ? col(a.cielo[q], b.cielo[q]) : m(a.cielo[q] == null ? q === 'estrellas' || q === 'nubes' ? 0 : b.cielo[q] : a.cielo[q], b.cielo[q]);
+        for (var q in b.cielo) r.cielo[q] = CO[q] ? col(a.cielo[q], b.cielo[q]) : m(a.cielo[q] == null ? q === 'estrellas' || q === 'nubes' ? 0 : q === 'haloK' ? 1 : b.cielo[q] : a.cielo[q], b.cielo[q]);
       } else if (n === 'sol') r.sol = norma(mez(norma(a.sol), norma(b.sol), k));else r[n] = CO[n] ? col(a[n], b[n]) : m(a[n] == null ? b[n] : a[n], b[n]);
     }
     return r;
