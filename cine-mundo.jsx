@@ -143,17 +143,22 @@
     for (j = 0; j < m - 1; j++) for (i = 0; i < n - 1; i++) { var p = j * n + i; I.push(p, p + n + 1, p + 1, p, p + n, p + n + 1); }
     var g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(Co), 3)); g.setAttribute('dato', new T.BufferAttribute(new Float32Array(D), 2)); g.setIndex(I); g.computeVertexNormals(); return g;
   }
+  function piedra(tam, sem, plana) {   // una piedra de radio 1; el detalle sale de su tamaño
+    var T = global.THREE;
+    // un canto rodado partido: planos de corte suavizados, bultos y mellas; las normales se juntan para que no se vean los triangulos
+    var g = new T.IcosahedronGeometry(1, tam > 0.22 ? 11 : tam > 0.09 ? 6 : 4), a = g.attributes.position, s = sem * 13.7, i, x, y, z, cortes = [];
+    for (i = 0; i < 9; i++) { var th = azar(s + i * 2.3) * 6.283, ph = azar(s + i * 5.1 + 2) * 1.7 - 0.55, cp = Math.cos(ph); cortes.push([Math.cos(th) * cp, Math.sin(ph), Math.sin(th) * cp, 0.60 + 0.26 * azar(s + i * 1.9 + 7)]); }
+    for (i = 0; i < a.count; i++) {
+      x = a.getX(i); y = a.getY(i); z = a.getZ(i); var n = 1 + (C.fbm(x * 1.2 + s, y * 1.2 + z * 0.9 + s, 3) - 0.5) * 0.8, suma = 0;
+      cortes.forEach(function (c) { var d = x * c[0] + y * c[1] + z * c[2]; if (d > 0.05) suma += Math.pow(d / c[3], 14); }); var tope = suma > 0 ? Math.pow(suma, -1 / 14) : 9, h = clamp(0.5 + (tope - n) / 0.10, 0, 1); n = lerp(tope, n, h) - 0.05 * h * (1 - h);
+      n += (C.fbm(x * 4.1 + s, y * 4.1 - z * 3.3 + s, 3) - 0.5) * 0.09 - 0.05 * suave(0.60, 0.74, C.fbm(x * 2.6 - s, z * 2.6 + y * 1.8, 2)); y *= n * 0.74; if (plana && y > plana - 0.1) y = plana - 0.1 + 0.1 * (1 - Math.exp((plana - 0.1 - y) / 0.1)) + 0.25 * (n - 1) * 0.1; a.setXYZ(i, x * n, y, z * n * 0.92);
+    }
+    g.deleteAttribute('uv'); g.deleteAttribute('normal'); g.computeVertexNormals(); var no = g.attributes.normal, su = {}, cl = []; for (i = 0; i < a.count; i++) { var kk = Math.round(a.getX(i) * 4e3) + ',' + Math.round(a.getY(i) * 4e3) + ',' + Math.round(a.getZ(i) * 4e3), v = su[kk] || (su[kk] = [0, 0, 0]); cl.push(v); v[0] += no.getX(i); v[1] += no.getY(i); v[2] += no.getZ(i); } for (i = 0; i < a.count; i++) { var w = cl[i], l = Math.hypot(w[0], w[1], w[2]) || 1; no.setXYZ(i, w[0] / l, w[1] / l, w[2] / l); }
+    return g;
+  }
   function piedras(L, alto, o) {   // L: [[x, z, tamaño, semilla]]; o.plana: la altura (en tamaños) a la que se corta arriba, para apoyar algo
     var T = global.THREE; o = o || {}; return C.juntar(L.map(function (q) {
-      // un canto rodado partido: planos de corte suavizados, bultos y mellas; las normales se juntan para que no se vean los triangulos
-      var g = new T.IcosahedronGeometry(1, q[2] > 0.22 ? 11 : q[2] > 0.09 ? 6 : 4), a = g.attributes.position, s = q[3] * 13.7, i, x, y, z, cortes = [];
-      for (i = 0; i < 9; i++) { var th = azar(s + i * 2.3) * 6.283, ph = azar(s + i * 5.1 + 2) * 1.7 - 0.55, cp = Math.cos(ph); cortes.push([Math.cos(th) * cp, Math.sin(ph), Math.sin(th) * cp, 0.60 + 0.26 * azar(s + i * 1.9 + 7)]); }
-      for (i = 0; i < a.count; i++) {
-        x = a.getX(i); y = a.getY(i); z = a.getZ(i); var n = 1 + (C.fbm(x * 1.2 + s, y * 1.2 + z * 0.9 + s, 3) - 0.5) * 0.8, suma = 0;
-        cortes.forEach(function (c) { var d = x * c[0] + y * c[1] + z * c[2]; if (d > 0.05) suma += Math.pow(d / c[3], 14); }); var tope = suma > 0 ? Math.pow(suma, -1 / 14) : 9, h = clamp(0.5 + (tope - n) / 0.10, 0, 1); n = lerp(tope, n, h) - 0.05 * h * (1 - h);
-        n += (C.fbm(x * 4.1 + s, y * 4.1 - z * 3.3 + s, 3) - 0.5) * 0.09 - 0.05 * suave(0.60, 0.74, C.fbm(x * 2.6 - s, z * 2.6 + y * 1.8, 2)); y *= n * 0.74; if (o.plana && y > o.plana - 0.1) y = o.plana - 0.1 + 0.1 * (1 - Math.exp((o.plana - 0.1 - y) / 0.1)) + 0.25 * (n - 1) * 0.1; a.setXYZ(i, x * n, y, z * n * 0.92);
-      }
-      g.deleteAttribute('uv'); g.deleteAttribute('normal'); g.computeVertexNormals(); var no = g.attributes.normal, su = {}, cl = []; for (i = 0; i < a.count; i++) { var kk = Math.round(a.getX(i) * 4e3) + ',' + Math.round(a.getY(i) * 4e3) + ',' + Math.round(a.getZ(i) * 4e3), v = su[kk] || (su[kk] = [0, 0, 0]); cl.push(v); v[0] += no.getX(i); v[1] += no.getY(i); v[2] += no.getZ(i); } for (i = 0; i < a.count; i++) { var w = cl[i], l = Math.hypot(w[0], w[1], w[2]) || 1; no.setXYZ(i, w[0] / l, w[1] / l, w[2] / l); }
+      var g = piedra(q[2], q[3], o.plana), s = q[3] * 13.7;
       return { geo: g, tipo: 9, color: (o.tonos || [0xB98B6A, 0x9A6E54, 0xC79A72])[Math.floor(azar(s) * (o.tonos || [1, 1, 1]).length)], p: [q[0], alto(q[0], q[1]) + q[2] * (o.hunde == null ? 0.18 : o.hunde), q[1]], r: [azar(s + 1) * 30 - 15, azar(s + 2) * 360, azar(s + 3) * 24 - 12], s: q[2], ao: function (x, y, z) { return clamp(0.5 + (y - alto(q[0], q[1])) / q[2] * 0.8, 0.4, 1); } };
     }));
   }
@@ -189,7 +194,7 @@
     [[-1.4, -0.2, 0xFFC800], [-0.45, -0.35, 0x14905F], [0.7, -0.25, 0xD9362B]].forEach(function (q) { L.push({ geo: new T.CapsuleGeometry(0.17, 1.3, 6, 14), color: q[2], tipo: 2, p: [q[0], 0.13, q[1]], r: [90, 0, 0], s: [1.25, 1, 0.62] }); });
     var g = C.juntar(L); return { tela: tl.geo, palos: g };
   }
-  function fogata() { var T = global.THREE, L = []; for (var i = 0; i < 9; i++) { var a = i / 9 * 6.283; L.push({ geo: new T.IcosahedronGeometry(0.075, 1), color: 0x5E4A40, p: [Math.cos(a) * 0.3, 0.03, Math.sin(a) * 0.3], s: [1.2, 0.8, 1], r: [0, i * 50, 0] }); } for (i = 0; i < 5; i++) L.push({ geo: new T.CylinderGeometry(0.026, 0.032, 0.5, 8), color: 0x3A251A, p: [Math.cos(i * 1.257) * 0.09, 0.14, Math.sin(i * 1.257) * 0.09], r: [0, -i * 72 + 90, 0].map(function (v, k) { return k === 2 ? 42 : v; }) }); return C.juntar(L); }
+  function fogata() { var T = global.THREE, L = []; for (var i = 0; i < 9; i++) { var a = i / 9 * 6.283; L.push({ geo: piedra(0.15, i + 3), tipo: 9, color: 0x8A6E5E, p: [Math.cos(a) * 0.3, 0.03, Math.sin(a) * 0.3], s: [0.1, 0.085, 0.08], r: [0, i * 50, 0] }); } for (i = 0; i < 5; i++) L.push({ geo: new T.CylinderGeometry(0.026, 0.032, 0.5, 8), color: 0x3A251A, p: [Math.cos(i * 1.257) * 0.09, 0.14, Math.sin(i * 1.257) * 0.09], r: [0, -i * 72 + 90, 0].map(function (v, k) { return k === 2 ? 42 : v; }) }); return C.juntar(L); }
   // la comida, el agua y el equipo que entran en la mochila
   function cosas() {
     var T = global.THREE, bolsa = function (c, c2) { return C.juntar([{ prims: [K.prim.cajaR([0, 0, 0], [0.075, 0.1, 0.022], 0.02, 'libre', 0.01), K.prim.elip([0, -0.02, 0], [0.066, 0.075, 0.036], 'libre', 0.03)], color: c, tipo: 3, res: 0.007 }, { geo: new T.BoxGeometry(0.15, 0.02, 0.012), color: c2, tipo: 2, p: [0, 0.1, 0] }, { geo: new T.BoxGeometry(0.09, 0.05, 0.004), color: 0xF4F1EA, p: [0, -0.01, 0.036] }]); };

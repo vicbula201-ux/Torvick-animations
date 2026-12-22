@@ -267,7 +267,7 @@
       });
       var p = C.pisadas(to.c.A, 0, 2)[1];
       to.p = p;
-      to.tau = ritmo([[-0.1, p.t - 0.105], [0, p.t - 0.088], [0.16, p.t - 0.034], [0.27, p.t + 0.006], [0.55, p.t + 0.07], [0.8, p.t + 0.15], [1.2, p.t + 0.36]]);
+      to.tau = ritmo([[-0.1, p.t - 0.105], [0, p.t - 0.088], [0.16, p.t - 0.034], [0.27, p.t + 0.006], [0.55, p.t + 0.07], [0.8, p.t + 0.15], [1.2, p.t + 0.27]]);
       to.viejas = sobre(al, pisado(26, function (s) {
         return [0.5, s];
       }, -7, 2, 1.3, 5));
@@ -294,6 +294,7 @@
           p: ojo,
           m: mira,
           fov: 84,
+          baja: lerp(215, 0, suave(0.02, 0.36, t)),
           foco: 0.62,
           ap: 0.003,
           rola: lerp(-7, -3, q) + s * 70,
@@ -1770,9 +1771,9 @@
   };
   pista(27.42, 30.2, 'erg gigante', {
     luz: Object.assign({}, LUZ.amanecer, {
-      sol: [0.86, 0.3, 0.4],
-      solK: 2.3,
-      dens: 0.0028
+      sol: [-0.24, 0.24, 0.94],
+      solK: 2.6,
+      dens: 0.0021
     }),
     corr: {
       v: 3.2,
@@ -2163,7 +2164,9 @@
   };
   pista(39.4, 41.8, 'noche', {
     luz: Object.assign({}, LUZ.noche, {
-      sol: [0.30, 0.36, 0.88]
+      sol: [0.30, 0.36, 0.88],
+      solK: 0.62,
+      ambK: 0.42
     }),
     corr: {
       v: 2.4,
@@ -2283,16 +2286,16 @@
       v: 2.9,
       f: 1.38,
       d: 0.38,
-      z: -0.4,
-      x: -0.95,
+      z: -2.3,
+      x: -1.15,
       fase: 0.2,
       cansa: 0.4
     }, {
       v: 2.95,
       f: 1.42,
       d: 0.38,
-      z: 1.3,
-      x: 1.15,
+      z: 0.6,
+      x: 2.0,
       fase: 0.6,
       cansa: 0.4
     }, {
@@ -3794,7 +3797,9 @@
     nombre: 'salto',
     luz: Object.assign({}, LUZ.dorada, {
       sol: [-0.52, 0.42, -0.74],
-      solK: 2.5
+      solK: 2.5,
+      ambK: (LUZ.dorada.ambK || 0.4) * 1.7,
+      rebK: (LUZ.dorada.rebK || 0.3) * 2.2
     }),
     n: 1.15,
     lugar: {
@@ -4308,7 +4313,7 @@
 
   /* ---------------- los rotulos ---------------- */
   var ETAPAS = [[14.80, 20.22, 1, 'PRIMERAS DUNAS'], [20.24, 27.42, 2, 'JEBELS Y LLANURAS'], [27.44, 33.18, 3, 'ERGS Y ARENA FINA'], [33.20, 41.80, 4, 'LA ETAPA LARGA'], [41.82, 46.32, 5, 'MARATÓN FINAL'], [46.36, 53.70, 6, 'LA ÚLTIMA: A LA META']];
-  var ROTS = [[0.10, 2.30, '¿ESTÁS *LOCO*?', 1.25], [2.40, 4.68, 'MARATHON *DES SABLES*', 1.05], [7.30, 9.92, 'CORRIENDO O *CAMINANDO*', 1], [10.0, 12.2, 'MDS *LEGENDARY*', 1.1], [12.26, 14.76, 'EL SÁHARA EN *6 ETAPAS*', 1], [53.74, 57.70, 'UNA *SEMANA* EXTREMA', 1.05], [57.78, 60.88, 'COMIDA Y *AGUA*', 1.1], [60.96, 62.72, 'TODO LO *CARGAS TÚ*', 1.05], [62.80, 69.38, 'CADA GRAMO *CUENTA*', 1.05], [69.46, 73.40, 'EL *CAMPAMENTO*', 1.05], [73.50, 75.98, '¡UNA *LOCURA*!', 1.25], [76.06, 79.64, '¿TE *ATREVERÍAS*?', 1.15], [79.72, null, '¡TE LEO *ABAJO*!', 1.15]];
+  var ROTS = [[-0.45, 2.30, '¿ESTÁS *LOCO*?', 1.25], [2.40, 4.68, 'MARATHON *DES SABLES*', 1.05], [7.30, 9.92, 'CORRIENDO O *CAMINANDO*', 1], [10.0, 12.2, 'MDS *LEGENDARY*', 1.1], [12.26, 14.76, 'EL SÁHARA EN *6 ETAPAS*', 1], [53.74, 57.70, 'UNA *SEMANA* EXTREMA', 1.05], [57.78, 60.88, 'COMIDA Y *AGUA*', 1.1], [60.96, 62.72, 'TODO LO *CARGAS TÚ*', 1.05], [62.80, 69.38, 'CADA GRAMO *CUENTA*', 1.05], [69.46, 73.40, 'EL *CAMPAMENTO*', 1.05], [73.50, 75.98, '¡UNA *LOCURA*!', 1.25], [76.06, 79.64, '¿TE *ATREVERÍAS*?', 1.15], [79.72, null, '¡TE LEO *ABAJO*!', 1.15]];
   // peso (6,5 a 15 kg sin el agua) y agua en los controles: reglamento del MDS Legendary 2027, articulos 16 y 21
   var FICHAS = [[10.35, 12.2, 'SÁHARA MARROQUÍ', null, 384], [21.4, 24.36, 'JEBEL = MONTAÑA'], [24.44, 27.38, 'CALOR EXTREMO', 'rojo'], [28.1, 30.18, 'ERG = MAR DE DUNAS'], [30.24, 33.14, 'PURA NAVEGACIÓN'], [35.92, 39.42, '80 A 90 KM, SEGÚN LA EDICIÓN'], [39.5, 41.76, 'DÍA Y NOCHE', 'tinta'], [44.16, 46.28, '42,2 KM'], [48.36, 50.92, '¡TU MEDALLA!', 'verde'], [59.0, 60.88, 'EL AGUA SE RECARGA EN LOS CONTROLES', null, 388], [64.86, 69.38, 'DE 6,5 A 15 KG, SIN EL AGUA', null, 384]];
   var LLAMADAS = [[62.98, 'SACO DE DORMIR', [0.02, 1.56, -0.22], [270, 500]], [63.32, 'COMIDA', [0.02, 1.36, -0.30], [850, 700]], [63.66, 'EQUIPO OBLIGATORIO', [0.02, 1.17, -0.37], [770, 1290]]];

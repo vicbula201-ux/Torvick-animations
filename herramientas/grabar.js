@@ -133,18 +133,19 @@ function fmtT(s) {
   const n = Math.round(total * fps);
   if (fluido) await p.evaluate((f) => { window.TOR3D_MB.fps = f; }, fps);
 
-  // por tramos de 10 s: si la maquina se reinicia a mitad de la grabacion, la misma orden sigue
+  // por tramos: si la maquina se reinicia a mitad de la grabacion, la misma orden sigue
   // desde el ultimo tramo terminado (cada tramo guarda tambien los efectos que marco)
   const mudo = path.join(salida, id + '.mudo.mp4');
   const dirTrozos = path.join(salida, id + '.trozos');
-  const firma = JSON.stringify(Object.assign({ n, fps, total, tiempos, pista, durs }, fluido ? { fluido: true } : {}, muestras ? { muestras } : {}));
+  // con varios obreros los tramos son de 4 s: si la maquina se corta se pierde menos
+  const TROZO = fps * (obreros > 1 ? 4 : 10);
+  const firma = JSON.stringify(Object.assign({ n, fps, total, tiempos, pista, durs }, fluido ? { fluido: true } : {}, muestras ? { muestras } : {}, obreros > 1 ? { tramo: TROZO } : {}));
   const fFirma = path.join(dirTrozos, 'firma.json');
   if (fs.existsSync(dirTrozos) && (!fs.existsSync(fFirma) || fs.readFileSync(fFirma, 'utf8') !== firma)) {
     fs.rmSync(dirTrozos, { recursive: true, force: true });
   }
   fs.mkdirSync(dirTrozos, { recursive: true });
   fs.writeFileSync(fFirma, firma);
-  const TROZO = fps * 10;
   const trozos = [], pendientes = [];
   for (let c = 0; c * TROZO < n; c++) {
     const nom = path.join(dirTrozos, String(c).padStart(4, '0'));

@@ -118,7 +118,7 @@
     '  vec3 n = normalize(vN), v = uOjo - vW; float dist = length(v); v /= dist; float roca = vE.y;',
     '  vec2 vi = uViento, pe = vec2(-vi.y, vi.x), q = vec2(dot(vW.xz, vi), dot(vW.xz, pe));',
     '  vec4 m1 = texture2D(uRuido, vW.xz * 0.021), m2 = texture2D(uRuido, vW.xz * 0.23 + 0.37);',
-    '  { vec2 g2 = vec2(vW.x * 0.83 - vW.z * 0.56, vW.x * 0.56 + vW.z * 0.83); vec4 l1 = texture2D(uRuido, g2 * 0.0043 + 0.19), l2 = texture2D(uRuido, g2 * 0.0131 + 0.61); m1 = mix(m1, clamp(l1 * 0.62 + l2 * 0.38 + (m1 - 0.5) * 0.22, 0.0, 1.0), smoothstep(35.0, 160.0, dist)); m2 = mix(m2, mix(texture2D(uRuido, g2 * 0.047 + 0.4), vec4(0.5), smoothstep(110.0, 320.0, dist) * 0.75), smoothstep(14.0, 60.0, dist)); }',
+    '  { vec2 g2 = vec2(vW.x * 0.83 - vW.z * 0.56, vW.x * 0.56 + vW.z * 0.83); vec4 l1 = texture2D(uRuido, g2 * 0.0043 + 0.19), l2 = texture2D(uRuido, g2 * 0.0131 + 0.61); m1 = mix(m1, clamp(l1 * 0.62 + l2 * 0.38 + (m1 - 0.5) * 0.22, 0.0, 1.0), smoothstep(35.0, 160.0, dist)); m2 = mix(m2, mix(texture2D(uRuido, g2 * 0.047 + 0.4), vec4(0.5), 0.35 + 0.5 * smoothstep(60.0, 260.0, dist)), smoothstep(14.0, 60.0, dist)); }',
     '  float cae = smoothstep(0.86, 0.80, n.y);',                                    // la cara que se derrumba no tiene ondas
     '  vec4 o1 = texture2D(uOndas, q / 3.2 + m1.rg * 0.10, -0.6), o2 = texture2D(uOndas, vec2(q.x * 0.93 - q.y * 0.37, q.x * 0.37 + q.y * 0.93) / 21.0 + 0.3);',
     '  float am = uOnda * (0.45 + 0.9 * m1.g) * (1.0 - cae) * (1.0 - roca) * vE.z; vec2 g = (o1.xy - 0.5) * 2.0 * am * 1.15 * smoothstep(75.0, 18.0, dist) + (o2.xy - 0.5) * 0.55 * am * smoothstep(120.0, 35.0, dist);',

@@ -623,63 +623,70 @@
     g.computeVertexNormals();
     return g;
   }
+  function piedra(tam, sem, plana) {
+    // una piedra de radio 1; el detalle sale de su tamaño
+    var T = global.THREE;
+    // un canto rodado partido: planos de corte suavizados, bultos y mellas; las normales se juntan para que no se vean los triangulos
+    var g = new T.IcosahedronGeometry(1, tam > 0.22 ? 11 : tam > 0.09 ? 6 : 4),
+      a = g.attributes.position,
+      s = sem * 13.7,
+      i,
+      x,
+      y,
+      z,
+      cortes = [];
+    for (i = 0; i < 9; i++) {
+      var th = azar(s + i * 2.3) * 6.283,
+        ph = azar(s + i * 5.1 + 2) * 1.7 - 0.55,
+        cp = Math.cos(ph);
+      cortes.push([Math.cos(th) * cp, Math.sin(ph), Math.sin(th) * cp, 0.60 + 0.26 * azar(s + i * 1.9 + 7)]);
+    }
+    for (i = 0; i < a.count; i++) {
+      x = a.getX(i);
+      y = a.getY(i);
+      z = a.getZ(i);
+      var n = 1 + (C.fbm(x * 1.2 + s, y * 1.2 + z * 0.9 + s, 3) - 0.5) * 0.8,
+        suma = 0;
+      cortes.forEach(function (c) {
+        var d = x * c[0] + y * c[1] + z * c[2];
+        if (d > 0.05) suma += Math.pow(d / c[3], 14);
+      });
+      var tope = suma > 0 ? Math.pow(suma, -1 / 14) : 9,
+        h = clamp(0.5 + (tope - n) / 0.10, 0, 1);
+      n = lerp(tope, n, h) - 0.05 * h * (1 - h);
+      n += (C.fbm(x * 4.1 + s, y * 4.1 - z * 3.3 + s, 3) - 0.5) * 0.09 - 0.05 * suave(0.60, 0.74, C.fbm(x * 2.6 - s, z * 2.6 + y * 1.8, 2));
+      y *= n * 0.74;
+      if (plana && y > plana - 0.1) y = plana - 0.1 + 0.1 * (1 - Math.exp((plana - 0.1 - y) / 0.1)) + 0.25 * (n - 1) * 0.1;
+      a.setXYZ(i, x * n, y, z * n * 0.92);
+    }
+    g.deleteAttribute('uv');
+    g.deleteAttribute('normal');
+    g.computeVertexNormals();
+    var no = g.attributes.normal,
+      su = {},
+      cl = [];
+    for (i = 0; i < a.count; i++) {
+      var kk = Math.round(a.getX(i) * 4e3) + ',' + Math.round(a.getY(i) * 4e3) + ',' + Math.round(a.getZ(i) * 4e3),
+        v = su[kk] || (su[kk] = [0, 0, 0]);
+      cl.push(v);
+      v[0] += no.getX(i);
+      v[1] += no.getY(i);
+      v[2] += no.getZ(i);
+    }
+    for (i = 0; i < a.count; i++) {
+      var w = cl[i],
+        l = Math.hypot(w[0], w[1], w[2]) || 1;
+      no.setXYZ(i, w[0] / l, w[1] / l, w[2] / l);
+    }
+    return g;
+  }
   function piedras(L, alto, o) {
     // L: [[x, z, tamaño, semilla]]; o.plana: la altura (en tamaños) a la que se corta arriba, para apoyar algo
     var T = global.THREE;
     o = o || {};
     return C.juntar(L.map(function (q) {
-      // un canto rodado partido: planos de corte suavizados, bultos y mellas; las normales se juntan para que no se vean los triangulos
-      var g = new T.IcosahedronGeometry(1, q[2] > 0.22 ? 11 : q[2] > 0.09 ? 6 : 4),
-        a = g.attributes.position,
-        s = q[3] * 13.7,
-        i,
-        x,
-        y,
-        z,
-        cortes = [];
-      for (i = 0; i < 9; i++) {
-        var th = azar(s + i * 2.3) * 6.283,
-          ph = azar(s + i * 5.1 + 2) * 1.7 - 0.55,
-          cp = Math.cos(ph);
-        cortes.push([Math.cos(th) * cp, Math.sin(ph), Math.sin(th) * cp, 0.60 + 0.26 * azar(s + i * 1.9 + 7)]);
-      }
-      for (i = 0; i < a.count; i++) {
-        x = a.getX(i);
-        y = a.getY(i);
-        z = a.getZ(i);
-        var n = 1 + (C.fbm(x * 1.2 + s, y * 1.2 + z * 0.9 + s, 3) - 0.5) * 0.8,
-          suma = 0;
-        cortes.forEach(function (c) {
-          var d = x * c[0] + y * c[1] + z * c[2];
-          if (d > 0.05) suma += Math.pow(d / c[3], 14);
-        });
-        var tope = suma > 0 ? Math.pow(suma, -1 / 14) : 9,
-          h = clamp(0.5 + (tope - n) / 0.10, 0, 1);
-        n = lerp(tope, n, h) - 0.05 * h * (1 - h);
-        n += (C.fbm(x * 4.1 + s, y * 4.1 - z * 3.3 + s, 3) - 0.5) * 0.09 - 0.05 * suave(0.60, 0.74, C.fbm(x * 2.6 - s, z * 2.6 + y * 1.8, 2));
-        y *= n * 0.74;
-        if (o.plana && y > o.plana - 0.1) y = o.plana - 0.1 + 0.1 * (1 - Math.exp((o.plana - 0.1 - y) / 0.1)) + 0.25 * (n - 1) * 0.1;
-        a.setXYZ(i, x * n, y, z * n * 0.92);
-      }
-      g.deleteAttribute('uv');
-      g.deleteAttribute('normal');
-      g.computeVertexNormals();
-      var no = g.attributes.normal,
-        su = {},
-        cl = [];
-      for (i = 0; i < a.count; i++) {
-        var kk = Math.round(a.getX(i) * 4e3) + ',' + Math.round(a.getY(i) * 4e3) + ',' + Math.round(a.getZ(i) * 4e3),
-          v = su[kk] || (su[kk] = [0, 0, 0]);
-        cl.push(v);
-        v[0] += no.getX(i);
-        v[1] += no.getY(i);
-        v[2] += no.getZ(i);
-      }
-      for (i = 0; i < a.count; i++) {
-        var w = cl[i],
-          l = Math.hypot(w[0], w[1], w[2]) || 1;
-        no.setXYZ(i, w[0] / l, w[1] / l, w[2] / l);
-      }
+      var g = piedra(q[2], q[3], o.plana),
+        s = q[3] * 13.7;
       return {
         geo: g,
         tipo: 9,
@@ -908,10 +915,11 @@
     for (var i = 0; i < 9; i++) {
       var a = i / 9 * 6.283;
       L.push({
-        geo: new T.IcosahedronGeometry(0.075, 1),
-        color: 0x5E4A40,
+        geo: piedra(0.15, i + 3),
+        tipo: 9,
+        color: 0x8A6E5E,
         p: [Math.cos(a) * 0.3, 0.03, Math.sin(a) * 0.3],
-        s: [1.2, 0.8, 1],
+        s: [0.1, 0.085, 0.08],
         r: [0, i * 50, 0]
       });
     }
