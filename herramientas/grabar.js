@@ -54,7 +54,7 @@ function fmtT(s) {
   // --fluido: desenfoque de movimiento en el 3D (cada cuadro promedia los instantes de medio cuadro; ver tor3d.jsx)
   const fluido = args.includes('--fluido');
   const valor = (op) => { const i = args.indexOf(op); return i >= 0 ? args[i + 1] : null; };
-  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look', '--obreros', '--muestras'];
+  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look', '--obreros', '--muestras', '--nivel-voz'];
   // --obreros N: N paginas graban a la vez, cada una el siguiente tramo libre (el estilo cine es lento)
   // --muestras N: cuantas fotos se promedian por cuadro en el estilo cine (cine-luz.jsx)
   const obreros = Math.max(1, +valor('--obreros') || 1), muestras = +valor('--muestras') || 0;
@@ -236,7 +236,7 @@ function fmtT(s) {
   const audio = path.join(raiz, 'herramientas', 'audio.py');
   const variantes = pista ? [] : [[id + '.mp4', fCues, ['--sin-musica']]];
   // tu voz grabada (sincronizar.py): va tal cual, con las X y los vistos debajo
-  if (pista) variantes.push([id + '-voz.mp4', fCues, ['--sin-musica', '--base', pista]]);
+  if (pista) variantes.push([id + '-voz.mp4', fCues, ['--sin-musica', '--base', pista].concat(valor('--nivel-voz') ? ['--nivel-voz=' + valor('--nivel-voz'), '--nivel-efectos=' + (Number(valor('--nivel-voz')) + 19)] : [])]);
   if (conMusica) variantes.push([id + '-con-musica.mp4', fCuesTodos, []]);
   if (conVoz) {
     // pista de voz: cada linea 0,2 s despues del comienzo de su escena

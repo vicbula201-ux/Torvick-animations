@@ -81,4 +81,6 @@ segundos de otra toma (pasó en carbohidratos), se vuelve a transcribir ese tram
 JSON de la transcripción. Las escenas que Víctor no grabó quedan fuera del `-3d` (la del sueño en
 `chatarra-3d.jsx`); la acción sin voz queda muda (con sus sonidos).
 
-
+**Volumen final.** Tus videos salen entre -16 y -18,5 LUFS (medir en estéreo: en mono da 3 dB menos). Una voz sin pausas
+queda baja con el nivel de siempre: `grabar.js ... --pista voz.wav --nivel-voz -16` la sube pareja (y los efectos con
+ella); el Marathon des Sables quedó en -15,8 LUFS, con la voz al volumen original.

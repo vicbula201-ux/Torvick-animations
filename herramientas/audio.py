@@ -12,6 +12,7 @@ cues.json = [{"tipo": "error"|"bien"|"paso"|"marca"|"golpe"|"siu", "t": segundos
 
 Para los videos largos (herramientas/grabar-largo.js):
     --base voz.wav        la voz del video va debajo de todo, a volumen original
+    --nivel-voz -15       mas fuerte que lo normal (-19): para una voz sin pausas, que si no queda baja
     --nivel-efectos -6    dB de los efectos (0 = como en los reels)
     tipos extra: pop, whoosh (cruza de izquierda a derecha, como la banda amarilla),
     ding, click, campana, subida
@@ -732,6 +733,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dur', type=float, required=True)
     ap.add_argument('--cues', required=True)
+    ap.add_argument('--nivel-voz', type=float, default=-19.0, help='volumen de la voz de --base, en dBFS RMS mientras habla')
     ap.add_argument('--out', required=True)
     ap.add_argument('--sin-musica', action='store_true')
     ap.add_argument('--musica', default=None, help='wav propio para el fondo')
@@ -744,7 +746,7 @@ def main():
 
     rng = np.random.default_rng(a.semilla)
     total = np.zeros((seg(a.dur), 2))
-    voz = normalizar_voz(leer_wav(a.base, a.dur, fundido=False)) if a.base else None
+    voz = normalizar_voz(leer_wav(a.base, a.dur, fundido=False), a.nivel_voz) if a.base else None
 
     if not a.sin_musica:
         fondo = leer_wav(a.musica, a.dur) if a.musica else musica(a.dur, a.bpm, a.semilla)
