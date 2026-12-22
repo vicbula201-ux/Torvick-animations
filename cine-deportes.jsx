@@ -47,25 +47,24 @@
 
   /* ---------------- crol ----------------
      N: { v, f (brazadas dobles por segundo), x, z, nivel(x, z, t) -> altura del agua, respira: 1 izq | -1 der | 0, hundido } */
-  var NADA = { v: 1.45, f: 0.72, x: 0, z: 0, fase: 0, hundido: 0.085, rolido: 34, patada: 0.14, respira: 1, cada: 1 };
+  var NADA = { v: 1.45, f: 0.72, x: 0, z: 0, fase: 0, hundido: 0.115, frente: 0.0, rolido: 34, patada: 0.14, respira: 1, cada: 1 };
   function nadador(o) { return Object.assign({}, NADA, o); }
   var BRY = [[0, 0.50], [0.10, 0.545], [0.22, 0.44], [0.36, 0.10], [0.50, -0.26], [0.60, -0.44], [0.70, -0.30], [0.80, 0.02], [0.90, 0.34], [1, 0.50]], BRZ = [[0, 0.02], [0.10, -0.08], [0.22, -0.30], [0.36, -0.47], [0.50, -0.36], [0.60, -0.02], [0.70, 0.20], [0.80, 0.25], [0.90, 0.17], [1, 0.02]], BRX = [[0, 0.0], [0.10, 0.02], [0.22, 0.03], [0.36, -0.10], [0.50, -0.02], [0.60, 0.09], [0.70, 0.20], [0.80, 0.24], [0.90, 0.12], [1, 0.0]];
   function nada(t, N) {
-    var c0 = N.f * t + N.fase, z = N.z + N.v * t + 0.03 * Math.sin(PI2 * 2 * c0), niv = N.nivel || function () { return 0; }, h0 = niv(N.x, z, t), h1 = niv(N.x, z + 0.7, t), h2 = niv(N.x, z - 0.8, t), inc = Math.atan2(h1 - h2, 1.5) * 0.7 + 0.055, ro = N.rolido * Math.cos(PI2 * (c0 - 0.10)) * G2R;
+    var c0 = N.f * t + N.fase, z = N.z + N.v * t + 0.03 * Math.sin(PI2 * 2 * c0), niv = N.nivel || function () { return 0; }, h0 = (niv(N.x, z, t) * 2 + niv(N.x, z + 0.3, t) + niv(N.x, z - 0.4, t)) / 4, h1 = (niv(N.x, z + 0.75, t) + niv(N.x, z + 0.45, t)) / 2, inc = Math.atan2(h1 - N.frente - (h0 - N.hundido), 0.6), ro = N.rolido * Math.cos(PI2 * (c0 - 0.10)) * G2R;
     var Y = [0, Math.sin(inc), Math.cos(inc)], U = [0, Math.cos(inc), -Math.sin(inc)], X0 = [1, 0, 0], X = add(mul(X0, Math.cos(ro)), mul(U, -Math.sin(ro))), Z = cruz(X, Y);
-    // boca abajo: el frente del cuerpo mira al fondo; X es la izquierda del que nada, que queda en -x del mundo
-    X = mul(X, -1); X = add(mul([-1, 0, 0], Math.cos(ro)), mul(U, -Math.sin(ro))); Z = cruz(X, Y);
-    var o = [N.x, (h0 * 0.6 + h2 * 0.2 + h1 * 0.2) - N.hundido, z], loc = function (x, y, zz) { return add(o, add(add(mul(X, x), mul(Y, y)), mul(Z, zz))); };
+    // boca abajo: el frente mira al fondo; la izquierda del que nada queda en +x
+    var o = [N.x, h0 - N.hundido, z], loc = function (x, y, zz) { return add(o, add(add(mul(X, x), mul(Y, y)), mul(Z, zz))); };
     var pie = function (s, f) { var k = Math.sin(PI2 * (c0 * 3 + f)), kk = Math.cos(PI2 * (c0 * 3 + f)); return { p: loc(s * 0.075, -0.835 + 0.02 * Math.abs(k), 0.02 + N.patada * k), cab: 58 + 14 * kk, gira: -s * 12, punta: 0, polo: Z }; };
     var pose = { o: o, ejes: { X: X, Y: Y, Z: Z }, pelvis: [0, 0, 0], abdomen: [-3, 4 * Math.sin(PI2 * c0), 0], torax: [-5, 6 * Math.sin(PI2 * c0), 0], pieL: pie(1, 0), pieR: pie(-1, 0.5), hombroL: 12, hombroR: 12 };
     // la cabeza mira al fondo y sale a respirar por un lado cuando ese brazo vuelve
-    var cr = c0 - (N.respira > 0 ? 0 : 0.5), fr = cr - Math.floor(cr), re = (N.respira ? 1 : 0) * suave(0.48, 0.62, fr) * (1 - suave(0.80, 0.95, fr)) * (Math.floor(cr) % N.cada === 0 ? 1 : 0), gi = (N.respira > 0 ? 1 : -1) * re * 74 - (1 - re) * ro / G2R * 0.75;
+    var cr = c0 - (N.respira > 0 ? 0 : 0.5), fr = cr - Math.floor(cr), re = (N.respira ? 1 : 0) * suave(0.48, 0.62, fr) * (1 - suave(0.80, 0.95, fr)) * (Math.floor(cr) % N.cada === 0 ? 1 : 0), gi = (N.respira > 0 ? 1 : -1) * re * 70 + (1 - re) * ro / G2R * 0.75;
     pose.cuello = [-10 - 6 * re, gi * 0.42, 0]; pose.cabeza = [-16 - 4 * re, gi * 0.58, 0]; pose.boca = re;
-    var F = C.esqueleto(pose); [['L', 1, 0], ['R', -1, 0.5]].forEach(function (q) { var c = c0 + q[2], h = F['hombro' + q[0]].o, ex = -q[1], f = c - Math.floor(c), w = add(h, add(add([ex * curva(BRX, f), 0, 0], mul(Y, curva(BRY, f))), mul(U, curva(BRZ, f)))), rec = suave(0.55, 0.68, f) * (1 - suave(0.9, 1, f)); var pol = norma(add(add([ex * lerp(0.7, 0.55, rec), 0, 0], mul(U, lerp(0.55, 1.1, rec))), mul(Y, lerp(0.25, -0.15, rec)))); pose['brazo' + q[0]] = { p: w, polo: pol, dedos: null }; pose['hombro' + q[0]] = 10 + 14 * suave(0.75, 1, f) + 14 * (1 - suave(0.1, 0.3, f)); });
+    var F = C.esqueleto(pose); [['L', 1, 0], ['R', -1, 0.5]].forEach(function (q) { var c = c0 + q[2], h = F['hombro' + q[0]].o, ex = q[1], f = c - Math.floor(c), w = add(h, add(add([ex * curva(BRX, f), 0, 0], mul(Y, curva(BRY, f))), mul(U, curva(BRZ, f)))), rec = suave(0.55, 0.68, f) * (1 - suave(0.9, 1, f)); var pol = norma(add(add([ex * lerp(0.7, 0.55, rec), 0, 0], mul(U, lerp(0.55, 1.1, rec))), mul(Y, lerp(0.25, -0.15, rec)))); pose['brazo' + q[0]] = { p: w, polo: pol, dedos: null }; pose['hombro' + q[0]] = 10 + 14 * suave(0.75, 1, f) + 14 * (1 - suave(0.1, 0.3, f)); });
     pose.fase = c0; return pose;
   }
   // las entradas de las manos entre t0 y t1 (para la espuma): [{ t, p, lado }]
-  function brazadas(N, t0, t1) { var r = [], niv = N.nivel || function () { return 0; }; [[0, -1], [0.5, 1]].forEach(function (q) { for (var k = Math.floor(N.f * t0 + N.fase + q[0]); k <= Math.ceil(N.f * t1 + N.fase + q[0]); k++) { var t = (k - N.fase - q[0]) / N.f; if (t < t0 || t > t1) continue; var z = N.z + N.v * t + 1.02, x = N.x + q[1] * 0.18; r.push({ t: t, p: [x, niv(x, z, t), z], lado: q[1], sem: k * 2 + (q[0] ? 1 : 0) }); } }); return r; }
+  function brazadas(N, t0, t1) { var r = [], niv = N.nivel || function () { return 0; }; [[0, 1], [0.5, -1]].forEach(function (q) { for (var k = Math.floor(N.f * t0 + N.fase + q[0]); k <= Math.ceil(N.f * t1 + N.fase + q[0]); k++) { var t = (k - N.fase - q[0]) / N.f; if (t < t0 || t > t1) continue; var z = N.z + N.v * t + 1.02, x = N.x + q[1] * 0.18; r.push({ t: t, p: [x, niv(x, z, t), z], lado: q[1], sem: k * 2 + (q[0] ? 1 : 0) }); } }); return r; }
 
   /* ---------------- pedalear (la bici de cine-maquinas.jsx: origen en el suelo bajo la caja del pedal, adelante +z) ----------------
      B: { v (m/s), cad (vueltas de pedal por segundo), x | ruta, z, suelo, parado 0..1, agacha 0..1, acople (manos en los acoples) } -> { pose, bici: M, rueda, pedal } */

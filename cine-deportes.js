@@ -221,7 +221,8 @@
     x: 0,
     z: 0,
     fase: 0,
-    hundido: 0.085,
+    hundido: 0.115,
+    frente: 0.0,
     rolido: 34,
     patada: 0.14,
     respira: 1,
@@ -239,21 +240,17 @@
       niv = N.nivel || function () {
         return 0;
       },
-      h0 = niv(N.x, z, t),
-      h1 = niv(N.x, z + 0.7, t),
-      h2 = niv(N.x, z - 0.8, t),
-      inc = Math.atan2(h1 - h2, 1.5) * 0.7 + 0.055,
+      h0 = (niv(N.x, z, t) * 2 + niv(N.x, z + 0.3, t) + niv(N.x, z - 0.4, t)) / 4,
+      h1 = (niv(N.x, z + 0.75, t) + niv(N.x, z + 0.45, t)) / 2,
+      inc = Math.atan2(h1 - N.frente - (h0 - N.hundido), 0.6),
       ro = N.rolido * Math.cos(PI2 * (c0 - 0.10)) * G2R;
     var Y = [0, Math.sin(inc), Math.cos(inc)],
       U = [0, Math.cos(inc), -Math.sin(inc)],
       X0 = [1, 0, 0],
       X = add(mul(X0, Math.cos(ro)), mul(U, -Math.sin(ro))),
       Z = cruz(X, Y);
-    // boca abajo: el frente del cuerpo mira al fondo; X es la izquierda del que nada, que queda en -x del mundo
-    X = mul(X, -1);
-    X = add(mul([-1, 0, 0], Math.cos(ro)), mul(U, -Math.sin(ro)));
-    Z = cruz(X, Y);
-    var o = [N.x, h0 * 0.6 + h2 * 0.2 + h1 * 0.2 - N.hundido, z],
+    // boca abajo: el frente mira al fondo; la izquierda del que nada queda en +x
+    var o = [N.x, h0 - N.hundido, z],
       loc = function (x, y, zz) {
         return add(o, add(add(mul(X, x), mul(Y, y)), mul(Z, zz)));
       };
@@ -287,7 +284,7 @@
     var cr = c0 - (N.respira > 0 ? 0 : 0.5),
       fr = cr - Math.floor(cr),
       re = (N.respira ? 1 : 0) * suave(0.48, 0.62, fr) * (1 - suave(0.80, 0.95, fr)) * (Math.floor(cr) % N.cada === 0 ? 1 : 0),
-      gi = (N.respira > 0 ? 1 : -1) * re * 74 - (1 - re) * ro / G2R * 0.75;
+      gi = (N.respira > 0 ? 1 : -1) * re * 70 + (1 - re) * ro / G2R * 0.75;
     pose.cuello = [-10 - 6 * re, gi * 0.42, 0];
     pose.cabeza = [-16 - 4 * re, gi * 0.58, 0];
     pose.boca = re;
@@ -295,7 +292,7 @@
     [['L', 1, 0], ['R', -1, 0.5]].forEach(function (q) {
       var c = c0 + q[2],
         h = F['hombro' + q[0]].o,
-        ex = -q[1],
+        ex = q[1],
         f = c - Math.floor(c),
         w = add(h, add(add([ex * curva(BRX, f), 0, 0], mul(Y, curva(BRY, f))), mul(U, curva(BRZ, f)))),
         rec = suave(0.55, 0.68, f) * (1 - suave(0.9, 1, f));
@@ -316,7 +313,7 @@
       niv = N.nivel || function () {
         return 0;
       };
-    [[0, -1], [0.5, 1]].forEach(function (q) {
+    [[0, 1], [0.5, -1]].forEach(function (q) {
       for (var k = Math.floor(N.f * t0 + N.fase + q[0]); k <= Math.ceil(N.f * t1 + N.fase + q[0]); k++) {
         var t = (k - N.fase - q[0]) / N.f;
         if (t < t0 || t > t1) continue;

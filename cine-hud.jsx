@@ -23,7 +23,7 @@
 
   function Etapa(p) {
     var T = p.T, u = T - p.cuando, s = sale(T, p.hasta); if (u < 0 || s >= 1) return null;
-    var px = p.px || 56, nom = p.nombre, wN = global.PS.medir(nom, px) + 1.2 * nom.length, H = 88, caja = 92, pad = 26, punta = 34, W = caja + 12 + wN + pad * 2 + punta, x0 = (1080 - W) / 2, y = p.y || 266;
+    var px = p.px || 56, nom = p.nombre, wN = global.PS.medir(nom, px) + 1.2 * nom.length, H = 88, caja = p.pre ? 194 : 92, pad = 26, punta = 34, W = caja + 12 + wN + pad * 2 + punta, x0 = (1080 - W) / 2, y = p.y || 266;
     var kC = Easing.easeOutBack(clamp(u / 0.32, 0, 1)), kF = Easing.easeOutExpo(clamp((u - 0.08) / 0.42, 0, 1)), kT = Easing.easeOutCubic(clamp((u - 0.18) / 0.3, 0, 1)), w = (wN + pad * 2) * kF, xr = x0 + caja + 12;
     var forma = function (d) { return 'M ' + (xr + d) + ' ' + (y + d) + ' h ' + w + ' l ' + punta * kF + ' ' + H / 2 + ' l ' + (-punta * kF) + ' ' + H / 2 + ' h ' + (-w) + ' Z'; };
     var n = p.de || 6, sw = 84, sg = 12, sx = 540 - (n * sw + (n - 1) * sg) / 2, sy = y + H + 24, giro = (1 - kC) * -90;
@@ -36,7 +36,7 @@
           <g transform={'translate(' + (x0 + caja / 2) + ' ' + (y + H / 2) + ') rotate(' + giro.toFixed(1) + ') scale(' + kC.toFixed(3) + ')'}>
             <rect x={-caja / 2 + 6} y={-H / 2 + 6} width={caja} height={H} rx={14} fill={C.INK} />
             <rect x={-caja / 2} y={-H / 2} width={caja} height={H} rx={14} fill={C.YEL} stroke={C.INK} strokeWidth={5} />
-            <text x={0} y={21} textAnchor="middle" fontFamily={NUM} fontSize={58} fill={C.INK}>{p.num}</text>
+            <text x={0} y={p.pre ? 17 : 21} textAnchor="middle" fontFamily={NUM} fontSize={p.pre ? 47 : 58} fill={C.INK}>{(p.pre || '') + p.num}</text>
           </g>
           {Array.apply(null, Array(n)).map(function (_, i) {
             var e = Easing.easeOutBack(clamp((u - 0.16 - i * 0.045) / 0.3, 0, 1)), k = i < p.num - 1 ? 1 : i === p.num - 1 ? clamp(p.k, 0, 1) : 0, x = sx + i * (sw + sg);
@@ -70,13 +70,13 @@
   // el numero que corre; al llegar da un golpe. p: a, desde, hasta (cuando corre), sale, unidad
   function Contador(p) {
     var T = p.T, e = Easing.easeOutBack(clamp((T - p.cuando) / 0.35, 0, 1)), s = sale(T, p.hasta); if (T < p.cuando || s >= 1) return null;
-    var k = Easing.easeOutCubic(clamp((T - p.corre[0]) / (p.corre[1] - p.corre[0]), 0, 1)), n = String(Math.round(p.a * k)), d = T - p.corre[1], g = d > 0 ? 1 + 0.16 * Math.exp(-d * 9) * Math.cos(d * 24) : 1 + 0.03 * Math.sin(T * 40) * (1 - k), px = p.px || 250, cw = px * 0.70, w = n.length * cw, y = p.y || 480;
+    var k = Easing.easeOutCubic(clamp((T - p.corre[0]) / (p.corre[1] - p.corre[0]), 0, 1)), n = p.dec ? (p.a * k).toFixed(p.dec).replace('.', ',') : String(Math.round(p.a * k)), d = T - p.corre[1], g = d > 0 ? 1 + 0.16 * Math.exp(-d * 9) * Math.cos(d * 24) : 1 + 0.03 * Math.sin(T * 40) * (1 - k), px = p.px || 250, cw = px * 0.70, L = n.split('').map(function (c) { return c === ',' ? cw * 0.46 : cw; }), w = L.reduce(function (a, b) { return a + b; }, 0), y = p.y || 480;
     return (
       <svg width={1080} height={1920} style={Object.assign({ opacity: 1 - s }, LLENO)}>
         <g transform={'translate(540 ' + (y + M.life(T, 3.2, 5) - 60 * s).toFixed(1) + ') scale(' + (e * g).toFixed(3) + ')'} fontFamily={NUM}>
           {[1, 0].map(function (capa) {
             return <g key={capa} transform={capa ? 'translate(10 12)' : undefined}>
-              {n.split('').map(function (c, i) { return <text key={i} x={-w / 2 - 62 + cw * (i + 0.5)} y={0} textAnchor="middle" fontSize={px} fill={capa ? C.INK : C.YEL} stroke={C.INK} strokeWidth={26} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>{c}</text>; })}
+              {n.split('').map(function (c, i) { return <text key={i} x={-w / 2 - 62 + L.slice(0, i).reduce(function (a, b) { return a + b; }, 0) + L[i] / 2} y={0} textAnchor="middle" fontSize={px} fill={capa ? C.INK : C.YEL} stroke={C.INK} strokeWidth={26} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>{c}</text>; })}
               <text x={w / 2 - 50} y={0} fontSize={px * 0.44} fill={capa ? C.INK : '#ffffff'} stroke={C.INK} strokeWidth={20} strokeLinejoin="round" style={{ paintOrder: 'stroke' }}>{p.unidad || 'KM'}</text>
             </g>;
           })}

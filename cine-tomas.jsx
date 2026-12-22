@@ -119,7 +119,7 @@
       function Rotulos(p) {
         var t = p.t, H = C.HUD, r = [], to = C.tomaDe(VIDEO, t), de = o.etapasDe || (o.etapas || []).length;
         (o.rotulos || []).forEach(function (q, i) { if (t >= q[0] && (q[1] == null || t < q[1])) r.push(<H.Rot key={'r' + i} T={t} text={q[2]} s={q[3]} cuando={q[0]} hasta={q[1]} />); });
-        (o.etapas || []).forEach(function (e, i) { if (t >= e[0] && t < e[1]) r.push(<H.Etapa key={'e' + i} T={t} num={e[2]} nombre={e[3]} px={e[4]} de={de} k={(t - e[0]) / ((e[5] || e[1]) - e[0])} cuando={e[0]} hasta={e[1]} />); });
+        (o.etapas || []).forEach(function (e, i) { if (t >= e[0] && t < e[1]) r.push(<H.Etapa key={'e' + i} T={t} pre={o.etapaPre} num={e[2]} nombre={e[3]} px={e[4]} de={de} k={(t - e[0]) / ((e[5] || e[1]) - e[0])} cuando={e[0]} hasta={e[1]} />); });
         (o.fichas || []).forEach(function (q, i) { if (t >= q[0] && t < q[1]) r.push(<H.Ficha key={'f' + i} T={t} text={q[2]} color={q[3]} y={q[4] || 418} px={q[5]} cuando={q[0]} hasta={q[1]} />); });
         (o.contadores || []).forEach(function (q, i) { if (t >= q.cuando && t < q.hasta) r.push(<H.Contador key={'c' + i} T={t} {...q} />); });
         if (o.capas) o.capas(t, to, r, H);

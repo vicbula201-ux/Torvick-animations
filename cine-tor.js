@@ -742,6 +742,15 @@
     };
     return [suela('pieL', -0.078, 0.118), suela('puntaL', 0.112, 0.2)];
   }
+  function pieP() {
+    // el pie descalzo
+    var x = REP.tobillo[0],
+      ps = [elip([x, 0.040, -0.040], [0.031, 0.036, 0.040], 'pieL', 0.02), cono([x, 0.072, -0.016], [x + 0.001, 0.043, 0.075], 0.033, 0.027, 'pieL', 0.03), cono([x + 0.014, 0.024, -0.03], [x + 0.022, 0.022, 0.095], 0.020, 0.021, 'pieL', 0.03), cono([x - 0.004, 0.034, 0.05], [x - 0.004, 0.024, 0.115], 0.032, 0.024, 'pieL', 0.03), elip([x + 0.002, 0.024, 0.118], [0.040, 0.020, 0.030], 'puntaL', 0.02)];
+    [[-0.026, 0.150, 0.0155, 0.030], [-0.005, 0.160, 0.0115, 0.028], [0.0125, 0.153, 0.0105, 0.026], [0.0275, 0.143, 0.0100, 0.024], [0.040, 0.128, 0.0100, 0.020]].forEach(function (d) {
+      ps.push(cono([x + d[0] * 0.92, 0.021, d[1] - d[3]], [x + d[0], 0.0145, d[1]], d[2], d[2] * 0.95, 'puntaL', 0.006));
+    });
+    return ps;
+  }
   function empeineP() {
     var x = REP.tobillo[0];
     return [elip([x, 0.05, -0.032], [0.039, 0.05, 0.05], 'pieL', 0.02),
@@ -1181,13 +1190,15 @@
       pon(f(), color, tipo, res);
       pon(f().map(espejo), color, tipo, res);
     };
-    doble(suelaP, c.suela || COL.suela, 0, 0.0042);
-    doble(empeineP, c.zapato, 2, 0.0048);
-    if (!o.lejos) {
+    if (o.descalzo) doble(pieP, COL.piel, 1, 0.0042);else {
+      doble(suelaP, c.suela || COL.suela, 0, 0.0042);
+      doble(empeineP, c.zapato, 2, 0.0048);
+    }
+    if (!o.lejos && !o.descalzo) {
       doble(cordonesP, COL.blanco, 0, 0.0022);
       doble(detalleP, c.puntera || COL.amarillo, 0, 0.004);
     }
-    if (o.polainas === false) doble(mediaP, c.media, 2, 0.0045);else doble(polainaP, c.polaina, 2, 0.0045);
+    if (o.descalzo) ;else if (o.polainas === false) doble(mediaP, c.media, 2, 0.0045);else doble(polainaP, c.polaina, 2, 0.0045);
     if (o.gorra !== false) {
       pon(gorraP(), c.gorra, 6, 0.0055);
       pon(viseraP(), c.visera || c.gorra, 2, 0.0036);

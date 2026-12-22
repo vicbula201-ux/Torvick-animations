@@ -581,6 +581,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           if (t >= e[0] && t < e[1]) r.push(/*#__PURE__*/React.createElement(H.Etapa, {
             key: 'e' + i,
             T: t,
+            pre: o.etapaPre,
             num: e[2],
             nombre: e[3],
             px: e[4],

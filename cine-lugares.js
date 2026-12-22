@@ -740,8 +740,37 @@
     }
     for (j = 0; j < nv; j++) for (i = 0; i < nu; i++) {
       var q = j * (nu + 1) + i;
-      m.cuad(ids[q], ids[q + 1], ids[q + nu + 2], ids[q + nu + 1]);
+      m.cuad(ids[q], ids[q + nu + 1], ids[q + nu + 2], ids[q + 1]);
     }
+    // coladas de lava: [angulo en grados, hasta que radio, medio ancho]; brillan solas
+    (o.lava || []).forEach(function (L, k) {
+      var ant = null,
+        n = 60,
+        C1 = col(0xFFB03A),
+        C2 = col(0xE0300A);
+      for (j = 0; j <= n; j++) {
+        var f = j / n,
+          r = lerp(0.075, L[1], f),
+          a = L[0] / 57.2958 + 0.20 * (C.fbm(r * 9 + k * 7, k * 3.1, 3) - 0.5) + 0.03 * Math.sin(r * 40 + k),
+          w = L[2] * (0.45 + 0.9 * C.fbm(r * 26, k * 5, 2)) * suave(1.02, 0.7, f) / Math.max(0.12, r),
+          pt = function (d) {
+            var q = a + d;
+            return [Math.cos(q) * r * o.r, alt(r, q) + 0.0035, Math.sin(q) * r * o.r];
+          },
+          c = {
+            r: lerp(C1.r, C2.r, f),
+            g: lerp(C1.g, C2.g, f),
+            b: lerp(C1.b, C2.b, f)
+          },
+          up = [0, 1, 0],
+          x = [m.v(pt(-w), up, c, 7, 1), m.v(pt(w), up, c, 7, 1)];
+        if (ant) {
+          m.cuad(ant[0], ant[1], x[1], x[0]);
+          m.cuad(ant[0], x[0], x[1], ant[1]);
+        }
+        ant = x;
+      }
+    });
     return m.geo();
   }
 

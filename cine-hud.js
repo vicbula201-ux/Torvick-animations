@@ -58,7 +58,7 @@
       nom = p.nombre,
       wN = global.PS.medir(nom, px) + 1.2 * nom.length,
       H = 88,
-      caja = 92,
+      caja = p.pre ? 194 : 92,
       pad = 26,
       punta = 34,
       W = caja + 12 + wN + pad * 2 + punta,
@@ -125,12 +125,12 @@
       strokeWidth: 5
     }), /*#__PURE__*/React.createElement("text", {
       x: 0,
-      y: 21,
+      y: p.pre ? 17 : 21,
       textAnchor: "middle",
       fontFamily: NUM,
-      fontSize: 58,
+      fontSize: p.pre ? 47 : 58,
       fill: C.INK
-    }, p.num)), Array.apply(null, Array(n)).map(function (_, i) {
+    }, (p.pre || '') + p.num)), Array.apply(null, Array(n)).map(function (_, i) {
       var e = Easing.easeOutBack(clamp((u - 0.16 - i * 0.045) / 0.3, 0, 1)),
         k = i < p.num - 1 ? 1 : i === p.num - 1 ? clamp(p.k, 0, 1) : 0,
         x = sx + i * (sw + sg);
@@ -215,12 +215,17 @@
       s = sale(T, p.hasta);
     if (T < p.cuando || s >= 1) return null;
     var k = Easing.easeOutCubic(clamp((T - p.corre[0]) / (p.corre[1] - p.corre[0]), 0, 1)),
-      n = String(Math.round(p.a * k)),
+      n = p.dec ? (p.a * k).toFixed(p.dec).replace('.', ',') : String(Math.round(p.a * k)),
       d = T - p.corre[1],
       g = d > 0 ? 1 + 0.16 * Math.exp(-d * 9) * Math.cos(d * 24) : 1 + 0.03 * Math.sin(T * 40) * (1 - k),
       px = p.px || 250,
       cw = px * 0.70,
-      w = n.length * cw,
+      L = n.split('').map(function (c) {
+        return c === ',' ? cw * 0.46 : cw;
+      }),
+      w = L.reduce(function (a, b) {
+        return a + b;
+      }, 0),
       y = p.y || 480;
     return /*#__PURE__*/React.createElement("svg", {
       width: 1080,
@@ -238,7 +243,9 @@
       }, n.split('').map(function (c, i) {
         return /*#__PURE__*/React.createElement("text", {
           key: i,
-          x: -w / 2 - 62 + cw * (i + 0.5),
+          x: -w / 2 - 62 + L.slice(0, i).reduce(function (a, b) {
+            return a + b;
+          }, 0) + L[i] / 2,
           y: 0,
           textAnchor: "middle",
           fontSize: px,
