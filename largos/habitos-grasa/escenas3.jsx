@@ -697,12 +697,12 @@
   function EscLunes(props) {
     var T = props.T, at = props.desde != null ? props.desde : props.at, w = 178, g = 20, x0 = 960 - (7 * w + 6 * g) / 2;
     var cx = function (d) { return x0 + w / 2 + d * (w + g); }, cy = function (f) { return 470 + f * 240; };
-    var des = T >= props.cUltra, kl = tramo(T, props.cLunes - 0.2, props.cLunes + 0.6), otra = [props.cProb, props.cProb + 1.4, props.cProb + 2.6];
+    var des = T >= props.cUltra, kl = tramo(T, props.cLunes - 0.2, props.cLunes + 0.6), lapso = props.cAban - props.cProb, otra = [props.cProb, props.cProb + lapso * 0.32, props.cProb + lapso * 0.64];
     var aban = tramo(T, props.cAban - 0.3, props.cAban + 0.9);
-    var tomas = [{ x: 960, y: 440, z: 1.12 }, { c: props.cPiensa - 0.6, d: 1.1, x: 960, y: 500, z: 1.02 }, { c: props.cProb - 0.6, d: 1.3, x: 960, y: 700, z: 0.86 }];
+    var tomas = [{ x: 960, y: 440, z: 1.12 }, { c: props.cPiensa - 0.6, d: 1.1, x: 960, y: 500, z: 1.02 }, { c: props.cProb - 0.6, d: 1.3, x: 1010, y: 700, z: 0.86 }, { c: otra[1] - 0.2, d: lapso * 0.6, x: 1010, y: 800, z: 0.93 }];
     var malos = [];   // dias perdidos: viernes a domingo tras el desliz
     [4, 5, 6].forEach(function (d, i) { malos.push([d, 0, props.cLunes - 0.1 + i * 0.12]); });
-    otra.slice(0, 2).forEach(function (c, f) { for (var d = 1; d < 7; d++) malos.push([d, f + 1, c + 0.1 + d * 0.09]); });
+    otra.forEach(function (c, f) { for (var d = 1; d < 7; d++) malos.push([d, f + 1, c + 0.35 + d * lapso * 0.034]); });
     var salto = function (f, c) {
       var p = tramo(T, c, c + 0.55); if (p <= 0) return null;
       var a = f === 0 ? [cx(3), cy(0) - 40] : [cx(0) - 60, cy(f)], b = [cx(0) - 70, cy(f + 1) - 10];
@@ -730,6 +730,7 @@
               );
             });
           })}
+          {[0, 1, 2, 3].map(function (f) { return <E.Texto key={'sem' + f} T={T} x={cx(6) + 112} y={cy(f)} c={f === 0 ? props.cProb - 0.2 : otra[f - 1] + 0.1} s={props.cAban - 0.35} ancla="izq" mono tam={0.95} color={f === 0 ? TENUE : RED} quieto>{'SEMANA ' + (f + 1)}</E.Texto>; })}
           <Svg op={1 - aban}>{salto(0, props.cLunes - 0.1)}{salto(1, otra[0])}{salto(2, otra[1])}</Svg>
           <E.Burbuja T={T} x={cx(3) + 120} y={cy(0) - 190} c={props.cPiensa} s={props.cProb - 0.6} tam={1.15}>{T < props.cLunes - 0.2 ? 'Ya la cagué…' : 'Empiezo el lunes'}</E.Burbuja>
         </K.Viaje>
