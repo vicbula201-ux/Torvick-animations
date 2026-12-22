@@ -528,7 +528,7 @@
   function cascoGomaP() { return casP(function (x, y, z) { return Math.max(cascaronF(x, y, z, 0.0035), ventanaF(x, y, z, 0.0085), -ventanaF(x, y, z, -0.002), -0.003 - z); }).concat(casP(function (x, y, z) { return Math.max(cascaronF(x, y, z, 0.004), Math.abs(y - (1.541 - 0.16 * Math.max(0, -z))) - 0.0085); })); }
   function cascoRayaP() { return casP(function (x, y, z) { return Math.max(cascaronF(x, y, z, 0.0028), Math.abs(x) - 0.021 - 0.05 * Math.max(0, 0.03 - z), 1.74 - y); }); }
   function cascoLadoP() { return casP(function (x, y, z) { var ax = Math.abs(x), l = y - 1.655 - 0.42 * (z + 0.02); return Math.max(cascaronF(x, y, z, 0.0026), Math.abs(l) - 0.019 - 0.10 * Math.max(0, -z), 0.055 - ax, z - 0.045, ventanaF(x, y, z, 0.012) < 0 ? 0.01 : -1); }); }
-  function viseraP2(abre) { var a = (abre || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a); return casP(function (x, y, z) { var py = y - CAS[1], pz = z - CAS[2], yy = CAS[1] + py * ca - pz * sa, zz = CAS[2] + py * sa + pz * ca, d = elip0([0, 1.690, -0.008], [0.1415, 0.158, 0.1655], x, y, z), v = ventanaF(x, yy, zz, 0.011); return Math.max(d, -d - 0.006, v); }); }
+  function viseraP2(abre) { var a = (abre || 0) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a); return casP(function (x, y, z) { var py = y - CAS[1], pz = z - CAS[2], yy = CAS[1] + py * ca - pz * sa, zz = CAS[2] + py * sa + pz * ca, d = elip0([0, 1.690, -0.008], [0.1415, 0.158, 0.1655], x, y, z), v = ventanaF(x, yy, zz, 0.011); return abre ? Math.max(d, -d - 0.011, v) : Math.max(d, v, 0.03 - z); }); }
   // el casco de ciclista: bajo y alargado hacia atras, con ranuras
   function bici0(x, y, z, g) { var zz = z < -0.02 ? (z + 0.02) * 0.80 - 0.02 : z; return elip0([0, 1.722, -0.012], [0.121 + g, 0.127 + g, 0.146 + g], x, y, zz); }
   function cascoBiciP() {
@@ -595,6 +595,9 @@
       { prims: deLosDos([cono([0.08, 1.42, -0.13], [0.1, 1.33, -0.085], 0.016, 0.016, 'mochila', 0.02), cono([0.1, 1.33, -0.085], [0.12, 1.15, -0.11], 0.015, 0.009, 'mochila', 0.02)]), color: COL.tinta, tipo: 2, res: 0.006 }];
   }
 
+  // el casco de piloto sin nadie (en la mano o en una repisa); su centro esta en [0, 1.68, 0]
+  function piezasCasco(c) { c = c || {}; return [{ prims: cascoP(), color: c.casco || COL.amarillo, tipo: 12, res: 0.0056 }, { prims: cascoGomaP(), color: COL.tinta, tipo: 0, res: 0.0044 }, { prims: cascoRayaP(), color: c.cascoRaya || COL.tinta, tipo: 12, res: 0.005 }, { prims: cascoLadoP(), color: c.cascoLado || COL.rojo, tipo: 12, res: 0.005 }, { prims: viseraP2(0), color: 0x15181F, tipo: 13, res: 0.0046 }]; }
+
   /* ---------------- todo en una sola geometria ---------------- */
   var CACHE = {};
   function modelo(o) {
@@ -629,7 +632,7 @@
   }
   global.CINET = {
     HUESOS: HUESOS, IH: IH, BIND: BIND, REP: REP, L_BRAZO: L_BRAZO, L_ANTE: L_ANTE, L_MUSLO: L_MUSLO, L_PIERNA: L_PIERNA, COL: COL,
-    modelo: modelo, malla: malla, piezasMochila: piezasMochila, campo: campo, frente: frente, marco: marco, identidad: identidad,
+    modelo: modelo, malla: malla, piezasMochila: piezasMochila, piezasCasco: piezasCasco, campo: campo, frente: frente, marco: marco, identidad: identidad,
     prim: { cono: cono, esfera: esfera, elip: elip, cajaR: cajaR, toro: toro, corte: corte, resta: resta, espejo: espejo, inclina: inclina },
     vec: { sub: sub, add: add, mul: mul, dot: dot, cruz: cruz, largo: largo, norma: norma, mez: mez }
   };

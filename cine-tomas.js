@@ -369,6 +369,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
             revelado: o.reve(t, q)
           } : {}, o.cielo ? {
             cieloT: o.cielo(t)
+          } : {}, o.corre ? {
+            corre: o.corre(u, t)
           } : {});
         }
       }));

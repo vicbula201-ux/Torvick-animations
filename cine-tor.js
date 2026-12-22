@@ -1028,7 +1028,7 @@
         zz = CAS[2] + py * sa + pz * ca,
         d = elip0([0, 1.690, -0.008], [0.1415, 0.158, 0.1655], x, y, z),
         v = ventanaF(x, yy, zz, 0.011);
-      return Math.max(d, -d - 0.006, v);
+      return abre ? Math.max(d, -d - 0.011, v) : Math.max(d, v, 0.03 - z);
     });
   }
   // el casco de ciclista: bajo y alargado hacia atras, con ranuras
@@ -1299,6 +1299,37 @@
     }];
   }
 
+  // el casco de piloto sin nadie (en la mano o en una repisa); su centro esta en [0, 1.68, 0]
+  function piezasCasco(c) {
+    c = c || {};
+    return [{
+      prims: cascoP(),
+      color: c.casco || COL.amarillo,
+      tipo: 12,
+      res: 0.0056
+    }, {
+      prims: cascoGomaP(),
+      color: COL.tinta,
+      tipo: 0,
+      res: 0.0044
+    }, {
+      prims: cascoRayaP(),
+      color: c.cascoRaya || COL.tinta,
+      tipo: 12,
+      res: 0.005
+    }, {
+      prims: cascoLadoP(),
+      color: c.cascoLado || COL.rojo,
+      tipo: 12,
+      res: 0.005
+    }, {
+      prims: viseraP2(0),
+      color: 0x15181F,
+      tipo: 13,
+      res: 0.0046
+    }];
+  }
+
   /* ---------------- todo en una sola geometria ---------------- */
   var CACHE = {};
   function modelo(o) {
@@ -1402,6 +1433,7 @@
     modelo: modelo,
     malla: malla,
     piezasMochila: piezasMochila,
+    piezasCasco: piezasCasco,
     campo: campo,
     frente: frente,
     marco: marco,

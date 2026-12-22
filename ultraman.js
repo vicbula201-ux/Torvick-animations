@@ -3280,7 +3280,15 @@
   habla(71.62, 73.66, 'locura de verdad', {
     pose: function (p, T, v) {
       var w = T * 13,
-        k = suave(71.7, 72.0, T);
+        k = suave(71.55, 72.08, T);
+      p.brazoR = {
+        flex: 38,
+        abre: 40,
+        codo: 112,
+        adentro: 0.1,
+        giro: 0,
+        muneca: [0, 0]
+      };
       p.cabeza[2] += 5 * Math.sin(T * 3);
       p.torax[0] += 2 * v;
       p.brazoL = {
