@@ -133,7 +133,7 @@
     lugar: LL(function (x, z) { return C.dunas(x, z + 90, { L: 70, H: 13, a: 180, sem: 7 }) * suave(16, 60, -z); }, { largo: [-18, 7] }), sombraR: 6.5, area: 18, viejas: function () { return pisado(260, function (s) { return [0, s]; }, -12, 6, 4.6, 3); },
     mas: function (to, u, t, ac, ob) { var A = C.arco('SALIDA'); ob.push({ id: 'salida', geo: A.geo, cartel: A.cartel, cartelA: A.cartelA, p: [0, to.lugar.alto(0, -8) - 0.1, -8] }); [[-2.3, -2.5], [2.3, -2.5], [-3.7, -10], [3.7, -10]].forEach(function (p, i) { C.banderin('s' + i, [p[0], to.lugar.alto(p[0], p[1]), p[1]], u, { alto: 3.1, h: 1.7, w: 0.62, color: i % 2 ? 0xD9362B : 0xFFC800 }).forEach(function (q) { ob.push(q); }); }); },
     cara: function (t) { return { boca: 'sonrisa', feliz: true, abre: 0.25, cejas: 0.4, parpado: C.parpado(t, 0.5) }; },
-    cam: function (g, q, t) { var m = mano(t, 0.03, 5); return { p: [0.75 + m[0], 0.55 + 0.4 * q + m[1], 5.2 - 1.2 * q], m: [0.02, 2.0 - 0.45 * q, -5], fov: 46 }; } });
+    cam: function (g, q, t) { var m = mano(t, 0.03, 5); return { p: [0.75 + m[0], 0.55 + 0.4 * q + m[1], 5.2 - 1.2 * q], m: [0.02, 2.0 - 0.45 * q, -5], fov: 46, baja: lerp(0, 125, suave(0.3, 1, q)) }; } });
   // 8 — el recorrido desde el aire: seis etapas
   var RUTA6 = [[-16, 0], [11, 26], [-14, 52], [13, 80], [-11, 108], [8, 138]];
   function camino6(u) { var k = u * 5; return [curva(RUTA6.map(function (p, i) { return [i, p[0]]; }), k), curva(RUTA6.map(function (p, i) { return [i, p[1]]; }), k)]; }
