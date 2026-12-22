@@ -166,7 +166,7 @@
   var FRAG_POLVO = LUZ + '\n' + [
     'varying vec2 vU; varying vec4 vC; varying float vK, vS, vH; varying vec3 vW; uniform sampler2D uRuido;',
     'void main() { float r = length(vU), a = vC.a; vec3 b = vC.rgb;',
-    '  if (vK < 0.5) { vec4 q = texture2D(uRuido, vU * 0.21 + vS); float e = smoothstep(0.98, 0.0, r + (q.r - 0.42) * 1.25); a *= e * e * smoothstep(0.18, 0.72, q.g + 0.18 * (1.0 - r)); a *= smoothstep(-0.62, 0.05, vH); if (a < 0.003) discard; float co = pow(max(0.0, dot(normalize(vW - uOjo), uSol)), 4.0); float lado = 0.55 + 0.45 * dot(normalize(vec3(vU, 0.6)), normalize((viewMatrix * vec4(uSol, 0.0)).xyz)); b *= uHoriz * 0.6 + uCielo * 0.4 + uSolC * (0.42 * lado + 0.9 * co) + focos(vW, normalize(uOjo - vW)); }',
+    '  if (vK < 0.5) { vec4 q = texture2D(uRuido, vU * 0.21 + vS); float e = smoothstep(0.98, 0.0, r + (q.r - 0.42) * 1.25); a *= e * e * smoothstep(0.18, 0.72, q.g + 0.18 * (1.0 - r)); a *= smoothstep(-0.62, 0.05, vH); a *= smoothstep(0.08, 0.55, length(vW - uOjo)); if (a < 0.003) discard; float co = pow(max(0.0, dot(normalize(vW - uOjo), uSol)), 4.0); float lado = 0.55 + 0.45 * dot(normalize(vec3(vU, 0.6)), normalize((viewMatrix * vec4(uSol, 0.0)).xyz)); b *= uHoriz * 0.6 + uCielo * 0.4 + uSolC * (0.42 * lado + 0.9 * co) + focos(vW, normalize(uOjo - vW)); }',
     '  else if (vK < 1.5) { if (r > 1.0) discard; b *= uHoriz * 0.6 + uSolC * (0.62 + 0.4 * vU.y) + focos(vW, vec3(0.0, 1.0, 0.0)); a *= smoothstep(1.0, 0.7, r); }',
     '  else if (vK < 2.5) { b *= uHoriz * 0.8 + uSolC * 0.6; }',                                   // papelito
     '  else { a *= smoothstep(1.0, 0.0, r); gl_FragColor = vec4(b * a, 0.0); return; }',                 // chispa / resplandor (suma)
