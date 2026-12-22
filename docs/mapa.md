@@ -172,6 +172,7 @@ herramientas/     grabar.js (exporta MP4 con música y efectos; --voz dobla; --t
                   --pista graban con una voz ya hecha; --look vivo, la prueba del look vivo;
                   --fluido, el desenfoque de movimiento del 3D),
                   fabrica.sh (la cadena de la fábrica: voz, video y copia para el panel),
+                  tirones.js (saltos de un cuadro en un video cine, antes de grabar)
                   sincronizar.py (TU voz grabada:
                   elige tomas, corta y sincroniza), dialogo.py (dos voces grabadas por
                   separado en una colaboración), voz.py (la voz del plano secuencia:

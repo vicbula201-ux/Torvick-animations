@@ -121,7 +121,7 @@
       if (a.dedos) { fm = K.marco(mano, norma(a.dedos), norma(a.pulgar || zA)); F['ante' + s] = fa; }
       else { var gi = (a.giro || 0); fm = hijo({ o: mano, X: fa.X, Y: fa.Y, Z: fa.Z }, [0, 0, 0], [(a.muneca || [0, 0])[0], k * gi, k * (a.muneca || [0, 0])[1]]); F['ante' + s] = fa; }
       // medio giro de la muñeca en el antebrazo
-      if (a.dedos || a.giro) { var pr = K.marco(codo, dirA, fm.Z); F['ante' + s] = medio(fa, pr, 0.45, codo); }
+      if (a.dedos || a.giro) { var pr = K.marco(codo, dirA, fm.Z); var gz = Math.atan2(dot(cruz(fa.Z, pr.Z), dirA), dot(fa.Z, pr.Z)) / G2R, ga = Math.abs(gz), gm = Math.min(1, Math.max(0, 180 - ga) / 30); F['ante' + s] = medio(fa, pr, 0.45 * (ga > 150 ? 150 * gm / Math.max(ga, 1e-6) : 1), codo); }   // cerca de media vuelta el giro se apaga: si no, cambia de lado de golpe
       F['mano' + s] = fm;
       // pierna
       var pi = p['pie' + s] || {}, cad = add(F.pelvis.o, aMundo(F.pelvis, sub(g(R0.cadera), R0.pelvis)));

@@ -293,8 +293,11 @@
       // medio giro de la muñeca en el antebrazo
       if (a.dedos || a.giro) {
         var pr = K.marco(codo, dirA, fm.Z);
-        F['ante' + s] = medio(fa, pr, 0.45, codo);
-      }
+        var gz = Math.atan2(dot(cruz(fa.Z, pr.Z), dirA), dot(fa.Z, pr.Z)) / G2R,
+          ga = Math.abs(gz),
+          gm = Math.min(1, Math.max(0, 180 - ga) / 30);
+        F['ante' + s] = medio(fa, pr, 0.45 * (ga > 150 ? 150 * gm / Math.max(ga, 1e-6) : 1), codo);
+      } // cerca de media vuelta el giro se apaga: si no, cambia de lado de golpe
       F['mano' + s] = fm;
       // pierna
       var pi = p['pie' + s] || {},

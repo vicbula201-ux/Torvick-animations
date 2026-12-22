@@ -104,6 +104,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     return M;
   }
   // lleva una mano a un punto (k 0..1), sin perder la pose que traia
+  // lleva la mano S a un punto (k 0..1). Tres cosas para que el brazo no pegue un salto a mitad de camino: la mano rodea
+  // el hombro (si pasa por encima, el brazo se da vuelta), el codo gira alrededor del brazo y la mano gira como un cuadro
+  // entero; mezclar direcciones casi opuestas pasa por cero y da un tiron de un cuadro
   function lleva(p, S, w, k, o) {
     if (k <= 0) return p;
     o = o || {};
@@ -111,12 +114,30 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       h = F['mano' + S],
       b = F['brazo' + S],
       c = F['codo' + S],
-      s = S === 'L' ? 1 : -1;
+      s = S === 'L' ? 1 : -1,
+      q = mez(h.o, w, k);
+    var fz = F.torax.Z,
+      d = sub(w, h.o),
+      k0 = clamp(-ve.dot(sub(h.o, b.o), d) / Math.max(1e-6, ve.dot(d, d)), 0, 1),
+      v = add(sub(h.o, b.o), mul(d, k0)),
+      a = ve.dot(v, fz),
+      pe = largo(sub(v, mul(fz, a)));
+    q = add(q, mul(fz, clamp(0.36 - a, 0, 0.42) * (1 - suave(0.18, 0.36, pe)) * suave(0.02, 0.2, k0) * (1 - suave(0.8, 0.98, k0)) * Math.sin(Math.PI * k)));
+    var eje = norma(sub(q, b.o)),
+      pl = function (x) {
+        return norma(sub(x, mul(eje, ve.dot(x, eje))));
+      },
+      p0 = pl(sub(c.o, mez(b.o, h.o, 0.5))),
+      p1 = pl(o.polo || [s * 0.75, -0.65, -0.1]),
+      an = Math.atan2(ve.dot(ve.cruz(p0, p1), eje), ve.dot(p0, p1)) * k;
+    var M0 = K.marco(q, mul(h.Y, -1), h.Z),
+      M1 = K.marco(q, norma(o.dedos || [0, 0, 1]), norma(o.pulgar || [-s * 0.5, 0.85, 0])),
+      M = k >= 1 ? M1 : C.medio(M0, M1, k, q);
     p['brazo' + S] = {
-      p: mez(h.o, w, k),
-      polo: mez(norma(sub(c.o, mez(b.o, h.o, 0.5))), o.polo || [s * 0.75, -0.65, -0.1], k),
-      dedos: norma(mez(mul(h.Y, -1), o.dedos || [0, 0, 1], k)),
-      pulgar: norma(mez(h.Z, o.pulgar || [-s * 0.5, 0.85, 0], k))
+      p: q,
+      polo: add(mul(p0, Math.cos(an)), mul(ve.cruz(eje, p0), Math.sin(an))),
+      dedos: mul(M.Y, -1),
+      pulgar: M.Z
     };
     return p;
   }

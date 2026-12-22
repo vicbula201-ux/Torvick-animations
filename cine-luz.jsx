@@ -457,11 +457,17 @@
     if (!m._L) { var y = m.y || 0; m._L = Object.assign({ centro: L.centro, rumbo: 0, largo: [-14, 14], ancho: [-14, 14], paso: 0.3, lejos: 1500, propia: false }, m, { alto: function () { return y; }, roca: m.playa }); }
     G.oMar.geometry = terreno(m._L, luz); G.oMar.material = G.mMar[m.abajo ? 1 : 0]; G.oMar.visible = true; G.uPiso.uMar.value = m.olas == null ? 1 : m.olas; G.uPiso.uAgua.value.copy(C.lin(m.color || 0x0B3F5C)); G.uPiso.uAgua2.value.copy(C.lin(m.color2 || 0x1E9AA6));
   }
+  // con mucho desenfoque, pocas muestras se ven como contornos repetidos: la toma pide mas (hasta el doble).
+  // Se calcula una vez por toma, a la mitad: si cambiara de un cuadro a otro, el fondo titilaria
+  function muestrasFoco(to) {
+    if (to._foco == null) { var c = to.estado((to.de + to.a) / 2, to).cam, F = c.foco || largo(sub(c.m, c.p)), radio = (c.ap || 0) * 960 / Math.tan((c.fov || 35) * C.G2R / 2) / F; to._foco = clamp(radio / 16, 1, 2); }
+    return to._foco;
+  }
   function dibujar(video, T0, n) {
     preparar(); var r = G.r, u = G.u, TT = G.T, to = null, i, k;
     for (i = 0; i < video.tomas.length; i++) if (T0 >= video.tomas[i].de - 1e-6) to = video.tomas[i];
     if (!to) to = video.tomas[0];
-    var N = n || 8; if (to.n) N = Math.max(1, Math.round(N * to.n));
+    var N = n || 8; if (N > 1) N = Math.round(N * Math.max(to.n || 1, muestrasFoco(to))); else if (to.n) N = Math.max(1, Math.round(N * to.n));
     if (!to._luz && to.luz) to._luz = luzDe(to.luz);
     var Lz = to.luzT ? luzDe(to.luzT(T0, to)) : to._luz, obt = (to.obt || 180) / 360 / 60;
     if (to.prepara && !to._lista) { to.prepara(to); to._lista = true; }

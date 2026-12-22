@@ -115,7 +115,7 @@
       P = 90 - (th + G.tronco),
       o = add(add(L.p, mul(N, G.alto + 0.018 * w2)), add(mul(S, 0.02 * Math.sin(PI2 * 2 * c0)), [0.028 * w, 0, 0]));
     var pie = function (q) {
-        var lev = q.ap ? 14 + 26 * suave(0.55, 1, q.u) : 40 - 20 * q.u;
+        var lev = q.ap ? 14 + 26 * suave(0.55, 1, q.u) : 40 - 26 * suave(0, 1, q.u);
         return {
           p: q.p,
           cab: -th + lev,
@@ -127,7 +127,7 @@
         return {
           p: q.p,
           polo: norma(add([s * 0.85, 0, 0], add(mul(S, -0.55), mul(N, 0.10)))),
-          dedos: norma(add(S, mul(N, q.ap ? -0.06 : -0.45))),
+          dedos: norma(add(S, mul(N, -0.06 - (q.ap ? 0 : 0.42 * Math.pow(Math.sin(Math.PI * q.u), 2))))),
           pulgar: [-s, 0, 0]
         };
       };
