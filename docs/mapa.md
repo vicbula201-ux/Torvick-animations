@@ -130,6 +130,11 @@ cine-tor.jsx, cine3d.jsx, cine-luz.jsx, cine-mundo.jsx, cine-hud.jsx
                                  el ESTILO CINE (diciembre de 2026): Tor esculpido con volumen, sol, arena, tela y
                                  desenfoque; ver docs/3d.md
 marathon-sables.jsx              el Marathon des Sables en 40 tomas (la referencia del estilo cine)
+cine-tomas.jsx, cine-lugares.jsx, cine-deportes.jsx, cine-maquinas.jsx
+                                 el taller de tomas, los lugares (público, tribuna, palmeras, red), las poses de cada
+                                 deporte y las máquinas (bici, monoplazas, kart); ver docs/3d.md
+red-bull-400.jsx, ultraman.jsx, formula-1.jsx
+                                 tres reels cine a partir de videos de ChatGPT del autor (diciembre de 2026)
 voy-pa-adentro.jsx               la parodia cantada: Tor entra al gimnasio al ritmo de una base de dembow ORIGINAL
                                  (audio.dembow) con la letra a tiempo (herramientas/cancion.py)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
