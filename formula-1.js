@@ -1399,6 +1399,7 @@
     });
   }
   function abrazaCasco(p) {
+    // el casco bajo el brazo: la palma se apoya en su costado, no queda un puno en el aire
     p.brazoL = {
       flex: 14,
       abre: 38,
@@ -1407,7 +1408,15 @@
       giro: 20,
       muneca: [0, 0]
     };
-    return p;
+    var t = C.esqueleto(p).torax,
+      d = function (a, b, c) {
+        return add(add(mul(t.X, a), mul(t.Y, b)), mul(t.Z, c));
+      };
+    return C.lleva(p, 'L', add(t.o, d(0.355, -0.135, 0.205)), 1, {
+      polo: d(0.95, -0.25, -0.35),
+      dedos: d(-0.9, -0.28, 0.12),
+      pulgar: d(-0.25, 0.95, 0.1)
+    });
   }
   function deFondo(ob, t, o) {
     o = o || {};
@@ -1425,6 +1434,7 @@
     });
   }
   Z.habla(3.80, 4.78, 'mira', {
+    manoL: 'abierta',
     luz: luz(DIA, [-0.5, 0.55, 0.62]),
     lugar: QUIETA,
     p: [0, 0, 0],
@@ -1435,8 +1445,8 @@
     },
     pose: function (p, T) {
       var k = suave(3.70, 3.95, T);
-      abrazaCasco(p);
       p.torax[1] += 8;
+      abrazaCasco(p);
       return C.apunta(p, k, [0.10, -0.12 + 0.01 * Math.sin(T * 9), 0.50], [0.10, 0.03, 1], [0.5, 0.85, 0]);
     },
     cara: function () {
@@ -3571,6 +3581,7 @@
      8 · ¿Y TU? (54.84 a 60.2)
      ============================================================ */
   Z.habla(54.86, 57.12, 'y tu', {
+    manoL: 'abierta',
     luz: luz(TARDE, [-0.42, 0.42, 0.75]),
     lugar: QUIETA,
     sombraR: 4,
@@ -3581,10 +3592,10 @@
     pose: function (p, T) {
       var g = suave(54.86, 55.05, T),
         k = suave(54.88, 55.12, T);
-      abrazaCasco(p);
       p.torax[1] += lerp(-10, 8, g);
       p.cabeza[1] += lerp(-24, 0, g);
       p.cabeza[2] += 6 * suave(55.4, 55.8, T);
+      abrazaCasco(p);
       var b = 0.02 * Math.sin(T * 7);
       return C.apunta(p, k, [0.10, -0.13 + b, 0.50], [0.12, 0.03, 1], [0.5, 0.85, 0]);
     },
@@ -3691,6 +3702,7 @@
     }
   });
   Z.habla(58.74, 60.20, 'te leo', {
+    manoL: 'abierta',
     luz: luz(TARDE, [-0.42, 0.42, 0.75]),
     lugar: QUIETA,
     sombraR: 4,
@@ -3701,10 +3713,10 @@
     pose: function (p, T, v) {
       var k = suave(58.70, 58.95, T),
         b = 0.05 * Math.abs(Math.sin((T - 58.9) * 7.5)) * suave(58.9, 59.0, T);
-      abrazaCasco(p);
       p.cabeza[0] += 5 + 3 * v;
       p.cabeza[2] -= 4;
       p.torax[0] += 5;
+      abrazaCasco(p);
       return C.apunta(p, k, [0.10, -0.24 - b, 0.40], [0.02, -1, 0.22], [0.75, 0.1, 0.55], [-1, -0.2, -0.1]);
     },
     cara: function () {

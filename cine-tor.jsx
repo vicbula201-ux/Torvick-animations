@@ -517,7 +517,7 @@
       elip([0.072, 0.93, -0.066], [0.09, 0.098, 0.079], 'caderaL', 0.035),
       cono([x + 0.008, 0.9, 0], [x, 0.53, 0.004], 0.102, 0.071, 'musloL', 0.04), esfera([x, 0.503, 0.004], 0.069, 'rodillaL', 0.035),
       cono([x, 0.47, 0.002], [x, 0.13, -0.012], 0.065, 0.0475, 'piernaL', 0.035)
-    ]), [corte([0, 1.02, 0], [0, 1, 0]), corte([0, 0.105, 0], [0, -1, 0]), resta(elip([0, 0.62, 0], [0.012, 0.2, 0.3], 'pelvis', 0.03))]);
+    ]), [corte([0, 1.02, 0], [0, 1, 0]), corte([0, 0.105, 0], [0, -1, 0]), resta(elip([0, 0.62, 0], [0.012, 0.2, 0.3], 'pelvis', 0.03)), elip([0, 0.862, 0.0], [0.07, 0.062, 0.086], 'pelvis', 0.045)]);   // la ultima tapa la punta del corte: dejaba dos bultitos adelante
   }
   function franjasP() {   // la franja del costado del mono (brazos y piernas) y el cinturon
     var x = REP.cadera[0], MG = mangasP().filter(function (q) { return !q.corta; });
