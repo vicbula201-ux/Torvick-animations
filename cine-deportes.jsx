@@ -37,11 +37,14 @@
 
   /* ---------------- las manos en una soga, una baranda o los muslos, mientras camina ----------------
      o: { linea(lado, z) -> punto, f, d, adel, alza, fase, manos: 'dos' | 'L' | 'R', junta (las dos en la misma soga) } */
+  // donde va la muneca para que el PUNO (no la muneca) cierre sobre un punto
+  function empuna(q, dedos, pulgar, s, lejos) { var Y = mul(norma(dedos), -1), X = norma(cruz(Y, pulgar)); return add(q, add(mul(Y, lejos == null ? 0.082 : lejos), mul(X, s * 0.034))); }
   function agarrado(p, t, A, o) {
     o = Object.assign({ f: A.f, d: 0.62, adel: 0.42, alza: 0.10, fase: A.fase || 0 }, o); var c0 = o.f * t + o.fase, z0 = A.z || 0, F = null;
     [['L', 1, 0.5], ['R', -1, 0]].forEach(function (q) {
       if (o.manos && o.manos !== 'dos' && o.manos !== q[0]) return; var en = function (k) { var tm = (k + o.d / 2 - o.fase - q[2]) / o.f; return o.linea(q[1], z0 + A.v * tm + o.adel); }, r = plantado(c0 + q[2], o.d, en, o.alza, [0, 1, 0]), a = o.linea(q[1], r.p[2] - 0.2), b = o.linea(q[1], r.p[2] + 0.2), d = norma(sub(b, a));
-      p['brazo' + q[0]] = { p: add(r.p, o.corre || [0, 0, 0]), polo: o.polo ? o.polo(q[1]) : [q[1] * 0.75, -0.8, -0.35], dedos: norma(o.dedos ? o.dedos(q[1], d) : add(mul(d, 0.35), [-q[1] * 0.9, -0.15, 0])), pulgar: norma(o.pulgar ? o.pulgar(q[1], d) : d) }; });
+      var dd = norma(o.dedos ? o.dedos(q[1], d) : add(mul(d, 0.35), [-q[1] * 0.9, -0.15, 0])), pu = norma(o.pulgar ? o.pulgar(q[1], d) : d); if (o.empuna !== false) { dd = norma(sub(dd, mul(d, dot(dd, d) * 0.85))); pu = norma(add(d, mul(pu, 0.15))); }   // los dedos cruzan la soga, el pulgar va a lo largo
+      p['brazo' + q[0]] = { p: add(o.empuna === false ? r.p : empuna(r.p, dd, pu, q[1]), o.corre || [0, 0, 0]), polo: o.polo ? o.polo(q[1]) : [q[1] * 0.75, -0.8, -0.35], dedos: dd, pulgar: pu }; });
     return p;
   }
 
@@ -99,5 +102,5 @@
     return { o: w(0, 0, 0.115), ejes: { X: X, Y: Y, Z: Z }, pelvis: [0, 0, 0], abdomen: [-2 - 3 * r, 0, 0], torax: [1 - 3 * r, 0, 0], cuello: [6, 0, 0], cabeza: [4 + 2 * r, o.mira || 0, 0], pieL: { p: w(0.30, -0.80, 0.075), cab: 28, gira: 30, polo: norma([X[0] * 0.5, 1, X[2] * 0.5]) }, pieR: { p: w(-0.17, -0.40, 0.09), cab: 0, gira: -8, polo: [0, 1, 0] }, brazoL: { p: w(0.62, 0.62, 0.045), polo: [0, 0.2, 0], dedos: norma(add(mul(X, 0.8), mul(Y, 0.6))), pulgar: Y }, brazoR: { p: w(-0.13, 0.30, 0.235 + 0.018 * r), polo: norma(add(mul(X, -1), [0, 0.1, 0])), dedos: norma(add(X, mul(Y, 0.35))), pulgar: Y }, hombroL: 8, hombroR: 2 };
   }
 
-  Object.assign(C, { plantado: plantado, gateador: gateador, gatea: gatea, ladera: ladera, apoyosDe: apoyosDe, agarrado: agarrado, nadador: nadador, nada: nada, brazadas: brazadas, ciclista: ciclista, pedalea: pedalea, maneja: maneja, acostado: acostado, BICI: { caja: CAJA, biela: BIELA, rueda: RUEDA } });
+  Object.assign(C, { plantado: plantado, gateador: gateador, gatea: gatea, ladera: ladera, apoyosDe: apoyosDe, agarrado: agarrado, empuna: empuna, nadador: nadador, nada: nada, brazadas: brazadas, ciclista: ciclista, pedalea: pedalea, maneja: maneja, acostado: acostado, BICI: { caja: CAJA, biela: BIELA, rueda: RUEDA } });
 })(window);

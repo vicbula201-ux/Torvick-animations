@@ -1634,16 +1634,12 @@
         p.cuello[0] -= 9 * k;
         p.cabeza[0] -= 13 * k;
         var F = C.esqueleto(p),
-          b = C.pegado(F, 'cabeza', [-0.075, 1.665, 0.215]),
-          F2 = F.manoR.o,
-          w = mez(F2, b, k);
-        w[1] += 0.03 * Math.sin(k * 3.14);
-        if (k > 0) p.brazoR = {
-          p: w,
-          polo: mez(norma(sub(F.codoR.o, mez(F.brazoR.o, F.manoR.o, 0.5))), C.aMundo(F.torax, [-0.8, -0.55, 0.15]), k),
-          dedos: norma(mez(mul(F.manoR.Y, -1), C.aMundo(F.cabeza, [0.75, -0.1, 0.65]), k)),
-          pulgar: norma(mez(F.manoR.Z, C.aMundo(F.cabeza, [-0.15, -0.45, -0.88]), k))
-        };
+          b = C.pegado(F, 'cabeza', [-0.075, 1.665, 0.215]);
+        if (k > 0) C.lleva(p, 'R', b, k, {
+          polo: C.aMundo(F.torax, [-0.8, -0.55, 0.15]),
+          dedos: C.aMundo(F.cabeza, [0.75, -0.1, 0.65]),
+          pulgar: C.aMundo(F.cabeza, [-0.15, -0.45, -0.88])
+        });
         return p;
       },
       viento: [0.7, 0, -0.3],
@@ -3521,6 +3517,7 @@
       };
     var p = {
         o: [o.p[0], y + 0.125, o.p[1]],
+        choca: false,
         rumbo: o.rumbo,
         pelvis: [-14, 0, 0],
         abdomen: [14, 0, 0],

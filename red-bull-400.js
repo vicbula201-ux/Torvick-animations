@@ -2964,6 +2964,7 @@
       incl: 15,
       alza: 0.36,
       brazo: 46,
+      abre: 24,
       parche: DORSAL
     }, o);
   };

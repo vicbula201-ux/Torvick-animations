@@ -177,6 +177,13 @@
       Z: g(bind.Z)
     };
   }
+  function giraEn(v, e, a) {
+    var c = Math.cos(a),
+      s = Math.sin(a),
+      d = dot(v, e) * (1 - c),
+      x = cruz(e, v);
+    return [v[0] * c + x[0] * s + e[0] * d, v[1] * c + x[1] * s + e[1] * d, v[2] * c + x[2] * s + e[2] * d];
+  } // v girado a radianes alrededor de e
   // dos huesos: de a hacia t, con la articulacion hacia polo
   function ik(a, t, l1, l2, polo) {
     // casi estirada, la articulacion se cierra de a poco (sin el chasquido de la rodilla recta)
@@ -211,6 +218,104 @@
      ============================================================ */
   var B = K.BIND,
     R0 = K.REP;
+  /* el volumen del cuerpo, para que los brazos no lo atraviesen: elipsoides pegados a sus huesos y los muslos como capsulas */
+  var VOL = [['pelvis', [0, 0.97, -0.003], [0.162, 0.12, 0.114]], ['abdomen', [0, 1.09, 0], [0.146, 0.13, 0.108]], ['torax', [0, 1.275, -0.01], [0.178, 0.175, 0.125]], ['torax', [0, 1.345, 0.035], [0.160, 0.075, 0.090]], ['cabeza', [0, 1.655, -0.004], [0.098, 0.150, 0.114]]];
+  function cuerpos(F) {
+    var r = VOL.map(function (q) {
+      var f = F[q[0]];
+      return {
+        f: f,
+        c: add(f.o, aMundo(f, aLocal(B[q[0]], sub(q[1], B[q[0]].o)))),
+        r: q[2],
+        m: Math.max(q[2][0], q[2][1], q[2][2])
+      };
+    });
+    ['L', 'R'].forEach(function (s) {
+      var a = F['muslo' + s].o,
+        b = F['rodilla' + s].o;
+      r.push({
+        a: a,
+        d: sub(b, a),
+        ra: 0.100,
+        rb: 0.062,
+        fu: mul(F.pelvis.X, (s === 'L' ? 1 : -1) * 0.05)
+      });
+    });
+    return r;
+  }
+  // cuanto entra una bola (q, rad) en un cuerpo y hacia donde sale
+  function entra(V, q, rad, out) {
+    if (V.a) {
+      var w = sub(q, V.a),
+        u = clamp(dot(w, V.d) / dot(V.d, V.d), 0, 1),
+        e = sub(w, mul(V.d, u)),
+        l = largo(e) || 1e-6,
+        pen = V.ra + (V.rb - V.ra) * u + rad - l;
+      out.n = norma(add(e, V.fu));
+      return pen;
+    } // sale mas bien hacia afuera: si la mano pasa por el medio del muslo no cambia de lado de golpe
+    var v = sub(q, V.c);
+    if (largo(v) > V.m + rad) return -1;
+    var L = aLocal(V.f, v),
+      R = V.r,
+      x = L[0] / R[0],
+      y = L[1] / R[1],
+      z = L[2] / R[2],
+      k0 = Math.sqrt(x * x + y * y + z * z) || 1e-6,
+      gx = x / R[0],
+      gy = y / R[1],
+      gz = z / R[2],
+      k1 = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1e-6;
+    out.n = aMundo(V.f, [gx / k1, gy / k1, gz / k1]);
+    return rad - k0 * (k0 - 1) / k1;
+  }
+  function llevaDir(v, a, b) {
+    var e = cruz(a, b),
+      s = largo(e);
+    return s < 1e-6 ? v : giraEn(v, mul(e, 1 / s), Math.atan2(s, dot(a, b)));
+  }
+  // bolas a lo largo del antebrazo y la mano: [parte del antebrazo (o metros mano afuera), radio]
+  var BOLAS = [[0, 0.040, 0], [0.33, 0.041, 0], [0.66, 0.035, 0], [0.95, 0.029, 0], [1, 0.032, 0.05], [1, 0.027, 0.095]];
+  function apoya(CU, hom, codo, mano, hd, fija) {
+    var toco = false,
+      o = {},
+      c = codo,
+      m = mano;
+    for (var it = 0; it < 10; it++) {
+      var algo = false;
+      BOLAS.forEach(function (b) {
+        CU.forEach(function (V, iv) {
+          if (iv === 3 && b[0] < 0.5) return;
+          var q = add(add(c, mul(sub(m, c), b[0])), mul(hd, b[2])),
+            pen = entra(V, q, b[1], o) - 0.002;
+          if (pen <= 0) return;
+          algo = true;
+          var u = b[0],
+            w = 1 / (u * u + (1 - u) * (1 - u));
+          if (fija && u < 0.9) {
+            c = add(c, mul(o.n, pen));
+            return;
+          }
+          c = add(c, mul(o.n, pen * (1 - u) * w));
+          m = add(m, mul(o.n, pen * u * w));
+        });
+      });
+      if (!algo) break;
+      toco = true;
+      if (fija && it < 7) m = mez(m, fija, 0.35);
+      c = add(hom, mul(norma(sub(c, hom)), K.L_BRAZO));
+      m = add(c, mul(norma(sub(m, c)), K.L_ANTE));
+      if (fija) {
+        c = add(m, mul(norma(sub(c, m)), K.L_ANTE));
+        c = add(hom, mul(norma(sub(c, hom)), K.L_BRAZO));
+        m = add(c, mul(norma(sub(m, c)), K.L_ANTE));
+      }
+    }
+    return toco ? {
+      codo: c,
+      mano: m
+    } : null;
+  }
   function esqueleto(p) {
     var F = {},
       base = {
@@ -231,6 +336,34 @@
     F.torax = hijo(F.abdomen, sub(R0.torax, R0.abdomen), p.torax);
     F.cuello = hijo(F.torax, sub(R0.cuello, R0.torax), p.cuello);
     F.cabeza = hijo(F.cuello, sub(R0.cabeza, R0.cuello), p.cabeza);
+    ['L', 'R'].forEach(function (s) {
+      var k = s === 'L' ? 1 : -1,
+        g = function (v) {
+          return [v[0] * k, v[1], v[2]];
+        };
+      // pierna
+      var pi = p['pie' + s] || {},
+        cad = add(F.pelvis.o, aMundo(F.pelvis, sub(g(R0.cadera), R0.pelvis)));
+      var q = ik(cad, pi.p || add(cad, [0, -0.83, 0]), K.L_MUSLO, K.L_PIERNA, pi.polo || add(aMundo(F.pelvis, [k * 0.12, 0, 0]), F.mundo.Z));
+      var dm = norma(sub(q.j, cad)),
+        dp = norma(sub(q.f, q.j)),
+        zM = q.polo;
+      var fmu = K.marco(cad, dm, zM),
+        fpi = K.marco(q.j, dp, zM);
+      F['muslo' + s] = fmu;
+      F['pierna' + s] = fpi;
+      F['cadera' + s] = medio(llevado(F.pelvis, B.pelvis, B['muslo' + s], cad), fmu, 0.5, cad);
+      F['rodilla' + s] = medio(fmu, fpi, 0.5, q.j);
+      var pie = hijo({
+        o: q.f,
+        X: base.X,
+        Y: base.Y,
+        Z: base.Z
+      }, [0, 0, 0], [pi.cab || 0, pi.gira || 0, pi.ladea || 0]);
+      F['pie' + s] = pie;
+      F['punta' + s] = hijo(pie, sub(g(R0.bola), g(R0.tobillo)), [-(pi.punta || 0), 0, 0]);
+    });
+    var CU = p.choca === false ? null : cuerpos(F);
     ['L', 'R'].forEach(function (s) {
       var k = s === 'L' ? 1 : -1,
         g = function (v) {
@@ -270,6 +403,21 @@
         zA = add(mul(zB, Math.cos(c)), mul(dir, -Math.sin(c)));
         mano = add(codo, mul(dirA, K.L_ANTE));
       }
+      if (CU) {
+        // el brazo no se mete en el cuerpo: se apoya
+        var hd = a.dedos ? norma(a.dedos) : aMundo(hijo(K.marco(mano, dirA, zA), [0, 0, 0], [(a.muneca || [0, 0])[0], k * (a.giro || 0), k * (a.muneca || [0, 0])[1]]), [0, -1, 0]),
+          ap = apoya(CU, hom, codo, mano, hd, a.p);
+        if (ap) {
+          var d1 = norma(sub(ap.codo, hom)),
+            d2 = norma(sub(ap.mano, ap.codo));
+          zB = llevaDir(zB, dir, d1);
+          zA = llevaDir(zA, dirA, d2);
+          dir = d1;
+          dirA = d2;
+          codo = ap.codo;
+          mano = ap.mano;
+        }
+      }
       var fb = K.marco(hom, dir, zB),
         fa = K.marco(codo, dirA, zA);
       // en codos muy estirados el frente del antebrazo sigue al del brazo
@@ -290,36 +438,34 @@
         }, [0, 0, 0], [(a.muneca || [0, 0])[0], k * gi, k * (a.muneca || [0, 0])[1]]);
         F['ante' + s] = fa;
       }
-      // medio giro de la muñeca en el antebrazo
-      if (a.dedos || a.giro) {
-        var pr = K.marco(codo, dirA, fm.Z);
-        var gz = Math.atan2(dot(cruz(fa.Z, pr.Z), dirA), dot(fa.Z, pr.Z)) / G2R,
-          ga = Math.abs(gz),
-          gm = Math.min(1, Math.max(0, 180 - ga) / 30);
-        F['ante' + s] = medio(fa, pr, 0.45 * (ga > 150 ? 150 * gm / Math.max(ga, 1e-6) : 1), codo);
-      } // cerca de media vuelta el giro se apaga: si no, cambia de lado de golpe
+      // el giro de la mano se reparte por el antebrazo: nada en el codo, casi todo en la muneca
+      var pz = sub(fm.Z, mul(dirA, dot(fm.Z, dirA))),
+        firme = clamp((largo(pz) - 0.05) / 0.2, 0, 1);
+      pz = norma(pz);
+      var gz = Math.atan2(dot(cruz(fa.Z, pz), dirA), dot(fa.Z, pz)) / G2R,
+        ga = Math.abs(gz),
+        ef = gz * firme * (ga > 150 ? (180 - ga) / 30 : 1); // cerca de media vuelta se apaga: si no, cambia de lado de golpe
+      var gir = function (k) {
+        var v = function (x) {
+          return giraEn(x, dirA, ef * k * G2R);
+        };
+        return {
+          o: codo,
+          X: v(fa.X),
+          Y: fa.Y,
+          Z: v(fa.Z)
+        };
+      };
+      F['ante2' + s] = gir(0.42);
+      F['ante3' + s] = gir(0.85);
+      F['muneca' + s] = medio({
+        o: mano,
+        X: gir(0.92).X,
+        Y: fa.Y,
+        Z: gir(0.92).Z
+      }, fm, 0.5, mano);
+      F['giro' + s] = gz;
       F['mano' + s] = fm;
-      // pierna
-      var pi = p['pie' + s] || {},
-        cad = add(F.pelvis.o, aMundo(F.pelvis, sub(g(R0.cadera), R0.pelvis)));
-      var q = ik(cad, pi.p || add(cad, [0, -0.83, 0]), K.L_MUSLO, K.L_PIERNA, pi.polo || add(aMundo(F.pelvis, [k * 0.12, 0, 0]), F.mundo.Z));
-      var dm = norma(sub(q.j, cad)),
-        dp = norma(sub(q.f, q.j)),
-        zM = q.polo;
-      var fmu = K.marco(cad, dm, zM),
-        fpi = K.marco(q.j, dp, zM);
-      F['muslo' + s] = fmu;
-      F['pierna' + s] = fpi;
-      F['cadera' + s] = medio(llevado(F.pelvis, B.pelvis, B['muslo' + s], cad), fmu, 0.5, cad);
-      F['rodilla' + s] = medio(fmu, fpi, 0.5, q.j);
-      var pie = hijo({
-        o: q.f,
-        X: base.X,
-        Y: base.Y,
-        Z: base.Z
-      }, [0, 0, 0], [pi.cab || 0, pi.gira || 0, pi.ladea || 0]);
-      F['pie' + s] = pie;
-      F['punta' + s] = hijo(pie, sub(g(R0.bola), g(R0.tobillo)), [-(pi.punta || 0), 0, 0]);
     });
     var mo = p.mochila || [0, 0, 0, 0, 0],
       tb = {

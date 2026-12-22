@@ -182,6 +182,12 @@
 
   /* ---------------- las manos en una soga, una baranda o los muslos, mientras camina ----------------
      o: { linea(lado, z) -> punto, f, d, adel, alza, fase, manos: 'dos' | 'L' | 'R', junta (las dos en la misma soga) } */
+  // donde va la muneca para que el PUNO (no la muneca) cierre sobre un punto
+  function empuna(q, dedos, pulgar, s, lejos) {
+    var Y = mul(norma(dedos), -1),
+      X = norma(cruz(Y, pulgar));
+    return add(q, add(mul(Y, lejos == null ? 0.082 : lejos), mul(X, s * 0.034)));
+  }
   function agarrado(p, t, A, o) {
     o = Object.assign({
       f: A.f,
@@ -203,11 +209,17 @@
         a = o.linea(q[1], r.p[2] - 0.2),
         b = o.linea(q[1], r.p[2] + 0.2),
         d = norma(sub(b, a));
+      var dd = norma(o.dedos ? o.dedos(q[1], d) : add(mul(d, 0.35), [-q[1] * 0.9, -0.15, 0])),
+        pu = norma(o.pulgar ? o.pulgar(q[1], d) : d);
+      if (o.empuna !== false) {
+        dd = norma(sub(dd, mul(d, dot(dd, d) * 0.85)));
+        pu = norma(add(d, mul(pu, 0.15)));
+      } // los dedos cruzan la soga, el pulgar va a lo largo
       p['brazo' + q[0]] = {
-        p: add(r.p, o.corre || [0, 0, 0]),
+        p: add(o.empuna === false ? r.p : empuna(r.p, dd, pu, q[1]), o.corre || [0, 0, 0]),
         polo: o.polo ? o.polo(q[1]) : [q[1] * 0.75, -0.8, -0.35],
-        dedos: norma(o.dedos ? o.dedos(q[1], d) : add(mul(d, 0.35), [-q[1] * 0.9, -0.15, 0])),
-        pulgar: norma(o.pulgar ? o.pulgar(q[1], d) : d)
+        dedos: dd,
+        pulgar: pu
       };
     });
     return p;
@@ -573,6 +585,7 @@
     ladera: ladera,
     apoyosDe: apoyosDe,
     agarrado: agarrado,
+    empuna: empuna,
     nadador: nadador,
     nada: nada,
     brazadas: brazadas,

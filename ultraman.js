@@ -1822,7 +1822,7 @@
           C.lleva(p, S, add(c.o, add(add(mul(c.X, s * (0.165 + 0.004 * Math.sin(T * 20))), mul(c.Y, -0.005)), mul(c.Z, 0.075))), k, {
             polo: [s * 1, -0.45, 0.1],
             dedos: add(mul(c.X, -s * 0.55), add(mul(c.Y, 0.75), mul(c.Z, 0.15))),
-            pulgar: add(mul(c.Y, -0.2), mul(c.Z, 1))
+            pulgar: add(mul(c.Y, 0.2), mul(c.Z, -1))
           });
         });
         return p;
@@ -2992,14 +2992,14 @@
           return add(F.torax.o, add(add(mul(F.pelvis.X, x), [0, y, 0]), mul(F.pelvis.Z, zz)));
         },
         k = suave(0.0, 0.30, u);
-      C.lleva(p, 'L', mez(en(0.42, 0.12, 0.34), en(0.13, 0.17 + v, 0.50), k), 1, {
+      C.lleva(p, 'L', mez(en(0.42, 0.12, 0.34), en(0.13, 0.17 + v, 0.415), k), 1, {
         polo: add(mul(F.pelvis.X, 1), [0, -0.5, 0]),
-        dedos: add(mul(F.pelvis.X, -1), mul(F.pelvis.Z, 0.15)),
+        dedos: add(mul(F.pelvis.X, -1), mul(F.pelvis.Z, -0.08)),
         pulgar: [0, 1, 0]
       });
-      C.lleva(p, 'R', mez(en(-0.44, 0.02, 0.34), en(-0.15, -0.02 - v, 0.50), k), 1, {
+      C.lleva(p, 'R', mez(en(-0.44, 0.02, 0.34), en(-0.15, -0.02 - v, 0.455), k), 1, {
         polo: add(mul(F.pelvis.X, -1), [0, -0.6, 0]),
-        dedos: add(mul(F.pelvis.X, 1), mul(F.pelvis.Z, 0.15)),
+        dedos: add(mul(F.pelvis.X, 1), mul(F.pelvis.Z, -0.08)),
         pulgar: [0, 1, 0]
       });
       return p;
@@ -3304,7 +3304,7 @@
       return C.lleva(p, 'R', add(c.o, add(add(mul(c.X, -0.225 + 0.022 * Math.cos(w)), mul(c.Y, 0.045 + 0.022 * Math.sin(w))), mul(c.Z, 0.02))), k, {
         polo: [-1, -0.55, -0.1],
         dedos: [0.92, 0.32, 0.12],
-        pulgar: [0.1, 0.35, 0.9]
+        pulgar: [-0.1, -0.25, -0.9]
       });
     },
     cara: function (T) {

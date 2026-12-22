@@ -8,8 +8,8 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log('error en la pagina:', e.message));
   if (V) await p.route('**/*', r => { const f = path.join(V, path.basename(new URL(r.request().url()).pathname)); return /^https?:/.test(r.request().url()) && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: 'application/javascript' }) : r.continue(); });
   await p.goto('file://' + path.join(raiz, 'reels.html') + '#' + id, { waitUntil: 'load' });
-  await p.waitForFunction(i => window.CINE_VIDEOS && window.CINE_VIDEOS[i], id);
-  const L = await p.evaluate(i => window.CINE_VIDEOS[i].tomas.map(t => {
+  await p.waitForFunction(i => (window.CINE_VIDEOS && window.CINE_VIDEOS[i]) || (/marathon/.test(i) && window.MDS), id);
+  const L = await p.evaluate(i => ((window.CINE_VIDEOS || {})[i] || window.MDS).tomas.map(t => {
     if (t.prepara && !t._lista) { t.prepara(t); t._lista = true; }
     let a = null, bb = null; const mx = {};
     for (let s = t.de + 0.001; s < t.a; s += 1 / 60) {

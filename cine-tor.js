@@ -4,7 +4,7 @@
    Pedido del autor (diciembre de 2026): "una animacion muchisimo mas realista, seguir puliendola", a partir
    de un video hecho con ChatGPT. El Tor de tor3d.jsx son piezas sueltas (tubos y esferas); este es un solo
    cuerpo continuo, esculpido con campos de distancia (los musculos se funden unos con otros), convertido en
-   malla (surface nets) y atado a un esqueleto de 33 huesos con pesos suaves (codos, rodillas y hombros
+   malla (surface nets) y atado a un esqueleto de 39 huesos con pesos suaves (codos, rodillas y hombros
    llevan un hueso intermedio que gira la mitad, asi no se aplastan al doblar).
 
      CINET.modelo({ res, piezas })   -> { geo, partes }    la malla con sus huesos (se guarda en memoria)
@@ -48,7 +48,7 @@
   /* ---------------- huesos ---------------- */
   var HUESOS = ['pelvis', 'abdomen', 'torax', 'cuello', 'cabeza'];
   ['L', 'R'].forEach(function (s) {
-    ['clav', 'hombro', 'brazo', 'codo', 'ante', 'mano', 'cadera', 'muslo', 'rodilla', 'pierna', 'pie', 'punta'].forEach(function (n) {
+    ['clav', 'hombro', 'brazo', 'codo', 'ante', 'ante2', 'ante3', 'muneca', 'mano', 'cadera', 'muslo', 'rodilla', 'pierna', 'pie', 'punta'].forEach(function (n) {
       HUESOS.push(n + s);
     });
   });
@@ -120,6 +120,8 @@
     BIND['codo' + s] = marco(g(REP.codo), dB, F);
     BIND['ante' + s] = marco(g(REP.codo), dB, F);
     BIND['mano' + s] = marco(g(REP.muneca), dB, F);
+    BIND['ante2' + s] = BIND['ante3' + s] = BIND['ante' + s];
+    BIND['muneca' + s] = BIND['mano' + s];
     var c = g(REP.cadera),
       r = g(REP.rodilla),
       t = g(REP.tobillo);
@@ -324,6 +326,42 @@
     return d;
   }
 
+  /* los pesos del brazo no salen de que pieza esta mas cerca sino de a que altura del brazo esta el punto: el codo dobla
+     en un tramo largo y parejo, y el giro de la mano se reparte por todo el antebrazo (como el radio sobre el cubito).
+     Antes el giro caia entero en el codo y lo estrangulaba: se veia un maniqui */
+  var TRAMO = [['brazo', 0.215], ['codo', 0.287], ['ante', 0.355], ['ante2', 0.425], ['ante3', 0.500], ['muneca', 0.545], ['mano', 0.580]];
+  function pesosBrazo(w, x, y) {
+    ['L', 'R'].forEach(function (s) {
+      var ix = TRAMO.map(function (q) {
+          return IH[q[0] + s];
+        }),
+        tot = 0;
+      ix.forEach(function (i) {
+        tot += w[i];
+      });
+      if (tot <= 0) return;
+      var t = ((s === 'L' ? x : -x) - REP.hombro[0]) * DB[0] + (y - REP.hombro[1]) * DB[1],
+        n = TRAMO.length,
+        i = 0;
+      ix.forEach(function (j) {
+        w[j] = 0;
+      });
+      if (t <= TRAMO[0][1]) {
+        w[ix[0]] = tot;
+        return;
+      }
+      if (t >= TRAMO[n - 1][1]) {
+        w[ix[n - 1]] = tot;
+        return;
+      }
+      while (t > TRAMO[i + 1][1]) i++;
+      var u = (t - TRAMO[i][1]) / (TRAMO[i + 1][1] - TRAMO[i][1]);
+      u = u * u * (3 - 2 * u);
+      w[ix[i]] = tot * (1 - u);
+      w[ix[i + 1]] = tot * u;
+    });
+  }
+
   /* ---------------- surface nets: del campo a la malla ---------------- */
   function malla(ps, res, extra) {
     var c = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
@@ -440,6 +478,7 @@
       });
       ao[v] = oc / tot;
       campo(ps, X, Y, Z, w);
+      pesosBrazo(w, X, Y);
       var orden = [0, 0, 0, 0],
         vals = [0, 0, 0, 0];
       for (var hh = 0; hh < w.length; hh++) {
@@ -513,15 +552,17 @@
   function brazoP() {
     return [elip(enBrazo(0.012, 0.004, 0), [0.064, 0.074, 0.066], 'hombroL', 0.03, EJB),
     // deltoides
-    elip(enBrazo(0.06, 0.012, 0.012), [0.05, 0.075, 0.052], 'brazoL', 0.03, EJB), cono(enBrazo(0.03, 0, 0), enBrazo(0.27, 0, 0), 0.046, 0.037, 'brazoL', 0.03), elip(enBrazo(0.155, 0.0, 0.021), [0.04, 0.082, 0.038], 'brazoL', 0.022, EJB, {
+    elip(enBrazo(0.06, 0.012, 0.012), [0.05, 0.075, 0.052], 'brazoL', 0.03, EJB), cono(enBrazo(0.03, 0, 0), enBrazo(0.29, 0, 0), 0.047, 0.0415, 'brazoL', 0.03), elip(enBrazo(0.155, 0.0, 0.019), [0.040, 0.092, 0.037], 'brazoL', 0.03, EJB, {
       musculo: 'biceps'
-    }), elip(enBrazo(0.135, 0.0, -0.022), [0.043, 0.098, 0.036], 'brazoL', 0.025, EJB),
+    }), elip(enBrazo(0.135, 0.0, -0.021), [0.043, 0.104, 0.036], 'brazoL', 0.03, EJB),
     // triceps
-    esfera(enBrazo(0.285, 0, -0.002), 0.0385, 'codoL', 0.03), elip(enBrazo(0.292, 0, -0.026), [0.017, 0.02, 0.016], 'codoL', 0.02, EJB),
+    elip(enBrazo(0.287, 0, -0.001), [0.0425, 0.062, 0.0405], 'codoL', 0.045, EJB),
+    // el codo es tan ancho como lo que une: nada de cintura
+    elip(enBrazo(0.292, 0, -0.027), [0.018, 0.024, 0.017], 'codoL', 0.028, EJB),
     // la punta del codo
-    cono(enBrazo(0.315, 0.002, 0.002), enBrazo(0.535, 0, 0), 0.041, 0.0255, 'anteL', 0.03), elip(enBrazo(0.352, 0.012, 0.010), [0.032, 0.075, 0.036], 'anteL', 0.028, EJB),
+    cono(enBrazo(0.29, 0, 0), enBrazo(0.535, 0, 0), 0.0425, 0.0262, 'anteL', 0.04), elip(enBrazo(0.350, 0.009, 0.008), [0.034, 0.088, 0.036], 'anteL', 0.04, EJB),
     // la masa del antebrazo
-    elip(enBrazo(0.355, -0.012, -0.012), [0.027, 0.07, 0.03], 'anteL', 0.028, EJB), elip(enBrazo(0.548, 0, 0), [0.0215, 0.03, 0.028], 'manoL', 0.02, EJB)];
+    elip(enBrazo(0.352, -0.009, -0.009), [0.031, 0.084, 0.032], 'anteL', 0.04, EJB), elip(enBrazo(0.548, 0, 0), [0.0225, 0.034, 0.0285], 'manoL', 0.024, EJB)];
   }
   function piernas(sinMuslo) {
     var x = REP.cadera[0];
@@ -543,8 +584,9 @@
     // aquiles
     esfera([x, 0.09, -0.012], 0.034, 'pieL', 0.03)]);
   }
-  function cuelloP() {
-    return [cono([0, 1.43, -0.02], [0, 1.6, 0.0], 0.066, 0.056, 'cuello', 0.03)].concat(deLosDos([cono([0.018, 1.57, -0.02], [0.05, 1.45, 0.045], 0.017, 0.014, 'cuello', 0.03) // esternocleido
+  function cuelloP(vestido) {
+    // vestido: los tendones terminan arriba del cuello de la camiseta
+    return [cono([0, 1.43, -0.02], [0, 1.6, 0.0], 0.066, 0.056, 'cuello', 0.03)].concat(deLosDos([cono([0.018, 1.57, -0.02], vestido ? [0.040, 1.492, 0.030] : [0.05, 1.45, 0.045], 0.017, 0.014, 'cuello', 0.03) // esternocleido
     ]));
   }
   // o.abs: marca el abdomen y el pecho (sin camiseta)
@@ -618,7 +660,7 @@
     var pt = function (y, n, z) {
       return add(add(add(b, mul(Y, y)), mul(nP, n)), mul(Z, z));
     };
-    var ps = [cono(pt(-0.03, 0, 0), pt(0.012, 0, 0), 0.0255, 0.026, 'manoL', 0.02), cajaR(pt(0.052, 0.001, 0.001), [0.0145, 0.043, 0.0375], 0.0135, 'manoL', 0.02, {
+    var ps = [cono(pt(-0.008, 0, 0), pt(0.014, 0, 0), 0.0235, 0.026, 'manoL', 0.02), cajaR(pt(0.052, 0.001, 0.001), [0.0145, 0.043, 0.0375], 0.0135, 'manoL', 0.02, {
       X: EJB.X,
       Y: EJB.Y,
       Z: Z
@@ -900,7 +942,7 @@
     return [esfera([0, 1.768, 0.12], 0.0125, 'cabeza', 0.002)];
   }
   function relojP() {
-    return [toro(enBrazo(0.525, 0, 0), 0.0285, 0.0065, DB, 'anteL', 0.004), elip(enBrazo(0.525, 0.032, 0), [0.0075, 0.021, 0.021], 'anteL', 0.004, EJB)];
+    return [toro(enBrazo(0.496, 0, 0), 0.0305, 0.0065, DB, 'anteL', 0.004), elip(enBrazo(0.496, 0.0335, 0), [0.0075, 0.021, 0.021], 'anteL', 0.004, EJB)];
   }
   function munequeraP() {
     return [espejo({
@@ -913,7 +955,7 @@
           t = px * DB[0] + py * DB[1],
           u = px * EJB.X[0] + py * EJB.X[1],
           r = Math.sqrt(u * u + z * z);
-        return Math.max(r - 0.0345, Math.abs(t - 0.512) - 0.026);
+        return Math.max(r - 0.0348, Math.abs(t - 0.492) - 0.022);
       }
     })];
   }
@@ -921,7 +963,7 @@
   /* ---------------- lo que se pone para otros deportes (diciembre de 2026: formula 1, ultraman, red bull 400) ---------------- */
   // el mono de piloto: mangas y pantalon largos, algo holgados
   function mangasP() {
-    return deLosDos([cono(enBrazo(0.02, 0.002, 0), enBrazo(0.27, 0, 0), 0.069, 0.053, 'brazoL', 0.03), esfera(enBrazo(0.285, 0, -0.004), 0.052, 'codoL', 0.03), cono(enBrazo(0.31, 0, 0), enBrazo(0.5, 0, 0), 0.0505, 0.0375, 'anteL', 0.03)]).concat([{
+    return deLosDos([cono(enBrazo(0.02, 0.002, 0), enBrazo(0.17, 0.002, 0), 0.0705, 0.0665, 'brazoL', 0.03), cono(enBrazo(0.17, 0.002, 0), enBrazo(0.28, 0, 0), 0.0665, 0.055, 'brazoL', 0.03), elip(enBrazo(0.287, 0, -0.004), [0.055, 0.07, 0.055], 'codoL', 0.04, EJB), cono(enBrazo(0.29, 0, 0), enBrazo(0.5, 0, 0), 0.0545, 0.0375, 'anteL', 0.04)]).concat([{
       corta: true,
       f: function (x, y, z) {
         var ax = Math.abs(x) - REP.hombro[0];
@@ -935,8 +977,24 @@
   }
   function franjasP() {
     // la franja del costado del mono (brazos y piernas) y el cinturon
-    var x = REP.cadera[0];
-    return deLosDos([cajaR(add(enBrazo(0.15, 0.0635, 0), [0, 0, 0]), [0.006, 0.12, 0.014], 0.005, 'brazoL', 0.004, EJB), cajaR(enBrazo(0.4, 0.0475, 0), [0.005, 0.1, 0.012], 0.005, 'anteL', 0.004, EJB), cajaR([x + 0.094, 0.72, 0.002], [0.007, 0.16, 0.018], 0.006, 'musloL', 0.004, inclina(0, 0, 0, -5.5)), cajaR([x + 0.0605, 0.31, -0.004], [0.007, 0.15, 0.016], 0.006, 'piernaL', 0.004, inclina(0, 0, 0, -3.2))]);
+    var x = REP.cadera[0],
+      MG = mangasP().filter(function (q) {
+        return !q.corta;
+      });
+    return deLosDos([{
+      h: 'anteL',
+      k: 0.004,
+      caja: [REP.hombro[0], REP.muneca[1] - 0.02, -0.03, REP.muneca[0] + 0.09, REP.hombro[1] + 0.09, 0.02],
+      f: function (x, y, z) {
+        var px = x - REP.hombro[0],
+          py = y - REP.hombro[1],
+          t = px * DB[0] + py * DB[1],
+          u = px * EJB.X[0] + py * EJB.X[1];
+        return Math.max(campo(MG, x, y, z) - 0.0035, Math.abs(z - REP.hombro[2]) - 0.0125, 0.02 - u, 0.05 - t, t - 0.50);
+      }
+    },
+    // sigue la manga entera, codo incluido
+    cajaR([x + 0.094, 0.72, 0.002], [0.007, 0.16, 0.018], 0.006, 'musloL', 0.004, inclina(0, 0, 0, -5.5)), cajaR([x + 0.0605, 0.31, -0.004], [0.007, 0.15, 0.016], 0.006, 'piernaL', 0.004, inclina(0, 0, 0, -3.2))]);
   }
   function cintoP() {
     return [{
@@ -1160,9 +1218,24 @@
       cuerpo;
     if (desnudo) cuerpo = tronco({
       abs: true
-    }).concat(cuelloP(), brazos(), piernas());else cuerpo = cuelloP().concat(brazos(true), piernas());
+    }).concat(cuelloP(), brazos(), piernas());else cuerpo = cuelloP(true).concat(brazos(true), piernas());
+    cuerpo.push({
+      corta: true,
+      f: function (x, y, z) {
+        return Math.min(y - 0.735, 0.975 - y, 0.26 - Math.abs(x));
+      }
+    });
+    if (!desnudo) cuerpo.push({
+      corta: true,
+      f: function (x, y, z) {
+        var a = Math.abs(x),
+          t = (a - REP.hombro[0]) * DB[0] + (y - REP.hombro[1]) * DB[1];
+        return Math.min(0.118 - t, a - 0.16, y - 1.1);
+      }
+    }); // y el brazo empieza dentro de la manga   // el muslo termina dentro del short: al subir la pierna asomaba por el gluteo
     if (o.mono) {
-      pon(cuelloP(), COL.piel, 1, 0.0082);
+      pon(cuelloP(true), COL.piel, 1, 0.0082);
+      pon(deLosDos([cono(enBrazo(0.47, 0, 0), enBrazo(0.552, 0, 0), 0.0275, 0.0245, 'anteL', 0.01)]), c.guantes != null ? c.guantes : COL.piel, 1, 0.0050);
       pon(mangasP(), c.manga || o.mono, 2, 0.0075);
       pon(pantalonP(), o.mono, 2, 0.0085);
       if (!o.lejos) {
