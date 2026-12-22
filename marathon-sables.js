@@ -1858,11 +1858,11 @@
         manoL: 'abierta',
         manoR: 'puno'
       },
-      mira: [22, 10],
+      mira: [-14, 0],
       retoca: function (p, t) {
         var F = C.esqueleto(p);
         p.brazoL = {
-          p: C.aMundo(F.torax, [0.075, 0.09 + 0.006 * Math.sin(t * 5), 0.35]).map(function (v, i) {
+          p: C.aMundo(F.torax, [0.075, 0.07 + 0.006 * Math.sin(t * 5), 0.47]).map(function (v, i) {
             return v + F.torax.o[i];
           }),
           polo: C.aMundo(F.torax, [0.8, -0.75, -0.15]),
@@ -1971,7 +1971,8 @@
         p: [g[0] + 0.7, y, g[2] - 1.7 + 0.01],
         m: [g[0] + 0.7, g[1] - 1, g[2] - 1.5],
         fov: 42,
-        rola: lerp(-16, 6, q)
+        rola: lerp(-16, 6, q),
+        baja: lerp(380, 210, suave(0, 1, q))
       };
     }
   });
