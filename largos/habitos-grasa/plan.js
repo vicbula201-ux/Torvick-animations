@@ -835,9 +835,12 @@
     cNut: t('nutrición y descanso') - 0.05,
     cDes: t('y descanso', 838) + 0.1,
     cAqui: t('te dejo el vídeo') - 0.05,
+    cProf: t('ahí profundizo más'),
     a: clip('pilares-a'),
     b: clip('pilares-b'),
-    d: clip('pilares-c')
+    d: clip('pilares-d'),
+    e: clip('pilares-c'),
+    f: clip('pilares-e')
   }, {
     entra: 'desliza',
     sale: 'sube'
@@ -901,7 +904,7 @@
     dom = t('Imagínate que llegas'),
     p34 = t('Es por eso que te recomiendo tener'),
     ta = t('También ten algún snack');
-  pon(golpe(pq - 0.05, t('porque previamente') - 0.1, 1.14), p.detras(pq, t('porque previamente') + 0.9, 'UN SISTEMA', {
+  pon(golpe(pq - 0.05, t('porque previamente') + 1.3, 1.14), p.detras(pq, t('porque previamente') + 0.9, 'UN SISTEMA', {
     color: 'amarillo',
     y: 196
   }), p.texto(t('no esperó a estar') - 0.05, t('planeó con anticipación') - 0.3, 'No esperó a tener la tentación enfrente', {

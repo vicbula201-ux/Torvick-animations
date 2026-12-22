@@ -92,22 +92,36 @@
   {
    "n": "pilares-a",
    "fuente": "largos/habitos-grasa/media/tomas/3-pilares-primer-video.mp4",
-   "desde": 10.0,
-   "hasta": 17.0,
+   "desde": 6.35,
+   "hasta": 15.25,
    "ancho": 640
   },
   {
    "n": "pilares-b",
    "fuente": "largos/habitos-grasa/media/tomas/3-pilares-primer-video.mp4",
-   "desde": 33.0,
-   "hasta": 41.0,
+   "desde": 34.15,
+   "hasta": 36.4,
    "ancho": 640
   },
   {
    "n": "pilares-c",
    "fuente": "largos/habitos-grasa/media/tomas/3-pilares-primer-video.mp4",
-   "desde": 82.0,
-   "hasta": 89.0,
+   "desde": 24.0,
+   "hasta": 25.7,
+   "ancho": 640
+  },
+  {
+   "n": "pilares-d",
+   "fuente": "largos/habitos-grasa/media/tomas/3-pilares-primer-video.mp4",
+   "desde": 16.55,
+   "hasta": 17.4,
+   "ancho": 640
+  },
+  {
+   "n": "pilares-e",
+   "fuente": "largos/habitos-grasa/media/tomas/3-pilares-primer-video.mp4",
+   "desde": 50.3,
+   "hasta": 53.5,
    "ancho": 640
   },
   {
@@ -145,7 +159,7 @@
    "n": "espalda-1",
    "fuente": "largos/habitos-grasa/media/tomas/contexto-espalda.mp4",
    "desde": 0.0,
-   "hasta": 3.7,
+   "hasta": 2.4,
    "ancho": 360,
    "fps": 30
   },

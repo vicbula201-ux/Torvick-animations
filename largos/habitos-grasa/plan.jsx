@@ -273,7 +273,7 @@
     p.titular(sinc, t('Pero de eso se trata') - 0.2, 'Te soy\nsincero', { lado: 'der', pos: TIT, marcadas: ['sincero'] }),
     p.caja(t('Vamos mejorando') - 0.05, t('Y por supuesto, evita') - 0.1, 'Vamos mejorando', { pos: 'abajo', tam: 1.25 }),
     esc(t('Y por supuesto, evita') + 0.1, t('tengo otro vídeo') - 0.1, HG.EscNoche, { cUltra: t('evita ultra procesados') + 0.3, cPes: t('comidas pesadas') - 0.05, cJusto: t('justo antes de dormir') - 0.05, cInter: t('va a interferir') + 0.2, cDesp: t('cómo te vas a despertar') + 0.3, cDolor: t('dolor de barriga') - 0.1 }, { camara: 'izq' }),
-    esc(t('tengo otro vídeo'), t('Capítulo 7') - 0.12, HG.EscPilares, { cPir: t('la pirámide del fitness') - 0.05, cEnt: t('fitness entrenamiento') + 0.4, cNut: t('nutrición y descanso') - 0.05, cDes: t('y descanso', 838) + 0.1, cAqui: t('te dejo el vídeo') - 0.05, a: clip('pilares-a'), b: clip('pilares-b'), d: clip('pilares-c') }, { entra: 'desliza', sale: 'sube' })
+    esc(t('tengo otro vídeo'), t('Capítulo 7') - 0.12, HG.EscPilares, { cPir: t('la pirámide del fitness') - 0.05, cEnt: t('fitness entrenamiento') + 0.4, cNut: t('nutrición y descanso') - 0.05, cDes: t('y descanso', 838) + 0.1, cAqui: t('te dejo el vídeo') - 0.05, cProf: t('ahí profundizo más'), a: clip('pilares-a'), b: clip('pilares-b'), d: clip('pilares-d'), e: clip('pilares-c'), f: clip('pilares-e') }, { entra: 'desliza', sale: 'sube' })
   );
 
   /* ---------------- habito 7 ---------------- */
@@ -292,7 +292,7 @@
   );
   var ap = t('O puede ser que tengas'), dom = t('Imagínate que llegas'), p34 = t('Es por eso que te recomiendo tener'), ta = t('También ten algún snack');
   pon(
-    golpe(pq - 0.05, t('porque previamente') - 0.1, 1.14),
+    golpe(pq - 0.05, t('porque previamente') + 1.3, 1.14),
     p.detras(pq, t('porque previamente') + 0.9, 'UN SISTEMA', { color: 'amarillo', y: 196 }),
     p.texto(t('no esperó a estar') - 0.05, t('planeó con anticipación') - 0.3, 'No esperó a tener la tentación enfrente', { marcadas: ['No'] }),
     suave(t('planeó con anticipación') - 0.2, t('y eso es justamente') - 0.1, 1.18),
