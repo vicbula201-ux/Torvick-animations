@@ -216,11 +216,12 @@ function fmtT(s) {
   await b.close();
 
   // solo suenan las X, los vistos y los efectos que una escena marca a proposito (el "siuuu",
-  // la tribuna, un golpe...); los cambios de escena y la marca solo con --con-musica
+  // la tribuna, un golpe...) y todo lo que lleva su volumen (el estilo cine: motores, pasto, olas);
+  // los cambios de escena y la marca solo con --con-musica
   const SUENAN = ['error', 'bien', 'siu', 'publico', 'golpe', 'whoosh', 'campana', 'pop',
     'hipo', 'eructo', 'vomito', 'llanto', 'sirena', 'crunch', 'tos', 'arena', 'viento', 'fuego'];
   const fCues = path.join(salida, id + '-cues.json');
-  fs.writeFileSync(fCues, JSON.stringify(cues.filter(c => SUENAN.indexOf(c.tipo) >= 0), null, 1));
+  fs.writeFileSync(fCues, JSON.stringify(cues.filter(c => SUENAN.indexOf(c.tipo) >= 0 || (muestras && c.g != null)), null, 1));
   const fCuesTodos = path.join(salida, id + '.cues-todos.json');
   fs.writeFileSync(fCuesTodos, JSON.stringify(cues, null, 1));
   let acc = 0;

@@ -335,7 +335,7 @@
   /* ============================================================
      LOS ROTULOS Y EL SONIDO
      ============================================================ */
-  Z.registrar({ titulo: '¿Quieres ser piloto de Fórmula 1? (cine 3D)', etapasDe: 5, paso: 'paso', escenas: ESCENAS(),
+  Z.registrar({ nivel: { '*': 0.5, publico: 0.2, monoplaza: 0.4, acelera: 0.4 }, titulo: '¿Quieres ser piloto de Fórmula 1? (cine 3D)', etapasDe: 5, paso: 'paso', escenas: ESCENAS(),
     rotulos: [[-0.45, 3.76, '¿PILOTO DE *FÓRMULA 1*?', 1.1], [7.74, 9.90, 'TODO EMPIEZA EN *KART*', 1.05], [14.46, 18.44, 'LA *ESCALERA*', 1.2], [23.58, 25.38, '¡*CAMPEÓN*!', 1.25], [26.48, 28.10, '¿YA ESTÁS *EN F1*?', 1.15], [28.14, 29.58, '¡*TODAVÍA NO*!', 1.25], [30.46, 33.92, 'LA *SUPERLICENCIA*', 1.15], [35.84, 38.58, 'TE PIDEN *40 PUNTOS*', 1.1], [38.70, 42.06, 'CADA *RESULTADO* SUMA', 1.05], [48.02, 50.48, 'FALTA LO *MÁS IMPORTANTE*', 1.0], [51.20, 54.82, 'UN *ASIENTO* EN F1', 1.15], [55.30, 58.70, '¿CON QUÉ *EQUIPO*?', 1.15], [58.78, null, '¡TE LEO *ABAJO*!', 1.15]],
     etapas: [[9.98, 14.34, 1, 'KART'], [18.56, 20.26, 2, 'FÓRMULA 4'], [20.34, 22.02, 3, 'FÓRMULA 3'], [22.10, 23.46, 4, 'FÓRMULA 2']],
     fichas: [[11.0, 11.32, 'FRENAR'], [32.10, 33.92, 'DESDE LOS 18 AÑOS'], [37.55, 38.58, 'EN 3 TEMPORADAS'], [45.4, 47.88, 'LICENCIA Y PUNTOS', 'verde']].slice(1),

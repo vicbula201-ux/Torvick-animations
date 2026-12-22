@@ -624,9 +624,14 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           to = C.tomaDe(VIDEO, t);
         if (!S || !/\/render/.test(global.location.hash)) return;
         (o.suena || []).concat(pasosDe(to, o.paso || 'arena')).forEach(function (q) {
-          if (q[1] >= to.de - 0.6 && q[1] < to.a) S(q[0], Math.max(0, rel.vuelta(q[1])), q[2] == null ? 1 : q[2]);
+          if (q[1] >= to.de - 0.6 && q[1] < to.a) S(q[0], Math.max(0, rel.vuelta(q[1])), (q[2] == null ? 1 : q[2]) * (NV[q[0]] == null ? NV['*'] : NV[q[0]]));
         });
       }
+      // los efectos van unos 15 dB debajo de la voz; nivel: { '*': 0.5, publico: 0.2 } los baja por tipo
+      var NV = Object.assign({
+        '*': 0.7,
+        publico: 0.25
+      }, o.nivel);
       function Escena(p) {
         var rel = reloj(p.limites, p.durs),
           t = Math.max(0, rel.ida(p.T));

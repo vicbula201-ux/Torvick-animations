@@ -3434,6 +3434,10 @@
     }, p.a.texto || gr + '°')));
   }
   Z.registrar({
+    nivel: {
+      '*': 0.7,
+      publico: 0.3
+    },
     titulo: '¿Te atreves al Red Bull 400? (cine 3D)',
     etapasDe: 8,
     paso: 'pasto',

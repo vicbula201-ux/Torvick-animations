@@ -369,7 +369,7 @@
     if (to.nombre === 'hawi') { pon('n7', 'HAWI', camino('c').P[0], 0, -120, 54.65, 56.55); pon('n8', 'KONA', enLinea(camino('c'), 1), 30, -120, 56.3, 56.55); }
   }
 
-  Z.registrar({ titulo: '¿Te atreves a un Ultraman? (cine 3D)', etapasDe: 3, etapaPre: 'DÍA ', paso: 'paso', escenas: ESCENAS(),
+  Z.registrar({ nivel: { '*': 0.7, publico: 0.2 }, titulo: '¿Te atreves a un Ultraman? (cine 3D)', etapasDe: 3, etapaPre: 'DÍA ', paso: 'paso', escenas: ESCENAS(),
     rotulos: [[-0.45, 2.70, '¿IRONMAN *ES LOCURA*?', 1.1], [2.86, 4.72, 'HAWÁI, *3 DÍAS*', 1.15], [4.80, 5.88, 'ULTRA*MAN*', 1.35], [5.98, 7.94, 'NADA, PEDALEA *Y CORRE*', 1.0], [10.42, 12.32, '¡*EN TRES DÍAS*!', 1.15], [61.3, 65.0, '¡*LO LOGRASTE*!', 1.2], [65.2, 67.66, 'CADA *ETAPA*', 1.15], [71.7, 73.6, 'UNA *LOCURA*', 1.25], [73.72, 76.94, '¿TE *ATREVERÍAS*?', 1.15], [77.02, null, '¡TE LEO *ABAJO*!', 1.15]],
     etapas: [[12.44, 21.08, 1, 'A NADO'], [21.16, 30.37, 1, 'EN BICI'], [30.45, 42.86, 2, 'EN BICI'], [42.94, 53.95, 3, 'A PIE'], [54.03, 61.2, 3, 'DE HAWI A KONA']],
     fichas: [[16.55, 18.08, 'EN MAR ABIERTO'], [25.76, 28.9, 'TODO EN SUBIDA', 'rojo'], [39.95, 42.82, 'LA VUELTA A MEDIA ISLA'], [44.5, 46.16, '¿UNA MARATÓN?', 'rojo'], [46.35, 48.26, '¡DOS SEGUIDAS!', 'rojo'], [56.62, 60.0, 'LA META: OLD AIRPORT PARK'], [67.8, 69.62, 'TOPE: 12 HORAS POR DÍA', 'rojo']],

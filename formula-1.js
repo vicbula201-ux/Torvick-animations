@@ -3730,6 +3730,12 @@
      LOS ROTULOS Y EL SONIDO
      ============================================================ */
   Z.registrar({
+    nivel: {
+      '*': 0.5,
+      publico: 0.2,
+      monoplaza: 0.4,
+      acelera: 0.4
+    },
     titulo: '¿Quieres ser piloto de Fórmula 1? (cine 3D)',
     etapasDe: 5,
     paso: 'paso',

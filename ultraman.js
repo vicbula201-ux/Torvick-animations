@@ -3465,6 +3465,10 @@
     }
   }
   Z.registrar({
+    nivel: {
+      '*': 0.7,
+      publico: 0.2
+    },
     titulo: '¿Te atreves a un Ultraman? (cine 3D)',
     etapasDe: 3,
     etapaPre: 'DÍA ',

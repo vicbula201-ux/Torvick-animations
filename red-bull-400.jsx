@@ -337,7 +337,7 @@
     </svg>);
   }
 
-  Z.registrar({ titulo: '¿Te atreves al Red Bull 400? (cine 3D)', etapasDe: 8, paso: 'pasto', escenas: ESCENAS(),
+  Z.registrar({ nivel: { '*': 0.7, publico: 0.3 }, titulo: '¿Te atreves al Red Bull 400? (cine 3D)', etapasDe: 8, paso: 'pasto', escenas: ESCENAS(),
     rotulos: [[-0.45, 2.26, '¿ESTÁS *LOCO*?', 1.25], [2.34, 4.76, 'RED BULL *400*', 1.25], [8.2, 11.4, '¿*VERTICAL*?', 1.25], [11.56, 13.98, 'UN TRAMPOLÍN *DE ESQUÍ*', 1], [27.5, 33.94, 'TOCA USAR *LAS MANOS*', 1.05], [85.7, 89.26, '¿TE *ATREVERÍAS*?', 1.15], [89.34, null, '¡TE LEO *ABAJO*!', 1.15]],
     etapas: [[14.06, 21.0, 1, 'LA SALIDA'], [21.06, 27.4, 2, 'ZONA DE CAÍDA'], [34.0, 44.18, 3, 'REDES DE AGARRE'], [44.24, 54.44, 4, 'EL NUDILLO'], [54.5, 62.9, 5, 'MESA DE DESPEGUE'], [62.96, 71.92, 6, 'TORRE DE IMPULSO'], [71.98, 81.68, 7, 'META EN LA CIMA'], [81.74, 85.62, 8, 'A CELEBRAR']],
     fichas: [[8.5, 9.74, 'HASTA 37° DE PENDIENTE', 'rojo'], [9.86, 11.4, 'CONTRARRELOJ'], [49.6, 51.7, 'LA PENDIENTE AFLOJA', 'verde'], [53.05, 54.44, '¡FALSO DESCANSO!', 'rojo'], [59.5, 62.86, 'CON CUERDAS FIJAS'], [69.8, 71.9, 'AGÁRRATE DE LA BARANDA'], [76.8, 79.7, '¡TODO LO QUE TE QUEDE!', 'rojo']],
