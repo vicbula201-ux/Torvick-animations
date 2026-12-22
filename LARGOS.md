@@ -208,6 +208,9 @@ Reglas automáticas (no hace falta cuidarlas a mano):
 - menos de 0,65 s de cámara entre dos escenas no se ve (una transición pisa a la otra): el motor las pega;
 - el volumen final queda en -14 LUFS con una ganancia pareja (hasta diciembre de 2026 salía en -19: "El rumbo del
   canal" quedó así);
+- antes de entregar, buscar saltos de un solo cuadro en los trozos exportados (diferencia entre cuadros mucho mayor que
+  la de sus vecinos) y mirar cada uno: ahí aparecen los brillos que cambian de golpe, los clips que se pasan de su
+  último plano y las fotos que se cuelan. En los clips de apoyo, revisar el primer y el último cuadro;
 - `grabar-largo.js` calcula solo las máscaras que piden los `detras` (si las que hay salieron de la copia liviana,
   bórralas de `media/recorte/` antes del export: las que existen no se rehacen).
 

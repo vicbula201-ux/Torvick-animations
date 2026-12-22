@@ -130,7 +130,8 @@
             <div style={{ width: 420, height: 800, borderRadius: 66, background: INK, padding: 20, boxSizing: 'border-box', boxShadow: L.SOMBRA }}>
               <div style={{ width: '100%', height: '100%', borderRadius: 48, background: muerto ? '#0c0a09' : BLANCO, position: 'relative', overflow: 'hidden' }}>
                 <svg width={380} height={760} viewBox="0 0 380 760" style={{ position: 'absolute', left: 0, top: 0 }}>
-                  <Pila x={184} y={400} w={230} h={112} k={muerto ? 0 : k} />
+                  {muerto ? <g stroke={RED} strokeWidth={9} fill="none" strokeLinejoin="round" strokeLinecap="round"><rect x={69} y={344} width={230} height={112} rx={24} /><path d="M 316 384 L 316 416" strokeWidth={16} /><path d="M 98 372 L 98 428" strokeWidth={18} opacity={0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.cos((T - props.cMitad - 0.25) * 6), 2)} /></g>
+                    : <Pila x={184} y={400} w={230} h={112} k={k} />}
                   {T > props.cCarg && T < props.c30 + 0.5 ? <path d="M 198 474 L 168 536 L 190 536 L 176 588 L 214 520 L 192 520 L 206 474 Z" fill={YEL} stroke={INK} strokeWidth={7} strokeLinejoin="round" /> : null}
                 </svg>
                 <div style={{ position: 'absolute', left: 0, right: 0, top: 120, textAlign: 'center', fontFamily: F, fontWeight: 900, fontSize: 116, letterSpacing: '-0.05em', color: muerto ? RED : INK }}>{muerto ? '0 %' : Math.round(k * 100) + ' %'}</div>
@@ -189,18 +190,21 @@
   // el otro video: la piramide del fitness y sus tres pilares
   function EscPilares(props) {
     var T = props.T, at = props.at, cx = 410, base = 850;
-    var ps = [['Entrenamiento', props.cEnt, props.a, YEL], ['Nutrición', props.cNut, props.b, GRN], ['Descanso', props.cDes, props.d, BLANCO]];
+    // el orden es el de su propia piramide (alimentacion abajo, entrenamiento en la punta); se encienden como los nombra
+    var ps = [['Nutrición', props.cNut, GRN], ['Descanso', props.cDes, BLANCO], ['Entrenamiento', props.cEnt, YEL]];
+    var vs = [[props.a, at + 0.1], [props.b, props.cEnt - 0.12], [props.d, props.cNut - 0.12], [props.e, props.cDes - 0.12], [props.f, props.cProf - 0.5]];
     var abre = tramo(T, props.cPir - 0.7, props.cPir + 0.4, Easing.easeInOutQuart);
     var niv = function (i) { var y0 = base - i * 190, y1 = y0 - 180, w = function (y) { return (y - 262) * 0.62; }; return 'M ' + (cx - w(y0)) + ' ' + y0 + ' L ' + (cx + w(y0)) + ' ' + y0 + ' L ' + (cx + w(y1)) + ' ' + y1 + ' L ' + (cx - w(y1)) + ' ' + y1 + ' Z'; };
     return (
       <E.Escena T={T} at={at} dur={props.dur}>
         <E.Titulo T={T} x={110} y={150} c={props.cPir} s={props.cAqui - 0.15} ancla="izq" tam={0.86} marcadas={['pirámide']}>La pirámide del fitness</E.Titulo>
         <Svg>
-          {ps.map(function (q, i) { var k = ePop(T, props.cPir + 0.15 + i * 0.12, 0.45), on = T >= q[1] - 0.1; return k.opacity > 0 ? <path key={i} d={niv(i)} fill={on ? q[3] : 'rgba(255,255,255,0.7)'} stroke={INK} strokeWidth={11} strokeLinejoin="round" opacity={k.opacity} transform={'translate(0 ' + k.y.toFixed(1) + ')'} /> : null; })}
+          {ps.map(function (q, i) { var k = ePop(T, props.cPir + 0.15 + i * 0.12, 0.45), on = T >= q[1] - 0.1; return k.opacity > 0 ? <path key={i} d={niv(i)} fill={on ? q[2] : 'rgba(255,255,255,0.7)'} stroke={INK} strokeWidth={11} strokeLinejoin="round" opacity={k.opacity} transform={'translate(0 ' + k.y.toFixed(1) + ')'} /> : null; })}
         </Svg>
         {ps.map(function (q, i) { return <E.Rot key={i} T={T} x={cx} y={base - i * 190 - 88} c={q[1] - 0.05} dir="ninguna" tam={1.0}>{q[0]}</E.Rot>; })}
-        {ps.map(function (q, i) {
-          return <K.Ventana key={i} T={T} x={lerp(960, 1290, abre)} y={lerp(545, 600, abre)} w={i === 0 && abre < 1 ? lerp(1240, 980, abre) : 980} c={i === 0 ? at + 0.1 : q[1] - 0.12} titulo="@eltorvick · YouTube" clip={q[2]} cClip={i === 0 ? at + 0.1 : q[1] - 0.12} bucle rot={[-1.5, 1.2, -0.8][i]} />;
+        {vs.map(function (q, i) {
+          if (vs[i + 1] && T > vs[i + 1][1] + 1.1) return null;
+          return <K.Ventana key={i} T={T} x={lerp(960, 1290, abre)} y={lerp(545, 600, abre)} w={i === 0 && abre < 1 ? lerp(1240, 980, abre) : 980} c={q[1]} titulo="@eltorvick · YouTube" clip={q[0]} cClip={q[1]} rot={[-1.5, 1.2, -0.8, 1.4, -1][i]} />;
         })}
         <E.Flecha T={T} de={[1540, 250]} a={[1845, 70]} c={props.cAqui} curva={-0.25} grosor={15} />
         <K.Nota T={T} c={props.cAqui + 0.1} x={1500} y={150} ancla="der" tam={1.4} rot={-3} color="tinta">te lo dejo por aquí</K.Nota>

@@ -1359,7 +1359,7 @@
           position: 'absolute',
           inset: 0,
           transform: 'scale(' + (1.04 + 0.006 * (T - at - 6)).toFixed(4) + ')',
-          filter: i === 1 && T < q[4] ? 'grayscale(' + (1 - clamp((T - q[4] + 0.4) / 0.4, 0, 1)).toFixed(2) + ') brightness(0.55)' : undefined
+          filter: i === 1 && T < q[4] + 0.25 ? 'grayscale(' + (1 - tramo(T, q[4] - 0.35, q[4] + 0.25)).toFixed(3) + ') brightness(' + (0.55 + 0.45 * tramo(T, q[4] - 0.35, q[4] + 0.25)).toFixed(3) + ')' : undefined
         }
       }, /*#__PURE__*/React.createElement(K.Clip, {
         T: T,

@@ -378,7 +378,7 @@
             {[[-1, props.sofa, 'Sentado todo el día', RED, props.cUna, 4], [1, props.camina, 'En movimiento todo el día', GRN, props.cOtra, 0]].map(function (q, i) {
               return (
                 <div key={i} style={{ position: 'absolute', top: 0, bottom: 0, left: i ? 966 : 0, width: 954, overflow: 'hidden', transform: 'translateX(' + (q[0] * 960 * (1 - v)).toFixed(1) + 'px)', background: INK }}>
-                  <div style={{ position: 'absolute', inset: 0, transform: 'scale(' + (1.04 + 0.006 * (T - at - 6)).toFixed(4) + ')', filter: i === 1 && T < q[4] ? 'grayscale(' + (1 - clamp((T - q[4] + 0.4) / 0.4, 0, 1)).toFixed(2) + ') brightness(0.55)' : undefined }}>
+                  <div style={{ position: 'absolute', inset: 0, transform: 'scale(' + (1.04 + 0.006 * (T - at - 6)).toFixed(4) + ')', filter: i === 1 && T < q[4] + 0.25 ? 'grayscale(' + (1 - tramo(T, q[4] - 0.35, q[4] + 0.25)).toFixed(3) + ') brightness(' + (0.55 + 0.45 * tramo(T, q[4] - 0.35, q[4] + 0.25)).toFixed(3) + ')' : undefined }}>
                     <K.Clip T={T} clip={q[1]} c={props.cUna - 0.4} bucle foco={i ? [0.5, 0.5] : [0.5, 0.5]} velocidad={0.9} />
                   </div>
                   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(12,10,9,0.62) 0%, rgba(12,10,9,0) 40%)' }} />

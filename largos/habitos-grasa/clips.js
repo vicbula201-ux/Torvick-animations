@@ -80,21 +80,35 @@ window.CLIPS["habitos-grasa"] = {
  },
  "pilares-a": {
   "dir": "largos/habitos-grasa/media/clips/pilares-a",
-  "cuadros": 210,
+  "cuadros": 268,
   "fps": 30,
   "w": 640,
   "h": 360
  },
  "pilares-b": {
   "dir": "largos/habitos-grasa/media/clips/pilares-b",
-  "cuadros": 240,
+  "cuadros": 69,
   "fps": 30,
   "w": 640,
   "h": 360
  },
  "pilares-c": {
   "dir": "largos/habitos-grasa/media/clips/pilares-c",
-  "cuadros": 210,
+  "cuadros": 51,
+  "fps": 30,
+  "w": 640,
+  "h": 360
+ },
+ "pilares-d": {
+  "dir": "largos/habitos-grasa/media/clips/pilares-d",
+  "cuadros": 27,
+  "fps": 30,
+  "w": 640,
+  "h": 360
+ },
+ "pilares-e": {
+  "dir": "largos/habitos-grasa/media/clips/pilares-e",
+  "cuadros": 96,
   "fps": 30,
   "w": 640,
   "h": 360
@@ -129,7 +143,7 @@ window.CLIPS["habitos-grasa"] = {
  },
  "espalda-1": {
   "dir": "largos/habitos-grasa/media/clips/espalda-1",
-  "cuadros": 111,
+  "cuadros": 72,
   "fps": 30,
   "w": 360,
   "h": 640

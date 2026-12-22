@@ -585,12 +585,31 @@
         left: 0,
         top: 0
       }
-    }, /*#__PURE__*/React.createElement(Pila, {
+    }, muerto ? /*#__PURE__*/React.createElement("g", {
+      stroke: RED,
+      strokeWidth: 9,
+      fill: "none",
+      strokeLinejoin: "round",
+      strokeLinecap: "round"
+    }, /*#__PURE__*/React.createElement("rect", {
+      x: 69,
+      y: 344,
+      width: 230,
+      height: 112,
+      rx: 24
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 316 384 L 316 416",
+      strokeWidth: 16
+    }), /*#__PURE__*/React.createElement("path", {
+      d: "M 98 372 L 98 428",
+      strokeWidth: 18,
+      opacity: 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.cos((T - props.cMitad - 0.25) * 6), 2)
+    })) : /*#__PURE__*/React.createElement(Pila, {
       x: 184,
       y: 400,
       w: 230,
       h: 112,
-      k: muerto ? 0 : k
+      k: k
     }), T > props.cCarg && T < props.c30 + 0.5 ? /*#__PURE__*/React.createElement("path", {
       d: "M 198 474 L 168 536 L 190 536 L 176 588 L 214 520 L 192 520 L 206 474 Z",
       fill: YEL,
@@ -877,7 +896,9 @@
       at = props.at,
       cx = 410,
       base = 850;
-    var ps = [['Entrenamiento', props.cEnt, props.a, YEL], ['Nutrición', props.cNut, props.b, GRN], ['Descanso', props.cDes, props.d, BLANCO]];
+    // el orden es el de su propia piramide (alimentacion abajo, entrenamiento en la punta); se encienden como los nombra
+    var ps = [['Nutrición', props.cNut, GRN], ['Descanso', props.cDes, BLANCO], ['Entrenamiento', props.cEnt, YEL]];
+    var vs = [[props.a, at + 0.1], [props.b, props.cEnt - 0.12], [props.d, props.cNut - 0.12], [props.e, props.cDes - 0.12], [props.f, props.cProf - 0.5]];
     var abre = tramo(T, props.cPir - 0.7, props.cPir + 0.4, Easing.easeInOutQuart);
     var niv = function (i) {
       var y0 = base - i * 190,
@@ -906,7 +927,7 @@
       return k.opacity > 0 ? /*#__PURE__*/React.createElement("path", {
         key: i,
         d: niv(i),
-        fill: on ? q[3] : 'rgba(255,255,255,0.7)',
+        fill: on ? q[2] : 'rgba(255,255,255,0.7)',
         stroke: INK,
         strokeWidth: 11,
         strokeLinejoin: "round",
@@ -923,19 +944,19 @@
         dir: "ninguna",
         tam: 1.0
       }, q[0]);
-    }), ps.map(function (q, i) {
+    }), vs.map(function (q, i) {
+      if (vs[i + 1] && T > vs[i + 1][1] + 1.1) return null;
       return /*#__PURE__*/React.createElement(K.Ventana, {
         key: i,
         T: T,
         x: lerp(960, 1290, abre),
         y: lerp(545, 600, abre),
         w: i === 0 && abre < 1 ? lerp(1240, 980, abre) : 980,
-        c: i === 0 ? at + 0.1 : q[1] - 0.12,
+        c: q[1],
         titulo: "@eltorvick \xB7 YouTube",
-        clip: q[2],
-        cClip: i === 0 ? at + 0.1 : q[1] - 0.12,
-        bucle: true,
-        rot: [-1.5, 1.2, -0.8][i]
+        clip: q[0],
+        cClip: q[1],
+        rot: [-1.5, 1.2, -0.8, 1.4, -1][i]
       });
     }), /*#__PURE__*/React.createElement(E.Flecha, {
       T: T,
