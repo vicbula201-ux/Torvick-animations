@@ -2992,14 +2992,14 @@
           return add(F.torax.o, add(add(mul(F.pelvis.X, x), [0, y, 0]), mul(F.pelvis.Z, zz)));
         },
         k = suave(0.0, 0.30, u);
-      C.lleva(p, 'L', mez(en(0.42, 0.12, 0.34), en(0.13, 0.17 + v, 0.415), k), 1, {
-        polo: add(mul(F.pelvis.X, 1), [0, -0.5, 0]),
-        dedos: add(mul(F.pelvis.X, -1), mul(F.pelvis.Z, -0.08)),
+      C.lleva(p, 'L', mez(en(0.42, 0.12, 0.34), en(0.195, 0.15 + v, 0.35), k), 1, {
+        polo: add(mul(F.pelvis.X, 0.8), [0, -0.9, 0]),
+        dedos: add(add(mul(F.pelvis.X, -0.9), mul(F.pelvis.Z, 0.27)), [0, 0.2, 0]),
         pulgar: [0, 1, 0]
       });
-      C.lleva(p, 'R', mez(en(-0.44, 0.02, 0.34), en(-0.15, -0.02 - v, 0.455), k), 1, {
-        polo: add(mul(F.pelvis.X, -1), [0, -0.6, 0]),
-        dedos: add(mul(F.pelvis.X, 1), mul(F.pelvis.Z, -0.08)),
+      C.lleva(p, 'R', mez(en(-0.44, 0.02, 0.34), en(-0.20, -0.02 - v, 0.385), k), 1, {
+        polo: add(mul(F.pelvis.X, -0.8), [0, -0.9, 0]),
+        dedos: add(add(mul(F.pelvis.X, 0.85), mul(F.pelvis.Z, 0.42)), [0, 0.1, 0]),
         pulgar: [0, 1, 0]
       });
       return p;
@@ -3279,8 +3279,8 @@
   // 43 — "una verdadera locura"
   habla(71.62, 73.66, 'locura de verdad', {
     pose: function (p, T, v) {
-      var w = T * 13,
-        k = suave(71.55, 72.08, T);
+      var w = T * 11,
+        k = suave(71.45, 72.0, T);
       p.brazoR = {
         flex: 38,
         abre: 40,
@@ -3301,7 +3301,7 @@
       };
       var F = C.esqueleto(p),
         c = F.cabeza;
-      return C.lleva(p, 'R', add(c.o, add(add(mul(c.X, -0.225 + 0.022 * Math.cos(w)), mul(c.Y, 0.045 + 0.022 * Math.sin(w))), mul(c.Z, 0.02))), k, {
+      return C.lleva(p, 'R', add(c.o, add(add(mul(c.X, lerp(-0.42, -0.298, k)), mul(c.Y, lerp(-0.12, 0.045, k) + 0.034 * Math.sin(w))), mul(c.Z, 0.05 + 0.034 * Math.cos(w)))), 1, {
         polo: [-1, -0.55, -0.1],
         dedos: [0.92, 0.32, 0.12],
         pulgar: [-0.1, -0.25, -0.9]

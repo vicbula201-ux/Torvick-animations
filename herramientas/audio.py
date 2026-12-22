@@ -877,6 +877,7 @@ def main():
     ap.add_argument('--semilla', type=int, default=3)
     ap.add_argument('--nivel-musica', type=float, default=-21.0, help='dB RMS del fondo')
     ap.add_argument('--base', default=None, help='wav de la voz (videos largos): va a volumen original')
+    ap.add_argument('--suave', action='store_true', help='reels cine: sin campanita ni tribuna, y pasos, toques, jadeos y barridos muy abajo')
     ap.add_argument('--nivel-efectos', type=float, default=0.0, help='dB de los efectos')
     a = ap.parse_args()
 
@@ -922,6 +923,11 @@ def main():
         efectos['whoosh'] = fx_whoosh_suave(rng)
         efectos['pop'] = fx_pop_suave()
     nivel = 10 ** (a.nivel_efectos / 20)
+    if a.suave:
+        # pedido del autor: el ambiente se intuye, no se oye. Sin campanita ni tribuna; pasos, toques y jadeos, muy abajo
+        for k, f in {'campana': 0, 'publico': 0, 'paso': 0.35, 'pasto': 0.35, 'arena': 0.35, 'madera': 0.35, 'metal': 0.35,
+                     'pop': 0.3, 'jadeo': 0.3, 'whoosh': 0.5, 'golpe': 0.6, 'bien': 0.5}.items():
+            ganancia[k] *= f
     with open(a.cues) as fh:
         cues = json.load(fh)
     for i, c in enumerate(cues):
