@@ -51,7 +51,7 @@
      EL GANCHO
      ============================================================ */
   // 1 — la zapatilla cae al lado del lente, la arena salta a la camara y Tor pasa por encima
-  toma(0, 1.2, { nombre: 'pisoton', luz: Object.assign({}, LUZ.dorada, { sol: [0.42, 0.3, -0.86], solK: 2.5 }), n: 1.5,
+  toma(0, 1.2, { nombre: 'pisoton', luz: Object.assign({}, LUZ.dorada, { sol: [0.42, 0.3, -0.86], solK: 2.5 }), n: 2.5,
     lugar: { alto: function (x, z) { return C.manchas(x, z, 7, 0.10, 3) + C.dunas(x + 40, z + 210, { L: 60, H: 9, a: 200, sem: 4 }) * suave(8, 45, -z); }, centro: [0, 0], rumbo: 0, largo: [-7, 3], ancho: [-4, 4], paso: 0.09, vuela: 0.25, ondas: 1.15 },
     prepara: function (to) { var al = to.lugar.alto; to.c = corredor({ alto: al, v: 4.3, f: 1.5, d: 0.32, t0: -0.6, t1: 2, modelo: { gorra: true, fino: true }, viento: [0.4, 0, -0.6], x: -0.02 }); var p = C.pisadas(to.c.A, 0, 2)[1]; to.p = p; to.tau = ritmo([[-0.1, p.t - 0.105], [0, p.t - 0.088], [0.16, p.t - 0.034], [0.27, p.t + 0.006], [0.55, p.t + 0.07], [0.8, p.t + 0.15], [1.2, p.t + 0.27]]); to.viejas = sobre(al, pisado(26, function (s) { return [0.5, s]; }, -7, 2, 1.3, 5)); },
     estado: function (t, to) {
@@ -349,8 +349,8 @@
   // 33 — al ras del piso: arena y despues piedras
   var MIXTO = function (x, z) { return C.manchas(x, z, 6, 0.08, 3) + 0.05 * suave(1.6, 3.4, z) * C.manchas(x, z, 0.6, 1.0, 4) + C.dunas(x, z + 40, { L: 66, H: 11, a: 170, sem: 12 }) * suave(10, 50, -z); };
   pista(66.88, 69.42, 'arena y piedras', { luz: Object.assign({}, LUZ.dia, { sol: [0.66, 0.36, -0.52] }), corr: { base: C.CAMINA, v: 1.75, f: 1.04, d: 0.57, z: -2.7, alza: 0.17, modelo: { gorra: true, fino: true }, viento: [0.5, 0, -0.4] }, desde: 1.1, tau: function (t) { return 1.1 + (t - 66.88) * 0.95; }, lugar: { alto: MIXTO, centro: [0, 1], rumbo: 0, largo: [-9, 7], ancho: [-4, 4], paso: 0.075, vuela: 0.2, ondas: 0.9, piedra: 0.55 }, sombraR: 1.9, area: 7, hunde: 0.5, viejas: function () { return pisado(26, function (s) { return [0, s]; }, -7, 1.4, 1.3, 9); },
-    arma: function (to) { to.r = C.piedras(C.regar(340, 17, -2.6, 2.6, 0.9, 6.5, 0.028, 0.15, function (x, z) { return Math.abs(x) < 0.3 && z < 6 && azar(x * 91 + z * 17) < 0.85; }), MIXTO, {}); }, mas: function (to, u, t, ac, ob) { ob.push({ id: 'rn', geo: to.r }); }, pol: { k: 0.9, granos: 2 }, bri: { n: 12, radio: 6, alfa: 0.05 },
-    cam: function (g, q, t) { var m = mano(t, 0.012, 7), z = g[2] + lerp(1.75, 1.35, q); return { p: [0.62 + m[0], MIXTO(0.62, z) + 0.13 + m[1], z], m: [0.0, MIXTO(0, g[2]) + 0.19, g[2] + 0.2], fov: 46, foco: 1.55, ap: 0.012, piso: 0.09, cerca: 0.04 }; } });
+    arma: function (to) { to.r = C.piedras(C.regar(340, 17, -2.6, 2.6, 0.9, 6.5, 0.028, 0.15, function (x, z) { return (x > 0.13 && x < 1.05) || (Math.abs(x) < 0.3 && z < 6 && azar(x * 91 + z * 17) < 0.85); }), MIXTO, {}); }, mas: function (to, u, t, ac, ob) { ob.push({ id: 'rn', geo: to.r }); }, pol: { k: 0.9, granos: 2 }, bri: { n: 12, radio: 6, alfa: 0.05 },
+    cam: function (g, q, t) { var m = mano(t, 0.012, 7), z = g[2] + lerp(1.75, 1.35, q); return { p: [0.62 + m[0], MIXTO(0.62, z) + 0.13 + m[1], z], m: [0.0, MIXTO(0, g[2]) + 0.19, g[2] + 0.2], fov: 46, foco: 1.55, ap: 0.005, piso: 0.09, cerca: 0.04 }; } });
 
   /* ============================================================
      EL CAMPAMENTO

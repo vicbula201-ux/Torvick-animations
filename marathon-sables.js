@@ -231,7 +231,7 @@
       sol: [0.42, 0.3, -0.86],
       solK: 2.5
     }),
-    n: 1.5,
+    n: 2.5,
     lugar: {
       alto: function (x, z) {
         return C.manchas(x, z, 7, 0.10, 3) + C.dunas(x + 40, z + 210, {
@@ -3408,7 +3408,7 @@
     },
     arma: function (to) {
       to.r = C.piedras(C.regar(340, 17, -2.6, 2.6, 0.9, 6.5, 0.028, 0.15, function (x, z) {
-        return Math.abs(x) < 0.3 && z < 6 && azar(x * 91 + z * 17) < 0.85;
+        return x > 0.13 && x < 1.05 || Math.abs(x) < 0.3 && z < 6 && azar(x * 91 + z * 17) < 0.85;
       }), MIXTO, {});
     },
     mas: function (to, u, t, ac, ob) {
@@ -3434,7 +3434,7 @@
         m: [0.0, MIXTO(0, g[2]) + 0.19, g[2] + 0.2],
         fov: 46,
         foco: 1.55,
-        ap: 0.012,
+        ap: 0.005,
         piso: 0.09,
         cerca: 0.04
       };
