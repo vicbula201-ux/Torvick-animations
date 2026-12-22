@@ -729,6 +729,142 @@ def fx_fuego(rng):
     return x * e / (np.abs(x).max() + 1e-9) * 0.45
 
 
+def _pico(x, k):
+    return x / (np.abs(x).max() + 1e-9) * k
+
+
+def fx_hierba(rng):
+    """un pie (o una mano) en el pasto: el roce corto de las hojas y el golpe blando de la tierra"""
+    n = seg(0.22)
+    t = np.arange(n) / SR
+    roce = pasaaltos(pasabajos(rng.standard_normal(n), rng.uniform(5200, 7000)), rng.uniform(1500, 2100))
+    hojas = np.repeat(rng.random(n // 90 + 1), 90)[:n] ** 3 + 0.12
+    env = np.minimum(1, t / 0.02) * np.exp(-t / rng.uniform(0.05, 0.075))
+    sordo = np.sin(2 * np.pi * np.cumsum(70 + 45 * np.exp(-t / 0.015)) / SR) * np.exp(-t / 0.04)
+    return _pico(_pico(roce * env * hojas, 0.7) + 0.55 * sordo, 0.5)
+
+
+def fx_madera(rng):
+    """la zapatilla en una tabla: un golpe hueco"""
+    n = seg(0.26)
+    t = np.arange(n) / SR
+    f = rng.uniform(150, 190)
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t / 0.045) + 0.55 * np.sin(2 * np.pi * f * 2.37 * t) * np.exp(-t / 0.028) + 0.3 * np.sin(2 * np.pi * f * 4.1 * t) * np.exp(-t / 0.014)
+    x += 0.35 * pasabajos(rng.standard_normal(n), 2600) * np.exp(-t / 0.008)
+    return _pico(x, 0.5)
+
+
+def fx_metal(rng):
+    """la zapatilla en un escalon de rejilla: golpe corto y un timbre que queda vibrando"""
+    n = seg(0.55)
+    t = np.arange(n) / SR
+    f = rng.uniform(300, 360)
+    x = sum(a * np.sin(2 * np.pi * f * r * t + rng.random() * 6) * np.exp(-t / d) for a, r, d in ((1, 1, 0.09), (0.6, 2.76, 0.07), (0.42, 5.4, 0.12), (0.22, 8.9, 0.09)))
+    x += 0.8 * pasabajos(rng.standard_normal(n), 1800) * np.exp(-t / 0.012)
+    return _pico(x * np.minimum(1, t / 0.0015), 0.5)
+
+
+def fx_jadeo(rng):
+    """respirar fuerte: entra el aire (agudo y corto) y sale (grave y largo)"""
+    n = seg(1.0)
+    t = np.arange(n) / SR
+    r = rng.standard_normal(n)
+    entra = pasaaltos(pasabajos(r, 3600), 1300) * np.where(t < 0.36, np.sin(np.pi * np.clip(t / 0.36, 0, 1)) ** 1.5, 0)
+    u = np.clip((t - 0.42) / 0.5, 0, 1)
+    sale = pasaaltos(pasabajos(rng.standard_normal(n), 2100), 480) * np.sin(np.pi * u ** 0.6) ** 1.4
+    return _pico(_pico(entra, 0.5) + _pico(sale, 0.9), 0.5)
+
+
+def fx_bocina(rng):
+    """la bocina de aire de la largada"""
+    n = seg(0.85)
+    t = np.arange(n) / SR
+    f = 415 * (1 - 0.05 * np.exp(-t / 0.03))
+    x = sum(_sierra(f * r + 1.5 * np.sin(2 * np.pi * 6 * t)) for r in (1, 1.26, 1.498))
+    x = pasabajos(x, 3200) * env_adsr(n, 0.012, 0.1, 0.85, 0.12)
+    return _pico(x, 0.45)
+
+
+def fx_brazada(rng):
+    """la mano que entra al agua: un chapoteo corto con burbujas"""
+    n = seg(0.7)
+    t = np.arange(n) / SR
+    ch = pasaaltos(pasabajos(rng.standard_normal(n), rng.uniform(4200, 5600)), 700) * np.minimum(1, t / 0.012) * np.exp(-t / rng.uniform(0.11, 0.16))
+    x = _pico(ch, 0.8)
+    for _ in range(9):
+        i, m = int(rng.integers(seg(0.03), n - seg(0.09))), seg(rng.uniform(0.025, 0.06))
+        tt = np.arange(m) / SR
+        f = rng.uniform(420, 1100) * (1 + tt / tt[-1] * rng.uniform(0.3, 0.9))
+        x[i:i + m] += np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * tt / tt[-1]) * rng.uniform(0.08, 0.22) * np.exp(-i / seg(0.4))
+    return _pico(x, 0.5)
+
+
+def fx_ola(rng):
+    """el mar abierto: una ola que llega y se deshace, 4,2 s, de lado a lado"""
+    n = seg(4.2)
+    t = np.arange(n) / SR
+    e = np.sin(np.pi * t / t[-1]) ** 1.6 * (0.7 + 0.3 * np.sin(2 * np.pi * 0.42 * t + rng.random() * 6))
+    c = [pasabajos(rng.standard_normal(n), 900) + 0.45 * pasaaltos(pasabajos(rng.standard_normal(n), 5200), 1600) * e for _ in range(2)]
+    x = np.stack([c[0] * (0.8 + 0.2 * np.sin(t)), c[1] * (0.8 - 0.2 * np.sin(t))], axis=1) * e[:, None]
+    return _pico(x, 0.4)
+
+
+def fx_rueda(rng):
+    """la bici lanzada: el zumbido de las cubiertas, el aire y la cadena, 2,8 s"""
+    n = seg(2.8)
+    t = np.arange(n) / SR
+    e = np.minimum(1, np.minimum(t / 0.35, (t[-1] - t) / 0.45))
+    aire = pasaaltos(pasabajos(rng.standard_normal(n), 1100), 120) * (0.85 + 0.15 * np.sin(2 * np.pi * 1.35 * t))
+    goma = pasaaltos(pasabajos(rng.standard_normal(n), 420), 170) * 1.1
+    cad = np.zeros(n)
+    for k in range(int(2.8 * 46)):
+        i, m = seg(k / 46 + rng.uniform(0, 0.004)), seg(0.006)
+        if i + m < n:
+            cad[i:i + m] += pasabajos(pasaaltos(rng.standard_normal(m), 1800), 4600) * decae(m, 0.0016) * (0.7 + 0.3 * np.sin(2 * np.pi * 1.35 * k / 46))
+    return _pico((aire + goma + 0.55 * cad) * e, 0.42)
+
+
+def _motor(fase, rng, aspero=0.25):
+    """el timbre de un motor a partir de su fase (en ciclos): sierra, sus mitades y ruido que late con ella"""
+    x = (2 * (fase % 1) - 1) + 0.62 * (2 * ((fase * 0.5) % 1) - 1) + 0.35 * np.sin(2 * np.pi * fase * 2 + 1.1 * np.sin(2 * np.pi * fase))
+    return x + aspero * pasabajos(rng.standard_normal(len(fase)), 5200) * (0.5 + 0.5 * np.sin(2 * np.pi * fase))
+
+
+def fx_pasada(rng, f0=430.0, dur=2.6, cruce=1.15, vel=62.0, dist=5.0, sentido=1, grave=3800):
+    """un auto que pasa: el tono baja al cruzar (Doppler) y viaja de un oido al otro"""
+    n = seg(dur)
+    t = np.arange(n) / SR
+    x = vel * (t - cruce)
+    d = np.sqrt(x * x + dist * dist)
+    dop = 1 / (1 + (vel * x / d) / 340.0)
+    y = _motor(np.cumsum(f0 * dop * (1 + 0.004 * np.sin(2 * np.pi * 9 * t))) / SR, rng)
+    y = pasabajos(y, grave) + 0.35 * pasaaltos(pasabajos(rng.standard_normal(n), 2400), 300)
+    a = (dist / d) ** 0.85 * np.minimum(1, np.minimum(t / 0.12, (dur - t) / 0.35))
+    p = 0.5 + 0.42 * sentido * np.tanh(x / (dist * 2.2))
+    return _pico(np.stack([y * a * np.sqrt(1 - p), y * a * np.sqrt(p)], axis=1), 0.6)
+
+
+def fx_acelera(rng, f0=250.0, f1=520.0, dur=2.8, marchas=3, grave=2600):
+    """desde adentro: sube de vueltas, corta y pasa de marcha"""
+    n = seg(dur)
+    t = np.arange(n) / SR
+    u = (t / dur * marchas) % 1
+    m = np.floor(t / dur * marchas)
+    f = (f0 + (f1 - f0) * (0.30 * m / max(1, marchas - 1))) + (f1 - f0) * 0.70 * u ** 0.75
+    corte = np.where((u < 0.05) & (m > 0), 0.25, 1.0)
+    y = pasabajos(_motor(np.cumsum(pasabajos(f, 40)) / SR, rng, 0.3) * pasabajos(corte, 60), grave)
+    return _pico(y * np.minimum(1, np.minimum(t / 0.1, (dur - t) / 0.4)), 0.5)
+
+
+def fx_chirrido(rng):
+    """la goma que se arrastra al frenar"""
+    n = seg(0.8)
+    t = np.arange(n) / SR
+    f = 980 - 260 * t / t[-1] + 26 * np.sin(2 * np.pi * 21 * t) + pasabajos(rng.standard_normal(n), 60) * 60
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.5 * np.sin(4 * np.pi * np.cumsum(f) / SR + 0.6) + 0.5 * pasaaltos(pasabajos(rng.standard_normal(n), 2600), 700)
+    return _pico(y * np.minimum(1, np.minimum(t / 0.05, (t[-1] - t) / 0.3)), 0.4)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dur', type=float, required=True)
@@ -765,11 +901,19 @@ def main():
                'publico': fx_publico(rng), 'hipo': fx_hipo(rng), 'eructo': fx_eructo(rng), 'vomito': fx_vomito(rng),
                'llanto': fx_llanto(rng), 'sirena': fx_sirena(), 'crunch': fx_crunch(rng), 'tos': fx_tos(rng),
                # con variantes: suena una distinta cada vez
-               'arena': [fx_arena(rng) for _ in range(7)], 'viento': [fx_viento(rng) for _ in range(4)], 'fuego': fx_fuego(rng)}
+               'arena': [fx_arena(rng) for _ in range(7)], 'viento': [fx_viento(rng) for _ in range(4)], 'fuego': fx_fuego(rng),
+               'pasto': [fx_hierba(rng) for _ in range(7)], 'madera': [fx_madera(rng) for _ in range(5)], 'metal': [fx_metal(rng) for _ in range(5)],
+               'jadeo': [fx_jadeo(rng) for _ in range(3)], 'bocina': fx_bocina(rng),
+               'brazada': [fx_brazada(rng) for _ in range(6)], 'ola': [fx_ola(rng) for _ in range(3)], 'rueda': [fx_rueda(rng) for _ in range(2)],
+               'monoplaza': [fx_pasada(rng, f, sentido=k) for f, k in ((455, 1), (430, -1), (480, 1))],
+               'kart': [fx_pasada(rng, f, vel=24, dist=3.2, dur=2.4, sentido=k, grave=3000) for f, k in ((205, 1), (225, -1), (190, 1))],
+               'acelera': [fx_acelera(rng), fx_acelera(rng, 230, 480, 2.4, 2)], 'kartmotor': fx_acelera(rng, 120, 235, 2.6, 1, 2200), 'chirrido': fx_chirrido(rng)}
     ganancia = {'error': 0.85, 'bien': 0.75, 'ding': 0.6, 'paso': 0.5, 'marca': 0.7, 'golpe': 0.6,
                 'pop': 0.55, 'whoosh': 0.7, 'click': 0.6, 'campana': 0.6, 'subida': 0.5, 'siu': 0.9, 'publico': 0.75,
                 'hipo': 0.7, 'eructo': 0.75, 'vomito': 0.8, 'llanto': 0.6, 'sirena': 0.45, 'crunch': 0.75, 'tos': 0.75,
-                'arena': 0.22, 'viento': 0.16, 'fuego': 0.35}
+                'arena': 0.22, 'viento': 0.16, 'fuego': 0.35,
+                'pasto': 0.24, 'madera': 0.26, 'metal': 0.2, 'jadeo': 0.16, 'bocina': 0.3, 'brazada': 0.3, 'ola': 0.17, 'rueda': 0.2,
+                'monoplaza': 0.3, 'kart': 0.24, 'acelera': 0.17, 'kartmotor': 0.15, 'chirrido': 0.13}
     if voz is not None:
         # en los largos los efectos acompanan a la voz: quedan unos dB por debajo
         ganancia.update({'error': 0.3, 'golpe': 0.35, 'ding': 0.45, 'bien': 0.45, 'pop': 0.6, 'whoosh': 0.8,

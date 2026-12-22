@@ -89,6 +89,7 @@
   var B = K.BIND, R0 = K.REP;
   function esqueleto(p) {
     var F = {}, base = { o: p.o, X: girar3([1, 0, 0], 0, p.rumbo || 0, 0), Y: [0, 1, 0], Z: girar3([0, 0, 1], 0, p.rumbo || 0, 0) };
+    if (p.ejes) base = { o: p.o, X: p.ejes.X, Y: p.ejes.Y, Z: p.ejes.Z };   // el cuerpo entero en otros ejes (nadar, acostado)
     F.mundo = base;
     F.pelvis = hijo(base, [0, 0, 0], p.pelvis);
     F.abdomen = hijo(F.pelvis, sub(R0.abdomen, R0.pelvis), p.abdomen);
@@ -155,7 +156,7 @@
   /* ============================================================
      LOCOMOCION: correr y caminar con el pie clavado en el suelo
      A = { v (m/s), f (ciclos por segundo; un ciclo = dos pasos), d (parte del ciclo con el pie apoyado), fase, x, z, rumbo, ancho,
-           suelo(x, z) -> altura, alza (cuanto sube el pie), hombros, codo, brazo (amplitud), incl (inclina el tronco), cansa 0..1, hunde }
+           suelo(x, z) -> altura, sueloPie(x, z): los escalones (el pie va plano), alza (cuanto sube el pie), hombros, codo, brazo (amplitud), incl (inclina el tronco), cansa 0..1, hunde }
      locomocion(t, A) -> pose (del esqueleto) con .pisa: las pisadas (para huellas y polvo)
      ============================================================ */
   var CORRE = { v: 3.1, f: 1.4, d: 0.36, alza: 0.33, incl: 8, brazo: 36, codo: 96, osc: 0.042, giroP: 8, giroT: 13, cae: 4.5, ancho: 0.05, bajo: 0.052, talon: 13, despega: 58, abre: 13, hunde: 0.018, adelanta: -0.075 };
@@ -167,7 +168,7 @@
   function lugarEn(A, s, lado) { var a = rumboEn(A, s) * G2R, dx = Math.sin(a), dz = Math.cos(a), o = A.ruta ? A.ruta(s) : [A.x + dx * s, A.z + dz * s], x = o[0] + dz * lado, z = o[1] - dx * lado; return [x, A.suelo(x, z), z]; }
   // el tobillo durante el apoyo (u 0..1): entra de talon, planta, se levanta sobre la bola del pie
   function apoyo(A, k, o, u) {
-    var lado = (o === 0 ? 1 : -1) * A.ancho, s = A.v * pasoK(A, o, k) + A.adelanta, p = lugarEn(A, s, lado), q = lugarEn(A, s + 0.2, lado), pend = Math.atan2(q[1] - p[1], 0.2) / G2R;
+    var lado = (o === 0 ? 1 : -1) * A.ancho, s = A.v * pasoK(A, o, k) + A.adelanta, p = lugarEn(A, s, lado), q = lugarEn(A, s + 0.2, lado), pend = A.sueloPie ? 0 : Math.atan2(q[1] - p[1], 0.2) / G2R; if (A.sueloPie) p[1] = A.sueloPie(p[0], p[2]);
     var cab = curva([[0, -A.talon], [0.16, -1], [0.26, 0], [0.5, 1], [0.72, 16], [0.88, 38], [1, A.despega]], u), rb = rumboEn(A, s), a = rb * G2R, dir = [Math.sin(a), 0, Math.cos(a)];
     var hz = 0.075, hy = 0.088, bz = 0.13, by = 0.062, c, off;
     if (cab < 0) { c = -cab * G2R; off = [-hz + hz * Math.cos(c) - 0 * hy, hy * Math.cos(c) + hz * Math.sin(c)]; off[0] = -hz + (hz * Math.cos(c) - hy * Math.sin(c)); }
