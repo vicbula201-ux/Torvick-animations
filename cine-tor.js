@@ -1242,6 +1242,24 @@
       }
     }, toro([0, 0.985, 0.142], 0.020, 0.0055, [1, 0, 0], 'pelvis', 0.004)];
   }
+  function cintoP() {
+    // el cinturon de fuerza: ancho parejo, por encima de la camiseta
+    return [{
+      h: 'abdomen',
+      k: 0.004,
+      caja: [-0.20, 0.99, -0.16, 0.20, 1.13, 0.16],
+      f: function (a, y, z) {
+        var q = Math.sqrt(a * a / (0.1615 * 0.1615) + z * z / (0.1215 * 0.1215)),
+          r = (q - 1) * 0.14,
+          t = Math.abs(y - 1.060) - 0.050;
+        return Math.max(Math.abs(r) - 0.0075, t);
+      }
+    }];
+  }
+  function hebillaP() {
+    var p = [cajaR([0.004, 1.060, 0.136], [0.024, 0.036, 0.0045], 0.003, 'abdomen', 0.003), cajaR([-0.052, 1.060, 0.1305], [0.030, 0.043, 0.004], 0.003, 'abdomen', 0.003)];
+    return p;
+  }
   function botaP() {
     var x = REP.tobillo[0];
     return [cono([x, 0.08, -0.020], [x, 0.20, -0.012], 0.062, 0.058, 'piernaL', 0.02), elip([x, 0.058, -0.034], [0.050, 0.058, 0.060], 'pieL', 0.02), cono([x, 0.085, -0.014], [x, 0.058, 0.080], 0.052, 0.045, 'pieL', 0.03), cono([x, 0.052, 0.06], [x, 0.046, 0.140], 0.049, 0.043, 'pieL', 0.02), elip([x - 0.002, 0.044, 0.152], [0.050, 0.038, 0.058], 'puntaL', 0.02), corte([0, 0.014, 0], [0, -1, 0]), corte([0, 0.215, 0], [0, 1, 0])];
@@ -1383,7 +1401,7 @@
     suela: 0xF2EDE2,
     arena: 0xC9A46F
   };
-  // o: { torso: 'camiseta' | 'nada', gorra, mochila, linterna, manoL, manoR, colores: { camiseta, short, gorra, mochila, rollo, polaina, zapato }, fino }
+  // o: { torso: 'camiseta' | 'nada', gorra, cinto (true o un color: el cinturon de fuerza), mochila, linterna, manoL, manoR, colores: { camiseta, short, gorra, mochila, rollo, polaina, zapato }, fino }
   function piezas(o) {
     var c = Object.assign({
       camiseta: COL.amarillo,
@@ -1465,6 +1483,10 @@
     if (!desnudo && !o.plumas) {
       pon(camisetaP(), c.camiseta, 2, 0.0085);
       if (!o.lejos && !o.mono) pon(ribeteP(), c.ribete, 2, 0.0036);
+    }
+    if (o.cinto) {
+      pon(cintoP(), o.cinto === true ? 0x7A4322 : o.cinto, 2, 0.0050);
+      if (!o.lejos) pon(hebillaP(), c.hebilla || 0xC9CED4, 3, 0.0032);
     }
     if (!o.mono && !o.plumas) pon(shortP(desnudo ? 0.64 : 0.665), c.short, 2, 0.0085);
     if (!o.lejos && !o.mono && !o.plumas) {

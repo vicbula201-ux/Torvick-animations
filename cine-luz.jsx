@@ -78,6 +78,8 @@
     'void main() {',
     '  vec3 n = normalize(vN), v = normalize(uOjo - vW), base = vC * uTinte; float tipo = vD.x, ao = vD.y;',
     '  if (!gl_FrontFacing) n = -n;',
+    // 14: vidrio que deja ver: cada muestra descarta otros puntos (la suma queda transparente); el borde se ve mas
+    '  if (tipo > 13.5) { float al = 0.10 + 0.80 * pow(1.0 - abs(dot(n, v)), 2.0); if (fract(sin(dot(floor(gl_FragCoord.xy) + fract(uOjo.xy * 977.0) * 61.0, vec2(12.9898, 78.233))) * 43758.5453) > al) discard; }',
     '  float piel = (tipo > 0.5 && tipo < 1.5) || (tipo > 3.5 && tipo < 4.5) ? 1.0 : 0.0, tela = (tipo > 1.5 && tipo < 2.5) || (tipo > 5.5 && tipo < 6.5) ? 1.0 : 0.0, bri = tipo > 2.5 && tipo < 3.5 ? 1.0 : 0.0;',
     '  if (tela > 0.5) {',
     '    vec2 u = vec2(vR.x * 1.1 + vR.z * 0.9, vR.y * 0.62 + vR.x * 0.35); float e = 0.012, a = texture2D(uRuido, u + uArruga).r, b = texture2D(uRuido, u + vec2(e, 0.0) + uArruga).r, c = texture2D(uRuido, u + vec2(0.0, e) + uArruga).r;',
