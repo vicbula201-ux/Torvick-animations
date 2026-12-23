@@ -1,9 +1,9 @@
 /* GENERADO por compilar.js desde cine-montana.jsx — no editar a mano. */
 /* ============================================================
-   CINE-MONTANA — agrega a window.CINE la montaña de los Andes y la del Himalaya: arboles de hoja ancha, matas de platano,
+   CINE-MONTANA — agrega a window.CINE la montaña de los Andes: arboles de hoja ancha, matas de platano,
    cafetales, frailejones, casas de pueblo, la chiva, señales de ruta, la bandera de Colombia, el mar de nubes, la lluvia,
-   el computador de la bici, el perfil de la subida en relieve; y para la nieve: seracs, carpas, escaleras de aluminio,
-   banderas de oracion, cuerdas fijas y copos. Va despues de cine-lugares.jsx y cine-maquinas.jsx.
+   el computador de la bici, el perfil de la subida en relieve, los copos y el aliento. El Himalaya (seracs, carpas,
+   escaleras, banderas de oracion) esta en cine-nieve.jsx. Va despues de cine-lugares.jsx y cine-maquinas.jsx.
    Lo usan alto-de-letras.jsx y everest.jsx.
    ============================================================ */
 (function (global) {

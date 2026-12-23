@@ -138,6 +138,9 @@ red-bull-400.jsx, ultraman.jsx, formula-1.jsx
 cine-montana.jsx                 lo que crece y se construye en los Andes (cafetos, platanos, helechos, frailejones, casas de
                                  balcón, chiva, letreros, nubes, lluvia, nieve, vaho); las plantas van con `linea: 0`
 alto-de-letras.jsx               la subida al Alto de Letras en bici (carretera de montaña con `via`, maqueta en relieve)
+cine-nieve.jsx                   la alta montaña: `cordillera` (picos tallados cara por cara), seracs, escalera de aluminio, carpas,
+                                 piolet, banderas de oración, puente colgante, yaks, avioneta, helicóptero, pueblo sherpa
+everest.jsx                      el Monte Everest por etapas (de Lukla a la cumbre y el regreso), con la ropa de altura de cine-tor
 voy-pa-adentro.jsx               la parodia cantada: Tor entra al gimnasio al ritmo de una base de dembow ORIGINAL
                                  (audio.dembow) con la letra a tiempo (herramientas/cancion.py)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
