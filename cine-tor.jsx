@@ -513,8 +513,8 @@
   }
   function pantalonP() {
     var x = REP.cadera[0];
-    return [elip([0, 0.965, -0.004], [0.158, 0.118, 0.113], 'pelvis', 0.05)].concat(deLosDos([
-      elip([0.072, 0.93, -0.066], [0.09, 0.098, 0.079], 'caderaL', 0.035),
+    return [elip([0, 0.965, -0.004], [0.158, 0.118, 0.113], 'pelvis', 0.05), elip([0, 0.925, -0.060], [0.110, 0.092, 0.066], 'pelvis', 0.05)].concat(deLosDos([   // por detras cae parejo, sin marcar nada
+      elip([0.066, 0.93, -0.046], [0.092, 0.098, 0.074], 'caderaL', 0.05),
       cono([x + 0.008, 0.9, 0], [x, 0.53, 0.004], 0.102, 0.071, 'musloL', 0.04), esfera([x, 0.503, 0.004], 0.069, 'rodillaL', 0.035),
       cono([x, 0.47, 0.002], [x, 0.13, -0.012], 0.065, 0.0475, 'piernaL', 0.035)
     ]), [corte([0, 1.02, 0], [0, 1, 0]), corte([0, 0.105, 0], [0, -1, 0]), resta(elip([0, 0.62, 0], [0.012, 0.2, 0.3], 'pelvis', 0.03)), elip([0, 0.862, 0.0], [0.07, 0.062, 0.086], 'pelvis', 0.045)]);   // la ultima tapa la punta del corte: dejaba dos bultitos adelante
@@ -581,6 +581,8 @@
   function cintoP() {   // el cinturon de fuerza: ancho parejo, por encima de la camiseta
     return [{ h: 'abdomen', k: 0.004, caja: [-0.20, 0.99, -0.16, 0.20, 1.13, 0.16], f: function (a, y, z) { var q = Math.sqrt(a * a / (0.1615 * 0.1615) + z * z / (0.1215 * 0.1215)), r = (q - 1) * 0.14, t = Math.abs(y - 1.060) - 0.050; return Math.max(Math.abs(r) - 0.0075, t); } }];
   }
+  // la correa del pantalon largo: angosta, con su hebilla
+  function correaP() { return [{ h: 'abdomen', k: 0.004, caja: [-0.20, 1.00, -0.16, 0.20, 1.08, 0.16], f: function (a, y, z) { var q = Math.sqrt(a * a / (0.1600 * 0.1600) + z * z / (0.1200 * 0.1200)), r = (q - 1) * 0.14; return Math.max(Math.abs(r) - 0.0070, Math.abs(y - 1.038) - 0.019); } }, cajaR([0, 1.038, 0.126], [0.024, 0.021, 0.005], 0.004, 'abdomen', 0.003)]; }
   function hebillaP() { var p = [cajaR([0.004, 1.060, 0.136], [0.024, 0.036, 0.0045], 0.003, 'abdomen', 0.003), cajaR([-0.052, 1.060, 0.1305], [0.030, 0.043, 0.004], 0.003, 'abdomen', 0.003)]; return p; }
   function botaP() {
     var x = REP.tobillo[0]; return [cono([x, 0.08, -0.020], [x, 0.20, -0.012], 0.062, 0.058, 'piernaL', 0.02), elip([x, 0.058, -0.034], [0.050, 0.058, 0.060], 'pieL', 0.02), cono([x, 0.085, -0.014], [x, 0.058, 0.080], 0.052, 0.045, 'pieL', 0.03), cono([x, 0.052, 0.06], [x, 0.046, 0.140], 0.049, 0.043, 'pieL', 0.02), elip([x - 0.002, 0.044, 0.152], [0.050, 0.038, 0.058], 'puntaL', 0.02), corte([0, 0.014, 0], [0, -1, 0]), corte([0, 0.215, 0], [0, 1, 0])];
@@ -625,27 +627,28 @@
     var c = Object.assign({ camiseta: COL.amarillo, short: COL.negro, gorra: COL.rojo, mochila: 0x34302F, tapa: 0x4A4442, bolsillo: 0x4A4442, rollo: COL.rojo, polaina: COL.rojo, zapato: COL.tinta, ribete: 0xE0A800, media: COL.blanco }, o.colores || {});
     var F = o.lejos ? 2.6 : o.fino ? 1 : 1.62, L = [];
     var pon = function (prims, color, tipo, res, extra) { L.push(Object.assign({ prims: prims, color: color, tipo: tipo, res: (res || 0.008) * (F > 1 && F < 2 && res < 0.0043 && tipo !== 1 ? 1.2 : F) }, extra || {})); };
-    var desnudo = o.torso === 'nada', cuerpo;
+    var desnudo = o.torso === 'nada', TT = o.camo ? 2.3 : 2, cuerpo;
     if (desnudo) cuerpo = tronco({ abs: true }).concat(cuelloP(), brazos(), piernas());
-    else cuerpo = cuelloP(true).concat(brazos(true), piernas());
+    else cuerpo = cuelloP(true).concat(brazos(true), o.largos ? [] : piernas());
     cuerpo.push({ corta: true, f: function (x, y, z) { return Math.min(y - 0.735, 0.975 - y, 0.26 - Math.abs(x)); } });
     if (!desnudo) cuerpo.push({ corta: true, f: function (x, y, z) { var a = Math.abs(x), t = (a - REP.hombro[0]) * DB[0] + (y - REP.hombro[1]) * DB[1]; return Math.min(0.118 - t, a - 0.16, y - 1.1); } });   // y el brazo empieza dentro de la manga   // el muslo termina dentro del short: al subir la pierna asomaba por el gluteo
     if (o.plumas) {
       var cp = c.pantalon || o.plumas, op = { sufijo: 'plu' }; pon(cuelloP(true), COL.piel, 1, 0.0082); pon(camperaP(), o.plumas, 2, 0.0078, op); pon(pantalonPlumasP(), cp, 2, 0.0085, op); pon(cuelloPlumasP(), o.plumas, 2, 0.006, op);
       if (!o.lejos) pon(cierreP(), c.franja || COL.tinta, 2, 0.0036, op); if (o.arnes !== false) pon(arnesP(), c.arnes || COL.rojo, 2, 0.0048, op);
       pon(deLosDos(botaP().filter(function (q) { return !q.corta; })).concat(botaP().filter(function (q) { return q.corta; })), c.bota || COL.rojo, 2, 0.0055, op); if (!o.lejos) pon(correaBotaP(), COL.tinta, 2, 0.0036, op); if (o.crampones !== false) pon(cramponP(), COL.metal, 3, 0.0034, op);
-    } else if (o.mono) { pon(cuelloP(true), COL.piel, 1, 0.0082); pon(deLosDos([cono(enBrazo(0.47, 0, 0), enBrazo(0.552, 0, 0), 0.0275, 0.0245, 'anteL', 0.01)]), c.guantes != null ? c.guantes : COL.piel, 1, 0.0050); pon(mangasP(), c.manga || o.mono, 2, 0.0075); pon(pantalonP(), o.mono, 2, 0.0085); if (!o.lejos) { pon(franjasP(), c.franja || COL.tinta, 2, 0.0045); pon(cuelloMonoP(), c.franja || COL.tinta, 2, 0.0045); } pon(cintoP(), c.franja || COL.tinta, 2, 0.004); } else pon(cuerpo, COL.piel, 1, 0.0082, { cuerpo: true });
+    } else if (o.mono) { pon(cuelloP(true), COL.piel, 1, 0.0082); pon(deLosDos([cono(enBrazo(0.47, 0, 0), enBrazo(0.552, 0, 0), 0.0275, 0.0245, 'anteL', 0.01)]), c.guantes != null ? c.guantes : COL.piel, 1, 0.0050); pon(mangasP(), c.manga || o.mono, TT, 0.0075); pon(pantalonP(), o.mono, TT, 0.0085); if (!o.lejos && o.franja !== false) { pon(franjasP(), c.franja || COL.tinta, 2, 0.0045); pon(cuelloMonoP(), c.franja || COL.tinta, 2, 0.0045); } pon(cintoP(), c.franja || COL.tinta, 2, 0.004); } else pon(cuerpo, COL.piel, 1, 0.0082, { cuerpo: true, sufijo: o.largos ? 'lar' : '' });
     pon(cabezaP(), COL.piel, 4, 0.0056);
     var guan = c.guantes != null ? c.guantes : COL.piel; pon(manoP(o.manoL || 'puno'), guan, 1, 0.0036);
     pon(manoP(o.manoR || 'puno').map(espejo), guan, 1, 0.0036);
-    if (!desnudo && !o.plumas) { pon(camisetaP(), c.camiseta, 2, 0.0085); if (!o.lejos && !o.mono) pon(ribeteP(), c.ribete, 2, 0.0036); }
+    if (!desnudo && !o.plumas) { pon(camisetaP(), c.camiseta, o.mono ? TT : 2, 0.0085); if (!o.lejos && !o.mono) pon(ribeteP(), c.ribete, 2, 0.0036); }
     if (o.cinto) { pon(cintoP(), o.cinto === true ? 0x7A4322 : o.cinto, 2, 0.0050); if (!o.lejos) pon(hebillaP(), c.hebilla || 0xC9CED4, 3, 0.0032); }
-    if (!o.mono && !o.plumas) pon(shortP(desnudo ? 0.64 : 0.665), c.short, 2, 0.0085);
-    if (!o.lejos && !o.mono && !o.plumas) { pon(ribeteShortP(desnudo ? 0.64 : 0.665), c.ribeteShort || COL.amarillo, 2, 0.004); if (desnudo) pon(cinturaP(), COL.tinta, 2, 0.004); }
+    if (o.largos) { pon(pantalonP(), c.pantalon || c.short, TT, 0.0085); pon(correaP(), COL.tinta, 2, 0.0044); } else if (!o.mono && !o.plumas) pon(shortP(desnudo ? 0.64 : 0.665), c.short, 2, 0.0085);
+    if (!o.lejos && !o.mono && !o.plumas && !o.largos) { pon(ribeteShortP(desnudo ? 0.64 : 0.665), c.ribeteShort || COL.amarillo, 2, 0.004); if (desnudo) pon(cinturaP(), COL.tinta, 2, 0.004); }
     var doble = function (f, color, tipo, res) { pon(f(), color, tipo, res); pon(f().map(espejo), color, tipo, res); };
-    if (o.plumas) ; else if (o.descalzo) doble(pieP, COL.piel, 1, 0.0042); else { doble(suelaP, c.suela || COL.suela, 0, 0.0042); doble(empeineP, c.zapato, 2, 0.0048); }
-    if (!o.lejos && !o.descalzo && !o.plumas) { doble(cordonesP, COL.blanco, 0, 0.0022); doble(detalleP, c.puntera || COL.amarillo, 0, 0.004); }
-    if (o.descalzo || o.plumas) ; else if (o.polainas === false) doble(mediaP, c.media, 2, 0.0045); else doble(polainaP, c.polaina, 2, 0.0045);
+    if (o.botas) pon(deLosDos(botaP().filter(function (q) { return !q.corta; })).concat(botaP().filter(function (q) { return q.corta; })), c.bota || COL.tinta, 2, 0.0055, { sufijo: 'bot' });
+    if (o.plumas || o.botas) ; else if (o.descalzo) doble(pieP, COL.piel, 1, 0.0042); else { doble(suelaP, c.suela || COL.suela, 0, 0.0042); doble(empeineP, c.zapato, 2, 0.0048); }
+    if (!o.lejos && !o.descalzo && !o.plumas && !o.botas) { doble(cordonesP, COL.blanco, 0, 0.0022); doble(detalleP, c.puntera || COL.amarillo, 0, 0.004); }
+    if (o.descalzo || o.plumas || o.botas) ; else if (o.polainas === false) doble(mediaP, c.media, 2, 0.0045); else doble(polainaP, c.polaina, 2, 0.0045);
     if (o.gorra !== false) { pon(gorraP(), c.gorra, 6, 0.0055); pon(viseraP(), c.visera || c.gorra, 2, 0.0036); if (!o.lejos) pon(botonP(), c.gorra, 2, 0.0036); }
     if (o.mochila !== false) {
       pon(mochilaP(), c.mochila, 2, 0.009); pon(tapaP(), c.tapa, 2, 0.007); pon(bolsilloP(), c.bolsillo, 2, 0.007);
@@ -669,8 +672,10 @@
     if (o.vincha) pon(vinchaP(), c.vincha || COL.rojo, 2, 0.0042);
     if (o.linterna) { pon(cintaP(), COL.tinta, 2, 0.004); pon(linternaP(), 0x3A3533, 3, 0.0036); pon(focoP(), 0xFFFFFF, 7, 0.003); }
     if (!o.lejos && !o.mono && !o.plumas) { pon(relojP(), COL.tinta, 3, 0.0032); pon(munequeraP(), COL.amarillo, 2, 0.0042); }
+    ROPA.forEach(function (f) { f(o, c, pon); });   // lo que agregan otros archivos (cine-mando.jsx)
     return L;
   }
+  var ROPA = [];
 
   function piezasMochila() {   // la mochila sin nadie (para verla en el suelo)
     return [{ prims: mochilaP(), color: 0x34302F, tipo: 2, res: 0.012 }, { prims: tapaP(), color: 0x4A4442, tipo: 2, res: 0.009 }, { prims: bolsilloP(), color: 0x4A4442, tipo: 2, res: 0.009 }, { prims: rolloP(), color: COL.rojo, tipo: 2, res: 0.009 }, { prims: rolloTapasP(), color: 0xA8251C, tipo: 2, res: 0.0045 },
@@ -716,6 +721,7 @@
   global.CINET = {
     HUESOS: HUESOS, IH: IH, BIND: BIND, REP: REP, L_BRAZO: L_BRAZO, L_ANTE: L_ANTE, L_MUSLO: L_MUSLO, L_PIERNA: L_PIERNA, COL: COL,
     modelo: modelo, malla: malla, piezasMochila: piezasMochila, piezasCasco: piezasCasco, campo: campo, frente: frente, marco: marco, identidad: identidad,
+    ropa: ROPA, taller: { cas: casP, cap: capP, elip0: elip0, enBrazo: enBrazo, DB: DB, EJB: EJB, camiseta: camisetaP, mangas: mangasP, pantalon: pantalonP, bota: botaP, cabeza: cabezaP, bocaCap: bocaCap, dos: deLosDos },
     prim: { cono: cono, esfera: esfera, elip: elip, cajaR: cajaR, toro: toro, corte: corte, resta: resta, espejo: espejo, inclina: inclina },
     vec: { sub: sub, add: add, mul: mul, dot: dot, cruz: cruz, largo: largo, norma: norma, mez: mez }
   };

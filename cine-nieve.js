@@ -650,13 +650,13 @@
       });
     });
   }
-  var _hl = null,
+  var _hl = {},
     _ro = null;
-  function helicoptero() {
-    if (_hl) return _hl;
+  function helicoptero(gris) {
+    if (_hl[!!gris]) return _hl[!!gris];
     var m = new C.Malla(),
-      ro = col(0xD9362B),
-      bl = col(0xF7F5F0),
+      ro = col(gris ? 0x5C646C : 0xD9362B),
+      bl = col(gris ? 0x5C646C : 0xF7F5F0),
       vi = col(0x1B2A3A),
       ne = col(0x2B2827);
     C.bulto(m, [0, 0, 0.3], 1.0, 1, ro, 12, {
@@ -690,15 +690,16 @@
       [-0.7, 0.7].forEach(function (z) {
         m.tubo([[l * 0.5, -0.7, z], [l * 0.85, -1.16, z]], 0.035, ne, 3, 7);
       });
+      if (gris) return;
       m.viga([l * 0.965, 0.05, -0.35], [l * 0.965, 0.05, 0.05], 0.012, 0.055, bl, 12);
       m.viga([l * 0.965, 0.05, -0.20], [l * 0.965, 0.05, -0.10], 0.012, 0.19, bl, 12);
     });
-    return _hl = m.geo();
+    return _hl[!!gris] = m.geo();
   }
-  function ponHeli(ob, id, M, t) {
+  function ponHeli(ob, id, M, t, gris) {
     ob.push({
       id: id,
-      geo: helicoptero(),
+      geo: helicoptero(gris),
       M: M,
       linea: 0.0012
     });

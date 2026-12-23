@@ -83,7 +83,7 @@
     '  float piel = (tipo > 0.5 && tipo < 1.5) || (tipo > 3.5 && tipo < 4.5) ? 1.0 : 0.0, tela = (tipo > 1.5 && tipo < 2.5) || (tipo > 5.5 && tipo < 6.5) ? 1.0 : 0.0, bri = tipo > 2.5 && tipo < 3.5 ? 1.0 : 0.0;',
     '  if (tela > 0.5) {',
     '    vec2 u = vec2(vR.x * 1.1 + vR.z * 0.9, vR.y * 0.62 + vR.x * 0.35); float e = 0.012, a = texture2D(uRuido, u + uArruga).r, b = texture2D(uRuido, u + vec2(e, 0.0) + uArruga).r, c = texture2D(uRuido, u + vec2(0.0, e) + uArruga).r;',
-    '    n = normalize(n + (vec3(a - b, a - c, (a - b) * 0.5)) * 1.9); base *= 0.93 + 0.14 * a; }',
+    '    n = normalize(n + (vec3(a - b, a - c, (a - b) * 0.5)) * 1.9); if (tipo > 2.05) { vec2 w = vec2(vR.x + vR.z * 0.8, vR.y + vR.z * 0.25); float q1 = texture2D(uRuido, w * vec2(1.05, 1.75) + 0.13).r + 0.40 * (texture2D(uRuido, w * vec2(4.1, 5.9)).r - 0.5), q2 = texture2D(uRuido, w * vec2(1.45, 2.35) + 0.57).r + 0.40 * (texture2D(uRuido, w * vec2(5.1, 7.3) + 0.31).r - 0.5); base = mix(base, base * vec3(0.62, 0.68, 0.54), smoothstep(0.500, 0.512, q1)); base = mix(base, vC * vec3(0.40, 0.31, 0.23), smoothstep(0.590, 0.602, q2)); }  base *= 0.93 + 0.14 * a; }',
     '  if (tipo > 3.5 && tipo < 4.5 && vNr.z > 0.05 && vR.z > 0.0) { vec4 q = texture2D(uCara, vec2(vR.x / 0.24 + 0.5, (vR.y - 1.53) / 0.26)); base = mix(base, q.rgb * q.rgb, q.a * smoothstep(0.05, 0.3, vNr.z)); }',
     '  if (tipo > 4.5 && tipo < 5.5 && vNr.z > 0.5) { vec4 q = texture2D(uParche, vec2((vR.x + 0.082) / 0.164 * 0.5, (vR.y - 1.086) / 0.112)); base = mix(base, q.rgb * q.rgb, q.a); }',
     '  if (tipo > 5.5 && tipo < 6.5 && vR.z > 0.05) { vec4 q = texture2D(uParche, vec2(0.5 + clamp((vR.x + 0.05) / 0.1, 0.0, 1.0) * 0.5, clamp((vR.y - 1.742) / 0.075, 0.0, 1.0))); base = mix(base, q.rgb * q.rgb, q.a * smoothstep(0.05, 0.09, vR.z)); }',
@@ -111,7 +111,7 @@
     '  gl_FragColor = vec4(niebla(c, vW), 1.0);',
     '}'
   ].join('\n');
-  var FRAG_LINEA = LUZ + '\nvarying vec3 vW, vN, vC, vR, vNr; varying vec2 vD; uniform vec3 uTinta; void main() { gl_FragColor = vec4(niebla(uTinta + vC * 0.012, vW), 1.0); }';
+  var FRAG_LINEA = LUZ + '\nvarying vec3 vW, vN, vC, vR, vNr; varying vec2 vD; uniform vec3 uTinta; void main() { if (vD.x > 13.5 && vD.x < 14.5) discard; gl_FragColor = vec4(niebla(uTinta + vC * 0.012, vW), 1.0); }';
   var FRAG_NADA = 'varying vec3 vW, vN, vC, vR, vNr; varying vec2 vD; void main() { gl_FragColor = vec4(1.0); }';
 
   /* ---------------- la arena ---------------- */
