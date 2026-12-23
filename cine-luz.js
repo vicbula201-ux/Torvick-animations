@@ -1508,7 +1508,7 @@
       B.n = 0;
       if (E.polvo) {
         E.polvo(function (x, y, z, tam, ang, asp, tipo, sem, cr, cg, cb, ca) {
-          if (tipo === 0 && tam < 0.03) {
+          if (tipo === 1 && sem === 9) {
             var pk = E.cam.p;
             ca *= Math.min(1, Math.max(0, (Math.hypot(x - pk[0], y - pk[1], z - pk[2]) - 1.2) / 1.0));
           }

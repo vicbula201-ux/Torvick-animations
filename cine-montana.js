@@ -1015,7 +1015,7 @@
         y = o.h * (1 - u),
         x = c[0] + (azar(q) * 2 - 1) * R + o.viento[0] * (u - 1) * vi,
         z = c[2] + (azar(q + 1) * 2 - 1) * R + o.viento[1] * (u - 1) * vi;
-      for (var j = 0; j < 14; j++) e(x - o.viento[0] * 0.0016 * j, c[1] + y + 0.014 * j, z - o.viento[1] * 0.0016 * j, 0.0062, 0, 1, 1, 0, 0.84, 0.90, 0.95, o.alfa * (0.35 + 0.65 * j / 13));
+      e(x, c[1] + y + 0.10, z, 0.105, o.ang == null ? 0.10 : o.ang, 0.040, 1, 9, 0.84, 0.90, 0.95, o.alfa);
     }
     for (i = 0; i < o.n / 5; i++) {
       s = i * 5.1 + 900;
@@ -1026,7 +1026,7 @@
       x = c[0] + (azar(q) * 2 - 1) * R * 0.8;
       z = c[2] + (azar(q + 1) * 2 - 1) * R * 0.8;
       y = alto(x, z);
-      for (j = 0; j < 3; j++) {
+      for (var j = 0; j < 3; j++) {
         var a = j * 2.1 + q;
         e(x + Math.cos(a) * 0.05 * u, y + 0.01 + 0.10 * u * (1 - u) * 2, z + Math.sin(a) * 0.05 * u, 0.004, 0, 1, 1, 0, 0.85, 0.92, 0.96, 0.8 * (1 - u));
       }
@@ -1052,7 +1052,7 @@
       x = (x % (2 * R) + 2 * R) % (2 * R) - R;
       z = (z % (2 * R) + 2 * R) % (2 * R) - R;
       y = (y % o.h + o.h) % o.h;
-      e(c[0] + x, c[1] + y, c[2] + z, (0.006 + 0.012 * azar(s + 5)) * o.tam, 0, 1, 1, 0, 0.96, 0.98, 1, o.alfa * suave(R, R * 0.8, Math.max(Math.abs(x), Math.abs(z))));
+      e(c[0] + x, c[1] + y, c[2] + z, (0.006 + 0.012 * azar(s + 5)) * o.tam, 0, 1, 1, 9, 0.96, 0.98, 1, o.alfa * suave(R, R * 0.8, Math.max(Math.abs(x), Math.abs(z))));
     }
   }
   // el vaho del aliento frio: sale de la boca de F en cada exhalada. o: { f (por segundo), k }
