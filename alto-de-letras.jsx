@@ -295,7 +295,7 @@
   // 16 — la ladera de cafe desde el aire
   R(25.72, 27.20, 'cafetal', CAFE, { z: 34, v: 6, cad: 1.15 }, { luz: luz(DIA, [-0.62, 0.45, 0.30]), lug: { largo: [-30, 70], ancho: [-30, 34], paso: 0.6 }, p: [[-3.4, 2.2, -6.0], [-4.6, 3.6, -6.6]], m: [[0.6, 1.3, 3], [1.1, 1.2, 4]], fov: [54, 54], rola: [4, -2], ap: 0.002, sombraR: 12, libre: true, mas: function (u, t, ob) { var z = 54; C.ponSenal(ob, 'sfr', pueblito('fr', 'FRESNO', 'TOLIMA'), [CAFE.R(z) + MED + 1.0, CAFE.ALTO(CAFE.R(z) + MED + 1.0, z), z], 196, 1); } });
   // 17 — de lado: se ve cuanto inclina
-  R(27.20, 28.92, 'inclina', CAFE, { z: 20, v: 4.6, cad: 1.05, agacha: 0.5 }, { luz: luz(DIA, [-0.70, 0.45, 0.10]), n: 1.3, cara: ESF, sudor: 0.6, p: [[-2.1, 0.55, 0.9], [-2.35, 0.70, -0.4]], m: [[0, 0.90, 0.1], [0, 0.92, 0.1]], fov: [52, 52], rola: [-9, -11], ap: 0.005, cerca: 0.05, mas: function (u, t, ob) { var z = 31.2, x = CAFE.R(z) + MED + 0.75; C.ponSenal(ob, 'spe', pendiente(), [x, CAFE.ALTO(x, z), z], 200, 1); } });
+  R(27.20, 28.92, 'inclina', CAFE, { z: 20, v: 4.6, cad: 1.05, agacha: 0.5 }, { luz: luz(DIA, [-0.70, 0.45, 0.10]), n: 1.3, cara: ESF, sudor: 0.6, p: [[-2.1, 0.62, 0.9], [-2.3, 0.76, -0.4]], m: [[0, 1.10, 0.1], [0, 1.12, 0.1]], fov: [64, 62], rola: [-9, -11], ap: 0.005, cerca: 0.05, mas: function (u, t, ob) { var z = 31.2, x = CAFE.R(z) + MED + 0.75; C.ponSenal(ob, 'spe', pendiente(), [x, CAFE.ALTO(x, z), z], 200, 1); } });
   // 18 — rampas sostenidas: parado en los pedales, a ras del piso
   R(28.92, 30.66, 'rampas', CAFE, { z: 40, v: 4.6, cad: 1.15, parado: 1 }, { luz: luz(DIA, [0.50, 0.50, 0.55]), n: 1.6, cara: ESF, sudor: 0.9, p: [[-1.15, 0.24, 2.5], [-0.75, 0.34, 2.9]], m: [[0, 1.26, 0.1], [0, 1.30, 0.15]], fov: [57, 55], rola: [-8, 4], ap: 0.005, cerca: 0.04 });
 
