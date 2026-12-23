@@ -607,6 +607,8 @@
   function mascaraCintaP() { return deLosDos([cono([0.040, 1.622, 0.098], [0.094, 1.645, 0.030], 0.0048, 0.0048, 'cabeza', 0.004)]); }
   function mangueraP() { return [cono([0, 1.578, 0.140], [0.018, 1.522, 0.138], 0.012, 0.012, 'cabeza', 0.03), cono([0.018, 1.522, 0.138], [0.045, 1.452, 0.120], 0.012, 0.012, 'torax', 0.03), cono([0.045, 1.452, 0.120], [0.105, 1.395, 0.108], 0.012, 0.012, 'torax', 0.02)]; }
   function gorroLanaP() { return casP(function (x, y, z) { return Math.max(elip0([0, 1.706, -0.012], [0.108, 0.124, 0.123], x, y, z) + 0.0016 * Math.cos(Math.atan2(x, z + 0.012) * 34), 1.732 + 0.10 * z - y); }).concat([esfera([0, 1.842, -0.012], 0.024, 'cabeza', 0.008)]); }
+  // el pelo corto (para quien va sin gorra): la linea sube en la frente y baja en la nuca
+  function peloP() { return casP(function (x, y, z) { var u = Math.min(1, Math.max(0, (0.035 - z) / 0.10)), b = 1.756 - 0.012 * Math.cos(x * 34) - 0.118 * u * u * (3 - 2 * u); return Math.max(elip0([0, 1.709, -0.014], [0.1045, 0.1215, 0.1200], x, y, z) + 0.0020 * Math.cos(Math.atan2(x, z + 0.012) * 26 + y * 46) * Math.min(1, Math.max(0, (1.80 - y) / 0.05)), b - y); }); }
   function gorroVueltaP() { return casP(function (x, y, z) { return Math.max(elip0([0, 1.706, -0.012], [0.113, 0.128, 0.128], x, y, z) + 0.0018 * Math.cos(Math.atan2(x, z + 0.012) * 34), Math.abs(y - 1.742 - 0.10 * z) - 0.017); }); }
   function cascoAlpP() { return casP(function (x, y, z) { return Math.max(elip0([0, 1.722, -0.014], [0.126, 0.130, 0.146], x, y, z) - 0.004 * Math.max(0, Math.cos(x * 95)) * (y > 1.77 ? 1 : 0), 1.742 + 0.10 * z - y); }); }
   function cascoAlpBordeP() { return casP(function (x, y, z) { return Math.max(elip0([0, 1.722, -0.014], [0.129, 0.133, 0.149], x, y, z), Math.abs(y - 1.746 - 0.10 * z) - 0.007); }); }
@@ -663,6 +665,7 @@
     if (o.lampara) { var lz = o.casco ? 0.137 : 0.133; pon(lamparaCintaP(0.003), COL.tinta, 2, 0.0040, { sufijo: 'lam' }); pon(lampara(lz, 1.780), 0x3A3533, 3, 0.0036, { sufijo: 'lam' + lz }); pon([esfera([0, 1.780, lz + 0.010], 0.0135, 'cabeza', 0.002)], 0xFFFFFF, 7, 0.003, { sufijo: 'lam' + lz }); }
     if (o.gorro) { pon(gorroP(), c.gorro || COL.amarillo, 12, 0.0055); if (!o.lejos) pon(gorroRayaP(), COL.tinta, 12, 0.005); }
     if (o.antiparras) { pon(antiparrasP(), 0x1B4A66, 13, 0.0032); if (!o.lejos) pon(antiparrasCintaP(), COL.tinta, 0, 0.0028); }
+    if (o.pelo && o.gorra === false && !o.gorro && !o.casco && !o.lana && !o.capucha) pon(peloP(), o.pelo, 0, 0.0046, { sufijo: 'pelo' });
     if (o.vincha) pon(vinchaP(), c.vincha || COL.rojo, 2, 0.0042);
     if (o.linterna) { pon(cintaP(), COL.tinta, 2, 0.004); pon(linternaP(), 0x3A3533, 3, 0.0036); pon(focoP(), 0xFFFFFF, 7, 0.003); }
     if (!o.lejos && !o.mono && !o.plumas) { pon(relojP(), COL.tinta, 3, 0.0032); pon(munequeraP(), COL.amarillo, 2, 0.0042); }

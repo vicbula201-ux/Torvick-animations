@@ -33,6 +33,7 @@
     var c = [0xD8C8AE, 0xC79878, 0xA9B4C0, 0xE6DCC8, 0xB98A70, 0x8FA0AE][Math.floor(azar(s) * 6)], k = 0.86 + 0.24 * azar(s + 1), v = C.colorL(0x3C5068), lu = C.colorL(0xFFD98A), n = Math.min(13, Math.floor(h / 3.4)); m.viga([x, y0 + h / 2, z - d / 2], [x, y0 + h / 2, z + d / 2], w / 2, h / 2, C.tonoL(c, k), 0); m.viga([x, y0 + h + 0.25, z - d / 2 - 0.2], [x, y0 + h + 0.25, z + d / 2 + 0.2], w / 2 + 0.2, 0.3, C.tonoL(c, k * 0.82), 0);
     for (var i = 0; i < n; i++) { var y = y0 + h - 2.4 - i * 3.4; m.viga([x, y, z - d / 2 - 0.05], [x, y, z + d / 2 + 0.05], w * 0.42, 0.75, v, 12); m.viga([x - w / 2 - 0.05, y, z], [x + w / 2 + 0.05, y, z], d * 0.42, 0.75, v, 12); var q = Math.floor(w / 2.4); for (var j = 1; j < q; j++) { var xx = x - w * 0.42 + w * 0.84 * j / q; m.viga([xx, y, z - d / 2 - 0.09], [xx, y, z + d / 2 + 0.09], 0.16, 0.8, C.tonoL(c, k), 0); if (azar(s + i * 7 + j * 3) > 0.86) m.viga([xx - 0.8, y, z - d / 2 - 0.07], [xx - 0.8, y, z + d / 2 + 0.07], 0.5, 0.62, lu, 7); } }
   }
+  C.edificio = edificio;
   G.azotea = function (ob, o) {
     o = o || {};
     pon(ob, 'az-piso', function () { var L = []; for (var i = 0; i < 12; i++) for (var j = 0; j < 12; j++) L.push(caja(1.19, 0.06, 1.19, new (T3().Color)(0xB9AC98).multiplyScalar(0.92 + 0.14 * azar(i * 5 + j * 3.3)).getHex(), 0, [-6.6 + i * 1.2, -0.03, -6.6 + j * 1.2])); L.push(caja(14.5, 14, 14.5, 0x8F7A66, 0, [0, -7.06, 0])); return C.juntar(L); }, null, { linea: 0 });

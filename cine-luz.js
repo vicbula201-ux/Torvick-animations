@@ -1034,7 +1034,17 @@
       var a = g.attributes.position,
         b = g.attributes.normal;
       n = a.count;
-      for (i = 0; i < n; i++) {
+      if (q.propio) {
+        var ca = g.attributes.color,
+          da = g.attributes.dato;
+        for (i = 0; i < n; i++) {
+          P.push(a.getX(i), a.getY(i), a.getZ(i));
+          N.push(b.getX(i), b.getY(i), b.getZ(i));
+          Co.push(ca.getX(i), ca.getY(i), ca.getZ(i));
+          D.push(da.getX(i), da.getY(i));
+        }
+      } // una C.Malla: ya trae su color y su material
+      else for (i = 0; i < n; i++) {
         if (fc) col.set(fc(a.getX(i), a.getY(i), a.getZ(i))).convertSRGBToLinear();
         P.push(a.getX(i), a.getY(i), a.getZ(i));
         N.push(b.getX(i), b.getY(i), b.getZ(i));

@@ -1360,6 +1360,14 @@
       return Math.max(elip0([0, 1.706, -0.012], [0.108, 0.124, 0.123], x, y, z) + 0.0016 * Math.cos(Math.atan2(x, z + 0.012) * 34), 1.732 + 0.10 * z - y);
     }).concat([esfera([0, 1.842, -0.012], 0.024, 'cabeza', 0.008)]);
   }
+  // el pelo corto (para quien va sin gorra): la linea sube en la frente y baja en la nuca
+  function peloP() {
+    return casP(function (x, y, z) {
+      var u = Math.min(1, Math.max(0, (0.035 - z) / 0.10)),
+        b = 1.756 - 0.012 * Math.cos(x * 34) - 0.118 * u * u * (3 - 2 * u);
+      return Math.max(elip0([0, 1.709, -0.014], [0.1045, 0.1215, 0.1200], x, y, z) + 0.0020 * Math.cos(Math.atan2(x, z + 0.012) * 26 + y * 46) * Math.min(1, Math.max(0, (1.80 - y) / 0.05)), b - y);
+    });
+  }
   function gorroVueltaP() {
     return casP(function (x, y, z) {
       return Math.max(elip0([0, 1.706, -0.012], [0.113, 0.128, 0.128], x, y, z) + 0.0018 * Math.cos(Math.atan2(x, z + 0.012) * 34), Math.abs(y - 1.742 - 0.10 * z) - 0.017);
@@ -1617,6 +1625,9 @@
       pon(antiparrasP(), 0x1B4A66, 13, 0.0032);
       if (!o.lejos) pon(antiparrasCintaP(), COL.tinta, 0, 0.0028);
     }
+    if (o.pelo && o.gorra === false && !o.gorro && !o.casco && !o.lana && !o.capucha) pon(peloP(), o.pelo, 0, 0.0046, {
+      sufijo: 'pelo'
+    });
     if (o.vincha) pon(vinchaP(), c.vincha || COL.rojo, 2, 0.0042);
     if (o.linterna) {
       pon(cintaP(), COL.tinta, 2, 0.004);

@@ -155,6 +155,7 @@
       }
     }
   }
+  C.edificio = edificio;
   G.azotea = function (ob, o) {
     o = o || {};
     pon(ob, 'az-piso', function () {
