@@ -23,7 +23,7 @@
 
   function Etapa(p) {
     var T = p.T, u = T - p.cuando, s = sale(T, p.hasta); if (u < 0 || s >= 1) return null;
-    var px = p.px || 56, nom = p.nombre, wN = global.PS.medir(nom, px) + 1.2 * nom.length, H = 88, caja = p.pre ? 194 : 92, pad = 26, punta = 34, W = caja + 12 + wN + pad * 2 + punta, x0 = (1080 - W) / 2, y = p.y || 266;
+    var px = p.px || 56, nom = p.nombre, wN = global.PS.medir(nom, px) + 1.2 * nom.length, H = 88, caja = p.pre ? Math.max(194, 37 * (p.pre + p.num).length) : 92, pad = 26, punta = 34, W = caja + 12 + wN + pad * 2 + punta, x0 = (1080 - W) / 2, y = p.y || 266;
     var kC = Easing.easeOutBack(clamp(u / 0.32, 0, 1)), kF = Easing.easeOutExpo(clamp((u - 0.08) / 0.42, 0, 1)), kT = Easing.easeOutCubic(clamp((u - 0.18) / 0.3, 0, 1)), w = (wN + pad * 2) * kF, xr = x0 + caja + 12;
     var forma = function (d) { return 'M ' + (xr + d) + ' ' + (y + d) + ' h ' + w + ' l ' + punta * kF + ' ' + H / 2 + ' l ' + (-punta * kF) + ' ' + H / 2 + ' h ' + (-w) + ' Z'; };
     var n = p.de || 6, sw = 84, sg = 12, sx = 540 - (n * sw + (n - 1) * sg) / 2, sy = y + H + 24, giro = (1 - kC) * -90;
@@ -70,7 +70,7 @@
   // el numero que corre; al llegar da un golpe. p: a, desde, hasta (cuando corre), sale, unidad
   function Contador(p) {
     var T = p.T, e = Easing.easeOutBack(clamp((T - p.cuando) / 0.35, 0, 1)), s = sale(T, p.hasta); if (T < p.cuando || s >= 1) return null;
-    var k = Easing.easeOutCubic(clamp((T - p.corre[0]) / (p.corre[1] - p.corre[0]), 0, 1)), n = p.dec ? (p.a * k).toFixed(p.dec).replace('.', ',') : String(Math.round(p.a * k)), d = T - p.corre[1], g = d > 0 ? 1 + 0.16 * Math.exp(-d * 9) * Math.cos(d * 24) : 1 + 0.03 * Math.sin(T * 40) * (1 - k), px = p.px || 250, cw = px * 0.70, L = n.split('').map(function (c) { return c === ',' ? cw * 0.46 : cw; }), w = L.reduce(function (a, b) { return a + b; }, 0), y = p.y || 480;
+    var k = Easing.easeOutCubic(clamp((T - p.corre[0]) / (p.corre[1] - p.corre[0]), 0, 1)), va = (p.de || 0) + (p.a - (p.de || 0)) * k, n = p.dec ? va.toFixed(p.dec).replace('.', ',') : String(Math.round(va)).replace(/\B(?=(\d{3})+$)/g, '.'), d = T - p.corre[1], g = d > 0 ? 1 + 0.16 * Math.exp(-d * 9) * Math.cos(d * 24) : 1 + 0.03 * Math.sin(T * 40) * (1 - k), px = p.px || 250, cw = px * 0.70, L = n.split('').map(function (c) { return c === ',' || c === '.' ? cw * 0.46 : cw; }), w = L.reduce(function (a, b) { return a + b; }, 0), y = p.y || 480;
     return (
       <svg width={1080} height={1920} style={Object.assign({ opacity: 1 - s }, LLENO)}>
         <g transform={'translate(540 ' + (y + M.life(T, 3.2, 5) - 60 * s).toFixed(1) + ') scale(' + (e * g).toFixed(3) + ')'} fontFamily={NUM}>

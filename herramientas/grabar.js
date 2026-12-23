@@ -57,7 +57,7 @@ function fmtT(s) {
   const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look', '--obreros', '--muestras', '--nivel-voz'];
   // --obreros N: N paginas graban a la vez, cada una el siguiente tramo libre (el estilo cine es lento)
   // --muestras N: cuantas fotos se promedian por cuadro en el estilo cine (cine-luz.jsx)
-  const obreros = Math.max(1, +valor('--obreros') || 1), muestras = +valor('--muestras') || 0;
+  const obreros = Math.max(1, +valor('--obreros') || 1), muestras = +valor('--muestras') || (valor('--solo-guion') ? 1 : 0);
   const tema = valor('--musica') ? path.resolve(valor('--musica')) : null;
   const pista = valor('--pista') ? path.resolve(valor('--pista')) : null;
   const soloGuion = valor('--solo-guion') ? path.resolve(valor('--solo-guion')) : null;
@@ -94,7 +94,7 @@ function fmtT(s) {
   const abrir = async (durs, p2) => {
     const p = p2 || primera;
     // --look vivo: la prueba del look vivo (luz, postproduccion y camara en rafagas; ver tor3d.jsx)
-    await p.goto('file://' + path.join(raiz, 'reels.html') + (valor('--look') ? '?look=' + encodeURIComponent(valor('--look')) : '') + '#' + id + '/render' + (durs ? '/' + durs.join(',') : ''));
+    await p.goto('file://' + path.join(raiz, 'reels.html') + (valor('--look') ? '?look=' + encodeURIComponent(valor('--look')) : '') + '#' + id + '/render' + (durs ? '/' + durs.join(',') : ''), { timeout: 180000 });
     await p.waitForFunction(() => window.REEL && document.fonts && document.fonts.status === 'loaded', null, { timeout: 60000 });
     await p.evaluate(() => document.fonts.ready);
     await p.evaluate(() => window.REEL.setPlaying(false));

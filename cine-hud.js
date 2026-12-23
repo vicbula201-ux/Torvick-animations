@@ -58,7 +58,7 @@
       nom = p.nombre,
       wN = global.PS.medir(nom, px) + 1.2 * nom.length,
       H = 88,
-      caja = p.pre ? 194 : 92,
+      caja = p.pre ? Math.max(194, 37 * (p.pre + p.num).length) : 92,
       pad = 26,
       punta = 34,
       W = caja + 12 + wN + pad * 2 + punta,
@@ -215,13 +215,14 @@
       s = sale(T, p.hasta);
     if (T < p.cuando || s >= 1) return null;
     var k = Easing.easeOutCubic(clamp((T - p.corre[0]) / (p.corre[1] - p.corre[0]), 0, 1)),
-      n = p.dec ? (p.a * k).toFixed(p.dec).replace('.', ',') : String(Math.round(p.a * k)),
+      va = (p.de || 0) + (p.a - (p.de || 0)) * k,
+      n = p.dec ? va.toFixed(p.dec).replace('.', ',') : String(Math.round(va)).replace(/\B(?=(\d{3})+$)/g, '.'),
       d = T - p.corre[1],
       g = d > 0 ? 1 + 0.16 * Math.exp(-d * 9) * Math.cos(d * 24) : 1 + 0.03 * Math.sin(T * 40) * (1 - k),
       px = p.px || 250,
       cw = px * 0.70,
       L = n.split('').map(function (c) {
-        return c === ',' ? cw * 0.46 : cw;
+        return c === ',' || c === '.' ? cw * 0.46 : cw;
       }),
       w = L.reduce(function (a, b) {
         return a + b;
