@@ -155,7 +155,7 @@
         m = C.mano(t, 0.006, 2);
       return {
         p: add(add(c, [Math.sin(a) * 1.30, 0.10, Math.cos(a) * 1.30]), m),
-        m: add(c, [0, 0.17, 0]),
+        m: add(c, [0, 0.07, 0]),
         fov: 40,
         foco: 1.18,
         ap: 0.008,
