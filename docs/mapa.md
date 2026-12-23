@@ -133,6 +133,12 @@ marathon-sables.jsx              el Marathon des Sables en 40 tomas (la referenc
 cine-tomas.jsx, cine-lugares.jsx, cine-deportes.jsx, cine-maquinas.jsx
                                  el taller de tomas, los lugares (público, tribuna, palmeras, red), las poses de cada
                                  deporte y las máquinas (bici, monoplazas, kart); ver docs/3d.md
+cine-montana.jsx, cine-nieve.jsx
+                       los Andes (alto-de-letras) y el Himalaya (everest)
+cine-gym.jsx, cine-sitios.jsx
+                       ejercicios y equipo; lugares y C.kit para videos de gimnasio y consejos
+alto-de-letras.jsx, everest.jsx, cinturon-3d.jsx, review-huevo-3d.jsx, delicioso-3d.jsx, primer-l-sit-3d.jsx, que-es-peor-3d.jsx
+                       los siete videos con la voz de Victor rehechos en estilo cine
 red-bull-400.jsx, ultraman.jsx, formula-1.jsx
                                  tres reels cine a partir de videos de ChatGPT del autor (diciembre de 2026)
 cine-montana.jsx                 lo que crece y se construye en los Andes (cafetos, platanos, helechos, frailejones, casas de

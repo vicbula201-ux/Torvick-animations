@@ -19,6 +19,7 @@ plantillas.jsx (PL), vivo.jsx (V), top3.jsx (TOP3)          estilo 2 y formatos 
 tor3d.jsx (TOR3D), escena3d.jsx (E3)                         Tor 3D (three.js)
 cine-tor / cine3d / cine-luz / cine-mundo / cine-hud.jsx      el estilo cine (CINET, CINE)
 cine-tomas / cine-lugares / cine-deportes / cine-maquinas.jsx  el taller de tomas, lugares, poses y autos (CINE)
+cine-montana / cine-nieve / cine-gym / cine-sitios.jsx  montañas, ejercicios y lugares con C.kit (CINE)
 plano.jsx (PS), plantilla.jsx (PT), zombis.jsx (ZB), relojes.jsx (RJ)
 <video>.jsx / <video>-3d.jsx   un archivo por video (solo escenas)
 voces/<id>.js          tiempos y volumen de la voz (generado por herramientas/voz.py)
@@ -38,7 +39,7 @@ referencia (copiá su forma, no la inventes):
 |---|---|---|
 | un reel nuevo o tocar el armazón, estilo 1/2/fluido, top 3 2D, caras, ropa, escenografía, exportar | `docs/reels.md` | `face-pull.jsx`, `fondos.jsx`, `curl-mancuernas.jsx`, `plancha.jsx` (V.escena), `hierro.jsx` (PL), `remo-serrucho.jsx`, `biceps-top3.jsx` |
 | Tor 3D, el look vivo, el desenfoque `--fluido`, el estilo arena (ejercicios y deportes nuevos) | `docs/3d.md` | `remo-mancuernas-3d.jsx`, `hyrox.jsx` |
-| el estilo cine (Tor con volumen, luz real, paisaje: carreras y deportes al aire libre) | `docs/3d.md` | `marathon-sables.jsx`, `ultraman.jsx`, `formula-1.jsx` (con el taller) |
+| el estilo cine (Tor con volumen, luz real, paisaje: carreras y deportes al aire libre) | `docs/3d.md` | `marathon-sables.jsx`, `ultraman.jsx`, `formula-1.jsx` (con el taller); gimnasio y consejos: `que-es-peor-3d.jsx` (`C.kit`) |
 | un plano secuencia, `PT.concepto`, la fábrica, la tanda de 12 ideas, la canción, relojes | `docs/plano-secuencia.md` | `pesado-liviano.jsx`, `frecuencia.jsx` |
 | la voz (clonada, doblaje, sincronizar la voz de Víctor) | `docs/voz.md` | `herramientas/voz.py`, `sincronizar.py` |
 | una colaboración (Passa, el Dr. Emmanuel) o APOCALIPSIS FIT | `docs/colaboraciones.md` | `tor-passa.jsx`, `rodilla-doc.jsx`, `zombis-2.jsx` |
