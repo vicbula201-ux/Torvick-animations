@@ -1667,9 +1667,9 @@
     rola: [-9, 3],
     ap: 0.010,
     polvo: function (e, u, t, Fs, to) {
-      C.lluvia(e, u, junto(to, u, 0, [0, 0, 1]), DURO.ALTO, {
-        n: 420,
-        radio: 3.4,
+      C.lluvia(e, u, junto(to, u, 0, [0, 0, -1.7]), DURO.ALTO, {
+        n: 380,
+        radio: 2.4,
         h: 4,
         alfa: 0.7
       });
@@ -2054,7 +2054,7 @@
         giro: 0,
         muneca: [0, 0]
       };
-      return C.lleva(p, 'R', add(ch, add(mul(c.X, -0.012), add(mul(c.Y, -0.085), mul(c.Z, 0.012)))), suave(22.50, 22.68, T), {
+      return C.lleva(p, 'R', add(ch, add(mul(c.X, -0.012), add(mul(c.Y, -0.085), mul(c.Z, 0.012)))), 1, {
         polo: [-0.75, -0.75, 0.25],
         dedos: add(mul(c.Y, 1), add(mul(c.Z, 0.12), mul(c.X, 0.10))),
         pulgar: add(mul(c.Z, 1), mul(c.X, -0.2))
@@ -2953,9 +2953,9 @@
     ap: 0.005,
     cerca: 0.04,
     polvo: function (e, u, t, Fs, to) {
-      C.lluvia(e, u, junto(to, u, 0, [0.4, 0, 0.9]), PARAMO.ALTO, {
-        n: 620,
-        radio: 3.4,
+      C.lluvia(e, u, junto(to, u, 0, [-0.9, 0, -0.3]), PARAMO.ALTO, {
+        n: 420,
+        radio: 1.9,
         h: 4,
         alfa: 0.75
       });
@@ -2990,9 +2990,9 @@
     polvo: function (e, u, t, Fs, to) {
       var c = junto(to, u, 0, [0, 0.8, 1]);
       rafaga(e, u, c, 80, [0.96, 0, 0.28], 0.95);
-      C.lluvia(e, u, junto(to, u, 0, [0, 0, 1.5]), PARAMO.ALTO, {
-        n: 360,
-        radio: 4,
+      C.lluvia(e, u, junto(to, u, 0, [0, 0, -0.2]), PARAMO.ALTO, {
+        n: 420,
+        radio: 3.2,
         h: 4,
         viento: [7, 1.2]
       });

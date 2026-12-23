@@ -135,6 +135,9 @@ cine-tomas.jsx, cine-lugares.jsx, cine-deportes.jsx, cine-maquinas.jsx
                                  deporte y las máquinas (bici, monoplazas, kart); ver docs/3d.md
 red-bull-400.jsx, ultraman.jsx, formula-1.jsx
                                  tres reels cine a partir de videos de ChatGPT del autor (diciembre de 2026)
+cine-montana.jsx                 lo que crece y se construye en los Andes (cafetos, platanos, helechos, frailejones, casas de
+                                 balcón, chiva, letreros, nubes, lluvia, nieve, vaho); las plantas van con `linea: 0`
+alto-de-letras.jsx               la subida al Alto de Letras en bici (carretera de montaña con `via`, maqueta en relieve)
 voy-pa-adentro.jsx               la parodia cantada: Tor entra al gimnasio al ritmo de una base de dembow ORIGINAL
                                  (audio.dembow) con la letra a tiempo (herramientas/cancion.py)
 fabrica/panel.html               la fuente del panel de la fábrica de Tor (un Artifact de claude.ai: cola de
