@@ -349,6 +349,74 @@
       return m.geo();
     }, null, L0);
   };
+
+  /* ---------------- para contar en cualquier lugar: el pedestal, el tablero, el corazon, el foco ---------------- */
+  G.pedestal = function (ob, id, p, r, h) {
+    pon(ob, id, function () {
+      return C.juntar([cil(r, r * 1.06, h, BL, 12, [0, h / 2, 0], null, 48), cil(r * 1.09, r * 1.09, 0.05, AM, 12, [0, h, 0], null, 48), cil(r * 1.12, r * 1.12, 0.05, AM, 12, [0, 0.025, 0], null, 48)]);
+    }, C.Mt(p, 0), {
+      linea: 0.0013
+    });
+  };
+  G.tablero = function (ob, id, txt, p, ry, c, k) {
+    var S = C.senal('pt' + txt + (c || ''), [[txt, 0.62, c || '#FFD400', '', 0.52]], 2.5, 1.25, {
+      y: 0,
+      postes: 0,
+      fondo: '#14110F',
+      borde: c || '#FFD400'
+    });
+    C.ponSenal(ob, id, S, p, ry || 0, k || 1);
+  };
+  G.corazon = function (ob, id, M, c) {
+    pon(ob, id, function () {
+      var m = new C.Malla(),
+        n = 56,
+        H = 14,
+        i,
+        j,
+        ant = null,
+        col = C.colorL(c || RO),
+        q = function (a, b) {
+          var s = Math.sin(b),
+            x = 16 * Math.pow(Math.sin(a), 3),
+            y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+          return [x * s / 17, (y * s + 2.5 * (1 - s)) / 17, Math.cos(b) * 0.46];
+        };
+      for (i = 0; i <= H; i++) {
+        var b = lerp(0.02, Math.PI - 0.02, i / H),
+          f = [];
+        for (j = 0; j < n; j++) {
+          var a = j / n * 6.2832,
+            p = q(a, b),
+            n1 = norma(ve.cruz(ve.sub(q(a, b + 0.01), q(a, b - 0.01)), ve.sub(q(a + 0.012, b), q(a - 0.012, b))));
+          if (ve.dot(n1, [p[0], p[1] - 0.15, p[2] * 1.5]) < 0) n1 = mul(n1, -1);
+          f.push(m.v(p, n1, col, 12));
+        }
+        if (ant) for (j = 0; j < n; j++) m.cuad(ant[j], ant[(j + 1) % n], f[(j + 1) % n], f[j]);
+        ant = f;
+      }
+      return m.geo();
+    }, M, {
+      g: 'coraz' + (c || ''),
+      linea: 0.0014
+    });
+  };
+  C.late = function (u) {
+    var x = u * 1.25 % 1;
+    return 1 + 0.10 * Math.exp(-Math.pow((x - 0.12) / 0.06, 2)) + 0.06 * Math.exp(-Math.pow((x - 0.32) / 0.06, 2));
+  };
+  C.reflector = function (p, k, c) {
+    return function () {
+      return [{
+        p: p,
+        alcance: 5,
+        color: c || 0xFFE2A0,
+        k: k,
+        dir: [0, -1, 0],
+        cono: -1
+      }];
+    };
+  };
   C.SITIO = {
     gym: function (o) {
       return Object.assign({}, C.PISO0, o || {});
@@ -624,9 +692,50 @@
         }
       }));
     }
+    // corriendo por un lugar plano: va por x a la velocidad v; cam(g, q, t) recibe donde esta [x, y, z]
+    function corre(de, a, n, sitio, q) {
+      var L = C.SITIO[sitio],
+        al = sitio === 'playa' ? L.alto : function () {
+          return 0;
+        };
+      Z.pista(de, a, n, Object.assign({
+        luz: LUZ[LUCES[sitio]],
+        lugar: typeof L === 'function' ? C.PISO0 : L,
+        sombraR: 2.8,
+        cara: function (t) {
+          return {
+            boca: 'sonrisa',
+            cejas: 0.2,
+            parpado: C.parpado(t, 0.3)
+          };
+        }
+      }, q, {
+        corr: Object.assign({
+          alto: al,
+          v: 3.4,
+          f: 1.45,
+          z: -3,
+          x: 0,
+          modelo: Object.assign({}, TOR, {
+            fino: true
+          }),
+          parche: C.LISO
+        }, q.corr || {}),
+        otros: q.otros,
+        objetos: function (u, t, ob, F, to, qq, ac) {
+          if (sitio === 'gym') G.sala(ob, {
+            t: t
+          });else if (sitio === 'tarima') G.tarima(ob, t, q.sala);else G[sitio](ob, {
+            t: t
+          });
+          if (q.obj) q.obj(ob, u, t, F, qq, ac);
+        }
+      }));
+    }
     return {
       Z: Z,
       TOR: TOR,
+      corre: corre,
       plano: plano,
       habla: habla,
       voz: voz,
