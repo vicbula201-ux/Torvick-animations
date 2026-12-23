@@ -51,7 +51,7 @@
 
   // los carteles de la orilla y la tribuna
   function letrero(id, texto, fondo, tinta) { return una('let' + id, function () { return C.cartel(1024, 192, function (c, W, H) { c.fillStyle = fondo; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; var px = H * 0.8; do { px -= 2; c.font = px + 'px "Archivo Black", Arial Black, Arial'; } while (c.measureText(texto).width > W * 0.86); c.fillStyle = tinta; c.fillText(texto, W / 2, H / 2 + px * 0.05); }); }); }
-  function LETS() { return [letrero('a', 'TORVICK', '#14110F', '#FFC800'), letrero('b', 'ENTRENA CON TOR', '#FFC800', '#14110F'), letrero('c', 'TORVICK', '#F4F1EA', '#14110F')]; }
+  function LETS() { return [letrero('a', 'TOR', '#14110F', '#FFC800'), letrero('b', 'ENTRENA CON TOR', '#FFC800', '#14110F'), letrero('c', 'TOR', '#F4F1EA', '#14110F')]; }
   function tabla() { return una('tabla', function () { var T = global.THREE; return C.juntar([{ geo: new T.BoxGeometry(5.6, 1.05, 0.08), color: 0xFFFFFF, tipo: 8, p: [0, 0.78, 0] }]); }); }
   function letra(ob, id, p, ry, i) { ob.push({ id: id, geo: tabla(), M: C.Mt(p, ry), cartel: LETS()[i % 3], cartelA: [-2.8, 0.255, 5.6, 1.05], linea: 0.001, sombra: false }); }
   function muro() { return una('muro', function () { var m = new C.Malla(), g = C.colorL(0xB9B7B0), r = C.colorL(0x8C8F96), i; m.viga([0, 0.14, -24], [0, 0.14, 24], 0.18, 0.14, g, 0); for (i = -24; i < 24; i += 3) m.viga([0.12, 0, i], [0.12, 3.0, i], 0.035, 0.035, r, 3, [0, 0, 1]); [1.5, 2.2, 2.95].forEach(function (y) { m.viga([0.12, y, -24], [0.12, y, 24], 0.012, 0.012, r, 3); }); return m.geo(); }); }
@@ -108,7 +108,7 @@
     for (i = 0; i < 4; i++) m.viga([-5.6, 3.9, D + 1.6 + i * 2.2], [5.6, 3.9, D + 1.6 + i * 2.2], 0.09, 0.03, l, 7); return m.geo();
   }); }
   function gomas() { return una('gomas', function () { var T = global.THREE, L = []; [0, 1, 2].forEach(function (i) { L.push({ geo: new T.TorusGeometry(0.255, 0.125, 14, 30), color: 0x1D1D1F, tipo: 0, r: [90, 0, 0], p: [0, 0.16 + i * 0.30, 0] }, { geo: new T.TorusGeometry(0.27, 0.012, 6, 30), color: [0xD9362B, 0xFFC800, 0xF4F1EA][i], tipo: 0, r: [90, 0, 0], p: [0, 0.284 + i * 0.30, 0] }); }); return C.juntar(L); }); }
-  function pared() { return una('pared', function () { return C.cartel(1024, 256, function (c, W, H) { c.fillStyle = '#22252B'; c.fillRect(0, 0, W, H); c.fillStyle = '#FFC800'; c.font = '190px "Archivo Black", Arial Black, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TORVICK', W / 2, H / 2 + 8); }); }); }
+  function pared() { return una('pared', function () { return C.cartel(1024, 256, function (c, W, H) { c.fillStyle = '#22252B'; c.fillRect(0, 0, W, H); c.fillStyle = '#FFC800'; c.font = '190px "Archivo Black", Arial Black, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('TOR', W / 2, H / 2 + 8); }); }); }
   function enGaraje(ob, o) { ob.push({ id: 'gar', geo: garaje(), M: C.Mt([0, 0, 0]), sombra: false, linea: 0.0009 }); ob.push({ id: 'garT', geo: tabla(), M: C.Mt([0, 2.05, -5.08], 0, [0.62, 0.72, 1]), cartel: pared(), cartelA: [-2.8, 0.255, 5.6, 1.05], linea: 0, sombra: false }); [[-2.4, -4.3], [2.4, -4.3], [-6.4, -2.6], [6.4, -2.6], [6.5, 0.4]].forEach(function (p, i) { ob.push({ id: 'gom' + i, geo: gomas(), M: C.Mt([p[0], 0, p[1]]) }); }); }
   // la tarjeta de la superlicencia (inventada: sin escudos)
   function tarjeta() { return una('tarj', function () { return C.cartel(1024, 640, function (c, W, H) {

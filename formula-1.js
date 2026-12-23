@@ -330,7 +330,7 @@
     });
   }
   function LETS() {
-    return [letrero('a', 'TORVICK', '#14110F', '#FFC800'), letrero('b', 'ENTRENA CON TOR', '#FFC800', '#14110F'), letrero('c', 'TORVICK', '#F4F1EA', '#14110F')];
+    return [letrero('a', 'TOR', '#14110F', '#FFC800'), letrero('b', 'ENTRENA CON TOR', '#FFC800', '#14110F'), letrero('c', 'TOR', '#F4F1EA', '#14110F')];
   }
   function tabla() {
     return una('tabla', function () {
@@ -777,7 +777,7 @@
         c.font = '190px "Archivo Black", Arial Black, Arial';
         c.textAlign = 'center';
         c.textBaseline = 'middle';
-        c.fillText('TORVICK', W / 2, H / 2 + 8);
+        c.fillText('TOR', W / 2, H / 2 + 8);
       });
     });
   }
