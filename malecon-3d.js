@@ -93,7 +93,7 @@
       short: 0xE8DCC0,
       zapato: 0xF4F1EA
     }, {
-      camiseta: 0xF4F1EA,
+      camiseta: 0xE07A2B,
       short: 0x2B4FA0,
       zapato: 0xD9362B
     }, {
@@ -1410,7 +1410,7 @@
         manoL: 'abierta',
         manoR: 'abierta',
         colores: {
-          camiseta: 0xF4F1EA,
+          camiseta: 0x14905F,
           short: 0x26272B,
           gorra: 0xE07A2B,
           zapato: 0x26272B
@@ -1448,7 +1448,15 @@
       var x = lerp(10.62, 10.36, suave(0.05, 0.6, u)) - 0.05 * suave(1.0, 1.5, u);
       G.pescado(ob, 'pe', C.Mt([x, 1.255, 0.28], 90, 0.95));
     },
-    cam: [[8.3, 1.74, -3.1], [10.22, 1.34, 0.35], [8.8, 1.66, -3.0], [10.28, 1.34, 0.33], 48, 3.6]
+    luces: function () {
+      return [{
+        p: [11.0, 2.05, -0.75],
+        alcance: 3.6,
+        color: 0xFFF0D0,
+        k: 1.3
+      }];
+    },
+    cam: [[11.98, 1.84, -0.98], [10.30, 1.36, 0.33], [11.80, 1.76, -1.02], [10.24, 1.38, 0.30], 54, 2.5]
   });
   toma(54.45, 57.22, 'en el malecon', {
     z: 0,
