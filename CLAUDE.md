@@ -21,6 +21,7 @@ cine-tor / cine3d / cine-luz / cine-mundo / cine-hud.jsx      el estilo cine (CI
 cine-tomas / cine-lugares / cine-deportes / cine-maquinas.jsx  el taller de tomas, lugares, poses y autos (CINE)
 cine-montana / cine-nieve / cine-gym / cine-sitios.jsx  montañas, ejercicios y lugares con C.kit (CINE)
 cine-malecon / cine-quilla / cine-mando.jsx  el malecón de Barranquilla; comando, buceo, playa y cuartel (CINE)
+cine-cosas.jsx  celular y portátil con una página real, libro, balanza, cama y alcoba (CINE)
 plano.jsx (PS), plantilla.jsx (PT), zombis.jsx (ZB), relojes.jsx (RJ)
 <video>.jsx / <video>-3d.jsx   un archivo por video (solo escenas)
 voces/<id>.js          tiempos y volumen de la voz (generado por herramientas/voz.py)

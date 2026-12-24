@@ -139,6 +139,10 @@ cine-malecon.jsx, malecon-3d.jsx  el Malecon del Rio de Barranquilla: el paseo, 
 cine-quilla.jsx                   la glorieta de la Aleta, la Puerta de Oro, el Caiman por dentro, cumbia, marimondas y sus instrumentos
 cine-mando.jsx, navy-seals-3d.jsx equipo de comando y de buzo, poses (flexion, dominada, tronco, remo, buceo, señas, binoculares),
                                  utileria (bote, lancha, tronco, diana, linterna, mapa, radio, paracaidas) y lugares (costa, patio, cuarto, fondo)
+cine-cosas.jsx, siete-errores-3d.jsx, siete-errores-img.js
+                                 cosas para vender y explicar (celular y portátil con una página real, libro, hojas, balanza, cama y
+                                 alcoba que amanece, espejo) y el video que promociona la guía de los 7 errores; las pantallas las
+                                 saca `herramientas/pantallas.js`
 cinturon-3d.jsx, review-huevo-3d.jsx, delicioso-3d.jsx, primer-l-sit-3d.jsx, que-es-peor-3d.jsx
                                  cinco videos con la voz de Victor rehechos en estilo cine con `C.kit`
 red-bull-400.jsx, ultraman.jsx, formula-1.jsx

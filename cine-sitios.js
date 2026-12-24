@@ -72,7 +72,7 @@
       fondo: '#14110F',
       borde: '#FFD400'
     });
-    C.ponSenal(ob, 'ta-cartel', S, [0, 2.3, -7.35], 0, 1);
+    if (!o.sinCartel) C.ponSenal(ob, 'ta-cartel', S, [0, 2.3, -7.35], 0, 1);
     pon(ob, 'ta-truss', function () {
       var m = new C.Malla(),
         c = C.colorL(0x8E949E),
