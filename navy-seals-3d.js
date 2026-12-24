@@ -5,7 +5,7 @@
    Datos: "la principal fuerza de operaciones especiales de la Marina" y su especialidad maritima (nsw.navy.mil); la Semana del
    Infierno: cinco dias y medio, unas cuatro horas de sueño EN TOTAL, mas de 200 millas (320 km) corridas (nsw.navy.mil) y mas de
    20 horas de actividad por dia (Wikipedia, BUD/S). Correr hasta 10 millas (16 km) por dia es de la formacion (SOFREP).
-   Sin escudos, insignias ni caras reales. El aire que se reutiliza (rebreather) casi no suelta burbujas.
+   Sin escudos, insignias ni caras reales, y SIN ARMAS: ni en imagen ni en sonido (pedido de Victor). El aire que se reutiliza (rebreather) casi no suelta burbujas.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -238,22 +238,14 @@
     };
     return p;
   }
-  function fusil(ob, id, F, kk, mira) {
-    var q = C.fusilEn(F, kk, mira);
-    G.fusil(ob, id, q.M);
-    return q;
+  function bino(ob, id, F) {
+    G.binocular(ob, id, C.binocularEn(F));
   }
-  // el fogonazo del disparo: una chispa corta en la boca del cañon
-  function humito(e, p, te, d, s) {
-    C.humo(e, p, te, {
-      n: 7,
-      v: 0.5,
-      sem: s,
-      dir: mul(d, 0.8),
-      tam: 0.5,
-      vida: 0.7,
-      alfa: 0.28
-    });
+  // la fila: cada uno con la mano en el hombro del de adelante
+  function enFila(g) {
+    return function (p, u, i) {
+      return i ? C.alHombro(p, C.esqueleto(g()[i - 1].pose(u))) : p;
+    };
   }
 
   /* ---------------- un grupo que va junto: mismo paso, cada uno en su lugar ---------------- */
@@ -659,7 +651,7 @@
   /* ============================================================
      1 · EL GANCHO
      ============================================================ */
-  // la cabeza que sale despacio del agua oscura, con el fusil
+  // la cabeza que sale despacio del agua oscura, y el puño arriba: alto
   (function () {
     var OL = 0.26,
       LG = {
@@ -682,7 +674,7 @@
         p.pelvis[0] += 8;
         p.torax[0] += 8;
         p.cabeza[0] -= 13;
-        return C.conFusil(p, 0.86, norma([Math.sin(r * C.G2R) + 0.16, 0.05, Math.cos(r * C.G2R)]));
+        return x ? p : C.sena(p, 'alto', suave(0.75, 1.35, u));
       };
     }
     toma(0, 1.98, 'emerge', 'mar', {
@@ -690,7 +682,10 @@
       lug: LG,
       figs: [{
         modelo: anfibio({
-          tor: true
+          tor: true,
+          mas: {
+            manoR: 'puno'
+          }
         }),
         pose: sale(0, 0, -0.55, 6),
         cara: OJO
@@ -713,12 +708,6 @@
         pose: sale(1.75, -3.2, 0.45, -4),
         cara: OJO
       }],
-      obj: function (ob, u, t, F) {
-        F.forEach(function (f, i) {
-          var r = [6, 10, -4][i] * C.G2R;
-          fusil(ob, 'fu' + i, f, 0.86, norma([Math.sin(r) + 0.16, 0.05, Math.cos(r)]));
-        });
-      },
       polvo: function (e, u, t, F) {
         F.forEach(function (f, i) {
           chorrea(e, f, u, i ? 10 : 26, ola(f.pelvis.o[0], f.pelvis.o[2], u, OL));
@@ -792,7 +781,9 @@
       tor: true,
       mas: {
         fino: true,
-        visor: 'arriba'
+        visor: 'arriba',
+        manoL: 'relajada',
+        manoR: 'senala'
       }
     }),
     cara: function () {
@@ -803,10 +794,11 @@
     retoca: function (p, T, v) {
       p.cabeza[0] += 2;
       p.torax[1] += 3 * Math.sin(T * 1.7);
-      return C.conFusil(p, 0);
-    },
-    obj: function (ob, u, t, F) {
-      fusil(ob, 'fu', F[0], 0);
+      return C.enPecho(p, 'R', [-0.21, 1.33 + 0.02 * v, 0.44], suave(3.95, 4.35, T), {
+        polo: [-0.8, -0.9, -0.1],
+        dedos: [0.10, 0.06, 1],
+        pulgar: [0, 1, 0]
+      });
     },
     polvo: function (e, u) {
       C.brisa(e, u, [0, -1], altoD);
@@ -821,7 +813,9 @@
     var L = [[0, 0, comando({
         tor: true,
         mas: {
-          visor: 'arriba'
+          visor: 'arriba',
+          manoL: 'relajada',
+          manoR: 'abierta'
         }
       })], [-1.45, -1.3, comando({
         mas: {
@@ -852,7 +846,7 @@
         sueltos: true,
         cara: OJO,
         retoca: function (p, u, i) {
-          return C.conFusil(p, i === 2 ? 0.25 : 0);
+          return i ? p : C.sena(p, 'avancen', suave(1.9, 2.3, u) * (1 - suave(3.2, 3.6, u)));
         }
       });
     toma(5.64, 8.50, 'la fuerza', 'desierto', {
@@ -864,9 +858,6 @@
       arma: pasos(g),
       sombraR: 5,
       obj: function (ob, u, t, F) {
-        F.forEach(function (f, i) {
-          fusil(ob, 'fu' + i, f, i === 2 ? 0.25 : 0);
-        });
         var q = (t - 5.64) / 2.86;
         C.ponHeli(ob, 'heli', C.Mr([lerp(7.5, -5.5, q), lerp(9.5, 7.6, q), lerp(-34, -7, q)], 10, lerp(-16, -26, q), lerp(9, -7, q)), t, true);
       },
@@ -903,8 +894,9 @@
     ds: {
       base: true
     },
-    luz: Object.assign({}, LUZ.seOcaso, {
-      ambK: 0.7
+    luz: Object.assign({}, LUZ.dorada, {
+      ambK: 0.8,
+      dens: 0.004
     }),
     figs: [{
       modelo: comando({
@@ -944,7 +936,7 @@
     obj: function (ob, u, t) {
       var y = 0.862;
       pon(ob, 'mesa', function () {
-        var L = [P.caja(2.9, 0.045, 0.92, 0x6A4A2C, 0, [0, 0.838, 0]), P.caja(2.7, 0.006, 0.80, 0x4E5440, 2, [0, 0.8635, 0])];
+        var L = [P.caja(2.9, 0.045, 0.92, 0x6A4A2C, 0, [0, 0.838, 0]), P.caja(2.7, 0.006, 0.80, 0xA9AD8C, 2, [0, 0.8635, 0])];
         [-1.3, 1.3].forEach(function (x) {
           [-0.36, 0.36].forEach(function (z) {
             L.push(P.caja(0.07, 0.86, 0.07, 0x5A3E24, 0, [x, 0.42, z]));
@@ -954,29 +946,23 @@
       }, null, {
         linea: 0.0012
       });
-      var H = global.THREE;
-      function acosta(p, ry) {
-        return new H.Matrix4().makeTranslation(p[0], p[1], p[2]).multiply(new H.Matrix4().makeRotationY(ry * C.G2R)).multiply(new H.Matrix4().makeRotationZ(Math.PI / 2));
-      }
-      G.fusil(ob, 'fa', acosta([-0.62, y + 0.030, 0.20], 84));
-      G.fusil(ob, 'fb', acosta([-0.62, y + 0.030, -0.06], 84));
+      G.rollo(ob, 'cu', [-1.02, y, 0.08]);
+      G.binocular(ob, 'bi', C.Mt([-0.62, y + 0.034, 0.20], 22, 1.35));
+      G.careta(ob, 'cr', [-0.66, y, -0.12], 18);
+      G.patas(ob, 'pt', [-0.20, y, 0.12], 8);
+      G.linterna(ob, 'ln', C.Mt([0.24, y + 0.030, 0.18], 32, 1.2), true);
       G.radio(ob, 'ra', C.Mr([0.50, y + 0.022, 0.18], -90, 12, 0));
       G.radio(ob, 'rb', C.Mr([0.64, y + 0.022, 0.18], -90, 8, 0));
       G.brujula(ob, 'br', C.Mt([0.86, y + 0.002, 0.20], 20, 1.25), 30 + 12 * Math.sin(t * 5));
       G.mapa(ob, 'mp', C.Mt([0.98, y + 0.003, -0.13], -14, 0.72));
-      pon(ob, 'cuch', function () {
-        return C.juntar([P.caja(0.024, 0.012, 0.115, 0x17130F, 0, [0, 0, -0.06]), P.caja(0.052, 0.014, 0.010, 0x3A3D44, 3, [0, 0, 0]), P.caja(0.026, 0.005, 0.135, 0x9AA3AD, 3, [0, 0, 0.07]), P.cono ? P.cono(0.013, 0.04, 0x9AA3AD, 3, [0, 0, 0.155], [90, 0, 0]) : P.caja(0.014, 0.005, 0.03, 0x9AA3AD, 3, [0, 0, 0.15])]);
-      }, C.Mt([0.36, y + 0.010, 0.20], 24, 1.15), {
-        linea: 0.0009
-      });
     },
     cam: function (q, t) {
       var e = suave(0, 0.62, q),
         f = suave(0.55, 1, q);
       return {
-        p: [lerp(lerp(-1.25, 0.75, e), 0.15, f), lerp(lerp(1.50, 1.42, e), 1.42, f), lerp(lerp(1.15, 1.05, e), 2.15, f)],
-        m: [lerp(lerp(-0.62, 0.62, e), 0, f), lerp(0.88, 1.36, f), lerp(0.10, -0.55, f)],
-        fov: lerp(50, 48, f),
+        p: [lerp(lerp(-1.05, 0.70, e), 0.15, f), lerp(lerp(1.74, 1.66, e), 1.50, f), lerp(lerp(1.22, 1.14, e), 2.15, f)],
+        m: [lerp(lerp(-0.55, 0.52, e), 0, f), lerp(0.86, 1.36, f), lerp(0.10, -0.55, f)],
+        fov: lerp(52, 48, f),
         libre: true,
         ap: 0.006
       };
@@ -993,7 +979,8 @@
         cha: 0x4E5440,
         cas: 0x6E7350,
         mas: {
-          visor: 'abajo'
+          visor: 'abajo',
+          manoR: 'puno'
         }
       })], [0.75, -1.25, comando({
         tela: VERDE,
@@ -1032,7 +1019,7 @@
         retoca: function (p, u, i) {
           p.torax[0] += 6;
           p.cabeza[0] -= 4;
-          return C.conFusil(p, 0.8, [0.05 * (i % 2 ? 1 : -1), -0.12, 1]);
+          return i ? p : C.sena(p, 'alto', suave(2.35, 2.8, u));
         }
       });
     toma(11.32, 12.80, 'de noche', 'bosque', {
@@ -1044,11 +1031,6 @@
       desde: 2,
       arma: pasos(g),
       paso: 'pasto',
-      obj: function (ob, u, t, F) {
-        F.forEach(function (f, i) {
-          fusil(ob, 'fu' + i, f, 0.8, [0.05 * (i % 2 ? 1 : -1), -0.12, 1]);
-        });
-      },
       luces: function (F) {
         return F.slice(0, 2).map(function (f) {
           return {
@@ -1120,7 +1102,9 @@
             cha: 0x4E5440,
             cas: 0x6E7350,
             mas: i ? {
-              lejos: true
+              lejos: true,
+              manoR: i === 1 ? 'senala' : 'agarra',
+              manoL: 'relajada'
             } : {}
           }),
           lejos: i > 0,
@@ -1148,15 +1132,22 @@
               });
               return p;
             }
-            return C.conFusil(p, i < 2 ? 0.72 : 0.1, [i ? -0.25 : 0.12, 0.02, 1]);
+            if (!i) return C.otea(p);
+            if (i === 1) return C.sena(p, 'alla', 1);
+            DOS.forEach(function (n) {
+              C.enPecho(p, n[0], [n[1] * 0.34, 1.02, 0.20], 1, {
+                polo: [n[1], -0.1, -0.5],
+                dedos: [n[1] * 0.1, -0.8, 0.6],
+                pulgar: [-n[1] * 0.9, 0, 0.4]
+              });
+            });
+            return p;
           }
         };
       }),
       obj: function (ob, u, t, F) {
         G.lancha(ob, 'la', base(u));
-        F.forEach(function (f, i) {
-          if (i !== 2) fusil(ob, 'fu' + i, f, i < 2 ? 0.72 : 0.1, [i ? -0.25 : 0.12, 0.02, 1]);
-        });
+        bino(ob, 'bi', F[0]);
         enLancha(ob, 'lb', -13, u, V, {
           x: -7.5,
           fa: 1.2
@@ -1278,9 +1269,6 @@
         A: {
           v: 3.4,
           f: 1.42
-        },
-        retoca: function (p, u, i) {
-          return C.conFusil(p, 0.12);
         }
       });
     toma(14.64, 15.48, 'tierra', 'desierto', {
@@ -1288,11 +1276,6 @@
       desde: 1,
       arma: pasos(g),
       luz: Object.assign({}, LUZ.dorada),
-      obj: function (ob, u, t, F) {
-        F.forEach(function (f, i) {
-          fusil(ob, 'fu' + i, f, 0.12);
-        });
-      },
       polvo: polvos(g, {
         k: 1.8
       }),
@@ -2488,7 +2471,9 @@
           cas: 0x6E7350,
           mas: i ? {
             lejos: true
-          } : {}
+          } : {
+            manoR: 'abierta'
+          }
         }), i > 0];
       }),
       g = grupo(L, {
@@ -2505,7 +2490,7 @@
         retoca: function (p, u, i) {
           p.torax[0] += 9;
           p.cabeza[0] -= 7;
-          return C.conFusil(p, 0.85, dirR(78 + [0, 14, -16, 6][i], -0.02));
+          return i ? p : C.sena(p, 'avancen', suave(1.9, 2.4, u));
         }
       });
     toma(55.98, 57.97, 'una mision', 'costa', {
@@ -2515,18 +2500,13 @@
       arma: pasos(g),
       paso: 'agua',
       sombraR: 4,
-      obj: function (ob, u, t, F) {
-        F.forEach(function (f, i) {
-          fusil(ob, 'fu' + i, f, 0.85, dirR(78 + [0, 14, -16, 6][i], -0.02));
-        });
-      },
       luces: function (F) {
         var o = F[0].pelvis.o;
         return [{
           p: [o[0] + 3.0, 1.6, o[2] + 1.8],
-          alcance: 8,
-          color: 0xA8BCE8,
-          k: 1.0
+          alcance: 10,
+          color: 0xFFD0B0,
+          k: 2.4
         }];
       },
       polvo: function (e, u, t, F) {
@@ -2538,8 +2518,8 @@
       cam: function (q, t, u, F) {
         var o = F[0].pelvis.o;
         return {
-          p: [o[0] + lerp(3.4, 2.7, q), 0.28, lerp(1.7, 0.9, q)],
-          m: [o[0], lerp(0.95, 1.05, q), 0],
+          p: [o[0] + lerp(3.4, 2.7, q), 0.28, o[2] + lerp(1.6, 0.8, q)],
+          m: [o[0], lerp(0.98, 1.10, q), o[2] - 0.12],
           fov: 50,
           rola: 2,
           libre: true,
@@ -2548,9 +2528,6 @@
       }
     });
   })();
-  function dirR(a, y) {
-    return norma([Math.sin(a * C.G2R), y || 0, Math.cos(a * C.G2R)]);
-  }
 
   /* ============================================================
      9 · EL BLOQUE TECNICO
@@ -2604,27 +2581,11 @@
       lejos: true,
       cara: SER,
       pose: function (u) {
-        return C.conFusil(parado(u, {
+        return parado(u, {
           p: [-1.45, 0, -2.1],
           rumbo: 22,
           suelo: altoD
-        }), 0);
-      }
-    }, {
-      modelo: comando({
-        mas: {
-          lejos: true,
-          visor: 'arriba'
-        }
-      }),
-      lejos: true,
-      cara: SER,
-      pose: function (u) {
-        return C.conFusil(parado(u + 1, {
-          p: [1.55, 0, -2.4],
-          rumbo: -24,
-          suelo: altoD
-        }), 0);
+        });
       }
     }, {
       modelo: comando({
@@ -2635,17 +2596,30 @@
       lejos: true,
       cara: SER,
       pose: function (u) {
-        return C.conFusil(rodilla(u, {
+        return C.otea(parado(u + 1, {
+          p: [1.55, 0, -2.4],
+          rumbo: 34,
+          suelo: altoD
+        }));
+      }
+    }, {
+      modelo: comando({
+        mas: {
+          lejos: true
+        }
+      }),
+      lejos: true,
+      cara: SER,
+      pose: function (u) {
+        return rodilla(u, {
           p: [-3.0, 0, -3.4],
           rumbo: 30,
           suelo: altoD
-        }), 0);
+        });
       }
     }],
     obj: function (ob, u, t, F) {
-      [1, 2, 3].forEach(function (i) {
-        fusil(ob, 'fu' + i, F[i], 0);
-      });
+      bino(ob, 'bi', F[2]);
       C.ponHeli(ob, 'heli', C.Mr([lerp(6, -4, (t - 57.97) / 3.3), lerp(8.4, 9.4, (t - 57.97) / 3.3), -20], 8, -70, -8), t, true);
     },
     polvo: function (e, u) {
@@ -2653,18 +2627,8 @@
     },
     cam: [[0.95, 0.75, 3.0], [0.02, 1.25, 0], [-0.35, 1.45, 2.55], [0, 1.42, 0], 48]
   });
-  // el tiro: el disparo es una chispa de dos cuadros, un poco de humo y el casquillo que salta
-  var TIROS = [0.42, 0.78, 1.14, 1.50],
-    MIRA = norma([0.05, -0.012, 1]);
-  function patea(u) {
-    var r = 0;
-    TIROS.forEach(function (q) {
-      var d = u - q;
-      if (d > 0) r += Math.exp(-d * 16) * suave(0, 0.02, d);
-    });
-    return r;
-  }
-  toma(61.26, 62.62, 'practica de tiro', 'desierto', {
+  // la practica de tiro se cuenta sin un arma: el observador mira con los binoculares y la diana suma aciertos
+  toma(61.26, 62.42, 'punteria', 'desierto', {
     ds: {
       base: true
     },
@@ -2676,135 +2640,68 @@
           fino: true
         }
       }),
-      cara: OJO,
+      cara: function (t) {
+        return {
+          boca: t > 61.95 ? 'sonrisa' : 'seria',
+          feliz: t > 61.95,
+          cejas: 0.4,
+          parpado: 0.1
+        };
+      },
       pose: function (u) {
-        var r = patea(u),
-          p = parado(u, {
-            p: [0, 0, 0],
-            suelo: altoD,
-            ancho: 0.17,
-            adelanta: 0.16,
-            rumbo: 14
-          });
-        p.o[1] -= 0.03;
-        p.pelvis[0] += 6;
-        p.torax[0] += 9 - 4 * r;
-        p.cabeza = [-10 + 2 * r, -10, 7];
-        return C.conFusil(p, 1, norma([0.05, -0.012 + 0.03 * r, 1]));
+        var p = parado(u, {
+          p: [0, 0, 0],
+          suelo: altoD,
+          ancho: 0.17,
+          adelanta: 0.12,
+          rumbo: 8
+        });
+        p.torax[0] += 5;
+        p.cabeza = [-4 + 5 * Math.sin(suave(0.68, 1.02, u) * 6.2832), -4 + 8 * suave(0, 0.6, u), 0];
+        return C.otea(p);
       }
     }, {
       modelo: comando({
         mas: {
-          lejos: true
+          lejos: true,
+          manoR: 'senala'
         }
       }),
       lejos: true,
       cara: OJO,
       pose: function (u) {
-        var p = parado(u, {
-          p: [2.5, 0, -1.5],
+        return C.sena(parado(u, {
+          p: [1.15, 0, -1.2],
           suelo: altoD,
           ancho: 0.17,
-          adelanta: 0.16,
           rumbo: 14
-        });
-        p.torax[0] += 9;
-        p.cabeza = [-10, -10, 7];
-        return C.conFusil(p, 1, MIRA);
+        }), 'alla', 1);
       }
     }],
     obj: function (ob, u, t, F) {
-      var r = patea(u),
-        q = fusil(ob, 'fu', F[0], 1, norma([0.05, -0.012 + 0.03 * r, 1]));
-      fusil(ob, 'fu1', F[1], 1, MIRA);
-      TIROS.forEach(function (h, i) {
-        var d = u - h;
-        if (d >= 0 && d < 0.034) pon(ob, 'fog', function () {
-          return C.juntar([{
-            geo: new global.THREE.ConeGeometry(0.055, 0.26, 10),
-            color: 0xFFE08A,
-            tipo: 7,
-            p: [0, 0, 0.13],
-            r: [90, 0, 0]
-          }, {
-            geo: new global.THREE.ConeGeometry(0.030, 0.20, 8),
-            color: 0xFFC040,
-            tipo: 7,
-            p: [0.07, 0.03, 0.02],
-            r: [0, 0, -70]
-          }, {
-            geo: new global.THREE.ConeGeometry(0.030, 0.20, 8),
-            color: 0xFFC040,
-            tipo: 7,
-            p: [-0.07, 0.03, 0.02],
-            r: [0, 0, 70]
-          }]);
-        }, C.Me(q.boca, q.X, q.up, q.d), L0);
-        if (d > 0 && d < 0.7) {
-          var o = add(q.g, add(mul(q.d, 0.10), mul(q.up, 0.08)));
-          pon(ob, 'cas' + i, function () {
-            return C.juntar([P.cil(0.0055, 0.0055, 0.030, 0xD8A23A, 3)]);
-          }, C.Mr([o[0] - 1.5 * d, o[1] + 1.7 * d - 4.9 * d * d, o[2] - 0.2 * d], d * 1400, 40, d * 900), {
-            g: 'casq',
-            linea: 0.0008
-          });
-        }
-      });
+      bino(ob, 'bi', F[0]);
     },
-    polvo: function (e, u, t, F) {
-      var q = C.fusilEn(F[0], 1, MIRA);
-      TIROS.forEach(function (h, i) {
-        humito(e, q.boca, u - h, q.d, i * 3 + 1);
-      });
+    polvo: function (e, u) {
+      C.brisa(e, u, [0, -1], altoD);
     },
-    luces: function (F, to, u) {
-      var on = TIROS.some(function (h) {
-          return u >= h && u < h + 0.05;
-        }),
-        q = C.fusilEn(F[0], 1, MIRA);
-      return on ? [{
-        p: add(q.boca, [0, 0.05, 0.1]),
-        alcance: 2.6,
-        color: 0xFFD080,
-        k: 1.6
-      }] : [];
-    },
-    cam: [[-1.55, 1.42, 2.55], [0.16, 1.45, 0.35], [-1.30, 1.44, 2.35], [0.17, 1.46, 0.35], 47]
+    cam: [[-1.15, 1.36, 2.45], [0.10, 1.46, 0], [-0.70, 1.48, 2.05], [0.08, 1.50, 0], 46]
   });
-  toma(62.62, 63.14, 'el blanco', 'desierto', {
+  toma(62.42, 63.14, 'la diana', 'desierto', {
     ds: {},
     figs: [],
     obj: function (ob, u) {
-      var n = u > 0.30 ? 7 : u > 0.12 ? 6 : 5;
-      G.blanco(ob, 'bl', [0, 0, 0], 4, n);
-      G.blanco(ob, 'bl2', [1.6, 0, -0.2], 0, 3);
-      G.blanco(ob, 'bl3', [-1.6, 0, -0.2], 0, 4);
-      pon(ob, 'berma', function () {
-        return C.piedras([[0, -2.2, 1.5, 3], [2.5, -2.4, 1.6, 5], [-2.6, -2.3, 1.7, 9], [5, -2.6, 1.5, 12], [-5, -2.6, 1.5, 15]], CERO, {
-          tonos: [0xC0A274, 0xB19365]
-        });
-      }, null, {
-        linea: 0.0011
-      });
-    },
-    polvo: function (e, u) {
-      [0.12, 0.30].forEach(function (h, i) {
-        C.humo(e, [0.05 * (i ? 1 : -1), 1.36, 0.05], u - h, {
-          n: 8,
-          v: 0.7,
-          sem: i + 2,
-          dir: [0, 0.2, 1],
-          tam: 0.6,
-          vida: 0.4,
-          alfa: 0.4,
-          tono: [0.9, 0.86, 0.78]
-        });
+      G.diana(ob, 'bl', [0, 0, 0], 4);
+      G.diana(ob, 'bl2', [1.75, 0, -0.9], -4);
+      G.diana(ob, 'bl3', [-1.75, 0, -0.9], 8);
+      [[-0.045, 0.030], [0.052, 0.018], [0.004, -0.050]].forEach(function (q, i) {
+        var k = suave(0.10 + i * 0.13, 0.20 + i * 0.13, u);
+        if (k > 0.02) G.calco(ob, 'cc' + i, [q[0] + 0.003, 1.42 + q[1], 0.040], k * (1 + 0.35 * Math.sin(k * 3.14)));
       });
     },
     sombra: function () {
       return [0, 0, 0, 2.6];
     },
-    cam: [[-0.35, 1.45, 2.7], [0, 1.36, 0], [-0.22, 1.42, 2.2], [0, 1.35, 0], 44]
+    cam: [[-0.55, 1.50, 3.0], [0, 1.40, 0], [-0.16, 1.44, 1.75], [0, 1.41, 0], 44]
   });
   toma(63.14, 64.52, 'navegacion terrestre', 'bosque', {
     figs: [{
@@ -2858,11 +2755,11 @@
       lejos: true,
       cara: OJO,
       pose: function (u) {
-        return C.conFusil(parado(u, {
+        return C.otea(parado(u, {
           p: [1.35, 0, -1.7],
           rumbo: 30,
           suelo: altoB
-        }), 0.3);
+        }));
       }
     }, {
       modelo: comando({
@@ -2870,17 +2767,18 @@
         cha: 0x4E5440,
         cas: 0x6E7350,
         mas: {
-          lejos: true
+          lejos: true,
+          manoR: 'senala'
         }
       }),
       lejos: true,
       cara: OJO,
       pose: function (u) {
-        return C.conFusil(rodilla(u, {
+        return C.sena(rodilla(u, {
           p: [-1.5, 0, -2.0],
           rumbo: -30,
           suelo: altoB
-        }), 0.5);
+        }), 'alla', 1);
       }
     }],
     obj: function (ob, u, t, F) {
@@ -2889,8 +2787,7 @@
       var h = F[0].manoL,
         c = sub(h.o, mul(h.Y, 0.095));
       G.brujula(ob, 'br', C.Mr(add(c, [-0.02, 0.040, 0.0]), 18, 180, 0), 24 * Math.sin(u * 5) * Math.exp(-u * 1.2) + 20);
-      fusil(ob, 'fu1', F[1], 0.3);
-      fusil(ob, 'fu2', F[2], 0.5);
+      bino(ob, 'bi', F[1]);
     },
     cam: [[0.75, 1.15, 2.05], [0.0, 0.86, 0.25], [0.35, 1.20, 1.85], [0.0, 0.88, 0.25], 46]
   });
@@ -2993,18 +2890,18 @@
       lejos: true,
       cara: OJO,
       pose: function (u) {
-        return C.conFusil(rodilla(u, {
+        return C.otea(rodilla(u, {
           p: [1.5, 0, -1.5],
           rumbo: 40,
           suelo: altoD
-        }), 0.8, dirR(40, 0));
+        }));
       }
     }],
     obj: function (ob, u, t, F) {
       var g = C.enPuno(F[0], 'R'),
         h = F[0].manoR;
       G.radio(ob, 'ra', C.Me(add(g.o, mul(h.Z, 0.035)), cruz(h.Z, mul(h.Y, -1)), h.Z, mul(h.Y, -1)));
-      fusil(ob, 'fu', F[1], 0.8, dirR(40, 0));
+      bino(ob, 'bi', F[1]);
       C.ponHeli(ob, 'heli', C.Mr([lerp(9, 3, u / 1.26), 6.8, lerp(-22, -17, u / 1.26)], 8, -58, -8), t, true);
     },
     polvo: function (e, u) {
@@ -3039,7 +2936,7 @@
     });
   }
   (function () {
-    var L = [[0, -1.95], [0, -3.05], [0, -4.15], [0, -5.25]].map(function (q, i) {
+    var L = [[0, -1.95], [0, -2.69], [0, -3.43], [0, -4.17]].map(function (q, i) {
         return [q[0], q[1], comando({
           tor: !i,
           tela: VERDE,
@@ -3063,7 +2960,9 @@
         retoca: function (p, u, i) {
           p.torax[0] += 9;
           p.cabeza[0] -= 7;
-          return C.conFusil(p, 0.93, [0, -0.02, 1]);
+          return i ? enFila(function () {
+            return g;
+          })(p, u, i) : C.alumbra(p);
         }
       });
     toma(66.76, 68.44, 'asalto', 'nada', {
@@ -3077,9 +2976,7 @@
       sombraR: 4,
       obj: function (ob, u, t, F) {
         casa(ob, u, clamp((u - 0.12) / 0.22, 0, 1));
-        F.forEach(function (f, i) {
-          fusil(ob, 'fu' + i, f, 0.93, [0, -0.02, 1]);
-        });
+        G.linterna(ob, 'ln', C.linternaEn(F[0]), true);
       },
       polvo: function (e, u) {
         C.humo(e, [0, 1.0, 0.2], u - 0.16, {
@@ -3094,12 +2991,19 @@
         });
       },
       luces: function (F) {
-        var q = C.fusilEn(F[0], 0.93, [0, -0.02, 1]);
+        var e = C.linternaEn(F[0]).elements;
         return [{
           p: [0, 2.3, 3.4],
           alcance: 7,
           color: 0xFFE8C0,
           k: 0.9
+        }, {
+          p: [e[12] + e[8] * 0.14, e[13] + e[9] * 0.14, e[14] + e[10] * 0.14],
+          alcance: 8,
+          color: 0xFFF0C8,
+          k: 2.4,
+          dir: [e[8], e[9], e[10]],
+          cono: 0.86
         }];
       },
       cam: function (q, t) {
@@ -3299,12 +3203,15 @@
   });
   (function () {
     var CI = [[-2.2, 3.2, 2.2, 3.2], [-2.2, -2.4, -2.2, 3.2], [2.2, -2.4, 2.2, 3.2], [-2.2, -2.4, -0.6, -2.4], [0.6, -2.4, 2.2, -2.4], [-2.2, 0.6, -0.2, 0.6], [0.9, 0.6, 2.2, 0.6]],
-      L = [[0, -4.0], [0, -5.1], [0, -6.2], [0, -7.3]].map(function (q, i) {
+      L = [[0, -4.0], [0, -4.74], [0, -5.48], [0, -6.22]].map(function (q, i) {
         return [q[0], q[1], comando({
           tor: !i,
           mas: i ? {
-            lejos: true
-          } : {}
+            lejos: true,
+            manoL: 'relajada'
+          } : {
+            manoR: 'abierta'
+          }
         }), i > 0];
       }),
       g = grupo(L, {
@@ -3316,7 +3223,9 @@
         },
         retoca: function (p, u, i) {
           p.torax[0] += 7;
-          return C.conFusil(p, 0.8, dirR([0, 20, -20, 0][i] * suave(1, 1.6, u), -0.1));
+          return i ? enFila(function () {
+            return g;
+          })(p, u, i) : C.sena(p, 'avancen', suave(0.9, 1.3, u));
         }
       });
     toma(73.76, 75.12, 'ensayo en seco', 'patio', {
@@ -3343,9 +3252,6 @@
             g: 'conoN',
             linea: 0.0011
           });
-        });
-        F.forEach(function (f, i) {
-          fusil(ob, 'fu' + i, f, 0.8, dirR([0, 20, -20, 0][i] * suave(1, 1.6, u), -0.1));
         });
       },
       cam: function (q, t, u) {
@@ -4521,17 +4427,15 @@
     });
   })();
   (function () {
-    var AZ = function (i) {
-        return [0, -24, 26, 0][i];
-      },
-      L = [[0, 0], [-1.1, -1.6], [1.1, -2.1], [0, -3.5]].map(function (q, i) {
+    var L = [[0, 0], [-1.1, -1.6], [1.1, -2.1], [0, -3.5]].map(function (q, i) {
         return [q[0], q[1], comando({
           tor: !i,
           mas: i ? {
             lejos: true,
             mochila: true
           } : {
-            mochila: true
+            mochila: true,
+            manoR: 'abierta'
           }
         }), i > 0];
       }),
@@ -4547,7 +4451,8 @@
         retoca: function (p, u, i) {
           p.torax[0] += 8;
           p.cabeza[0] -= 6;
-          return C.conFusil(p, 0.7, dirR(AZ(i), -0.05));
+          C.correas(p, 'L');
+          return i ? C.correas(p, 'R') : C.sena(p, 'avancen', suave(1.5, 1.95, u));
         }
       });
     toma(117.92, 119.42, 'como una mision', 'desierto', {
@@ -4558,11 +4463,6 @@
       desde: 1,
       arma: pasos(g),
       sombraR: 5,
-      obj: function (ob, u, t, F) {
-        F.forEach(function (f, i) {
-          fusil(ob, 'fu' + i, f, 0.7, dirR(AZ(i), -0.05));
-        });
-      },
       polvo: function (e, u, t, F) {
         polvos(g, {
           k: 1
@@ -4978,7 +4878,7 @@
       dur: 4.70,
       vo: '¿Y tú? ¿Estás tan loco para convertirte en un Navy SEAL? Te leo en los comentarios.'
     }],
-    rotulos: [[0.05, 1.95, '¿ESTÁS *LOCO*?', 1.35], [2.2, 3.85, '*NAVY SEAL*', 1.3], [6.1, 8.45, 'FUERZA DE *ÉLITE*', 1.2], [8.7, 10.38, 'ARMADA DE *EE. UU.*', 1.1], [13.05, 13.92, '*MAR*', 1.6], [14, 14.62, '*AIRE*', 1.6], [14.7, 15.46, '*TIERRA*', 1.5], [16, 18.35, 'SU *ESPECIALIDAD*', 1.15], [18.6, 21.6, 'BAJO EL *AGUA*', 1.25], [22, 24.5, '¿CÓMO ES SU *DÍA*?', 1.15], [28.3, 29.6, '¡*ARRIBA*!', 1.4], [29.72, 30.72, 'TODO EL *GRUPO*', 1.2], [30.85, 31.8, '*FLEXIONES*', 1.3], [31.88, 32.86, '*DOMINADAS*', 1.3], [32.95, 35.35, '*ABDOMINALES*', 1.2], [35.6, 37.25, 'EL *DESAYUNO*', 1.25], [37.45, 38.55, '*PROTEÍNAS*', 1.3], [38.75, 39.58, '*CARBOHIDRATOS*', 1.1], [40.1, 43.1, 'ENERGÍA PARA EL *DÍA*', 1.05], [43.45, 46.85, 'CORRER *CADA DÍA*', 1.2], [47.1, 50.95, 'HASTA *16 KM* AL DÍA', 1.1], [51.3, 53.4, '*ENTRAN* AL MAR', 1.2], [53.6, 55.9, 'CONTRA LA *OLA*', 1.2], [56.1, 57.9, 'COMO UNA *MISIÓN*', 1.1], [58.3, 61.2, 'BLOQUE *TÉCNICO*', 1.2], [61.35, 63.1, 'PRÁCTICA DE *TIRO*', 1.1], [63.22, 64.48, 'NAVEGACIÓN *TERRESTRE*', 0.98], [64.58, 65.46, 'Y *ACUÁTICA*', 1.3], [65.56, 66.72, '*COMUNICACIONES*', 1.08], [66.84, 68.4, '*ASALTO*', 1.4], [68.52, 70.55, '*BUCEO*', 1.45], [70.8, 73.7, '*ANÁLISIS* DE LA MISIÓN', 1], [73.84, 75.08, '*ENSAYO* EN SECO', 1.15], [75.2, 76.82, '*COORDINACIÓN*', 1.15], [77.1, 79.38, 'EL *PROGRAMA*', 1.2], [79.5, 81.88, 'SEMANA DEL *INFIERNO*', 1.05], [82, 83.68, '5 DÍAS Y *MEDIO*', 1.2], [84, 87.1, 'SUEÑO EN *TOTAL*', 1.15], [87.4, 91.55, '*CORRIENDO*', 1.3], [91.8, 94.48, 'ACTIVIDAD *CADA DÍA*', 1.05], [95, 96.88, '*FRÍO*', 1.6], [96.96, 97.63, '*AGUA*', 1.6], [97.7, 98.45, '*ARENA*', 1.6], [98.55, 100.55, '*AGOTAMIENTO*', 1.2], [101, 105.05, 'EL *OBJETIVO*', 1.25], [105.16, 105.84, '*PENSAR*', 1.5], [105.92, 107, '*DECIDIR*', 1.45], [107.1, 108.28, 'EN *EQUIPO*', 1.4], [108.4, 109.82, '*RESPONDER*', 1.25], [110, 112.35, 'AL *LÍMITE*', 1.35], [112.7, 115.9, '*SOBRE* LA ARENA', 1.2], [116.1, 117.88, 'UNIFORME Y *BOTAS*', 1.1], [118, 119.38, 'COMO UNA *MISIÓN*', 1.1], [119.7, 122.15, '*EMPAPADOS*', 1.3], [122.5, 125.45, 'LO *PEOR*', 1.4], [125.8, 129.25, '¿CUÁNDO *TERMINA*?', 1.15], [129.4, 131.38, '¿Y *TÚ*?', 1.6], [131.6, 134, '¿ESTÁS TAN *LOCO*?', 1.1]],
+    rotulos: [[0.05, 1.95, '¿ESTÁS *LOCO*?', 1.35], [2.2, 3.85, '*NAVY SEAL*', 1.3], [6.1, 8.45, 'FUERZA DE *ÉLITE*', 1.2], [8.7, 10.38, 'ARMADA DE *EE. UU.*', 1.1], [13.05, 13.92, '*MAR*', 1.6], [14, 14.62, '*AIRE*', 1.6], [14.7, 15.46, '*TIERRA*', 1.5], [16, 18.35, 'SU *ESPECIALIDAD*', 1.15], [18.6, 21.6, 'BAJO EL *AGUA*', 1.25], [22, 24.5, '¿CÓMO ES SU *DÍA*?', 1.15], [28.3, 29.6, '¡*ARRIBA*!', 1.4], [29.72, 30.72, 'TODO EL *GRUPO*', 1.2], [30.85, 31.8, '*FLEXIONES*', 1.3], [31.88, 32.86, '*DOMINADAS*', 1.3], [32.95, 35.35, '*ABDOMINALES*', 1.2], [35.6, 37.25, 'EL *DESAYUNO*', 1.25], [37.45, 38.55, '*PROTEÍNAS*', 1.3], [38.75, 39.58, '*CARBOHIDRATOS*', 1.1], [40.1, 43.1, 'ENERGÍA PARA EL *DÍA*', 1.05], [43.45, 46.85, 'CORRER *CADA DÍA*', 1.2], [47.1, 50.95, 'HASTA *16 KM* AL DÍA', 1.1], [51.3, 53.4, '*ENTRAN* AL MAR', 1.2], [53.6, 55.9, 'CONTRA LA *OLA*', 1.2], [56.1, 57.9, 'COMO UNA *MISIÓN*', 1.1], [58.3, 61.2, 'BLOQUE *TÉCNICO*', 1.2], [61.35, 63.1, '*PUNTERÍA*', 1.35], [63.22, 64.48, 'NAVEGACIÓN *TERRESTRE*', 0.98], [64.58, 65.46, 'Y *ACUÁTICA*', 1.3], [65.56, 66.72, '*COMUNICACIONES*', 1.08], [66.84, 68.4, '*ASALTO*', 1.4], [68.52, 70.55, '*BUCEO*', 1.45], [70.8, 73.7, '*ANÁLISIS* DE LA MISIÓN', 1], [73.84, 75.08, '*ENSAYO* EN SECO', 1.15], [75.2, 76.82, '*COORDINACIÓN*', 1.15], [77.1, 79.38, 'EL *PROGRAMA*', 1.2], [79.5, 81.88, 'SEMANA DEL *INFIERNO*', 1.05], [82, 83.68, '5 DÍAS Y *MEDIO*', 1.2], [84, 87.1, 'SUEÑO EN *TOTAL*', 1.15], [87.4, 91.55, '*CORRIENDO*', 1.3], [91.8, 94.48, 'ACTIVIDAD *CADA DÍA*', 1.05], [95, 96.88, '*FRÍO*', 1.6], [96.96, 97.63, '*AGUA*', 1.6], [97.7, 98.45, '*ARENA*', 1.6], [98.55, 100.55, '*AGOTAMIENTO*', 1.2], [101, 105.05, 'EL *OBJETIVO*', 1.25], [105.16, 105.84, '*PENSAR*', 1.5], [105.92, 107, '*DECIDIR*', 1.45], [107.1, 108.28, 'EN *EQUIPO*', 1.4], [108.4, 109.82, '*RESPONDER*', 1.25], [110, 112.35, 'AL *LÍMITE*', 1.35], [112.7, 115.9, '*SOBRE* LA ARENA', 1.2], [116.1, 117.88, 'UNIFORME Y *BOTAS*', 1.1], [118, 119.38, 'COMO UNA *MISIÓN*', 1.1], [119.7, 122.15, '*EMPAPADOS*', 1.3], [122.5, 125.45, 'LO *PEOR*', 1.4], [125.8, 129.25, '¿CUÁNDO *TERMINA*?', 1.15], [129.4, 131.38, '¿Y *TÚ*?', 1.6], [131.6, 134, '¿ESTÁS TAN *LOCO*?', 1.1]],
     contadores: [{
       de: 0,
       a: 6,
@@ -5058,6 +4958,6 @@
       terminar: 'rojo',
       comentarios: 'amarillo'
     },
-    suena: [['brazada', 0.15, 0.3], ['brazada', 1.1, 0.22], ['whoosh', 1.98, 0.42], ['ola', 2.1, 0.5], ['jadeo', 2.6, 0.4], ['whoosh', 3.88, 0.36], ['viento', 4.2, 0.25], ['whoosh', 5.64, 0.36], ['viento', 6, 0.35], ['whoosh', 8.5, 0.42], ['metal', 9, 0.25], ['pop', 9.7, 0.25], ['pop', 10.3, 0.22], ['whoosh', 11.32, 0.36], ['pasto', 11.6, 0.35], ['pasto', 12.2, 0.3], ['whoosh', 12.8, 0.36], ['ola', 12.9, 0.6], ['whoosh', 13.94, 0.42], ['viento', 13.96, 0.5], ['whoosh', 14.64, 0.36], ['arena', 14.7, 0.4], ['arena', 15.05, 0.35], ['whoosh', 15.48, 0.36], ['brazada', 17.75, 0.55], ['brazada', 18.15, 0.4], ['whoosh', 18.4, 0.42], ['brazada', 18.5, 0.3], ['whoosh', 19.86, 0.36], ['brazada', 20, 0.25], ['whoosh', 21.69, 0.36], ['whoosh', 24.55, 0.42], ['pop', 24.72, 0.3], ['pop', 24.98, 0.3], ['pop', 25.24, 0.3], ['pop', 25.5, 0.3], ['pop', 25.76, 0.3], ['pop', 26.02, 0.3], ['whoosh', 26.87, 0.36], ['bocina', 28.24, 0.18], ['crunch', 28.75, 0.25], ['whoosh', 29.62, 0.36], ['golpe', 29.7, 0.15], ['whoosh', 30.74, 0.42], ['jadeo', 31, 0.45], ['jadeo', 31.7, 0.4], ['whoosh', 31.82, 0.36], ['metal', 32, 0.2], ['whoosh', 32.88, 0.36], ['jadeo', 33.3, 0.45], ['jadeo', 34.3, 0.4], ['whoosh', 35.41, 0.42], ['whoosh', 37.3, 0.36], ['metal', 37.5, 0.15], ['whoosh', 39.62, 0.36], ['metal', 39.9, 0.12], ['whoosh', 43.16, 0.42], ['jadeo', 44.5, 0.4], ['whoosh', 46.9, 0.36], ['jadeo', 48.2, 0.45], ['whoosh', 51.01, 0.36], ['ola', 51.4, 0.45], ['brazada', 52.6, 0.45], ['whoosh', 53.45, 0.42], ['ola', 53.6, 0.65], ['brazada', 54, 0.4], ['brazada', 55.1, 0.4], ['whoosh', 55.98, 0.36], ['brazada', 56.3, 0.35], ['whoosh', 57.97, 0.36], ['viento', 58.1, 0.35], ['whoosh', 61.26, 0.42], ['golpe', 61.68, 0.35], ['golpe', 62.04, 0.35], ['golpe', 62.4, 0.35], ['pop', 62.74, 0.3], ['pop', 62.92, 0.3], ['whoosh', 63.14, 0.36], ['pasto', 63.3, 0.3], ['whoosh', 64.52, 0.42], ['brazada', 64.7, 0.35], ['whoosh', 65.5, 0.36], ['viento', 65.6, 0.3], ['whoosh', 66.76, 0.36], ['madera', 66.95, 0.5], ['whoosh', 68.44, 0.42], ['brazada', 68.6, 0.3], ['whoosh', 70.6, 0.36], ['pop', 70.9, 0.25], ['pop', 71.7, 0.2], ['pop', 72.6, 0.2], ['whoosh', 73.76, 0.36], ['whoosh', 75.12, 0.42], ['pop', 75.95, 0.25], ['whoosh', 76.87, 0.36], ['campana', 77, 0.3], ['viento', 77.5, 0.25], ['whoosh', 79.42, 0.36], ['ola', 80.4, 0.8], ['brazada', 80.95, 0.6], ['whoosh', 81.92, 0.42], ['viento', 82.1, 0.4], ['whoosh', 83.72, 0.36], ['viento', 84.2, 0.15], ['whoosh', 87.16, 0.36], ['arena', 87.6, 0.35], ['jadeo', 89, 0.4], ['whoosh', 91.62, 0.42], ['jadeo', 92, 0.45], ['madera', 93, 0.3], ['jadeo', 93.6, 0.45], ['whoosh', 94.52, 0.36], ['viento', 94.7, 0.4], ['brazada', 95.6, 0.25], ['whoosh', 96.92, 0.36], ['ola', 96.95, 0.8], ['arena', 97.75, 0.6], ['arena', 98.1, 0.5], ['whoosh', 98.48, 0.36], ['jadeo', 98.8, 0.6], ['jadeo', 99.7, 0.6], ['whoosh', 100.6, 0.36], ['viento', 101, 0.2], ['whoosh', 105.12, 0.42], ['pop', 105.3, 0.25], ['whoosh', 105.86, 0.36], ['pop', 106.45, 0.3], ['whoosh', 107.05, 0.36], ['arena', 107.3, 0.35], ['whoosh', 108.32, 0.42], ['arena', 108.6, 0.45], ['arena', 109.2, 0.4], ['whoosh', 109.86, 0.36], ['jadeo', 110, 0.55], ['golpe', 110.95, 0.2], ['whoosh', 112.41, 0.36], ['jadeo', 113, 0.4], ['whoosh', 115.98, 0.42], ['arena', 116.2, 0.5], ['arena', 116.7, 0.5], ['arena', 117.2, 0.5], ['whoosh', 117.92, 0.36], ['viento', 118.1, 0.35], ['whoosh', 119.42, 0.36], ['ola', 119.6, 0.45], ['brazada', 120.4, 0.4], ['brazada', 121.5, 0.35], ['whoosh', 122.22, 0.42], ['ola', 122.4, 0.2], ['brazada', 123.2, 0.3], ['jadeo', 124.2, 0.4], ['whoosh', 125.52, 0.36], ['jadeo', 126.3, 0.4], ['jadeo', 127.7, 0.4], ['whoosh', 129.31, 0.36], ['ola', 129.5, 0.25], ['whoosh', 131.42, 0.35], ['pop', 133, 0.3]]
+    suena: [['brazada', 0.15, 0.3], ['brazada', 1.1, 0.22], ['whoosh', 1.98, 0.42], ['ola', 2.1, 0.5], ['jadeo', 2.6, 0.4], ['whoosh', 3.88, 0.36], ['viento', 4.2, 0.25], ['whoosh', 5.64, 0.36], ['viento', 6, 0.35], ['whoosh', 8.5, 0.42], ['pop', 9, 0.25], ['pop', 9.7, 0.25], ['pop', 10.3, 0.22], ['whoosh', 11.32, 0.36], ['pasto', 11.6, 0.35], ['pasto', 12.2, 0.3], ['whoosh', 12.8, 0.36], ['ola', 12.9, 0.6], ['whoosh', 13.94, 0.42], ['viento', 13.96, 0.5], ['whoosh', 14.64, 0.36], ['arena', 14.7, 0.4], ['arena', 15.05, 0.35], ['whoosh', 15.48, 0.36], ['brazada', 17.75, 0.55], ['brazada', 18.15, 0.4], ['whoosh', 18.4, 0.42], ['brazada', 18.5, 0.3], ['whoosh', 19.86, 0.36], ['brazada', 20, 0.25], ['whoosh', 21.69, 0.36], ['whoosh', 24.55, 0.42], ['pop', 24.72, 0.3], ['pop', 24.98, 0.3], ['pop', 25.24, 0.3], ['pop', 25.5, 0.3], ['pop', 25.76, 0.3], ['pop', 26.02, 0.3], ['whoosh', 26.87, 0.36], ['bocina', 28.24, 0.18], ['crunch', 28.75, 0.25], ['whoosh', 29.62, 0.36], ['golpe', 29.7, 0.15], ['whoosh', 30.74, 0.42], ['jadeo', 31, 0.45], ['jadeo', 31.7, 0.4], ['whoosh', 31.82, 0.36], ['metal', 32, 0.2], ['whoosh', 32.88, 0.36], ['jadeo', 33.3, 0.45], ['jadeo', 34.3, 0.4], ['whoosh', 35.41, 0.42], ['whoosh', 37.3, 0.36], ['metal', 37.5, 0.15], ['whoosh', 39.62, 0.36], ['metal', 39.9, 0.12], ['whoosh', 43.16, 0.42], ['jadeo', 44.5, 0.4], ['whoosh', 46.9, 0.36], ['jadeo', 48.2, 0.45], ['whoosh', 51.01, 0.36], ['ola', 51.4, 0.45], ['brazada', 52.6, 0.45], ['whoosh', 53.45, 0.42], ['ola', 53.6, 0.65], ['brazada', 54, 0.4], ['brazada', 55.1, 0.4], ['whoosh', 55.98, 0.36], ['brazada', 56.3, 0.35], ['whoosh', 57.97, 0.36], ['viento', 58.1, 0.35], ['whoosh', 61.26, 0.42], ['viento', 61.35, 0.3], ['whoosh', 62.42, 0.3], ['pop', 62.56, 0.3], ['pop', 62.69, 0.3], ['pop', 62.82, 0.3], ['whoosh', 63.14, 0.36], ['pasto', 63.3, 0.3], ['whoosh', 64.52, 0.42], ['brazada', 64.7, 0.35], ['whoosh', 65.5, 0.36], ['viento', 65.6, 0.3], ['whoosh', 66.76, 0.36], ['madera', 66.95, 0.5], ['whoosh', 68.44, 0.42], ['brazada', 68.6, 0.3], ['whoosh', 70.6, 0.36], ['pop', 70.9, 0.25], ['pop', 71.7, 0.2], ['pop', 72.6, 0.2], ['whoosh', 73.76, 0.36], ['whoosh', 75.12, 0.42], ['pop', 75.95, 0.25], ['whoosh', 76.87, 0.36], ['campana', 77, 0.3], ['viento', 77.5, 0.25], ['whoosh', 79.42, 0.36], ['ola', 80.4, 0.8], ['brazada', 80.95, 0.6], ['whoosh', 81.92, 0.42], ['viento', 82.1, 0.4], ['whoosh', 83.72, 0.36], ['viento', 84.2, 0.15], ['whoosh', 87.16, 0.36], ['arena', 87.6, 0.35], ['jadeo', 89, 0.4], ['whoosh', 91.62, 0.42], ['jadeo', 92, 0.45], ['madera', 93, 0.3], ['jadeo', 93.6, 0.45], ['whoosh', 94.52, 0.36], ['viento', 94.7, 0.4], ['brazada', 95.6, 0.25], ['whoosh', 96.92, 0.36], ['ola', 96.95, 0.8], ['arena', 97.75, 0.6], ['arena', 98.1, 0.5], ['whoosh', 98.48, 0.36], ['jadeo', 98.8, 0.6], ['jadeo', 99.7, 0.6], ['whoosh', 100.6, 0.36], ['viento', 101, 0.2], ['whoosh', 105.12, 0.42], ['pop', 105.3, 0.25], ['whoosh', 105.86, 0.36], ['pop', 106.45, 0.3], ['whoosh', 107.05, 0.36], ['arena', 107.3, 0.35], ['whoosh', 108.32, 0.42], ['arena', 108.6, 0.45], ['arena', 109.2, 0.4], ['whoosh', 109.86, 0.36], ['jadeo', 110, 0.55], ['golpe', 110.95, 0.2], ['whoosh', 112.41, 0.36], ['jadeo', 113, 0.4], ['whoosh', 115.98, 0.42], ['arena', 116.2, 0.5], ['arena', 116.7, 0.5], ['arena', 117.2, 0.5], ['whoosh', 117.92, 0.36], ['viento', 118.1, 0.35], ['whoosh', 119.42, 0.36], ['ola', 119.6, 0.45], ['brazada', 120.4, 0.4], ['brazada', 121.5, 0.35], ['whoosh', 122.22, 0.42], ['ola', 122.4, 0.2], ['brazada', 123.2, 0.3], ['jadeo', 124.2, 0.4], ['whoosh', 125.52, 0.36], ['jadeo', 126.3, 0.4], ['jadeo', 127.7, 0.4], ['whoosh', 129.31, 0.36], ['ola', 129.5, 0.25], ['whoosh', 131.42, 0.35], ['pop', 133, 0.3]]
   });
 })(window);

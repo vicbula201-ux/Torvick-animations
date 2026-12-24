@@ -75,13 +75,13 @@
      C.abdominal(t, { p, rumbo, k }) k: 0 acostado .. 1 sentado      C.enOla(t, { p, rumbo, echa }) sentado en la orilla
      C.rodando(t, { p, rumbo, giro }) rueda por la arena             C.buzo(t, { p, dir, f, brazos }) nada con aletas
      C.troncoAlza(t, { p, rumbo, k }) empuja un tronco: { pose, c }   C.rema(t, { p, rumbo, lado }) { pose, pala }
-     C.conFusil(pose, k, mira) lo toma con las dos manos (k 0 cruzado al pecho .. 1 apuntando); G.fusil(ob, id, C.fusilEn(F, k, mira).M)
+     C.sena(pose, 'alto' | 'avancen' | 'alla', k)  C.otea(pose) + G.binocular(ob, id, C.binocularEn(F))  C.alHombro(pose, F0)  C.alumbra(pose) + G.linterna(...)
    ============================================================ */
 (function (global) {
   'use strict';
   var C = global.CINE, K = global.CINET, ve = K.vec, clamp = C.clamp, lerp = C.lerp, suave = C.suave, azar = C.azar, G2R = C.G2R, G = C.G, P = C.pieza, LUZ = C.LUZ;
   var add = ve.add, sub = ve.sub, mul = ve.mul, mez = ve.mez, norma = ve.norma, cruz = ve.cruz, caja = P.caja, cil = P.cil, bola = P.bola, torno = P.torno, blando = P.blando, pon = P.pon, L0 = { linea: 0, sombra: false }, U = [0, 1, 0], PI2 = Math.PI * 2;
-  var TI = 0x17130F, NE = 0x24262B, GO = 0x33363C, AM = 0xFFC800, RO = 0xD9362B, CO = 0x9A8258, OL = 0x5E6446, AC = 0xB9BEC6, col = C.colorL, DOS = [['L', 1], ['R', -1]];
+  var TI = 0x17130F, NE = 0x24262B, GO = 0x33363C, VE = 0x14905F, AM = 0xFFC800, RO = 0xD9362B, CO = 0x9A8258, OL = 0x5E6446, AC = 0xB9BEC6, col = C.colorL, DOS = [['L', 1], ['R', -1]];
   function ejes(Y, Z) { return { X: cruz(Y, Z), Y: Y, Z: Z }; }
   function m4(fn, id) { return fn; }
 
@@ -138,15 +138,20 @@
     return { pose: q, pala: C.Me(ar, X, mul(ej, -1), cruz(X, mul(ej, -1))), hoja: add(ar, mul(ej, 1.30)), clava: f < 0.55 ? 1 : 0 };
   }
 
-  /* ---------------- el fusil: origen en la empuñadura, el cañon hacia +z ---------------- */
-  function fusilEn(F, k, mira) {
-    var T = F.torax, v = function (x, y, z) { return norma(add(add(mul(T.X, x), mul(T.Y, y)), mul(T.Z, z))); }, d = norma(mez(v(0.74, -0.50, 0.42), mira ? norma(mira) : v(0.06, 0, 1), k)), g = mez(C.pegado(F, 'torax', [-0.115, 1.225, 0.270]), C.pegado(F, 'torax', [-0.105, 1.400, 0.335]), k), up = mez(v(0.45, 0.80, 0.10), U, k); up = norma(sub(up, mul(d, ve.dot(up, d))));
-    return { M: C.Me(g, cruz(up, d), up, d), X: cruz(up, d), up: up, d: d, g: g, guarda: add(g, add(mul(d, 0.265), mul(up, 0.036))), boca: add(g, add(mul(d, 0.64), mul(up, 0.075))) };
-  }
-  function conFusil(p, k, mira) { var F = C.esqueleto(p), q = fusilEn(F, k, mira), T = F.torax; C.agarraBarra(p, 'R', q.g, norma(add(add(mul(T.X, -0.9), mul(T.Y, -0.8)), mul(T.Z, -0.25))), norma(add(q.d, mul(q.X, 0.22))), q.up); C.agarraBarra(p, 'L', q.guarda, norma(add(add(mul(T.X, 0.7), mul(T.Y, -1)), mul(T.Z, 0.1))), norma(add(mul(q.X, -0.80), mul(q.up, 0.60))), q.d); return p; }
-  G.fusil = function (ob, id, M, o) { o = o || {}; pon(ob, id, function () {
-    var a = GO, b = 0x8E7850, L = [caja(0.042, 0.062, 0.20, a, 0, [0, 0.070, 0.02]), caja(0.046, 0.050, 0.235, b, 0, [0, 0.076, 0.235]), caja(0.030, 0.105, 0.040, a, 0, [0, -0.010, -0.018], [-16, 0, 0]), caja(0.028, 0.150, 0.060, b, 0, [0, -0.022, 0.095], [12, 0, 0]), cil(0.016, 0.016, 0.16, a, 3, [0, 0.072, -0.155], [90, 0, 0], 14), blando([0, 0.050, -0.225], [0.019, 0.060, 0.062], 0.014, b, 0), cil(0.0095, 0.0095, 0.14, a, 3, [0, 0.076, 0.40], [90, 0, 0], 14), cil(0.0215, 0.0215, 0.18, TI, 0, [0, 0.076, 0.55], [90, 0, 0], 20), caja(0.026, 0.012, 0.34, a, 0, [0, 0.107, 0.15]), blando([0, 0.140, 0.04], [0.020, 0.026, 0.038], 0.010, a, 0), cil(0.017, 0.017, 0.012, 0x9A3A6A, 13, [0, 0.143, 0.078], [90, 0, 0], 18), caja(0.024, 0.030, 0.055, a, 0, [0.030, 0.090, 0.28]), caja(0.012, 0.030, 0.050, a, 0, [0, 0.036, 0.030])];
-    return C.juntar(L); }, M, { g: 'fusil', linea: 0.0011 }); };
+  /* ---------------- sin armas (pedido de Victor): los gestos del equipo. Todo va en el marco del pecho ---------------- */
+  function enPecho(p, n, q, k, o) { var F = C.esqueleto(p), T = F.torax, v = function (a) { return norma(add(add(mul(T.X, a[0]), mul(T.Y, a[1])), mul(T.Z, a[2]))); }; return C.lleva(p, n, C.pegado(F, 'torax', q), k == null ? 1 : k, { polo: v(o.polo), dedos: v(o.dedos), pulgar: v(o.pulgar) }); }
+  // las señales con la mano derecha: 'alto' (el puño arriba), 'avancen' (la mano plana adelante), 'alla' (señala)
+  function sena(p, tipo, k) { if (tipo === 'alto') return enPecho(p, 'R', [-0.285, 1.635, 0.215], k, { polo: [-0.9, -0.9, 0.0], dedos: [0.05, 1, 0.05], pulgar: [1, 0, -0.1] }); return enPecho(p, 'R', tipo === 'alla' ? [-0.30, 1.47, 0.46] : [-0.25, 1.42, 0.46], k, { polo: [-0.8, -0.8, -0.1], dedos: tipo === 'alla' ? [-0.22, 0.06, 1] : [0.05, 0.05, 1], pulgar: [0.1, 1, 0] }); }
+  // mirar por los binoculares: las dos manos en los tubos, delante de los ojos
+  function otea(p) { var F = C.esqueleto(p), H = F.cabeza, T = F.torax, v = function (Q, a) { return norma(add(add(mul(Q.X, a[0]), mul(Q.Y, a[1])), mul(Q.Z, a[2]))); }; [['L', 1], ['R', -1]].forEach(function (n) { C.agarraBarra(p, n[0], C.pegado(F, 'cabeza', [n[1] * 0.044, 1.686, 0.212]), v(T, [n[1] * 0.75, -1, 0.05]), v(H, [-n[1] * 0.40, 0.90, 0.12]), v(H, [0, -0.10, -1])); }); return p; }
+  function binocularEn(F) { var H = F.cabeza; return C.Me(C.pegado(F, 'cabeza', [0, 1.690, 0.200]), H.X, H.Y, H.Z); }
+  // la fila: la mano izquierda en el hombro del de adelante (F0, su esqueleto)
+  function alHombro(p, F0) { var T = F0.torax, v = function (a) { return norma(add(add(mul(T.X, a[0]), mul(T.Y, a[1])), mul(T.Z, a[2]))); }; return C.lleva(p, 'L', C.pegado(F0, 'torax', [0.150, 1.535, -0.135]), 1, { polo: v([0.9, -0.8, -0.2]), dedos: v([0, -0.12, 1]), pulgar: v([-1, 0, 0]) }); }
+  // las manos en las correas de la mochila
+  function correas(p, n) { var F = C.esqueleto(p), T = F.torax, l = n === 'L' ? 1 : -1, v = function (a) { return norma(add(add(mul(T.X, a[0]), mul(T.Y, a[1])), mul(T.Z, a[2]))); }; return C.agarraBarra(p, n, C.pegado(F, 'torax', [l * 0.112, 1.315, 0.205]), v([l * 0.9, -0.9, 0]), v([-l * 0.9, 0.35, -0.1]), v([l * 0.2, 1, 0])); }
+  // la linterna en la mano derecha; devuelve su matriz con linternaEn
+  function alumbra(p) { var F = C.esqueleto(p), T = F.torax, v = function (a) { return norma(add(add(mul(T.X, a[0]), mul(T.Y, a[1])), mul(T.Z, a[2]))); }; return C.agarraBarra(p, 'R', C.pegado(F, 'torax', [-0.175, 1.365, 0.360]), v([-0.7, -1, -0.1]), v([0.75, -0.45, 0.30]), v([0, 0, 1])); }
+  function linternaEn(F) { var g = C.enPuno(F, 'R'), z = norma(add(F.torax.Z, [0, 0.10, 0])), x = norma(cruz([0, 1, 0], z)); return C.Me(add(g.o, mul(z, 0.02)), x, cruz(z, x), z); }
   G.pala = function (ob, id, M) { pon(ob, id, function () { return C.juntar([cil(0.0165, 0.0165, 1.20, 0xC9A46F, 0, [0, -0.50, 0], null, 14), cil(0.018, 0.018, 0.12, TI, 0, [0, 0.09, 0], [0, 0, 90], 12), blando([0, -1.30, 0], [0.095, 0.24, 0.012], 0.010, 0x3A3D44, 0), caja(0.10, 0.10, 0.026, AM, 0, [0, -1.12, 0])]); }, M, { g: 'pala', linea: 0.0011 }); };
   // el bote inflable: 4,3 m, la proa hacia +z, el fondo en y = 0
   G.bote = function (ob, id, M) { pon(ob, id, function () {
@@ -169,7 +174,17 @@
   G.campana = function (ob, id, p, ry, bal) { pon(ob, id, function () { var L = [cil(0.055, 0.065, 2.2, 0x7A5634, 0, [0, 1.1, 0], null, 16), caja(0.62, 0.09, 0.09, 0x7A5634, 0, [0.24, 2.16, 0]), caja(0.40, 0.05, 0.05, 0x7A5634, 0, [0.14, 1.98, 0], [0, 0, 42])]; return C.juntar(L); }, C.Mt(p, ry || 0), { linea: 0.0013 }); pon(ob, id + 'c', function () { return C.juntar([torno([[0, 0], [0.035, 0], [0.065, -0.05], [0.085, -0.14], [0.10, -0.20], [0.135, -0.25], [0.140, -0.262], [0.120, -0.262], [0.085, -0.20], [0, -0.06]], 0xD8A23A, 3, null, null, 40), bola(0.028, 0x8A6A2A, 3, [0, -0.25, 0]), cil(0.008, 0.008, 0.42, 0xE8DCC0, 2, [0, -0.47, 0], null, 8)]); }, C.Mr(C.sitio(p, ry || 0).w(0.45, 2.10, 0), 0, 0, bal || 0), { g: 'campC', linea: 0.0011 }); };
 
   /* ---------------- el campo de tiro, el mapa, la brujula, la radio ---------------- */
-  G.blanco = function (ob, id, p, ry, n) { pon(ob, id, function () { var L = [caja(0.92, 1.12, 0.035, 0xF4F1EA, 0, [0, 1.35, 0]), caja(0.06, 1.9, 0.05, 0x9A7044, 0, [-0.38, 0.95, -0.04]), caja(0.06, 1.9, 0.05, 0x9A7044, 0, [0.38, 0.95, -0.04])], i, c = [TI, 0xF4F1EA, TI, 0xF4F1EA, RO]; for (i = 0; i < 5; i++) L.push(cil(0.36 - i * 0.075, 0.36 - i * 0.075, 0.006, c[i], 0, [0, 1.35, 0.020 + i * 0.003], [90, 0, 0], 40)); for (i = 0; i < n; i++) L.push(cil(0.013, 0.013, 0.004, i % 2 ? 0x3A3D44 : TI, 0, [0.075 * Math.cos(i * 2.4) * Math.sqrt(i / 3), 1.35 + 0.075 * Math.sin(i * 2.4) * Math.sqrt(i / 3), 0.036], [90, 0, 0], 10)); return C.juntar(L); }, C.Mt(p, ry || 0), { g: 'blanco' + n, linea: 0.0012 }); };
+  // la diana: circulos de colores en un caballete, y las calcomanias que marcan el puntaje (n)
+  G.diana = function (ob, id, p, ry) { pon(ob, id, function () { var L = [caja(1.04, 1.04, 0.035, 0xF4F1EA, 0, [0, 1.42, 0]), caja(0.06, 2.0, 0.05, 0x9A7044, 0, [-0.40, 1.0, -0.045], [0, 0, -4]), caja(0.06, 2.0, 0.05, 0x9A7044, 0, [0.40, 1.0, -0.045], [0, 0, 4]), caja(0.98, 0.06, 0.05, 0x9A7044, 0, [0, 0.82, -0.045])], i, c = [GO, 0xF4F1EA, VE, 0xF4F1EA, RO]; for (i = 0; i < 5; i++) L.push(cil(0.46 - i * 0.088, 0.46 - i * 0.088, 0.006, c[i], 0, [0, 1.42, 0.020 + i * 0.003], [90, 0, 0], 48)); return C.juntar(L); }, C.Mt(p, ry || 0), { g: 'diana', linea: 0.0012 }); };
+  G.calco = function (ob, id, p, k) { pon(ob, id, function () { return C.juntar([cil(0.040, 0.040, 0.004, 0xFFC800, 0, [0, 0, 0], [90, 0, 0], 28), caja(0.012, 0.030, 0.004, GO, 0, [0.006, 0.002, 0.003], [0, 0, -38]), caja(0.012, 0.016, 0.004, GO, 0, [-0.010, -0.005, 0.003], [0, 0, 42])]); }, C.Mt(p, 0, k), { g: 'calco', linea: 0.0010 }); };
+  // los binoculares: el centro entre los dos tubos, se mira hacia +z
+  G.binocular = function (ob, id, M) { pon(ob, id, function () { var L = [caja(0.030, 0.026, 0.050, 0x3E4234, 0, [0, 0.004, 0.010])]; [-0.034, 0.034].forEach(function (x) { L.push(torno([[0, -0.062], [0.017, -0.062], [0.019, -0.045], [0.022, -0.040], [0.024, 0.030], [0.030, 0.050], [0.031, 0.085], [0.026, 0.085], [0.025, 0.078], [0, 0.078]], 0x3E4234, 12, [x, 0, 0], [90, 0, 0], 28), cil(0.0245, 0.0245, 0.003, 0x7FC4E8, 13, [x, 0, 0.080], [90, 0, 0], 24)); }); return C.juntar(L); }, M, { g: 'binoc', linea: 0.0010 }); };
+  // la linterna: se agarra en el origen y alumbra hacia +z
+  G.linterna = function (ob, id, M, on) { pon(ob, id, function () { return C.juntar([torno([[0, -0.075], [0.016, -0.075], [0.017, 0.055], [0.028, 0.085], [0.029, 0.120], [0.024, 0.120], [0.022, 0.112], [0, 0.112]], 0xFFC800, 12, null, [90, 0, 0], 28), cil(0.0225, 0.0225, 0.003, 0xFFF6D8, on ? 7 : 13, [0, 0, 0.114], [90, 0, 0], 24)]); }, M, { g: 'lint' + (on ? 1 : 0), linea: 0.0010 }); };
+  // la cuerda enrollada, la careta y las aletas de buceo, acostadas en la mesa
+  G.rollo = function (ob, id, p) { pon(ob, id, function () { var m = new C.Malla(), L = [], i; for (i = 0; i <= 330; i++) { var a = i / 330 * 6.2832 * 5.5, k = i / 330; L.push([Math.cos(a) * (0.150 - 0.012 * Math.sin(k * 40)), 0.018 + 0.080 * Math.abs(((k * 1.6) % 2) - 1), Math.sin(a) * (0.150 - 0.012 * Math.sin(k * 40))]); } m.tubo(L, 0.0155, C.colorL(0xE0B860), 0, 7); return m.geo(); }, C.Mt(p, 0), { g: 'rollo', linea: 0.0009 }); };
+  G.careta = function (ob, id, p, ry) { pon(ob, id, function () { return C.juntar([blando([0, 0.045, 0], [0.090, 0.046, 0.030], 0.028, 0x24262B, 0), blando([-0.043, 0.048, 0.022], [0.034, 0.030, 0.012], 0.014, 0x7FC4E8, 13), blando([0.043, 0.048, 0.022], [0.034, 0.030, 0.012], 0.014, 0x7FC4E8, 13), blando([0, 0.024, 0.030], [0.018, 0.026, 0.020], 0.014, 0x24262B, 0)]); }, C.Mt(p, ry, 1.15), { g: 'careta', linea: 0.0010 }); };
+  G.patas = function (ob, id, p, ry) { pon(ob, id, function () { var L = []; [-0.115, 0.115].forEach(function (x) { L.push(blando([x, 0.028, -0.15], [0.052, 0.026, 0.085], 0.024, 0x24262B, 0), blando([x, 0.014, 0.10], [0.090, 0.010, 0.200], 0.010, 0xFFC800, 12), caja(0.012, 0.012, 0.34, 0x24262B, 0, [x - 0.075, 0.024, 0.09]), caja(0.012, 0.012, 0.34, 0x24262B, 0, [x + 0.075, 0.024, 0.09])); }); return C.juntar(L); }, C.Mt(p, ry), { g: 'patas', linea: 0.0010 }); };
   G.mapa = function (ob, id, M, k) { pon(ob, id, function () { var m = new C.Malla(), w = 0.42, h = 0.30, i, j, y = 0.004, V = function (x, z, c, yy) { return m.v([x, yy || y, z], U, c, 0, 1); }, ar = col(0xF1E9CF), n = 24; m.cuad(V(-w, h, ar), V(w, h, ar), V(w, -h, ar), V(-w, -h, ar)); m.viga([-w, 0, 0], [w, 0, 0], h, 0.003, col(0xE4DABB), 0);
       var ag = col(0x9CC9D8), ve0 = col(0xB9CF9A); m.cuad(V(-w, h, ag, 0.0045), V(-w * 0.55, h, ag, 0.0045), V(-w * 0.72, -h, ag, 0.0045), V(-w, -h, ag, 0.0045));
       [[0.02, -0.04, 0.22], [0.22, 0.10, 0.13]].forEach(function (c0, q) { for (i = 1; i <= 4; i++) { var pts = []; for (j = 0; j <= n; j++) { var a = j / n * PI2, r = c0[2] * i / 4 * (1 + 0.22 * Math.sin(a * 3 + q) + 0.10 * Math.sin(a * 5 + i)); pts.push([clamp(c0[0] + r * Math.cos(a), -w * 0.5, w * 0.97), 0.006, clamp(c0[1] + r * 0.75 * Math.sin(a), -h * 0.95, h * 0.95)]); } for (j = 0; j < n; j++) m.viga(pts[j], pts[j + 1], 0.0014, 0.0005, col(0xA0703C), 0); } });
@@ -263,5 +278,5 @@
   LUZ.sePatio = Object.assign({}, LUZ.seNoche, { solK: 0.55, dens: 0.0045 });
   LUZ.seCuarto = Object.assign({}, LUZ.casa, { sol: [0.35, 0.72, 0.60], solK: 1.05, ambK: 0.72, horK: 0.62 });
   LUZ.seFondo = { sol: [-0.30, 0.82, 0.35], solC: 0xCFF0EE, solK: 1.05, amb: 0x4AA0B8, ambK: 0.72, hor: 0x2A7E98, horK: 0.62, reb: 0x0E4458, rebK: 0.5, niebla: 0x0E5C78, nieblaSol: 0x2A94AA, dens: 0.055, blando: 0.05, cielo: { alto: 0x74CCDA, medio: 0x187A94, bajo: 0x062E42, halo: 0xBFF4F4, haloK: 0.6, nubes: 0, nube: 0xffffff, tam: 1 } };
-  Object.assign(C, { flexion: flexion, dominada: dominada, abdominal: abdominal, enOla: enOla, rodando: rodando, buzo: buzo, troncoAlza: troncoAlza, rema: rema, fusilEn: fusilEn, conFusil: conFusil, alPecho: alPecho });
+  Object.assign(C, { flexion: flexion, dominada: dominada, abdominal: abdominal, enOla: enOla, rodando: rodando, buzo: buzo, troncoAlza: troncoAlza, rema: rema, sena: sena, enPecho: enPecho, otea: otea, binocularEn: binocularEn, alHombro: alHombro, correas: correas, alumbra: alumbra, linternaEn: linternaEn, alPecho: alPecho });
 })(window);
