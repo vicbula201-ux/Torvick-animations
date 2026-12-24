@@ -12,6 +12,8 @@ Cada corte se come primero la cola de la toma que termina, asi el salto cae just
 import json, math, os, subprocess, sys, wave
 import numpy as np
 
+# que se reproduzca entero en cualquier telefono: nivel 4.2, sin picos de peso y un cuadro clave por segundo
+LIVIANO = ['-profile:v', 'high', '-level:v', '4.2', '-refs', '3', '-bf', '2', '-maxrate', '9M', '-bufsize', '9M', '-g', '60']
 AQUI = os.path.dirname(os.path.abspath(__file__))
 c = json.load(open(sys.argv[1])); parte = sys.argv[sys.argv.index('--parte') + 1] if '--parte' in sys.argv else 'todo'
 fps, total = c.get('fps', 60), c['total']
@@ -64,7 +66,7 @@ if parte in ('imagen', 'todo'):
         fil.append(f'[{i}:v]split={len(m)}' + ''.join(f'[s{j}]' for j in m))
     fil += [f'[s{j}]trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS[p{j}]' for j, (_, a, b) in enumerate(T)]
     fil.append(''.join(f'[p{j}]' for j in range(len(T))) + f'concat=n={len(T)}:v=1[o]')
-    subprocess.run(['nice', '-n', '5', 'ffmpeg', '-v', 'error', '-y'] + ent + ['-filter_complex', ';'.join(fil), '-map', '[o]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '19', '-preset', 'medium', '-tune', 'animation', '-r', str(fps), base + '-mudo.mp4'], check=True)
+    subprocess.run(['nice', '-n', '5', 'ffmpeg', '-v', 'error', '-y'] + ent + ['-filter_complex', ';'.join(fil), '-map', '[o]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', '-preset', 'medium', '-tune', 'animation', *LIVIANO, '-r', str(fps), base + '-mudo.mp4'], check=True)
 
 if os.path.exists(base + '-mudo.mp4') and os.path.exists(mezcla):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', base + '-mudo.mp4', '-i', mezcla, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', c['salida']], check=True)

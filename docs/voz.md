@@ -90,10 +90,12 @@ ella); el Marathon des Sables quedó en -15,8 LUFS, con la voz al volumen origin
 Quita silencios o frases enteras de la imagen, la voz y los efectos con una sola lista de cortes en segundos (`voces/<id>.cortes.json`), sin volver a
 grabar todo. Pedido del autor (malecón, diciembre de 2026): **entre frases no quedan silencios de casi un segundo**, porque cortan el hilo; tampoco se pegan.
 
-- Se dejan de 0,30 a 0,38 s entre una frase y la otra. Se mide con `silencedetect=n=-38dB:d=0.3` antes y después. Conviene hacerlo al armar la pista,
+- Se dejan de 0,30 a 0,38 s entre una frase y la otra. Se mide con `herramientas/silencios.py voz.wav` antes y después (`silencedetect` parte el hueco en dos si hay una respiración en el medio y engaña). Conviene hacerlo al armar la pista,
   antes de grabar el video.
 - El corte se come la cola de la toma que termina y llega justo al cambio de plano: así la imagen no salta.
 - Al quitar una frase entera, lo quitado termina justo donde empieza la primera palabra que sigue: antes de eso todavía se ve el subtítulo de lo quitado.
 - Si se quita una frase, se mira que nada en pantalla la anuncie. En `navy-seals-3d.jsx`, `window.SEALS_CORTO = true` deja la pizarra con tres renglones
   para la versión de 1:40 (sin playa, bloque técnico, planificación ni la carrera con botas).
 - La pregunta final al público va entera en primer plano, con el lugar detrás.
+- **La entrega va liviana:** H.264 nivel 4.2, tope de 9 Mb/s y un cuadro clave por segundo (`LIVIANO` en `recortar.py`). Con nivel 5.0 y picos de 27 Mb/s, al
+  autor se le congeló el malecón en el teléfono a los 29 s.
