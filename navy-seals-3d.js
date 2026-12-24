@@ -1507,9 +1507,12 @@
         return {
           modelo: buzo({
             tor: !i,
-            mas: i ? {
+            mas: Object.assign({
+              manoL: 'abierta',
+              manoR: 'abierta'
+            }, i ? {
               lejos: true
-            } : {}
+            } : {})
           }),
           lejos: i > 0,
           cara: OJO,
@@ -1518,15 +1521,13 @@
               p: P3(q, u),
               dir: [0, 0.10, 1],
               f: 0.75,
-              fase: q[3]
+              fase: q[3],
+              brazos: 'atras'
             });
           }
         };
       }),
       obj: function (ob, u, t, F) {
-        F.forEach(function (f, i) {
-          tablilla(ob, 'tb' + i, f);
-        });
         G.barco(ob, 'bar', [1.6, 0.15, 14], 8);
         peces(ob, u, [-3.4, -5.4, 5]);
       },
