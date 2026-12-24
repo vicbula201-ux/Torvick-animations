@@ -457,9 +457,10 @@
     cara: SER,
     pose: function (u) {
       var p = parado(u, {
-          p: [0.35, 0, 0]
+          p: [0.35, 0, 0],
+          rumbo: -22
         }),
-        s = C.sitio([0.35, 0, 0], 0),
+        s = C.sitio([0.35, 0, 0], -22),
         b = 0.5 + 0.5 * Math.sin(u * 9);
       p.pelvis[0] += 10;
       p.torax[0] += 8;
@@ -477,7 +478,26 @@
       return p;
     },
     obj: function (ob, u, t) {
-      G.puertaOro(ob, 'po', [9, 0, -34], -4, 0.62);
+      G.puertaOro(ob, 'po', [21.5, 0, -37], -25, 0.50);
+      G.ondaVerde(ob, 'ov', [0, 0, -24], 90, 1);
+      pon(ob, 'pop', function () {
+        return C.palmeras([[9.2, -21, 5.6, 2], [13.5, -23.5, 5.2, 4], [32, -12, 6.6, 7], [36, -16, 6.6, 9], [19, -10, 4.6, 12]], CERO, {
+          lod: 1
+        });
+      }, null, {
+        linea: 0.0009
+      });
+      pon(ob, 'pob', function () {
+        var L = [],
+          i;
+        for (i = 0; i < 26; i++) {
+          var bx = 8.5 + 25 * azar(i * 1.9);
+          L.push([bx, -26 + 0.47 * (bx - 8.5) - 0.3 + 3.2 * azar(i * 3.1), 0.45 + 0.55 * azar(i * 4.3), i]);
+        }
+        return C.arbustos(L, CERO);
+      }, null, {
+        linea: 0.0010
+      });
       pon(ob, 'linea', function () {
         var L = [],
           i;
@@ -489,32 +509,87 @@
         linea: 0
       });
     },
-    cam: [[-2.4, 3.6, 9.5], [3.6, 3.2, -14], [-0.9, 1.0, 5.2], [2.9, 3.3, -14], [56, 58], 6,, 0.02, 0.003]
+    cam: [[-6.2, 5.2, 7.6], [14.5, 3.6, -20], [-2.9, 1.1, 3.9], [15.5, 4.9, -20], [56, 58], 6,, 0.02, 0.003]
   });
+  // la glorieta de la Aleta: el rio queda a la izquierda y Tor corre por los sectores
+  var ROMPOY = [32.5, 0, 6],
+    LUGR = function () {
+      var v = C.SITIO.verde(36);
+      return {
+        alto: v.alto,
+        largo: v.largo,
+        ancho: v.ancho
+      };
+    };
+  function afuera(ob) {
+    pon(ob, 'afu-pal', function () {
+      var L = [],
+        i;
+      for (i = 0; i < 26; i++) {
+        var a = i / 26 * 6.2832,
+          r = 60 + 16 * azar(i * 3.1),
+          x = ROMPOY[0] + Math.cos(a) * r,
+          z = ROMPOY[2] + Math.sin(a) * r;
+        if (x < -17) continue;
+        L.push([x, z, 6.4 + 3 * azar(i * 1.7), i + 4]);
+      }
+      return C.palmeras(L, CERO, {
+        lod: 1
+      });
+    }, null, {
+      linea: 0.0009
+    });
+    pon(ob, 'afu-arb', function () {
+      var L = [],
+        i;
+      for (i = 0; i < 34; i++) {
+        var a = i / 34 * 6.2832 + 0.1,
+          r = 64 + 34 * azar(i * 2.3),
+          x = ROMPOY[0] + Math.cos(a) * r,
+          z = ROMPOY[2] + Math.sin(a) * r;
+        if (x < -16) continue;
+        L.push([x, z, 6 + 4 * azar(i * 5.1), i * 2 + 3]);
+      }
+      return C.arboles(L, CERO);
+    }, null, {
+      linea: 0
+    });
+  }
   corre(17.50, 20.10, 'la aleta', {
-    z: 0,
+    z: -2,
     plaza: true,
-    tramo: [-24, 120],
+    lug: LUGR(),
+    tramo: [-96, 120],
     pa: {
-      pelado: [0, 24, 48, 72, 96]
+      corre: -29,
+      sinVerde: true,
+      sinFarol: true
     },
     corr: {
-      x: 2.4,
+      x: 0.6,
       v: 3.6
     },
+    luz: Object.assign({}, LUZ.malecon, {
+      sol: [-0.55, 0.58, -0.40]
+    }),
     fo: {
-      barco: false
+      corre: -29,
+      barco: [-96, 30]
     },
     obj: function (ob) {
-      G.aleta(ob, 'al', [27, 0, 74], -8);
+      G.aleta(ob, 'al', ROMPOY, -90, {
+        libre: 3.1416
+      });
+      afuera(ob);
     },
     cam: function (g, q) {
+      var e = suave(-0.02, 0.92, q);
       return {
-        p: [g[0] - lerp(1.3, 1.1, q), lerp(0.55, 0.9, q), g[2] - lerp(3.9, 4.2, q)],
-        m: [g[0] + lerp(1.0, 4.4, q), lerp(5.5, 7.6, q), g[2] + 30],
-        fov: 62,
-        ap: 0.0022,
-        foco: 5
+        p: [g[0] + lerp(-36, -5.6, e), lerp(38, 1.9, Math.pow(e, 0.8)), g[2] + lerp(-36, -0.9, e)],
+        m: [lerp(28, 26, e), lerp(3, 11.5, e), lerp(6, 6.2, e)],
+        fov: lerp(56, 70, e),
+        ap: 0.0014,
+        foco: lerp(60, 6, e)
       };
     }
   });
@@ -742,21 +817,28 @@
     cam: [[-3.6, 0.7, -5.2], [6.5, 15, 40], [-2.2, 1.0, -4.2], [7.5, 20, 40], [66, 70], 6.5,, 0.02, 0.0018]
   });
   var CONF = C.papelitos;
+  // de noche, con la bandera de Colombia encendida en la Aleta: entra por el paso de la glorieta y levanta los brazos
   corre(37.38, 40.69, 'al final', {
-    z: 0,
+    z: -47,
     plaza: true,
-    luz: Object.assign({}, LUZ.maleconTarde, {
-      ambK: 0.80,
-      horK: 0.75,
-      sol: [-0.72, 0.30, -0.40]
-    }),
-    tramo: [-24, 96],
+    luz: LUZ.maleconNoche,
+    lug: function () {
+      var v = C.SITIO.verde(58);
+      return {
+        alto: v.alto,
+        largo: [-20, 26],
+        ancho: v.ancho
+      };
+    }(),
+    tramo: [-96, 96],
     pa: {
-      pelado: [-24, 0, 24, 48, 72],
+      corre: -51,
+      sinVerde: true,
+      noche: true,
       sinFarol: true
     },
     corr: {
-      x: 9.5,
+      x: 0.2,
       v: 3.0,
       retoca: function (p, u) {
         return C.festeja(p, u, suave(1.5, 2.1, u), {
@@ -768,34 +850,52 @@
       return t > 38.4 ? FELIZ(t) : BIEN(t);
     },
     fo: {
-      barco: [-110, 10]
+      corre: -51,
+      barco: [-130, 30]
     },
     obj: function (ob) {
-      G.aleta(ob, 'al', [12, 0, 46], 0);
-      pon(ob, 'cam-al', function () {
-        return C.cinta(CERO, [[9.5, -14], [9.5, 0], [9.6, 12], [10.4, 30], [10.6, 46], [10.6, 70]], 4.6, 0xE8DCC4, {
-          y: 0.004,
-          paso: 1
-        });
-      }, null, {
-        linea: 0,
-        sombra: false
+      G.aleta(ob, 'al', [0, 0, 0], 180, {
+        bandera: true,
+        noche: true
       });
-      pon(ob, 'pal-al', function () {
-        return C.palmeras([[4.0, 9, 7.2, 3], [16.4, 13, 7.8, 5], [27, 24, 8.4, 8], [31, 36, 8, 12]], CERO, {
+      pon(ob, 'cam-n', function () {
+        var L = [],
+          i;
+        for (i = 0; i < 40; i++) L.push([(i % 2 ? 1 : -1) * (56 + 30 * azar(i * 2.1)), -40 + 120 * azar(i * 3.7), 6 + 3 * azar(i * 1.3), i]);
+        return C.palmeras(L.filter(function (q) {
+          return q[0] > -40;
+        }), CERO, {
           lod: 1
         });
       }, null, {
         linea: 0.0009
       });
     },
+    luces: function (F) {
+      var o = (F[0] || F).pelvis.o;
+      return [{
+        p: [o[0] - 1.6, o[1] + 2.0, o[2] - 2.2],
+        alcance: 6,
+        color: 0xFFE0B0,
+        k: 1.7,
+        dir: [0, -1, 0],
+        cono: -1
+      }, {
+        p: [o[0] + 1.5, o[1] + 1.8, o[2] + 3.0],
+        alcance: 7,
+        color: 0xFFD860,
+        k: 1.5,
+        dir: [0, -1, 0],
+        cono: -1
+      }];
+    },
     cam: function (g, q) {
       var e = suave(0, 1, q);
       return {
-        p: [g[0] + lerp(-1.7, 0.9, e), lerp(0.5, 0.7, e), g[2] + lerp(-3.4, -4.4, e)],
-        m: [g[0] + lerp(1.2, 1.9, e), lerp(3.0, 9.2, e), g[2] + lerp(9, 30, e)],
-        fov: lerp(58, 66, e),
-        ap: 0.0022,
+        p: [g[0] + lerp(-0.9, 0.6, e), lerp(1.2, 2.0, e), g[2] + lerp(-3.8, -5.6, e)],
+        m: [g[0] + lerp(0.1, 0.0, e), lerp(7.0, 12.6, e), g[2] + lerp(24, 34, e)],
+        fov: lerp(66, 74, e),
+        ap: 0.0018,
         foco: 4.6
       };
     }
@@ -1544,10 +1644,35 @@
     obj: function (ob, u, t) {
       G.caiman(ob, 'ca', [5.6, 0, 7.2], -26);
       G.luna(ob, 'lu', [66, 0, 120], 0, t);
-      pon(ob, 'pab', function () {
-        return C.arbustos([[2.6, 9, 0.5, 1], [3.4, 11, 0.6, 2], [17, 2.4, 0.9, 3], [20, 1, 1.1, 4], [23, 3, 1.0, 5]], CERO);
+      G.terraza(ob, 'te', -7, 34, -14, 30);
+      G.pergola(ob, 'pg', [0.6, 0, 15], 0, 10, 7, 4.2);
+      G.pergola(ob, 'pg2', [0.6, 0, 25], 0, 10, 7, 4.4);
+      MESAS(ob, [[2.4, 2.6, 0xE4572E, 0xFFC800, 0x14905F, 0, false], [1.0, 6.4, 0xFFC800, 0xD9362B, 0xE07A2B, 1, false], [8.6, 0.2, 0x14905F, 0xD9362B, 0xFFC800, 0, false], [11.2, 1.6, 0xD9362B, 0x14905F, 0xFFC800, 1, false], [-1.4, 9.6, 0x14905F, 0xFFC800, 0xD9362B, 0, false]]);
+      [[3.4, 4.0], [0.0, 8.2], [9.9, 1.2]].forEach(function (q, i) {
+        G.sombrillaC(ob, 'sc' + i, [q[0], 0, q[1]], 0xC92E26);
+      });
+      pon(ob, 'bnc', function () {
+        return C.tiraBanderas([-6.0, 4.4, 10.2], [8.4, 4.6, 8.8], 34, 0.40);
       }, null, {
-        linea: 0.0011
+        linea: 0.0009
+      });
+      pon(ob, 'mat', function () {
+        var L = [],
+          i;
+        for (i = 0; i < 8; i++) L.push([-6.45, 2.0 + i * 3.2, 0.42, i]);
+        return C.arbustos(L, function () {
+          return 0.45;
+        });
+      }, null, {
+        linea: 0.0010
+      });
+      pon(ob, 'mac', function () {
+        var L = [],
+          i;
+        for (i = 0; i < 8; i++) L.push(P.caja(0.45, 0.45, 1.5, 0x8E8A82, 0, [-6.45, 0.225, 2.0 + i * 3.2]));
+        return C.juntar(L);
+      }, null, {
+        linea: 0.0010
       });
     },
     luz: Object.assign({}, LUZ.malecon, {
@@ -1555,51 +1680,119 @@
     }),
     cam: [[-3.0, 1.2, -9.4], [7.6, 4.2, 6], [1.2, 2.3, -11.4], [9.6, 4.2, 6], [58, 60], 9,, 0.02, 0.0022]
   });
-  toma(60.05, 61.50, 'restaurantes', {
-    z: 0,
-    plaza: true,
-    tramo: [-24, 48],
-    pa: {
-      pelado: [-24, 0, 24]
-    },
+  // por dentro: el pasillo de comidas, con el techo de bambu, las lamparas de mimbre y los caimanes con alas
+  var LCOM = Object.assign({}, LUZ.casa || LUZ.malecon, {
+    sol: [0.30, 0.62, 0.72],
+    solC: 0xFFE8C4,
+    solK: 1.35,
+    ambK: 0.80,
+    horK: 0.78
+  });
+  function comensal(i, x, z, ry, mas) {
+    return {
+      modelo: otro(i, Object.assign({
+        manoL: 'relajada',
+        manoR: 'relajada',
+        lejos: true
+      }, mas || {})),
+      lejos: true,
+      cara: FELIZ,
+      pose: function (u) {
+        var q = C.enButaco(u + i, {
+            p: [x, 0, z],
+            rumbo: ry
+          }),
+          s = C.sitio([x, 0, z], ry),
+          w = Math.sin(u * 2 + i);
+        C.lleva(q, 'L', s.w(0.20, 1.125, 0.40), 1, {
+          polo: s.d(0.9, -0.6, -0.2),
+          dedos: s.d(-0.5, 0, 0.9),
+          pulgar: s.d(-0.4, 0.8, 0)
+        });
+        C.lleva(q, 'R', s.w(-0.20, 1.125 + 0.10 * Math.max(0, w), 0.40), 1, {
+          polo: s.d(-0.9, -0.6, -0.2),
+          dedos: s.d(0.5, 0.2, 0.9),
+          pulgar: s.d(0.4, 0.8, 0)
+        });
+        q.cabeza[1] += 10 * w;
+        return q;
+      }
+    };
+  }
+  plano(60.05, 61.50, 'restaurantes', 'malecon', {
+    lugar: C.PISO0,
+    sinSitio: true,
+    luz: LCOM,
     figs: [{
       modelo: AB,
       cara: FELIZ,
       pose: function (u) {
-        var q = C.sentadoEn(u, {
-            p: [0, 0.452, 0],
-            rumbo: 0,
-            recuesta: 3,
-            pies: 0.40,
-            abre: 0.15
+        var q = C.enButaco(u, {
+            p: [0, 0, 0],
+            rumbo: 0
           }),
-          a = Math.sin(u * 9) * 0.02;
-        C.lleva(q, 'L', [0.30, 0.86, 0.60], 1, {
+          a = Math.sin(u * 9) * 0.02,
+          h = 1.07;
+        C.lleva(q, 'L', [0.27, h + 0.055, 0.40], 1, {
           polo: [0.9, -0.5, -0.3],
           dedos: norma([-0.5, -0.05, 0.9]),
           pulgar: norma([-0.6, 0.6, 0])
         });
-        C.lleva(q, 'R', [-0.31, 1.16 + a, 0.42], 1, {
+        C.lleva(q, 'R', [-0.33, 1.46 + a, 0.36], 1, {
           polo: [-0.9, -0.6, -0.2],
           dedos: norma([0.05, 0.98, 0.2]),
           pulgar: norma([0.8, 0.1, -0.5])
         });
-        q.cabeza[0] += 9;
+        q.cabeza[0] += 6;
         return q;
       }
-    }],
+    }, comensal(4, 1.75, -3.4, 0), comensal(1, 1.75, -5.0, 180), comensal(3, -1.9, -4.9, 0), comensal(2, -1.9, -6.5, 180), comensal(0, 2.6, -8.0, 0)].concat([{
+      modelo: otro(0),
+      lejos: true,
+      pose: anda(0, 0.35, -10.6, 1, 1.1).pose
+    }]),
     sombra: function () {
-      return [0, 0, 0.5, 3];
+      return [0, 0, -0.6, 4.5];
     },
-    obj: function (ob) {
-      G.mesa(ob, 'm0', MP, 0xD9362B, []);
-      G.silla(ob, 'si', [0, 0, 0.19], 0, 0xFFC800);
-      G.pescado(ob, 'pe', C.Mt([0.0, 0.735, 0.86], 0, 0.95));
-      G.limonada(ob, 'li', C.Mt([0.27, 0.735, 0.95], 40), 1);
-      G.caiman(ob, 'ca', [-6.5, 0, -36], 6);
-      MESAS(ob, [[-2.6, -2.6, 0x14905F, 0xFFC800, 0xD9362B], [2.9, -3.0, 0xFFC800, 0xD9362B, 0x14905F]]);
+    obj: function (ob, u, t) {
+      G.comedor(ob, t);
+      G.mesaAlta(ob, 'm0', [0, 0, 0.52], 0, 1.5);
+      G.butaco(ob, 'b0', [0, 0, 0], 0);
+      G.pescado(ob, 'pe', C.Mt([-0.02, 1.07, 0.58], 0, 0.95));
+      G.limonada(ob, 'li', C.Mt([0.46, 1.07, 0.62], 40), 1);
+      [[1.75, -4.2], [-1.9, -5.7], [2.6, -8.8], [-1.7, -10.4]].forEach(function (p, i) {
+        G.mesaAlta(ob, 'ma' + i, [p[0], 0, p[1]], 0, 1.5);
+        [-0.8, 0.8].forEach(function (d, j) {
+          G.butaco(ob, 'bu' + i + j, [p[0], 0, p[1] + d], 0);
+          G.plato(ob, 'pt' + i + j, C.Mt([p[0], 1.07, p[1] + d * 0.24], 0, 0.8));
+        });
+      });
     },
-    cam: [[0.95, 1.55, 2.5], [0.02, 1.00, 0.35], [0.55, 1.50, 2.35], [0.02, 1.02, 0.35], 48, 2.2]
+    luces: function () {
+      return [{
+        p: [0.8, 2.7, 2.2],
+        alcance: 6,
+        color: 0xFFE0B8,
+        k: 2.4,
+        dir: [0, -1, 0],
+        cono: -1
+      }, {
+        p: [-1.1, 3.3, -2.4],
+        alcance: 6,
+        color: 0xFFB860,
+        k: 1.5,
+        dir: [0, -1, 0],
+        cono: -1
+      }, {
+        p: [0.4, 3.2, -7.4],
+        alcance: 8,
+        color: 0xFFB860,
+        k: 1.5,
+        dir: [0, -1, 0],
+        cono: -1
+      }];
+    },
+    cam: [[-0.75, 1.80, 3.5], [0.18, 1.92, -0.6], [-0.30, 1.66, 2.95], [0.12, 1.86, -0.6], [62, 60], 2.8]
   });
   // la barra de noche: un brindis sin alcohol, con la rueda encendida atras
   toma(61.50, 63.75, 'bares', {
@@ -1849,7 +2042,20 @@
       linea: 0.0010
     });
   }
-  // el tambor alegre: sentado, el tambor entre las piernas
+  // el conjunto de cumbia: el tambor alegre al centro, la tambora y el guache a los lados
+  var CARA2 = function (t) {
+    return {
+      boca: 'sonrisa',
+      feliz: true,
+      cejas: 0.1,
+      parpado: C.parpado(t, 0.7)
+    };
+  };
+  function deCumbia(o) {
+    return C.cumbiero(Object.assign({
+      pelo: PELO[o && o.i || 0]
+    }, o || {}));
+  }
   toma(69.16, 70.44, 'cultura', {
     z: 0,
     plaza: true,
@@ -1858,34 +2064,100 @@
       pelado: [-48, -24, 0],
       sinPoste: true
     },
-    modelo: CARIBE,
-    cara: FELIZ,
-    pose: function (u) {
-      var q = C.sentadoEn(u, {
-          p: [0, 0.54, 0],
-          rumbo: 0,
-          recuesta: -3,
-          pies: 0.42,
-          abre: 0.33
-        }),
-        w = u * 5.2,
-        a = Math.max(0, Math.sin(w * 3.1416)),
-        b = Math.max(0, -Math.sin(w * 3.1416));
-      q.cabeza[0] += 5 * Math.sin(w * 1.57);
-      q.torax[1] += 4 * Math.sin(w * 1.57);
-      C.lleva(q, 'L', [0.095, 0.690 + 0.17 * a, 0.475], 1, {
-        polo: [0.95, -0.2, -0.4],
-        dedos: norma([-0.25, -0.12 + 0.45 * a, 1]),
-        pulgar: norma([-0.9, 0.2, -0.1])
-      });
-      C.lleva(q, 'R', [-0.095, 0.690 + 0.17 * b, 0.475], 1, {
-        polo: [-0.95, -0.2, -0.4],
-        dedos: norma([0.25, -0.12 + 0.45 * b, 1]),
-        pulgar: norma([0.9, 0.2, -0.1])
-      });
-      return q;
-    },
-    sombraR: 2.8,
+    figs: [{
+      modelo: deCumbia({
+        fino: true,
+        faldon: false
+      }),
+      cara: FELIZ,
+      pose: function (u) {
+        var q = C.sentadoEn(u, {
+            p: [0, 0.54, 0],
+            rumbo: 0,
+            recuesta: -3,
+            pies: 0.42,
+            abre: 0.33
+          }),
+          w = u * 5.2,
+          a = Math.max(0, Math.sin(w * 3.1416)),
+          b = Math.max(0, -Math.sin(w * 3.1416));
+        q.cabeza[0] += 5 * Math.sin(w * 1.57);
+        q.torax[1] += 4 * Math.sin(w * 1.57);
+        C.lleva(q, 'L', [0.095, 0.690 + 0.17 * a, 0.475], 1, {
+          polo: [0.95, -0.2, -0.4],
+          dedos: norma([-0.25, -0.12 + 0.45 * a, 1]),
+          pulgar: norma([-0.9, 0.2, -0.1])
+        });
+        C.lleva(q, 'R', [-0.095, 0.690 + 0.17 * b, 0.475], 1, {
+          polo: [-0.95, -0.2, -0.4],
+          dedos: norma([0.25, -0.12 + 0.45 * b, 1]),
+          pulgar: norma([0.9, 0.2, -0.1])
+        });
+        return q;
+      }
+    }, {
+      modelo: deCumbia({
+        i: 1,
+        manoL: 'agarra',
+        manoR: 'agarra'
+      }),
+      cara: CARA2,
+      pose: function (u) {
+        var P0 = [-0.86, 0, -0.95],
+          ry = 16,
+          p = parado(u, {
+            p: P0,
+            rumbo: ry
+          }),
+          s = C.sitio(P0, ry),
+          w = u * 5.2 * 3.1416,
+          a = Math.max(0, Math.sin(w)),
+          b = Math.max(0, -Math.sin(w));
+        p.cabeza[2] = (p.cabeza[2] || 0) + 5 * Math.sin(w / 2);
+        C.lleva(p, 'L', s.w(0.40, 1.10 + 0.11 * a, 0.30), 1, {
+          polo: s.d(1, -0.3, -0.5),
+          dedos: s.d(-0.10, 1, 0.1),
+          pulgar: s.d(-0.60, -0.80 + 0.9 * a, 0.25)
+        });
+        C.lleva(p, 'R', s.w(-0.40, 1.10 + 0.11 * b, 0.30), 1, {
+          polo: s.d(-1, -0.3, -0.5),
+          dedos: s.d(0.10, 1, 0.1),
+          pulgar: s.d(0.60, -0.80 + 0.9 * b, 0.25)
+        });
+        return p;
+      }
+    }, {
+      modelo: deCumbia({
+        i: 3,
+        manoL: 'agarra',
+        manoR: 'agarra'
+      }),
+      cara: FELIZ,
+      pose: function (u) {
+        var P0 = [0.86, 0, -0.80],
+          ry = -16,
+          p = parado(u, {
+            p: P0,
+            rumbo: ry
+          }),
+          s = C.sitio(P0, ry),
+          w = Math.sin(u * 5.2 * 3.1416),
+          y = 1.20 + 0.035 * w;
+        p.cabeza[2] = (p.cabeza[2] || 0) - 5 * w;
+        C.lleva(p, 'L', s.w(0.235, y, 0.36), 1, {
+          polo: s.d(1, -0.6, -0.2),
+          dedos: s.d(0, 1, 0.2),
+          pulgar: s.d(-1, 0, 0)
+        });
+        C.lleva(p, 'R', s.w(-0.235, y, 0.36), 1, {
+          polo: s.d(-1, -0.6, -0.2),
+          dedos: s.d(0, 1, 0.2),
+          pulgar: s.d(1, 0, 0)
+        });
+        return p;
+      }
+    }],
+    sombraR: 3.2,
     obj: function (ob, u, t, F) {
       fiesta(ob, u, t);
       pon(ob, 'cubo', function () {
@@ -1894,9 +2166,24 @@
         linea: 0.0013
       });
       G.tambor(ob, 'ta', C.Mr([0, 0.055, 0.60], -3, 0, 0));
-      G.vueltiao(ob, 'vu', C.sombreroEn(F[0]));
+      F.forEach(function (f, i) {
+        G.vueltiao(ob, 'vu' + i, C.sombreroEn(f));
+      });
+      var s = C.sitio([-0.86, 0, -0.95], 16);
+      G.tambora(ob, 'tb', C.Me(s.w(0, 0.86, 0.40), s.d(1, 0, 0), [0, 1, 0], s.d(0, 0, 1)));
+      ['L', 'R'].forEach(function (n) {
+        var h = enMano(F[1], n),
+          z = h.h.X,
+          k = n === 'L' ? -1 : 1,
+          d = mul(z, k);
+        G.baqueta(ob, 'bq' + n, C.Me(h.o, norma(ve.cruz(h.h.Y, d)), h.h.Y, d));
+      });
+      var a = enMano(F[2], 'L').o,
+        b = enMano(F[2], 'R').o,
+        X = norma(sub(a, b));
+      G.guache(ob, 'gu', C.Me(mul(add(a, b), 0.5), X, norma(ve.cruz(ve.cruz(X, [0, 1, 0]), X)), norma(ve.cruz(X, [0, 1, 0]))));
     },
-    cam: [[-1.25, 1.18, 2.9], [0, 0.98, 0.1], [-0.55, 1.12, 2.65], [0, 1.00, 0.1], 48]
+    cam: [[-1.35, 1.14, 4.5], [0, 1.08, 0], [-0.35, 1.08, 4.1], [0, 1.10, 0], 50]
   });
   function baila(p, ry, f, o) {
     return function (u) {
@@ -1930,6 +2217,16 @@
           dedos: S.d(-0.2, -0.1, 1),
           pulgar: S.d(-0.2, 1, 0)
         });
+      } else if (o && o.brazos) {
+        ['L', 'R'].forEach(function (n, i) {
+          var k = i ? -1 : 1,
+            v = 0.5 + 0.5 * k * s;
+          C.lleva(q, n, S.w(k * (0.40 + 0.03 * c), 1.22 + 0.34 * v, 0.26), 1, {
+            polo: S.d(k * 0.6, -1, -0.3),
+            dedos: S.d(k * 0.35, 1, 0.1),
+            pulgar: S.d(-k * 0.9, 0.35, 0.1)
+          });
+        });
       } else {
         var pa = Math.pow(Math.abs(s), 0.6),
           d = 0.035 + 0.11 * pa;
@@ -1959,35 +2256,33 @@
       sinPoste: true
     },
     figs: [{
-      modelo: CARIBE,
+      modelo: deCumbia({
+        fino: true
+      }),
       pose: baila([0, 0, 0.35], 0, 0, {
         sombrero: 1
       }),
       cara: FELIZ
     }, {
-      modelo: otro(2, {
-        manoL: 'abierta',
-        manoR: 'abierta',
-        colores: {
-          camiseta: 0xD9362B,
-          short: 0xD8BE90,
-          zapato: 0xC9A46F
-        }
+      modelo: C.marimonda(),
+      pose: baila([-1.24, 0, -0.95], 14, 0.1, {
+        brazos: 1
       }),
-      pose: baila([-1.30, 0, -0.85], 18, 0.1),
-      cara: FELIZ
+      cara: null
     }, {
-      modelo: otro(0, {
-        manoL: 'abierta',
-        manoR: 'abierta',
+      modelo: C.marimonda({
         colores: {
-          camiseta: 0xFFC800,
-          short: 0x2B4FA0,
-          zapato: 0xF4F1EA
+          piernas: 0x1F8A5C,
+          chaleco: 0xFFC800,
+          borde: 0xD9362B,
+          nariz: 0xD9362B,
+          oreja: 0xE4572E
         }
       }),
-      pose: baila([1.35, 0, -0.75], -18, 0.05),
-      cara: FELIZ
+      pose: baila([1.24, 0, -0.90], -14, 0.05, {
+        brazos: 1
+      }),
+      cara: null
     }],
     sombraR: 3.4,
     obj: function (ob, u, t, F) {
@@ -2001,7 +2296,7 @@
         e(-3.4 + 6.8 * azar(i * 1.3) + 0.12 * Math.sin(t * 3 + i), 4.2 * (1 - w), -2.4 + 3.2 * azar(i * 2.9), 0.020 + 0.012 * azar(i), 0, 1, 0, i % 5, c[0], c[1], c[2], 0.95);
       }
     } : undefined,
-    cam: [[1.6, 0.95, 4.9], [0, 1.18, 0], [-0.7, 1.15, 4.4], [0, 1.22, 0], 52]
+    cam: [[1.1, 0.95, 5.7], [0.05, 1.18, 0], [-0.40, 1.12, 5.3], [0, 1.22, 0], 52]
   });
   // el clima: sol, palmas y un coco frio
   toma(72.60, 75.47, 'clima', {

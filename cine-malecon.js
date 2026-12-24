@@ -106,6 +106,7 @@
     m.tri(q[0], q[1], q[2]);
   }
   C.lamina = lamina;
+  C.triN = triN;
   function plano(m, a, b, c, d, n, color, tipo, ao) {
     if (ve.dot(cruz(sub(b, a), sub(c, a)), n) + ve.dot(cruz(sub(c, a), sub(d, a)), n) < 0) {
       var w = b;
@@ -532,35 +533,54 @@
         pe = [el([0.04, 1.845, -0.014], [0.094, 0.098, 0.100], 0.02)].concat(mechones([[[0.00, 1.90, 0.05], [-0.075, 1.80, 0.055], [-0.115, 1.62, 0.085], [-0.130, 1.42, 0.085]], [[-0.02, 1.90, 0.00], [-0.085, 1.78, 0.01], [-0.135, 1.58, 0.045], [-0.150, 1.36, 0.050]], [[-0.02, 1.88, -0.05], [-0.080, 1.74, -0.06], [-0.105, 1.55, -0.08], [-0.120, 1.32, -0.07]], [[0.08, 1.90, 0.05], [0.155, 1.80, 0.055], [0.195, 1.64, 0.085], [0.205, 1.47, 0.090]], [[0.10, 1.90, 0.00], [0.165, 1.78, 0.01], [0.215, 1.60, 0.045], [0.230, 1.42, 0.050]], [[0.10, 1.88, -0.05], [0.160, 1.74, -0.06], [0.190, 1.55, -0.08], [0.200, 1.36, -0.07]], [[0.04, 1.88, -0.08], [0.040, 1.72, -0.10], [0.045, 1.52, -0.12], [0.050, 1.30, -0.11]], [[0.00, 1.88, -0.08], [-0.030, 1.72, -0.10], [-0.040, 1.50, -0.12], [-0.040, 1.28, -0.10]], [[0.08, 1.88, -0.08], [0.110, 1.72, -0.10], [0.125, 1.50, -0.12], [0.130, 1.30, -0.10]]], 0.034, 0.012));
       var top = [el([0.010, 1.474, 0.072], [0.065, 0.058, 0.055], 0.012), el([0.122, 1.479, 0.068], [0.065, 0.058, 0.055], 0.012), prim.corte([0, 1.520, 0], [0, 1, -0.35])],
         ban = [el([0.062, 1.440, 0], [0.139, 0.150, 0.101], 0.01), prim.corte([0, 1.452, 0], [0, 1, 0]), prim.corte([0, 1.420, 0], [0, -1, 0])];
-      // la falda: envuelve la cadera, abierta adelante; la cola se va a un lado y termina en olas
-      var m = new C.Malla(),
-        VI = 0x30223A,
-        AG = 0xAEC4D2;
+      // la falda: cerrada toda la vuelta desde la cadera hasta medio muslo (nunca se abre arriba); encima, los pliegues y el nudo
+      var VI = 0x4A1F38,
+        VI2 = 0x5E2A48,
+        AG = 0xAEC4D2,
+        pi = [el([-0.045, 1.085, 0], [0.202, 0.128, 0.152], 0.05), co([-0.10, 1.03, 0], [-0.098, 0.60, 0.034], 0.122, 0.100, 0.07), co([0.055, 1.03, -0.01], [0.034, 0.56, 0.050], 0.122, 0.098, 0.07), co([-0.03, 1.00, 0.02], [-0.03, 0.62, 0.050], 0.115, 0.100, 0.07), prim.corte([-0.03, 0.735, 0], [-0.55, -1, 0], 0.012), prim.corte([0, 1.182, 0], [0.16, 1, 0], 0.012)],
+        dr = [],
+        j,
+        i;
+      [[1.150, 1.190, 0.016], [1.118, 1.128, 0.012], [1.072, 1.082, 0.011], [1.010, 1.045, 0.010]].forEach(function (q, k) {
+        var a0 = null;
+        for (j = 0; j <= 16; j++) {
+          var u = j / 16,
+            an = lerp(20, 380, u) * C.G2R,
+            fr = 0.5 - 0.5 * Math.cos((u - 0.05) * 6.2832),
+            p0 = [-0.045 + (0.204 - 0.006 * k) * Math.cos(an), lerp(q[0], q[1], 0.5 - 0.5 * Math.cos(an)) - 0.020 * Math.sin(an) * (k ? 1 : 0.3), (0.155 - 0.003 * k) * Math.sin(an)];
+          if (a0) dr.push(co(a0, p0, q[2] * (0.8 + 0.4 * fr), q[2] * (0.8 + 0.4 * fr), 0.018));
+          a0 = p0;
+        }
+      });
+      var m = new C.Malla();
+      // la cola: sale de la cadera, por detras y hacia un lado, y termina en olas
       lamina(m, 74, 44, function (u, v) {
-        var a = lerp(96, 292, u) * C.G2R,
+        var a = lerp(132, 292, u) * C.G2R,
           cx = Math.cos(a),
           sz = Math.sin(a),
-          ar = [-0.048 + 0.205 * cx, 1.215 - 0.055 * u + 0.03 * Math.sin(u * 3.14), 0.155 * sz],
+          ar = [-0.048 + 0.190 * cx, 1.150 - 0.02 * u, 0.140 * sz],
           w = Math.sin(u * 3.1416),
-          ab = [lerp(-0.14, -0.06, u) - 0.50 * Math.pow(w, 0.8), 0.10 + 0.30 * Math.pow(w, 2) * (1 - 0.35 * u), lerp(0.20, -0.22, u)],
-          b = suave(0.05, 1, v),
+          ab = [lerp(-0.20, -0.06, u) - 0.46 * Math.pow(w, 0.8), 0.13 + 0.27 * Math.pow(w, 2) * (1 - 0.35 * u), lerp(0.15, -0.22, u)],
+          b = suave(0.0, 1, v),
           y = lerp(ar[1], ab[1], Math.pow(v, 0.92)),
-          q = [lerp(ar[0], ab[0], b), y, lerp(ar[2], ab[2], b)],
-          on = (0.007 + 0.030 * v * v) * Math.sin(u * 44 + v * 3.5) + 0.016 * v * Math.sin(u * 17 + 1),
+          q = [lerp(ar[0], ab[0], b) - 0.050 * Math.sin(v * 3.1416) * (1 - 0.6 * v), y, lerp(ar[2], ab[2], b) + 0.050 * sz * Math.sin(v * 3.1416)],
+          on = (0.004 + 0.032 * v * v) * Math.sin(u * 44 + v * 3.5) + 0.016 * v * Math.sin(u * 17 + 1),
           ri = suave(0.84, 1, v) * w;
         return [q[0] + on * cx * 0.9 - 0.05 * ri, q[1] + 0.055 * ri * (0.6 + 0.4 * Math.sin(u * 30)) + on * 0.25, q[2] + on * (Math.abs(sz) + 0.3)];
       }, function (u, v) {
         var k = suave(0.42, 0.80, v + 0.10 * Math.sin(u * 44 + 1));
-        return new (T3().Color)(VI).lerp(new (T3().Color)(AG), k).getHex();
+        return new (T3().Color)(VI2).lerp(new (T3().Color)(AG), k).getHex();
       }, 12, 0.012);
+      // el paño del otro lado: baja hasta la rodilla en punta
       lamina(m, 34, 26, function (u, v) {
-        var a = lerp(292, 424, u) * C.G2R,
+        var a = lerp(290, 404, u) * C.G2R,
           cx = Math.cos(a),
           sz = Math.sin(a),
-          l = lerp(0.62, 0.30, u) * (1 - 0.3 * suave(0.7, 1, u)),
-          on = (0.006 + 0.014 * v) * Math.sin(u * 30 + v * 2);
-        return [-0.048 + (0.205 + 0.02 * v + on) * cx, 1.160 - 0.02 * u - l * v, (0.155 + 0.02 * v + on) * sz];
-      }, VI, 12, 0.012);
+          l = lerp(0.66, 0.60, u) - 0.10 * suave(0.75, 1, u),
+          on = (0.003 + 0.014 * v) * Math.sin(u * 30 + v * 2),
+          fl = 1 - 0.30 * suave(0.35, 1, v);
+        return [-0.030 + (0.180 + on) * cx * fl + 0.018 * v, 1.120 - l * v, (0.140 + on) * sz * fl + 0.022 * v];
+      }, VI2, 12, 0.012);
       return C.juntar([{
         prims: cu,
         color: ORO,
@@ -591,6 +611,16 @@
         color: VI,
         tipo: 12,
         res: 0.009
+      }, {
+        prims: pi,
+        color: VI,
+        tipo: 12,
+        res: 0.0115
+      }, {
+        prims: dr,
+        color: VI2,
+        tipo: 12,
+        res: 0.0085
       }].concat(cara([0.04, 1.800, 0.008], 1), [{
         geo: m.geo(),
         propio: true
@@ -813,45 +843,72 @@
      ============================================================ */
   // a: 0..1 a lo largo (sube por la pierna fina, va por arriba y baja por la ancha); b: 0 afuera, 1 adentro
   function aletaXY(a, b) {
-    var O = [[-14.2, 0], [-12.4, 22.7], [4.6, 33], [14.3, 0]],
+    var O = [[-12, 0], [-12, 25], [12, 33.5], [12, 0]],
       x = a * 3,
       i = Math.min(2, Math.floor(x)),
       u = x - i,
       af = mez([O[i][0], O[i][1], 0], [O[i + 1][0], O[i + 1][1], 0], u),
       ad;
-    if (i === 0) ad = [lerp(-7.9, -9.2, u), 21.6 * u];else {
-      var th = i === 1 ? lerp(90, 47, u) : lerp(47, 0, u),
+    if (i === 0) ad = [-7.6, 22.8 * u];else {
+      var th = i === 1 ? lerp(90, 52, u) : lerp(52, 0, u),
         r = th * C.G2R;
-      ad = [-9.2 + 16.9 * Math.cos(r), 21.6 * Math.sin(r)];
+      ad = [-7.6 + 14.4 * Math.cos(r), 22.8 * Math.sin(r)];
     }
     return [lerp(af[0], ad[0], b), lerp(af[1], ad[1], b)];
   }
   G.aleta = function (ob, id, p, ry, o) {
+    // o.bandera: de noche, encendida con los colores de Colombia (amarillo la mitad de arriba, azul y rojo)
     o = o || {};
     pon(ob, id, function () {
       var m = new C.Malla(),
         Z = 2.3,
         na = 54,
-        nb = 5,
+        nb = 1,
         i,
         j,
-        vi = [0x3A6C92, 0x336083, 0x4279A0],
-        marco = col(0x18242E),
-        cara = function (z) {
-          for (i = 0; i < na; i++) for (j = 0; j < nb; j++) {
-            var a0 = i / na,
-              a1 = (i + 1) / na,
-              b0 = j / nb,
-              b1 = (j + 1) / nb,
-              q = [aletaXY(a0, b0), aletaXY(a1, b0), aletaXY(a1, b1), aletaXY(a0, b1)].map(function (c) {
-                return [c[0], c[1], z];
-              }),
-              n = norma([0.035 * (azar(i * 3 + j * 7) - 0.5), 0.035 * (azar(i * 5 + j * 3) - 0.5), z > 0 ? 1 : -1]);
-            plano(m, q[0], q[1], q[2], q[3], n, tono(vi[(i * 3 + j * 2) % 3], 0.9 + 0.2 * azar(i + j * 9)), 12);
-          }
+        vi = [0x5C8CA8, 0x7FA6B8, 0x4A7C9C],
+        marco = col(o.bandera ? 0x14181E : 0x2A3A46),
+        TP = o.bandera ? 7 : 12,
+        luz = function (y, k) {
+          var r = azar(k * 1.7);
+          return tono(y > 17.0 ? 0xE0AE08 : y > 8.0 ? 0x0F2CC4 : 0xC4141E, 0.42 + 0.20 * r);
         };
-      cara(Z);
-      cara(-Z);
+      // las dos caras: paneles cuadrados en columnas, de la curva de abajo al techo inclinado
+      var N = 30,
+        H = 1.7,
+        sube = function (x) {
+          return 25 + (x + 12) / 24 * 8.5;
+        },
+        baja = function (x) {
+          return x < -7.6 || x >= 6.8 ? 0 : 22.8 * Math.sqrt(Math.max(0, 1 - Math.pow((x + 7.6) / 14.4, 2)));
+        };
+      for (i = 0; i < N; i++) {
+        var x0 = -12 + i * 0.8,
+          x1 = x0 + 0.8,
+          me = (x0 + x1) / 2,
+          ab = me > -7.6 && me < 6.8,
+          b0 = ab ? baja(Math.max(x0, -7.599)) : 0,
+          b1 = ab ? baja(x1) : 0,
+          s0 = sube(x0),
+          s1 = sube(x1);
+        for (j = 0; j * H < s1; j++) {
+          var y0 = j * H,
+            y1 = y0 + H,
+            q = [[x0, clamp(y0, b0, s0)], [x1, clamp(y0, b1, s1)], [x1, clamp(y1, b1, s1)], [x0, clamp(y1, b0, s0)]];
+          if (q[3][1] - q[0][1] < 0.02 && q[2][1] - q[1][1] < 0.02) continue;
+          [-1, 1].forEach(function (s) {
+            var z = s * Z,
+              k = Math.floor(i / 2) * 7 + j * 3,
+              n = norma([0.04 * (azar(k) - 0.5), 0.04 * (azar(k + 9) - 0.5), s]);
+            plano(m, [q[0][0], q[0][1], z], [q[1][0], q[1][1], z], [q[2][0], q[2][1], z], [q[3][0], q[3][1], z], n, o.bandera ? luz(y0 + H / 2, k) : tono(vi[k % 3], 0.92 + 0.18 * azar(k * 1.3)), TP);
+            var L0_ = s * (Z + 0.02);
+            if (y0 > Math.max(b0, b1) && y0 < Math.min(s0, s1)) m.tubo([[x0, y0, L0_], [x1, y0, L0_]], 0.05, marco, 3, 4);
+          });
+        }
+        if (i % 2 === 0) [-1, 1].forEach(function (s) {
+          m.tubo([[x0, b0, s * (Z + 0.02)], [x0, s0, s * (Z + 0.02)]], 0.05, marco, 3, 4);
+        });
+      }
       [0, 1].forEach(function (b) {
         for (i = 0; i < na; i++) for (j = 0; j < 3; j++) {
           var A = aletaXY(i / na, b),
@@ -860,83 +917,25 @@
             z1 = z0 + 2 * Z / 3,
             d = norma([B[1] - A[1], A[0] - B[0], 0]);
           if (!b) d = mul(d, -1);
-          plano(m, [A[0], A[1], z0], [B[0], B[1], z0], [B[0], B[1], z1], [A[0], A[1], z1], d, tono(vi[(i + j) % 3], 0.85 + 0.2 * azar(i * 7 + j)), 12);
+          plano(m, [A[0], A[1], z0], [B[0], B[1], z0], [B[0], B[1], z1], [A[0], A[1], z1], d, o.bandera ? luz((A[1] + B[1]) / 2, i * 7 + j) : tono(vi[(i + j) % 3], 0.85 + 0.2 * azar(i * 7 + j)), TP);
         }
       });
       [-1, 1].forEach(function (s) {
-        var z = s * (Z + 0.02);
-        for (j = 0; j <= nb; j++) {
+        [0, 1].forEach(function (b) {
           var L = [];
           for (i = 0; i <= na; i++) {
-            var c = aletaXY(i / na, j / nb);
-            L.push([c[0], c[1], z]);
+            var c = aletaXY(i / na, b);
+            L.push([c[0], c[1], s * (Z + 0.02)]);
           }
-          m.tubo(L, j === 0 || j === nb ? 0.09 : 0.045, marco, 3, 4);
-        }
-        for (i = 0; i <= na; i++) {
-          var a = aletaXY(i / na, 0),
-            b = aletaXY(i / na, 1);
-          m.tubo([[a[0], a[1], z], [b[0], b[1], z]], 0.045, marco, 3, 4);
-        }
+          m.tubo(L, 0.10, marco, 3, 4);
+        });
       });
       return m.geo();
     }, C.Mt(p, ry || 0), {
-      g: 'aleta',
+      g: 'aleta' + (o.bandera ? 'B' : ''),
       linea: 0.0010
     });
-    if (!o.solo) pon(ob, id + 'pl', function () {
-      var m = new C.Malla(),
-        up = [0, 1, 0],
-        i,
-        r;
-      [[17, 21.5, 0x6FA83A], [24, 28.5, 0x7DB542], [31.5, 34, 0x6FA83A]].forEach(function (q, k) {
-        for (i = 0; i < 96; i++) {
-          var a = i / 96 * 6.2832,
-            b = (i + 1) / 96 * 6.2832;
-          if (Math.abs((i + k * 9) % 32 - 16) > 13.5) continue;
-          var y = 0.02 + 0.01 * k;
-          plano(m, [Math.cos(a) * q[0], y, Math.sin(a) * q[0]], [Math.cos(b) * q[0], y, Math.sin(b) * q[0]], [Math.cos(b) * q[1], y, Math.sin(b) * q[1]], [Math.cos(a) * q[1], y, Math.sin(a) * q[1]], up, tono(q[2], 0.92 + 0.12 * azar(i)), 0);
-        }
-      });
-      for (i = 0; i < 9; i++) {
-        var an = i * 0.7 + 0.35,
-          R = [19, 26, 32.6][i % 3],
-          c = [Math.cos(an) * R, 0, Math.sin(an) * R],
-          ta = [-Math.sin(an), 0, Math.cos(an)],
-          ra = [Math.cos(an), 0, Math.sin(an)],
-          w = 2.6,
-          d = 1.6,
-          h = 1.25,
-          A = add(c, add(mul(ta, -w), mul(ra, -d))),
-          B = add(c, add(mul(ta, -w), mul(ra, d))),
-          D = add(c, add(mul(ta, w * 0.7), add(mul(ra, -d * 0.5), [0, h, 0]))),
-          E = add(c, add(mul(ta, w * 0.7), add(mul(ra, d * 0.5), [0, h, 0]))),
-          F = add(c, add(mul(ta, w), mul(ra, -d))),
-          H = add(c, add(mul(ta, w), mul(ra, d))),
-          v = 0x6BA436;
-        plano(m, A, B, E, D, norma([ta[0] * -0.4, 1, ta[2] * -0.4]), col(0x7DB542), 0);
-        plano(m, A, D, F, F, mul(ra, -1), tono(v, 0.8), 0);
-        plano(m, B, H, E, E, ra, tono(v, 0.75), 0);
-        plano(m, D, E, H, F, norma([ta[0], 0.4, ta[2]]), tono(v, 0.7), 0);
-      }
-      return m.geo();
-    }, C.Mt(p, ry || 0), {
-      g: 'aletaPl',
-      linea: 0
-    });
-    if (!o.solo) pon(ob, id + 'cu', function () {
-      var L = [],
-        i;
-      for (i = 0; i < 11; i++) {
-        var a = i * 0.571 + 0.2;
-        L.push(blando([Math.cos(a) * 14.2, 0.27, Math.sin(a) * 9.5], [0.34, 0.27, 0.34], 0.03, 0x6E6862, 0, 0.05));
-      }
-      L.push(caja(0.12, 0.12, 0.12, 0x6E6862, 0, [0, 0.0, 0]));
-      return C.juntar(L);
-    }, C.Mt(p, ry || 0), {
-      g: 'aletaCu',
-      linea: 0.0010
-    });
+    if (!o.solo) G.rompoy(ob, id + 'r', p, o.gira || 0, o);
   };
 
   /* ============================================================
@@ -1383,24 +1382,33 @@
   };
   G.tambor = function (ob, id, M) {
     pon(ob, id, function () {
-      var L = [torno([[0.135, 0], [0.150, 0.03], [0.185, 0.50], [0.175, 0.56], [0, 0.56]], RO, 12, null, null, 40), torno([[0.188, 0.548], [0.192, 0.556], [0.182, 0.572], [0, 0.574]], 0xF0E4C8, 0, null, null, 40), torno([[0.182, 0.50], [0.196, 0.505], [0.196, 0.520], [0.184, 0.525]], 0x5A3E2A, 0, null, null, 40)],
+      var L = [torno([[0.120, 0], [0.135, 0.03], [0.165, 0.32], [0.188, 0.52], [0.180, 0.56], [0, 0.56]], 0xE2BC80, 12, null, null, 40), torno([[0.188, 0.548], [0.194, 0.556], [0.182, 0.572], [0, 0.574]], 0xF0E4C8, 0, null, null, 40)],
         m = new C.Malla(),
         i;
       for (i = 0; i < 12; i++) {
         var a = i / 12 * 6.2832,
           b = a + 0.26;
-        m.tubo([[Math.cos(a) * 0.194, 0.512, Math.sin(a) * 0.194], [Math.cos(b) * 0.160, 0.12, Math.sin(b) * 0.160]], 0.006, col(0xF0E4C8), 0, 5);
-        m.tubo([[Math.cos(a) * 0.194, 0.512, Math.sin(a) * 0.194], [Math.cos(a - 0.26) * 0.160, 0.12, Math.sin(a - 0.26) * 0.160]], 0.006, col(0xF0E4C8), 0, 5);
+        [1, -1].forEach(function (s) {
+          m.tubo([[Math.cos(a) * 0.198, 0.505, Math.sin(a) * 0.198], [Math.cos(a + s * 0.26) * 0.166, 0.25, Math.sin(a + s * 0.26) * 0.166]], 0.006, col(0x7A4A28), 0, 5);
+        });
+        m.viga([Math.cos(a) * 0.170, 0.24, Math.sin(a) * 0.170], [Math.cos(a) * 0.178, 0.34, Math.sin(a) * 0.178], 0.012, 0.010, col(0xB07A44), 0, [-Math.sin(a), 0, Math.cos(a)]);
       }
+      for (i = 0; i < 150; i++) {
+        a = i / 150 * 6.2832 + 0.02 * azar(i);
+        var l = 0.055 + 0.075 * azar(i * 3.1),
+          r = 0.196 + 0.012 * azar(i * 1.7);
+        m.tubo([[Math.cos(a) * 0.188, 0.558, Math.sin(a) * 0.188], [Math.cos(a) * (r + 0.012), 0.545, Math.sin(a) * (r + 0.012)], [Math.cos(a + 0.05) * (r + 0.016), 0.555 - l, Math.sin(a + 0.05) * (r + 0.016)]], 0.0075, col([0x9A5E34, 0xF2EBDC, 0x7A4426, 0xE4D4BC][Math.floor(4 * azar(Math.floor(i / 9) * 5.3))]), 0, 4);
+      }
+      for (i = 0; i < 5; i++) L.push({
+        geo: new (T3().TorusGeometry)(0.158 - i * 0.0015, 0.007, 6, 40),
+        color: 0xF0E4C8,
+        tipo: 0,
+        p: [0, 0.235 - i * 0.012, 0],
+        r: [90, 0, 0]
+      });
       L.push({
         geo: m.geo(),
         propio: true
-      }, {
-        geo: new (T3().TorusGeometry)(0.160, 0.012, 8, 40),
-        color: AM,
-        tipo: 0,
-        p: [0, 0.12, 0],
-        r: [90, 0, 0]
       });
       return C.juntar(L);
     }, M, {
@@ -1647,57 +1655,6 @@
     });
   };
 
-  /* ---------------- el centro de eventos Puerta de Oro: la cubierta plegada y el frente de vidrio ---------------- */
-  G.puertaOro = function (ob, id, p, ry, k) {
-    pon(ob, id, function () {
-      var m = new C.Malla(),
-        i,
-        n = 12,
-        W = 62,
-        D = 30;
-      m.viga([0, 5.2, -D / 2], [0, 5.2, D / 2 - 1], W / 2 - 1.5, 5.2, col(0xE8E4DA), 0);
-      m.viga([0, 4.2, D / 2 - 1.2], [0, 4.2, D / 2 - 0.9], W / 2 - 2.5, 4.0, col(0x2C4A60), 13, [0, 1, 0]);
-      for (i = 0; i <= 24; i++) {
-        var x = -W / 2 + 2.5 + i * (W - 5) / 24;
-        m.viga([x, 0.2, D / 2 - 0.85], [x, 8.3, D / 2 - 0.85], 0.07, 0.09, col(0xD8D4CC), 3, [0, 0, 1]);
-      }
-      for (i = 0; i < n; i++) {
-        var x0 = -W / 2 + i * W / n,
-          x1 = x0 + W / n / 2,
-          x2 = x0 + W / n,
-          h = 10.6 + 3.2 * Math.sin(i / (n - 1) * 3.14),
-          g = 0xD9A53A;
-        [[x0, x1, 9.4, h, -1], [x1, x2, h, 9.4, 1]].forEach(function (q) {
-          var no = norma([q[4] * (h - 9.4) / (W / n / 2), 1, 0]);
-          plano(m, [q[0], q[2], -D / 2 - 2], [q[1], q[3], -D / 2 - 2], [q[1], q[3] + 0.8, D / 2 + 5], [q[0], q[2] + 0.8, D / 2 + 5], no, tono(g, q[4] < 0 ? 1.0 : 0.82), 12);
-          plano(m, [q[0], q[2] - 0.35, -D / 2 - 2], [q[0], q[2] + 0.45, D / 2 + 5], [q[1], q[3] + 0.45, D / 2 + 5], [q[1], q[3] - 0.35, -D / 2 - 2], mul(no, -1), tono(0xB98A3A, 0.7), 0);
-          plano(m, [q[0], q[2] + 0.8, D / 2 + 5], [q[1], q[3] + 0.8, D / 2 + 5], [q[1], q[3] + 0.45, D / 2 + 5], [q[0], q[2] + 0.45, D / 2 + 5], [0, 0, 1], col(0xF2D27A), 0);
-        });
-      }
-      for (i = 0; i < 7; i++) {
-        x = -W / 2 + 4 + i * (W - 8) / 6;
-        m.viga([x - 1.2, 0, D / 2 + 3], [x, 9.6, D / 2 + 3], 0.22, 0.22, col(0xF4F1EA), 0);
-        m.viga([x + 1.2, 0, D / 2 + 3], [x, 9.6, D / 2 + 3], 0.22, 0.22, col(0xF4F1EA), 0);
-      }
-      return m.geo();
-    }, C.Mt(p, ry || 0, k || 1), {
-      linea: 0.0012
-    });
-    var S = C.senal('puertaOro', [['PUERTA DE ORO', 0.56, '#FFFFFF', '', 0.5]], 17, 1.9, {
-      y: 0,
-      postes: 0,
-      fondo: '#14110F',
-      borde: null
-    });
-    ob.push({
-      id: id + 'l',
-      geo: S.geo,
-      M: C.Mt(p, ry || 0, k || 1).multiply(C.Mt([0, 5.4, 18.4], 0)),
-      cartel: S.cartel,
-      cartelA: S.cartelA,
-      linea: 0.0014
-    });
-  };
   // las letras grandes sobre el cesped
   G.letrero = function (ob, id, txt, p, ry, w, h, o) {
     o = Object.assign({
@@ -1716,7 +1673,8 @@
   };
 
   /* ============================================================
-     LA MAQUETA DEL RECORRIDO: 5,5 km en 44 unidades. z: -22 Puerta de Oro .. +22 la Aleta. vueltas: [0..n] cuanto se corrio
+     LA MAQUETA DEL RECORRIDO: 5,5 km en 44 unidades. z: -22 Puerta de Oro .. +22 la Aleta. Los hitos van a la distancia de
+     verdad (OpenStreetMap): Caiman, Sofia (0,9 km), la Luna (1,2), Shakira (2,1) y la Aleta (3,8). vueltas: [0..n] cuanto se corrio
      ============================================================ */
   G.maqueta = function (ob, t, o) {
     o = o || {};
@@ -1785,21 +1743,21 @@
       linea: 0.0010
     });
     if (!o.sinHitos) {
-      pon(ob, 'mq-sh', null, C.Mt([2.9, 0, 5.5], -90, 1.05), {
+      pon(ob, 'mq-sh', null, C.Mt([2.9, 0, 8.6], -90, 1.05), {
         g: 'shakira',
         linea: 0.0009
       });
-      pon(ob, 'mq-so', null, C.Mt([2.9, 0, -1.5], -90, 1.0), {
+      pon(ob, 'mq-so', null, C.Mt([2.9, 0, -3.6], -90, 1.0), {
         g: 'sofia',
         linea: 0.0009
       });
-      pon(ob, 'mq-ca', null, C.Mt([4.9, 0, -12.5], 90, 0.16), {
+      pon(ob, 'mq-ca', null, C.Mt([4.9, 0, -13.2], 90, 0.16), {
         g: 'caiman',
         linea: 0.0009
       });
     }
     if (!o.sinHitos) {
-      var ML = C.Mt([5.0, 0, 13.5], -90, 0.088);
+      var ML = C.Mt([5.0, 0, 1.6], -90, 0.088);
       pon(ob, 'mq-l1', null, ML, {
         g: 'lunaPie',
         linea: 0.0009

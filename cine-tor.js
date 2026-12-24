@@ -1491,7 +1491,7 @@
       pon(cuelloP(true), COL.piel, 1, 0.0082);
       pon(deLosDos([cono(enBrazo(0.47, 0, 0), enBrazo(0.552, 0, 0), 0.0275, 0.0245, 'anteL', 0.01)]), c.guantes != null ? c.guantes : COL.piel, 1, 0.0050);
       pon(mangasP(), c.manga || o.mono, TT, 0.0075);
-      pon(pantalonP(), o.mono, TT, 0.0085);
+      pon(pantalonP(), c.piernas || o.mono, TT, 0.0085);
       if (!o.lejos && o.franja !== false) {
         pon(franjasP(), c.franja || COL.tinta, 2, 0.0045);
         pon(cuelloMonoP(), c.franja || COL.tinta, 2, 0.0045);
