@@ -64,7 +64,7 @@ aquí solo entra una regla nueva que valga para todo.
 - **Cada dato lleva su estudio** (verificado, y lo vigente: los modelos y precios cambian). No exagerar la
   evidencia; la sátira nunca presenta un chiste como dato.
 - **Nada explícito** (ni sexual ni asqueroso de más): TikTok e Instagram castigan aunque sea animado.
-- **Sin armas en ningún video** (ni imagen, ni sonido, ni rótulo), aunque el tema sea militar.
+- **Sin armas a la vista** (imagen, sonido y rótulo), aunque el tema sea militar, salvo que Víctor las pida: Instagram y Facebook son sensibles.
 - **Marcas, juegos y personas:** se nombran, pero no se copia su logo, su arte, su música ni su letra.
 - **La voz de Víctor no se procesa** (solo cortes y una ganancia pareja); su `vo` es lo que dijo de verdad. La voz
   clonada de otra persona es solo con su permiso, y lo publicado con voz clonada se marca como hecho con IA.
