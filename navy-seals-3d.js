@@ -1600,7 +1600,8 @@
       sala(ob, q.sa);
     }
   };
-  var DIA = ['ENTRENAR', 'DESAYUNO', 'CORRER', 'PLAYA', 'TÁCTICA', 'PLANIFICAR'];
+  var CORTO = !!global.SEALS_CORTO,
+    DIA = CORTO ? ['ENTRENAR', 'DESAYUNO', 'CORRER'] : ['ENTRENAR', 'DESAYUNO', 'CORRER', 'PLAYA', 'TÁCTICA', 'PLANIFICAR']; // CORTO: la version de 1:40
   // la pizarra: el titulo y los renglones que van entrando de a uno
   function pizarra(ob, t, cuando, paso, p, ry, K) {
     K = K || 1;
@@ -1621,13 +1622,13 @@
       var e = clamp((t - cuando - i * paso) / 0.26, 0, 1);
       if (e <= 0) return;
       var kk = 1 + 0.14 * Math.sin(Math.PI * e) - (1 - e),
-        Se = C.senal('ps' + i, [[i + 1 + '  ' + n, 0.66, '#14110F', '', 0.52]], 1.62, 0.205, {
-          y: -0.1025,
+        Se = C.senal('ps' + i, [[i + 1 + '  ' + n, 0.66, '#14110F', '', 0.52]], 1.62, CORTO ? 0.36 : 0.205, {
+          y: CORTO ? -0.18 : -0.1025,
           postes: 0,
           fondo: '#FBF8F1',
           borde: null
         });
-      C.ponSenal(ob, 'ps' + i, Se, s.w(lerp(0.16, 0, e) * K, (0.425 - i * 0.238) * K, 0.004), ry, Math.max(0.02, kk) * K);
+      C.ponSenal(ob, 'ps' + i, Se, s.w(lerp(0.16, 0, e) * K, (CORTO ? 0.30 - i * 0.44 : 0.425 - i * 0.238) * K, 0.004), ry, Math.max(0.02, kk) * K);
     });
   }
   habla(21.69, 24.55, 'un dia', 'sala', {

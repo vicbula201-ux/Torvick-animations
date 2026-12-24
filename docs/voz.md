@@ -84,3 +84,15 @@ JSON de la transcripción. Las escenas que Víctor no grabó quedan fuera del `-
 **Volumen final.** Tus videos salen entre -16 y -18,5 LUFS (medir en estéreo: en mono da 3 dB menos). Una voz sin pausas
 queda baja con el nivel de siempre: `grabar.js ... --pista voz.wav --nivel-voz -16` la sube pareja (y los efectos con
 ella); el Marathon des Sables quedó en -15,8 LUFS, con la voz al volumen original.
+
+## Acortar un reel ya grabado (`herramientas/recortar.py`)
+
+Quita silencios o frases enteras de la imagen, la voz y los efectos con una sola lista de cortes en segundos (`voces/<id>.cortes.json`), sin volver a
+grabar todo. Pedido del autor (malecón, diciembre de 2026): **entre frases no quedan silencios de casi un segundo**, porque cortan el hilo; tampoco se pegan.
+
+- Se dejan de 0,30 a 0,38 s entre una frase y la otra. Se mide con `silencedetect=n=-38dB:d=0.3` antes y después. Conviene hacerlo al armar la pista,
+  antes de grabar el video.
+- El corte se come la cola de la toma que termina y llega justo al cambio de plano: así la imagen no salta.
+- Si se quita una frase, se mira que nada en pantalla la anuncie. En `navy-seals-3d.jsx`, `window.SEALS_CORTO = true` deja la pizarra con tres renglones
+  para la versión de 1:40 (sin playa, bloque técnico, planificación ni la carrera con botas).
+- La pregunta final al público va entera en primer plano, con el lugar detrás.

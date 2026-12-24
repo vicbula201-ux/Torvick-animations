@@ -1,0 +1,56 @@
+{
+ "video": "videos/malecon-3d-v2-listo.mp4",
+ "voz": "videos/malecon-3d-voz48.wav",
+ "cues": "videos/malecon-3d-cues.json",
+ "salida": "videos/malecon-3d-v3.mp4",
+ "total": 5119,
+ "quitar": [
+  [
+   3.66,
+   4.04
+  ],
+  [
+   10.58,
+   11.43
+  ],
+  [
+   19.72,
+   20.43
+  ],
+  [
+   25.22,
+   25.5
+  ],
+  [
+   29.9,
+   30.42
+  ],
+  [
+   39.98,
+   40.97
+  ],
+  [
+   46.68,
+   47.17
+  ],
+  [
+   56.6,
+   57.32
+  ],
+  [
+   63.09,
+   63.75
+  ],
+  [
+   74.72,
+   75.47
+  ]
+ ],
+ "parches": [
+  [
+   4527,
+   4731,
+   "videos/malecon-3d-parche"
+  ]
+ ]
+}

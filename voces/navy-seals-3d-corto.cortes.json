@@ -1,0 +1,56 @@
+{
+ "video": "videos/navy-seals-3d-listo.mp4",
+ "voz": "videos/navy-seals-3d-voz48.wav",
+ "cues": "videos/navy-seals-3d-cues.json",
+ "salida": "videos/navy-seals-3d-corto.mp4",
+ "total": 8321,
+ "quitar": [
+  [
+   5.09,
+   5.64
+  ],
+  [
+   11.02,
+   11.32
+  ],
+  [
+   21.42,
+   21.92
+  ],
+  [
+   26.72,
+   26.86
+  ],
+  [
+   35.25,
+   35.41
+  ],
+  [
+   43.02,
+   43.16
+  ],
+  [
+   50.84,
+   76.87
+  ],
+  [
+   100.42,
+   100.6
+  ],
+  [
+   112.28,
+   122.22
+  ],
+  [
+   129.1,
+   129.31
+  ]
+ ],
+ "parches": [
+  [
+   1472,
+   1613,
+   "videos/navy-seals-3d-corto-parche"
+  ]
+ ]
+}

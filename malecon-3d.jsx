@@ -176,7 +176,8 @@
   /* ============================================================
      10 · LA PREGUNTA
      ============================================================ */
-  habla(75.47, 78.84, 'la pregunta', { z: 0, p: [-3.2, 0, 0], rumbo: 4, luz: TARDE, tramo: [-96, 24], pa: { sinPoste: true }, gesto: 'mano', fo: { barco: [-64, -96], vb: 3 }, cam: [[-1.0, 1.55, 4.2], [-3.05, 1.34, 0], [-1.7, 1.50, 3.4], [-3.12, 1.37, 0], 50] });
+  // toda la pregunta en primer plano, con la Luna del Rio detras (pedido del autor)
+  habla(75.47, 78.84, 'la pregunta', { z: 0, p: [-3.2, 0, 0], rumbo: 4, luz: TARDE, tramo: [-144, 24], pa: { sinPoste: true }, gesto: 'mano', fo: { barco: false }, obj: function (ob, u, t) { G.luna(ob, 'lu', [44, 0, -118], 0, t); }, cam: [[-3.75, 1.50, 1.62], [-3.17, 1.545, 0], [-3.62, 1.52, 1.40], [-3.17, 1.56, 0], 46] });
   habla(78.84, 80.73, 'te leo', { z: 0, p: [-3.2, 0, 0], rumbo: -4, luz: TARDE, tramo: [-144, 24], pa: { sinPoste: true }, gesto: 'jarra', fo: { barco: false }, obj: function (ob, u, t) { G.luna(ob, 'lu', [38, 0, -118], 0, t); }, cam: [[-4.05, 1.45, 2.3], [-3.14, 1.41, 0], [-3.85, 1.46, 1.95], [-3.14, 1.43, 0], 46] });
 
   Z.registrar({ nivel: { '*': 0.5, publico: 0.16 }, titulo: 'El Gran Malecón del Río (cine 3D)', etapasDe: 0, etapaPre: '', paso: 'arena', accion: 2.1, escenas: [
