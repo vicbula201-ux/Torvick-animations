@@ -93,6 +93,7 @@ grabar todo. Pedido del autor (malecón, diciembre de 2026): **entre frases no q
 - Se dejan de 0,30 a 0,38 s entre una frase y la otra. Se mide con `silencedetect=n=-38dB:d=0.3` antes y después. Conviene hacerlo al armar la pista,
   antes de grabar el video.
 - El corte se come la cola de la toma que termina y llega justo al cambio de plano: así la imagen no salta.
+- Al quitar una frase entera, lo quitado termina justo donde empieza la primera palabra que sigue: antes de eso todavía se ve el subtítulo de lo quitado.
 - Si se quita una frase, se mira que nada en pantalla la anuncie. En `navy-seals-3d.jsx`, `window.SEALS_CORTO = true` deja la pizarra con tres renglones
   para la versión de 1:40 (sin playa, bloque técnico, planificación ni la carrera con botas).
 - La pregunta final al público va entera en primer plano, con el lugar detrás.
