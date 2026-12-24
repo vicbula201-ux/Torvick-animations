@@ -20,7 +20,7 @@ tor3d.jsx (TOR3D), escena3d.jsx (E3)                         Tor 3D (three.js)
 cine-tor / cine3d / cine-luz / cine-mundo / cine-hud.jsx      el estilo cine (CINET, CINE)
 cine-tomas / cine-lugares / cine-deportes / cine-maquinas.jsx  el taller de tomas, lugares, poses y autos (CINE)
 cine-montana / cine-nieve / cine-gym / cine-sitios.jsx  montañas, ejercicios y lugares con C.kit (CINE)
-cine-malecon / cine-mando.jsx  el malecón de Barranquilla; comando, buceo, playa y cuartel (CINE)
+cine-malecon / cine-quilla / cine-mando.jsx  el malecón de Barranquilla; comando, buceo, playa y cuartel (CINE)
 plano.jsx (PS), plantilla.jsx (PT), zombis.jsx (ZB), relojes.jsx (RJ)
 <video>.jsx / <video>-3d.jsx   un archivo por video (solo escenas)
 voces/<id>.js          tiempos y volumen de la voz (generado por herramientas/voz.py)
@@ -64,6 +64,7 @@ aquí solo entra una regla nueva que valga para todo.
 - **Cada dato lleva su estudio** (verificado, y lo vigente: los modelos y precios cambian). No exagerar la
   evidencia; la sátira nunca presenta un chiste como dato.
 - **Nada explícito** (ni sexual ni asqueroso de más): TikTok e Instagram castigan aunque sea animado.
+- **Sin armas en ningún video** (ni imagen, ni sonido, ni rótulo), aunque el tema sea militar.
 - **Marcas, juegos y personas:** se nombran, pero no se copia su logo, su arte, su música ni su letra.
 - **La voz de Víctor no se procesa** (solo cortes y una ganancia pareja); su `vo` es lo que dijo de verdad. La voz
   clonada de otra persona es solo con su permiso, y lo publicado con voz clonada se marca como hecho con IA.
