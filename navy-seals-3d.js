@@ -1348,7 +1348,7 @@
         DOS.forEach(function (n) {
           var s = n[1];
           p['pie' + n[0]] = {
-            p: w(s * 0.13, -0.36 + 0.20 * e, 0.40),
+            p: w(s * 0.13, -0.36 + 0.10 * e, 0.42),
             cab: -2,
             polo: norma(add(mul(Zz, 1), mul(Y, 0.6)))
           };
@@ -1360,8 +1360,8 @@
           dedos: norma(add(mul(T.X, 0.5), mul(T.Y, 0.85))),
           pulgar: norma(add(mul(T.X, -0.85), mul(T.Y, 0.5)))
         });
-        C.lleva(p, 'L', C.pegado(F, 'torax', [0.055, 1.150, 0.258]), 1, {
-          polo: norma(add(mul(T.X, 0.9), mul(T.Y, -0.5))),
+        C.lleva(p, 'L', C.pegado(F, 'torax', [0.030, 1.290, 0.262]), 1, {
+          polo: norma(add(mul(T.X, 1), add(mul(T.Y, 0.05), mul(T.Z, 0.15)))),
           dedos: norma(add(mul(T.X, -1), mul(T.Y, 0.2))),
           pulgar: T.Y
         });
@@ -1409,7 +1409,15 @@
           });
         });
       },
-      cam: [[-1.35, 1.30, 4.45], [0.10, 0.98, 0.5], [-1.10, 0.80, 4.05], [-0.18, 0.55, 0.6], 46, null, null, 0.014],
+      luces: function () {
+        return [{
+          p: [1.7, 1.9, 2.5],
+          alcance: 4.5,
+          color: 0xFFE2B8,
+          k: 1.15
+        }];
+      },
+      cam: [[1.55, 1.55, 4.60], [0.10, 1.00, 0.4], [1.15, 1.10, 4.35], [-0.20, 0.62, 0.5], 46, null, null, 0.014],
       sombra: function () {
         return [0, 0, 0, 2.6];
       }
@@ -1655,7 +1663,7 @@
     sombra: function () {
       return [0.4, 1, -1.2, 2.5];
     },
-    cam: [[-0.35, 1.70, 2.35], [0.36, 1.90, -1.25], [0.45, 1.86, 1.75], [0.40, 1.92, -1.25], 44]
+    cam: [[-0.35, 1.52, 2.35], [0.36, 1.72, -1.25], [0.45, 1.68, 1.75], [0.40, 1.74, -1.25], 44]
   });
 
   /* ============================================================
@@ -1745,8 +1753,8 @@
   toma(26.87, 28.20, 'duermen', 'barraca', {
     luz: Object.assign({}, LUZ.seNoche, {
       sol: [-0.55, 0.62, 0.30],
-      solK: 0.85,
-      ambK: 0.72
+      solK: 1.05,
+      ambK: 0.95
     }),
     ba: {
       noche: true,
@@ -1761,10 +1769,10 @@
         p: [1.0, 1.25, 2.55],
         alcance: 1.6,
         color: 0xFF4A3A,
-        k: 0.7
+        k: 0.45
       }];
     },
-    cam: [[0.10, 1.62, 3.85], [1.55, 1.38, 0.8], [0.25, 1.60, 3.45], [1.60, 1.40, 0.8], 50]
+    cam: [[0.10, 1.60, 3.95], [1.50, 1.06, 0.8], [0.25, 1.58, 3.55], [1.55, 1.10, 0.8], 50]
   });
   toma(28.20, 29.62, 'las cuatro y media', 'barraca', {
     ba: {
@@ -1946,8 +1954,8 @@
     cam: function (q, t) {
       var e = suave(0.12, 1, q);
       return {
-        p: [lerp(2.9, 4.6, e), lerp(0.62, 5.2, e), lerp(0.85, 4.4, e)],
-        m: [lerp(0, 0.1, e), lerp(0.42, 0.2, e), lerp(-0.2, -2.3, e)],
+        p: [lerp(0.95, 4.6, e), lerp(1.70, 5.2, e), lerp(2.55, 4.4, e)],
+        m: [lerp(0, 0.1, e), lerp(0.36, 0.2, e), lerp(-0.15, -2.3, e)],
         fov: lerp(46, 56, e),
         ap: 0.003,
         libre: true,
@@ -3497,7 +3505,7 @@
         },
         pose: function (u) {
           var p = parado(u, {
-              p: [-0.80, 0, 2.15],
+              p: [-0.62, 0, 2.05],
               rumbo: 128
             }),
             F = C.esqueleto(p);
@@ -3515,10 +3523,10 @@
           b = C.pegado(f, 'cabeza', [0, 1.590, 0.175]),
           h = f.cabeza;
         G.megafono(ob, 'meg', C.Me(b, h.X, h.Y, h.Z));
-        G.campana(ob, 'cam', [1.20, 0, 2.3], 180, 9 * Math.sin(u * 3.2) * Math.exp(-u * 0.3));
+        G.campana(ob, 'cam', [1.42, 0, 1.2], 180, 9 * Math.sin(u * 3.2) * Math.exp(-u * 0.3));
       },
       luces: luzPatio(0, 0.6),
-      cam: [[0.62, 1.05, 5.9], [0.02, 1.25, 0], [0.20, 1.40, 5.0], [0.02, 1.30, 0], 48]
+      cam: [[0.62, 1.05, 6.6], [0.02, 1.22, 0], [0.20, 1.40, 5.8], [0.02, 1.27, 0], 48]
     });
   })();
   // la fila sentada en la orilla, con los brazos trabados: la ola les llega por la espalda
@@ -3988,11 +3996,11 @@
             };
           },
           pose: function (u) {
-            var a = -70 + 330 * u + i * 40,
-              x = q[0] - 0.9 + 1.15 * u;
+            var a = 78 * Math.sin(-1.2 + 3.1 * u + i * 0.5),
+              x = q[0] - 0.24 * Math.sin(-1.2 + 3.1 * u + i * 0.5);
             return C.rodando(u, {
               p: [x, 0, q[1] - 0.1],
-              rumbo: 0,
+              rumbo: 180,
               giro: a
             });
           }
@@ -4008,15 +4016,15 @@
               v: 1.3,
               sem: k0 * 5 + j + i * 11,
               dir: [0.4, 0.8, 0],
-              tam: 0.8,
+              tam: 0.6,
               vida: 0.4,
-              alfa: 0.5,
+              alfa: 0.20,
               tono: [0.88, 0.76, 0.58]
             });
           }
         });
       },
-      cam: [[-0.35, 0.95, 2.95], [-0.62, 0.18, 0], [0.35, 0.70, 2.65], [0.0, 0.18, 0], 46]
+      cam: [[-0.35, 2.95, 1.65], [-0.05, 0.12, -0.35], [0.30, 2.65, 1.50], [0.02, 0.12, -0.35], 44]
     });
   })();
   (function () {

@@ -756,8 +756,8 @@
       cab: 0,
       polo: S.d(-s * 0.3, 1, 0.8)
     };
-    var ar = S.w(s * 0.04, 0.60 + 0.09 * al, 0.40 + 0.10 * da),
-      ab = S.w(s * 0.41, 0.25 + 0.17 * al, 0.36 + 0.25 * da),
+    var ar = S.w(s * 0.03, 0.52 + 0.09 * al, 0.42 + 0.10 * da),
+      ab = S.w(s * 0.41, 0.21 + 0.17 * al, 0.36 + 0.25 * da),
       ej = norma(sub(ab, ar)),
       X = norma(cruz(ej, S.d(0, 0, 1))),
       F0 = C.esqueleto(q);
@@ -948,7 +948,7 @@
         i;
       L.push(torno([[0.139, -lar / 2], [0.146, -lar / 4], [0.144, 0], [0.147, lar / 4], [0.140, lar / 2]], function (x, y, z) {
         var a = Math.atan2(z, x);
-        return new global.THREE.Color(0x8A6038).multiplyScalar(0.86 + 0.28 * azar(Math.floor(a * 5.1) * 3 + Math.floor(y * 1.6 + a * 0.4) * 7)).getHex();
+        return new global.THREE.Color(0x7D705C).multiplyScalar(0.86 + 0.28 * azar(Math.floor(a * 5.1) * 3 + Math.floor(y * 1.6 + a * 0.4) * 7)).getHex();
       }, 0, null, [0, 0, 90], 32));
       [-1, 1].forEach(function (s) {
         for (i = 0; i < 4; i++) L.push(cil(0.139 - i * 0.035, 0.139 - i * 0.035, 0.012, [0xD8B27A, 0xC79A62, 0xD8B27A, 0xB98A54][i], 0, [s * (lar / 2 + i * 0.0025), 0, 0], [0, 0, 90], 28));
