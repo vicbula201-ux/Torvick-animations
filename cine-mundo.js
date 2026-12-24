@@ -1354,7 +1354,15 @@
         }
         return k < 0.5 ? x : y;
       };
-    for (var n in a) r[n] = n === 'pies' ? a[n] : f(a[n], b[n]);
+    var pie = function (x) {
+      return x && x.p ? Object.assign({
+        cab: 0,
+        gira: 0,
+        ladea: 0,
+        punta: 0
+      }, x) : x;
+    };
+    for (var n in a) r[n] = n === 'pies' ? a[n] : /^pie[LR]$/.test(n) ? f(pie(a[n]), pie(b[n])) : f(a[n], b[n]);
     for (n in b) if (!(n in r)) r[n] = b[n];
     return r;
   }

@@ -562,7 +562,7 @@
       abdomen: [4, 0, 0],
       torax: [5 + 0.6 * te, 0, 0],
       cuello: [10, 0, 0],
-      cabeza: [8 + 0.8 * te, o.gira || 0, 0],
+      cabeza: [8 + 0.8 * te - (o.alza || 0), o.gira || 0, 0],
       hombroL: 14,
       hombroR: 14
     };
@@ -702,15 +702,16 @@
     q.torax[0] -= 4 * m;
     q.cabeza[0] -= 6 * m;
     var c = S.w(0, lerp(1.315, 2.115, suave(0, 1, k)) - cae, lerp(0.345, 0.055, suave(0.62, 1, k)) + 0.035 * m + z0 + 0.10 * b);
+    var gi = Math.PI * suave(0.06, 0.92, k);
     DOS.forEach(function (n) {
       var s = n[1];
       q['brazo' + n[0]] = {
         p: add(c, add(mul(U, -o.r - 0.038), add(mul(S.d(1, 0, 0), s * 0.245), mul(S.d(0, 0, 1), lerp(-0.045, 0.02, k))))),
         polo: S.d(s * 0.55, -1, lerp(0.10, 0.25, k)),
-        dedos: S.d(s * 0.10, lerp(-0.05, 0.12, k), lerp(1, -1, suave(0.35, 0.55, k))),
-        pulgar: S.d(lerp(s, -s, suave(0.35, 0.55, k)), 0, 0)
+        dedos: S.d(s * (Math.sin(gi) + 0.10 * Math.cos(gi) * Math.cos(gi)), lerp(-0.05, 0.12, k), Math.cos(gi)),
+        pulgar: S.d(s * Math.cos(gi), 0, -Math.sin(gi))
       };
-    });
+    }); // la palma siempre arriba: los dedos giran por fuera, sin pasar por cero
     q.hombroL = q.hombroR = lerp(4, 22, k);
     return {
       pose: q,
@@ -1677,14 +1678,15 @@
   // la ola que rompe en la orilla: viene de -x hacia +x; o: { x: el labio, z0, z1, h, cae 0..1, y, t, sem }
   G.rompe = function (ob, id, o) {
     var m = new C.Malla(),
-      n = 44,
-      q = 16,
+      n = 120,
+      q = 30,
       Q = [],
       i,
       j,
-      c0 = col(0x0F4F62),
+      c0 = col(0x0B4356),
       c1 = col(0x2F93A0),
-      bl = col(0xF2F7F6),
+      bl = col(0xF4F9F8),
+      sb = col(0x9CC6CC),
       mx = function (a, b, k) {
         return {
           r: lerp(a.r, b.r, k),
@@ -1695,27 +1697,31 @@
     for (i = 0; i <= n; i++) {
       var z = lerp(o.z0, o.z1, i / n),
         f = C.fbm(z * 0.32 + (o.sem || 0), o.t * 0.35, 3),
-        h = o.h * (0.62 + 0.85 * f) * (1 - 0.72 * o.cae),
+        h = o.h * (0.62 + 0.85 * f) * (1 - 0.86 * o.cae),
         xx = o.x + (f - 0.5) * 1.1,
+        H2 = o.h * (1 - 0.35 * o.cae),
         fila = [];
       for (j = 0; j <= q; j++) {
         var s = j / q,
           X,
           Y;
-        if (s < 0.55) {
-          var a = s / 0.55;
+        if (s < 0.45) {
+          var a = s / 0.45;
           X = -2.9 * o.h * (1 - a);
           Y = h * suave(0, 1, a);
-        } else if (s < 0.75) {
-          var b = (s - 0.55) / 0.20;
-          X = (0.42 + 0.5 * o.cae) * o.h * Math.sin(b * 1.5708);
+        } else if (s < 0.66) {
+          var b = (s - 0.45) / 0.21;
+          X = (0.42 + 0.5 * o.cae) * H2 * Math.sin(b * 1.5708);
           Y = h * (1 - 0.22 * b * b - 0.25 * o.cae * b);
         } else {
-          var d = (s - 0.75) / 0.25;
-          X = lerp((0.42 + 0.5 * o.cae) * o.h, (0.22 + 0.9 * o.cae) * o.h, Math.sin(d * 1.5708));
+          var d = (s - 0.66) / 0.34;
+          X = lerp((0.42 + 0.5 * o.cae) * H2, (0.22 + 1.5 * o.cae) * H2, Math.sin(d * 1.5708));
           Y = h * lerp(0.78 - 0.25 * o.cae, 0, d);
         }
-        fila.push([xx + X, o.y + Y - 0.03, z]);
+        var g = 0.75 * (C.fbm(z * 1.9 + 7, X * 1.9 - o.t * 2.2, 2) - 0.5) + 0.30 * (C.fbm(z * 6.5 + 2, X * 6.5 - o.t * 3, 2) - 0.5),
+          esp = suave(0.34, 0.62, s) + 0.7 * o.cae;
+        Y += 0.24 * o.h * g * Math.min(1, esp) * Math.sin(Math.PI * clamp(s * 0.96 + 0.02, 0, 1));
+        fila.push([xx + X + 0.10 * g * esp, o.y + Y - 0.04, z, s, g]);
       }
       Q.push(fila);
     }
@@ -1726,12 +1732,14 @@
           c = F[Math.max(0, j - 1)],
           d = F[Math.min(q, j + 1)],
           N = norma(cruz(sub(b, a), sub(d, c))),
-          s = j / q,
-          r = C.fbm(p[2] * 2.1 + 3, s * 5 - o.t * 1.6, 3);
-        if (N[1] < 0 && s < 0.7) N = mul(N, -1);
-        if (s >= 0.7 && N[0] < 0) N = mul(N, -1);
-        var e = suave(0.34, 0.62, r * 0.75 + 0.55 * Math.exp(-Math.pow((s - 0.66) / 0.17, 2)) + 0.40 * o.cae);
-        return m.v(p, N, mx(mx(c0, c1, s < 0.6 ? s : 0.5), bl, e), e > 0.5 ? 0 : 12, 0.75 + 0.25 * Math.min(1, s * 2));
+          s = p[3],
+          r = C.fbm(p[2] * 4.6 + 3, p[0] * 4.6 - o.t * 1.2, 4),
+          l = C.fbm(p[2] * 11 + 1, p[0] * 11 - o.t * 2, 2);
+        if (N[1] < 0 && s < 0.6) N = mul(N, -1);
+        if (s >= 0.6 && N[0] < 0 && N[1] < 0) N = mul(N, -1);
+        var e = suave(0.40, 0.66, r * 0.95 + 0.42 * Math.exp(-Math.pow((s - 0.58) / 0.16, 2)) + 0.12 * o.cae),
+          w = mx(sb, bl, suave(0.22, 0.55, l));
+        return m.v([p[0], p[1], p[2]], norma(add(N, [0.25, 0.55, 0])), mx(mx(c0, c1, s < 0.5 ? s * 1.2 : 0.7), w, e), 0, 0.80 + 0.20 * Math.min(1, s * 2));
       });
     });
     for (i = 0; i < n; i++) for (j = 0; j < q; j++) m.cuad(I[i][j], I[i + 1][j], I[i + 1][j + 1], I[i][j + 1]);
@@ -1756,6 +1764,21 @@
         dir: [0.75, 0.45, 0],
         bruma: 3,
         tam: 1.2
+      });
+    }
+    for (i = 0; i < 14; i++) {
+      var c2 = t * 1.1 + i / 14,
+        k2 = Math.floor(c2),
+        z2 = lerp(o.z0, o.z1, azar(k2 * 5.1 + i * 1.7));
+      C.humo(e, [o.x + (0.2 + 0.9 * azar(k2 + i * 2.9)) * o.h * (0.5 + o.cae), o.y + 0.14 + 0.35 * o.h * (1 - o.cae), z2], (c2 - k2) / 1.1, {
+        n: 7,
+        v: 0.9,
+        sem: k2 * 11 + i,
+        dir: [0.9, 0.5, 0],
+        tam: 1.5,
+        vida: 0.9,
+        alfa: 0.24 * (k || 1),
+        tono: [0.93, 0.97, 1]
       });
     }
   };

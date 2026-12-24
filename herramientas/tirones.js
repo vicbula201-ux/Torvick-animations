@@ -1,4 +1,4 @@
-// node herramientas/tirones.js <id-3d>
+// node herramientas/tirones.js <id-3d> [toma,toma…]   (con nombres mide solo esas tomas, para probar un arreglo)
 // Busca tirones en un video cine antes de grabarlo (sin dibujar nada, tarda segundos): en cada toma mide cuanto
 // cambia de un cuadro al siguiente el movimiento de cada hueso (cm y grados) y de la camara. Un brazo que nada o
 // un pie que corre da hasta unos 13 grados; 20 o mas en un solo cuadro es un salto que se ve.
@@ -7,9 +7,9 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   const id = process.argv[2], raiz = path.join(__dirname, '..'), V = process.env.TORVICK_VENDOR;
   const b = await chromium.launch(), p = await b.newPage(); p.on('pageerror', e => console.log('error en la pagina:', e.message));
   if (V) await p.route('**/*', r => { const f = path.join(V, path.basename(new URL(r.request().url()).pathname)); return /^https?:/.test(r.request().url()) && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: 'application/javascript' }) : r.continue(); });
-  await p.goto('file://' + path.join(raiz, 'reels.html') + '#' + id, { waitUntil: 'load' });
+  await p.goto('file://' + path.join(raiz, 'reels.html') + '#' + id, { waitUntil: 'load', timeout: 120000 });
   await p.waitForFunction(i => (window.CINE_VIDEOS && window.CINE_VIDEOS[i]) || (/marathon/.test(i) && window.MDS), id, { timeout: 90000 });
-  const L = await p.evaluate(i => ((window.CINE_VIDEOS || {})[i] || window.MDS).tomas.map(t => {
+  const L = await p.evaluate(([i, solo]) => ((window.CINE_VIDEOS || {})[i] || window.MDS).tomas.filter(t => !solo || solo.includes(t.nombre)).map(t => {
     if (t.prepara && !t._lista) { t.prepara(t); t._lista = true; }
     let a = null, bb = null; const mx = {};
     for (let s = t.de + 0.001; s < t.a; s += 1 / 60) {
@@ -20,7 +20,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
     }
     const tope = k => /camara|mira/.test(k) ? 4 : /cm/.test(k) ? 6 : 20;
     return [t.nombre, Object.entries(mx).filter(x => x[1][0] > tope(x[0])).sort((x, y) => y[1][0] - x[1][0]).slice(0, 6).map(x => x[0].replace(/ (cm|grados)/, '') + ' ' + x[1][0].toFixed(0) + (/cm/.test(x[0]) ? ' cm' : ' grados') + ' a los ' + x[1][1].toFixed(2) + ' s')];
-  }), id);
+  }), [id, process.argv[3] && process.argv[3].split(',')]);
   const M = L.filter(l => l[1].length); M.forEach(l => console.log(l[0].padEnd(18), l[1].join(' · ')));
   console.log(M.length ? M.length + ' tomas para mirar de ' + L.length : 'sin tirones en ' + L.length + ' tomas');
   await b.close();

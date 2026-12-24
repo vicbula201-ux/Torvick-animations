@@ -134,6 +134,10 @@ cine-tomas.jsx, cine-lugares.jsx, cine-deportes.jsx, cine-maquinas.jsx
                                  el taller de tomas, los lugares (público, tribuna, palmeras, red), las poses de cada
                                  deporte y las máquinas (bici, monoplazas, kart); ver docs/3d.md
 cine-gym.jsx, cine-sitios.jsx     ejercicios y equipo; lugares y `C.kit` para videos de gimnasio y consejos
+cine-malecon.jsx, malecon-3d.jsx  el Malecon del Rio de Barranquilla: el paseo, el rio, Shakira, Sofia Vergara, la Luna del Rio,
+                                 la Aleta del Tiburon, el Caiman, la Puerta de Oro, canchas, parque, comida, el mapa y la maqueta
+cine-mando.jsx, navy-seals-3d.jsx equipo de comando y de buzo, poses (flexion, dominada, tronco, remo, buceo, arma al hombro),
+                                 utileria (bote, lancha, tronco, fusil, mapa, radio, paracaidas) y lugares (costa, patio, cuarto, fondo)
 cinturon-3d.jsx, review-huevo-3d.jsx, delicioso-3d.jsx, primer-l-sit-3d.jsx, que-es-peor-3d.jsx
                                  cinco videos con la voz de Victor rehechos en estilo cine con `C.kit`
 red-bull-400.jsx, ultraman.jsx, formula-1.jsx
