@@ -1370,11 +1370,14 @@
     }
     var QU = [[0.80, 1.75, 0], [-0.32, 2.12, 1], [-1.36, 2.42, 2]];
     toma(15.48, 18.40, 'de espaldas', 'mar', {
-      luz: LUZ.seAlba,
+      luz: Object.assign({}, LUZ.dia, {
+        sol: [0.62, 0.50, 0.60],
+        dens: 0.0014
+      }),
       lug: {
         olas: OL,
-        color: 0x0B2C40,
-        color2: 0x1F6E84,
+        color: 0x0B3A54,
+        color2: 0x2A8CA0,
         paso: 0.2
       },
       figs: QU.map(function (q, i) {
@@ -1417,7 +1420,7 @@
           k: 1.15
         }];
       },
-      cam: [[1.55, 1.55, 4.60], [0.10, 1.00, 0.4], [1.15, 1.10, 4.35], [-0.20, 0.62, 0.5], 46, null, null, 0.014],
+      cam: [[2.60, 1.62, 4.05], [0.02, 1.00, 0.30], [1.35, 1.45, 4.55], [-0.62, 0.62, 0.40], 47, null, null, 0.014],
       sombra: function () {
         return [0, 0, 0, 2.6];
       }
@@ -4975,7 +4978,7 @@
       dur: 4.70,
       vo: '¿Y tú? ¿Estás tan loco para convertirte en un Navy SEAL? Te leo en los comentarios.'
     }],
-    rotulos: [[0.05, 1.95, '¿ESTÁS *LOCO*?', 1.35], [2.2, 3.85, '*NAVY SEAL*', 1.3], [6.1, 8.45, 'FUERZA DE *ÉLITE*', 1.2], [8.7, 11.25, 'ARMADA DE *EE. UU.*', 1.1], [13.05, 13.92, '*MAR*', 1.6], [14, 14.62, '*AIRE*', 1.6], [14.7, 15.46, '*TIERRA*', 1.5], [16, 18.35, 'SU *ESPECIALIDAD*', 1.15], [18.6, 21.6, 'BAJO EL *AGUA*', 1.25], [22, 24.5, '¿CÓMO ES SU *DÍA*?', 1.15], [28.3, 29.6, '¡*ARRIBA*!', 1.4], [29.72, 30.72, 'TODO EL *GRUPO*', 1.2], [30.85, 31.8, '*FLEXIONES*', 1.3], [31.88, 32.86, '*DOMINADAS*', 1.3], [32.95, 35.35, '*ABDOMINALES*', 1.2], [35.6, 37.25, 'EL *DESAYUNO*', 1.25], [37.45, 38.55, '*PROTEÍNAS*', 1.3], [38.75, 39.58, '*CARBOHIDRATOS*', 1.1], [40.1, 43.1, 'ENERGÍA PARA EL *DÍA*', 1.05], [43.45, 46.85, 'CORRER *CADA DÍA*', 1.2], [47.1, 50.95, 'HASTA *16 KM* AL DÍA', 1.1], [51.3, 53.4, '*ENTRAN* AL MAR', 1.2], [53.6, 55.9, 'CONTRA LA *OLA*', 1.2], [56.1, 57.9, 'COMO UNA *MISIÓN*', 1.1], [58.3, 61.2, 'BLOQUE *TÉCNICO*', 1.2], [61.35, 63.1, 'PRÁCTICA DE *TIRO*', 1.1], [63.22, 64.48, 'NAVEGACIÓN *TERRESTRE*', 0.98], [64.58, 65.46, 'Y *ACUÁTICA*', 1.3], [65.56, 66.72, '*COMUNICACIONES*', 1.08], [66.84, 68.4, '*ASALTO*', 1.4], [68.52, 70.55, '*BUCEO*', 1.45], [70.8, 73.7, '*ANÁLISIS* DE LA MISIÓN', 1], [73.84, 75.08, '*ENSAYO* EN SECO', 1.15], [75.2, 76.82, '*COORDINACIÓN*', 1.15], [77.1, 79.38, 'EL *PROGRAMA*', 1.2], [79.5, 81.88, 'SEMANA DEL *INFIERNO*', 1.05], [82, 83.68, '5 DÍAS Y *MEDIO*', 1.2], [84, 87.1, 'SUEÑO EN *TOTAL*', 1.15], [87.4, 91.55, '*CORRIENDO*', 1.3], [91.8, 94.48, 'ACTIVIDAD *CADA DÍA*', 1.05], [95, 96.88, '*FRÍO*', 1.6], [96.96, 97.63, '*AGUA*', 1.6], [97.7, 98.45, '*ARENA*', 1.6], [98.55, 100.55, '*AGOTAMIENTO*', 1.2], [101, 105.05, 'EL *OBJETIVO*', 1.25], [105.16, 105.84, '*PENSAR*', 1.5], [105.92, 107, '*DECIDIR*', 1.45], [107.1, 108.28, 'EN *EQUIPO*', 1.4], [108.4, 109.82, '*RESPONDER*', 1.25], [110, 112.35, 'AL *LÍMITE*', 1.35], [112.7, 115.9, '*SOBRE* LA ARENA', 1.2], [116.1, 117.88, 'UNIFORME Y *BOTAS*', 1.1], [118, 119.38, 'COMO UNA *MISIÓN*', 1.1], [119.7, 122.15, '*EMPAPADOS*', 1.3], [122.5, 125.45, 'LO *PEOR*', 1.4], [125.8, 129.25, '¿CUÁNDO *TERMINA*?', 1.15], [129.4, 131.38, '¿Y *TÚ*?', 1.6], [131.6, 134, '¿ESTÁS TAN *LOCO*?', 1.1]],
+    rotulos: [[0.05, 1.95, '¿ESTÁS *LOCO*?', 1.35], [2.2, 3.85, '*NAVY SEAL*', 1.3], [6.1, 8.45, 'FUERZA DE *ÉLITE*', 1.2], [8.7, 10.38, 'ARMADA DE *EE. UU.*', 1.1], [13.05, 13.92, '*MAR*', 1.6], [14, 14.62, '*AIRE*', 1.6], [14.7, 15.46, '*TIERRA*', 1.5], [16, 18.35, 'SU *ESPECIALIDAD*', 1.15], [18.6, 21.6, 'BAJO EL *AGUA*', 1.25], [22, 24.5, '¿CÓMO ES SU *DÍA*?', 1.15], [28.3, 29.6, '¡*ARRIBA*!', 1.4], [29.72, 30.72, 'TODO EL *GRUPO*', 1.2], [30.85, 31.8, '*FLEXIONES*', 1.3], [31.88, 32.86, '*DOMINADAS*', 1.3], [32.95, 35.35, '*ABDOMINALES*', 1.2], [35.6, 37.25, 'EL *DESAYUNO*', 1.25], [37.45, 38.55, '*PROTEÍNAS*', 1.3], [38.75, 39.58, '*CARBOHIDRATOS*', 1.1], [40.1, 43.1, 'ENERGÍA PARA EL *DÍA*', 1.05], [43.45, 46.85, 'CORRER *CADA DÍA*', 1.2], [47.1, 50.95, 'HASTA *16 KM* AL DÍA', 1.1], [51.3, 53.4, '*ENTRAN* AL MAR', 1.2], [53.6, 55.9, 'CONTRA LA *OLA*', 1.2], [56.1, 57.9, 'COMO UNA *MISIÓN*', 1.1], [58.3, 61.2, 'BLOQUE *TÉCNICO*', 1.2], [61.35, 63.1, 'PRÁCTICA DE *TIRO*', 1.1], [63.22, 64.48, 'NAVEGACIÓN *TERRESTRE*', 0.98], [64.58, 65.46, 'Y *ACUÁTICA*', 1.3], [65.56, 66.72, '*COMUNICACIONES*', 1.08], [66.84, 68.4, '*ASALTO*', 1.4], [68.52, 70.55, '*BUCEO*', 1.45], [70.8, 73.7, '*ANÁLISIS* DE LA MISIÓN', 1], [73.84, 75.08, '*ENSAYO* EN SECO', 1.15], [75.2, 76.82, '*COORDINACIÓN*', 1.15], [77.1, 79.38, 'EL *PROGRAMA*', 1.2], [79.5, 81.88, 'SEMANA DEL *INFIERNO*', 1.05], [82, 83.68, '5 DÍAS Y *MEDIO*', 1.2], [84, 87.1, 'SUEÑO EN *TOTAL*', 1.15], [87.4, 91.55, '*CORRIENDO*', 1.3], [91.8, 94.48, 'ACTIVIDAD *CADA DÍA*', 1.05], [95, 96.88, '*FRÍO*', 1.6], [96.96, 97.63, '*AGUA*', 1.6], [97.7, 98.45, '*ARENA*', 1.6], [98.55, 100.55, '*AGOTAMIENTO*', 1.2], [101, 105.05, 'EL *OBJETIVO*', 1.25], [105.16, 105.84, '*PENSAR*', 1.5], [105.92, 107, '*DECIDIR*', 1.45], [107.1, 108.28, 'EN *EQUIPO*', 1.4], [108.4, 109.82, '*RESPONDER*', 1.25], [110, 112.35, 'AL *LÍMITE*', 1.35], [112.7, 115.9, '*SOBRE* LA ARENA', 1.2], [116.1, 117.88, 'UNIFORME Y *BOTAS*', 1.1], [118, 119.38, 'COMO UNA *MISIÓN*', 1.1], [119.7, 122.15, '*EMPAPADOS*', 1.3], [122.5, 125.45, 'LO *PEOR*', 1.4], [125.8, 129.25, '¿CUÁNDO *TERMINA*?', 1.15], [129.4, 131.38, '¿Y *TÚ*?', 1.6], [131.6, 134, '¿ESTÁS TAN *LOCO*?', 1.1]],
     contadores: [{
       de: 0,
       a: 6,
