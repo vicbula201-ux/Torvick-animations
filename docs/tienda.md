@@ -32,12 +32,12 @@ sanciona la SIC). El código del cupón de comprador va solo en el PDF (las pág
 Ya no hay "guía gratis" en ninguna página pública.
 
 **Configuración común: `tienda/enlaces.js`** (lo único que se llena antes de publicar):
-`sitio`, `checkout.errores` y `checkout.rutinas` (links de pago de Hotmart), `precios`
+`sitio`, `checkout.<guía>` (links de pago de Hotmart; vacío = lista de espera), `precios`
 (lo que dicen los botones, el PDF y Tor), `lanzamiento` (`errores: { hasta, despues }`: la fecha
 del fin del precio de lanzamiento y el precio que sigue; `TIENDA.precio()` lo aplica solo),
 `compradores` (`cupon`: el código de Hotmart del descuento de comprador, que el PDF dice en su
 última hoja; vacío = pedirlo por mensaje directo con la palabra DESCUENTO), `redes`, `formulario`
-(herramienta de correo),
+(herramienta de correo del seguimiento de compra; la lista de espera no lo usa),
 `referidos` y `medicion` (`metaPixel`, `tiktokPixel`, `cloudflare`; vacíos = no se carga
 nada). **`tienda/tienda.js`** lo aplica en las tres páginas: cada `[data-producto]` lleva
 al pago con el origen de la visita (`sck` = `ref-<código>` del referido, o
@@ -73,48 +73,61 @@ descuento de comprador).
 **Publicada en Netlify** (diciembre de 2026): el proyecto `entrenacontor` del equipo de Víctor sirve la
 carpeta `tienda/` tal cual en **https://www.entrenacontor.com/** (`ENLACES.sitio`; el dominio ya está
 conectado y entrenacontor.com y entrenacontor.netlify.app llevan ahí). Para volver a publicar,
-se copia `tienda/` a una carpeta aparte con un `netlify.toml` (`publish = "."`) y se usa la operación
+(cada publicación gasta 15 de los 300 créditos del mes) se copia `tienda/` a una carpeta aparte con un `netlify.toml` (`publish = "."`) y se usa la operación
 deploy-site del conector de Netlify (el comando que da corre con `NODE_USE_ENV_PROXY=1` detrás del proxy).
 Las vistas previas que no son producción piden iniciar sesión en Netlify; la producción es pública. Si
 cambia el dominio, se cambia `sitio` y se vuelve a exportar el PDF (su link a la rutina sale de ahí).
 
-`tienda/index.html` es una página estática (sin React ni compilación) para el
-link de la bio. En la portada Tor saluda (cuadros `tor-saludo-a/b/c`), pregunta
-el objetivo y el nivel, recomienda una guía y hace un **tour** de 4 pasos por
-esa tarjeta hasta el botón de compra (`PRODUCTOS` en el script; el botón
-"¿Te ayudo?" lo vuelve a llamar). Después: un teléfono con 3 reels, "la biomecánica de cada
-ejercicio, explicada fácil" (pedido del autor: la palabra clave **biomecánica**), en **Tor 3D** (por
-defecto) o **Tor dibujado** (`tienda/video/<id>-3d.*` y `<id>.*`, 540x960 sin audio; los 3D salen de
-`videos/<id>-3d-voz.mp4`), antes/después (`comp-sin`/`comp-con`),
-el pack con los libros en un carrusel que se arrastra (cada uno con su valor),
-las guías con portadas dibujadas en CSS, **referidos** (cada quien crea su
-link `?ref=código`; el código viaja al checkout de Hotmart como `sck=ref-código` y el
-cupón de 25 % se manda a mano), los consejos por correo (con casilla de permiso), la
-**calculadora** (calorías, proteína, carbohidratos y grasa según peso y objetivo; pedido del autor:
-no la misma comida tres veces): el día se reparte en **desayuno, almuerzo, cena y 0 a 2 meriendas**
-(`REPARTO`), cada una con **su menú** (`TIEMPOS`: huevos, yogur, avena y pan en el desayuno; pollo,
-carne, pescado, legumbres, arroz y papa en el almuerzo y la cena; yogur, fruta y frutos secos en la
-merienda), su plato y sus porciones, y abajo "Tu día completo" con todas; quién está
-detrás, la garantía, preguntas y cierre. La palabra "gym" no se usa (pedido
-del autor): se dice ejercicio o entrenar. Misma identidad que los videos (blanco, trazo INK, paleta de cinco,
-Archivo Black + Barlow Semi Condensed, rótulos negros con punta, sombras
-duras). Los dibujos de `tienda/img/` son SVG exportados de `TOR.Tor`,
-`NOVIA.Novia` y las piezas de `N`/`P`: si cambia Tor, hay que volver a
-exportarlos. Los cobros van por Hotmart: cada botón toma su link de
-`ENLACES.checkout` (en `enlaces.js`); sin link, lleva a su sección. No poner
-testimonios ni cifras de ventas inventadas.
+## La portada (`tienda/index.html`), desde el 25 de diciembre de 2026
 
-**Modo piloto** (`<body class="piloto">`, el estado actual): solo se ven los dos
-pasos: **1, la guía de los 7 errores** (`#p-errores`, con su portada real, una hoja borrosa y "Hacer
-el test", que lleva a `7-errores.html#test`) y **2, la Rutina para principiantes** (`#p-rutinas`, con
-`img/muestra-rutina.jpg`, el equipo que hace falta y, **en vez del precio**, el descuento para quien
-compró la guía). El pack y las demás guías siguen en el HTML con la
-clase `catalogo` (ocultas); sacar `piloto` del `<body>` las vuelve a mostrar.
-En el piloto, Tor recomienda primero la guía de los 7 errores a todos (pedido del autor: es el
-producto que se empuja) y la rutina como paso 2; los referidos piden seguir a @entrenacontor y dan un
-cupón de 25 % para la rutina o la próxima guía. Los videos van en MP4 y WebM (el script elige
-el que el navegador reproduce) con un botón de play si no arrancan solos; las
-kcal de la calculadora salen de sumar los macros. Las páginas legales
-(`privacidad.html`, `terminos.html`, `reembolsos.html`, estilo en `legal.css`)
-son textos base: falta un correo de contacto del responsable.
+Pedido del autor: "que no sea todo exclusivamente hacia los 7 errores, pero que obviamente todavía va a
+estar ahí" y **listas de espera**. La página gira alrededor de la pregunta **"¿Cuál es tu próximo
+reto?"**. Es estática (sin React ni compilación) y va en este orden:
 
+1. **Portada**: Tor saluda (`tor-saludo-a/b/c`) y pregunta el reto: HYROX, Ironman o Ultraman, el reloj o
+   empezar a entrenar (`saludo`, `reto`, `triatlon`, `nivel`, `base` en el script). Cada respuesta lleva a la
+   tarjeta de esa guía o a la lista de espera con la casilla ya marcada; "empezar a entrenar" recomienda los
+   7 errores (con su **tour** de 4 pasos hasta el botón de compra).
+2. **`#guias`**: cuatro tarjetas de retos (`.reto[data-guia]`: hyrox, ironman, ultraman, garmin; foto de Tor en
+   `img/guias/<id>.jpg` y su tapa real `tapa-<id>.jpg`) y, en "Desde cero", **los 7 errores** (`#p-errores`, a la
+   venta) y **la rutina** (`#p-rutinas`, en lista de espera). `gracias-7-errores.html` enlaza a `#p-rutinas`: no
+   borrar ese id. Debajo va el aviso de que son **guías independientes, sin aval de esas marcas**.
+3. **`#lista`**: la lista de espera. 4. **`#videos`**: el teléfono con el comienzo de 4 videos (Ultraman, HYROX,
+   Red Bull 400 y press militar), sin audio. 5. Antes/después, referidos (cupón de 25 % para la próxima guía),
+   **calculadora**, quién está detrás, el bloque **para marcas, eventos e historias** (`#marcas`, con cifras reales
+   y fechadas; el botón abre el mensaje directo), garantía, preguntas y cierre.
+
+**Sacar una guía a la venta:** poner su link en `ENLACES.checkout.<id>` y su precio en `ENLACES.precios.<id>`
+(`enlaces.js`). Su tarjeta pasa sola de "Avísame" a "La quiero · precio" y la etiqueta a "Disponible hoy". Hasta
+entonces no se publica precio ni fecha. Un colaborador (nombre o foto) entra a la página solo con su permiso.
+
+**La lista de espera es un formulario de Netlify** (`lista-de-espera`; Forms es gratis y sin tope en el plan
+actual). Netlify lo detecta al publicar: si cambia el nombre de un campo hay que volver a publicar. Una casilla por
+guía (`hyrox`, `ironman`, `ultraman`, `garmin`, `rutina`, `otra`, valor `si`: salen como columnas en el CSV), `guias`
+(la lista junta), `origen` (`TIENDA.canal()`: de qué red vino), nombre y "¿qué te cuesta más?" opcionales, correo y
+**permiso obligatorios**, y la trampa `bot-field` para robots. Se ve en Netlify > entrenacontor > Forms, y se baja en
+CSV. **Links para historias, bio y mensajes:** `https://www.entrenacontor.com/?guia=hyrox#lista` abre el formulario
+con esa guía marcada (sirve con varias, `?guia=hyrox,ironman#lista`, y con `utm_source=instagram&utm_campaign=historia`
+antes del `#`). Netlify solo guarda: los correos se mandan aparte, con una herramienta de correo.
+
+**El plan gratis de Netlify va por créditos:** 300 al mes; publicar cuesta 15 y cada GB de visitas 20; los
+formularios no gastan. Si se acaban, **la página se apaga** hasta el mes siguiente. Por eso los videos de la
+portada van livianos (540x960, máximo 14 segundos y 1,5 MB, `preload="metadata"`), las imágenes de abajo con
+`loading="lazy"`, y se juntan los cambios para publicar pocas veces. Las vistas previas no gastan.
+
+La imagen que sale al compartir el link es `img/compartir.jpg` (1200x630) y su dirección en el `<head>` tiene
+que ser completa (`https://...`).
+
+La **calculadora** (pedido del autor: no la misma comida tres veces): el día se reparte en **desayuno, almuerzo,
+cena y 0 a 2 meriendas** (`REPARTO`), cada una con **su menú** (`TIEMPOS`), su plato y sus porciones, y abajo "Tu
+día completo"; las kcal salen de sumar los macros. **Referidos:** cada quien crea su link `?ref=código`; el código
+viaja al checkout de Hotmart como `sck=ref-código` y el cupón se manda a mano. La palabra "gym" no se usa (pedido
+del autor): se dice ejercicio o entrenar. Misma identidad que los videos (blanco, trazo INK, paleta de cinco, Archivo
+Black + Barlow Semi Condensed, rótulos negros con punta, sombras duras). Los dibujos de `tienda/img/` son SVG
+exportados de `TOR.Tor`, `NOVIA.Novia` y las piezas de `N`/`P`: si cambia Tor, hay que volver a exportarlos. No
+poner testimonios ni cifras de ventas inventadas. Los videos van en MP4 y WebM (el script elige el que el navegador
+reproduce) con un botón de play si no arrancan solos. Las páginas legales (`privacidad.html`, `terminos.html`,
+`reembolsos.html`, estilo en `legal.css`) son textos base: falta un correo de contacto y la ciudad del responsable.
+
+El catálogo viejo (el pack, el carrusel de libros y las guías de biomecánica y nutrición) se quitó; está en el commit
+`3eaacd4` si hace falta.

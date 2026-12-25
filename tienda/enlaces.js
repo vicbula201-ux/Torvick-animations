@@ -8,10 +8,10 @@
      comparten (referidos) y para comprobar los que salen del PDF y de los correos.
    - checkout: el link de pago de cada producto en Hotmart
      (Hotmart > Productos > tu producto > Herramientas > Links / Checkout).
-     Mientras un link esté vacío, el botón lleva a la sección del producto.
+     Mientras un link esté vacío, el botón lleva a la lista de espera.
    - precios: lo que dice cada botón y cada tarjeta. Si cambias un precio en
-     Hotmart, cámbialo también aquí. El de la rutina no se muestra por ahora
-     (pedido del autor): a quien compró la guía se le ofrece con su descuento.
+     Hotmart, cámbialo también aquí. No se anuncia el precio de una guía que
+     todavía no está a la venta.
    - lanzamiento: el precio de lanzamiento es de verdad: vale hasta la fecha 'hasta'
      y después la guía cuesta 'despues'. El contador de 7-errores.html cuenta hasta
      esa fecha y, al pasarla, todas las páginas muestran solo 'despues'. ESE DÍA HAY
@@ -22,9 +22,10 @@
      compra. 'cupon' es el código del cupón creado en Hotmart (Productos > tu
      producto > Cupones); vacío = el comprador lo pide por mensaje directo.
    - redes, legal: tus perfiles y las páginas legales.
-   - formulario: la URL de tu herramienta de correo (Brevo, MailerLite...) que
-     recibe los suscriptores. Se manda por POST con los campos nombre, email,
-     interes y acepta (el permiso para escribirle).
+   - formulario: la URL de tu herramienta de correo (Brevo, MailerLite...) para el
+     acompañamiento de gracias-7-errores.html. Se manda por POST con los campos nombre,
+     email, interes y acepta (el permiso para escribirle). La lista de espera de la
+     tienda NO usa esto: la guarda Netlify (Forms > lista-de-espera).
    - referidos.reclamar: dónde te escriben para pedir el cupón.
    - medicion: los identificadores para medir los anuncios. Vacíos = no se carga
      nada. metaPixel (el número del píxel de Meta), tiktokPixel (el código del
@@ -35,20 +36,18 @@ var ENLACES = {
   sitio: 'https://www.entrenacontor.com/',
   checkout: {
     errores: 'https://pay.hotmart.com/C108698676L',   // Los 7 errores (US$3,99 de lanzamiento, luego US$6,99)
-    rutinas: '',       // Rutina de 12 semanas          https://pay.hotmart.com/YYYYYYYY
-    pack: '',          // (catálogo, oculto en el piloto)
-    biomecanica: '',
-    nutricion: '',
-    plantilla: '',
-    asesoria: ''       // un formulario de solicitud o tu WhatsApp
+    // las que vienen: mientras estén vacías, su tarjeta dice "Avísame" y lleva a la lista de espera;
+    // al poner el link (y su precio abajo) pasa sola a "La quiero"
+    hyrox: '',         // Cómo prepararte para un HYROX
+    ironman: '',       // Cómo prepararte para un Ironman
+    ultraman: '',      // Cómo prepararte para un Ultraman
+    garmin: '',        // Cómo elegir tu Garmin según tu deporte
+    rutinas: ''        // Rutina de 12 semanas
   },
   precios: {
     errores: 'US$3,99',   // el precio de lanzamiento (ver lanzamiento)
-    rutinas: 'US$9,99',   // no se muestra en la tienda por ahora
-    pack: 'US$34,90',
-    biomecanica: 'US$14,90',
-    nutricion: 'US$12,90',
-    plantilla: 'US$9,90'
+    hyrox: '', ironman: '', ultraman: '', garmin: '',   // se llenan el día que salgan
+    rutinas: ''           // sin precio publicado por ahora (pedido del autor)
   },
   redes: {
     instagram: 'https://www.instagram.com/entrenacontor/',
