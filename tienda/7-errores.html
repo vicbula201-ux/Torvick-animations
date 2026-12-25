@@ -228,8 +228,9 @@
   .legal { display: flex; flex-wrap: wrap; gap: 14px; color: var(--gry); margin-top: 10px; }
   .descargo { color: var(--gry); font-size: 14px; margin-top: 6px; }
 
-  /* barra de compra fija (celular) */
-  .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--blanco); border-top: var(--borde); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; transform: translateY(110%); visibility: hidden; transition: transform 0.3s cubic-bezier(.34, 1.3, .64, 1), visibility 0s 0.3s; }
+  /* barra de compra fija (celular): flota a 66 px del borde, porque abajo a la derecha el plan gratis de
+     Netlify pone su aviso "Powered by Netlify" y tapaba el boton de comprar */
+  .barra { position: fixed; left: 10px; right: 14px; bottom: 66px; z-index: 50; background: var(--blanco); border: var(--borde); border-radius: 18px; box-shadow: 4px 4px 0 var(--ink); padding: 10px 14px; display: flex; align-items: center; gap: 12px; transform: translateY(calc(100% + 80px)); visibility: hidden; transition: transform 0.3s cubic-bezier(.34, 1.3, .64, 1), visibility 0s 0.3s; }
   .barra.si { transform: none; visibility: visible; transition: transform 0.3s cubic-bezier(.34, 1.3, .64, 1); }
   .barra .que { flex: 1; min-width: 0; line-height: 1.15; }
   .barra .que b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 20px; }

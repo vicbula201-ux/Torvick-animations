@@ -115,6 +115,15 @@ formularios no gastan. Si se acaban, **la página se apaga** hasta el mes siguie
 portada van livianos (540x960, máximo 14 segundos y 1,5 MB, `preload="metadata"`), las imágenes de abajo con
 `loading="lazy"`, y se juntan los cambios para publicar pocas veces. Las vistas previas no gastan.
 
+El plan gratis también pone **el aviso "Powered by Netlify" abajo a la derecha** de todas las páginas (los equipos
+gratis creados desde el 30 de octubre de 2026, como este, solo lo quitan pasando a un plan pago). Por eso nada fijo
+va a menos de 66 px del borde de abajo: la barra de compra de `7-errores.html`, el botón de ayuda y la burbuja del
+tour flotan más arriba (el aviso llegó a tapar el botón de comprar en el celular).
+
+Los registros que el filtro de Netlify cree sospechosos no salen en la lista principal: hay que mirar también la
+pestaña **Spam** del formulario. Las pruebas desde un navegador automático caen ahí; las hechas como un celular
+normal entran bien.
+
 La imagen que sale al compartir el link es `img/compartir.jpg` (1200x630) y su dirección en el `<head>` tiene
 que ser completa (`https://...`).
 
