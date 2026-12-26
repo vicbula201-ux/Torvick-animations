@@ -858,6 +858,56 @@
       b: [x, altoH(x, c + 2.7) + 0.06, c + 2.7]
     };
   }();
+  // la escalera va de labio a labio de la grieta; Tor pisa los peldanos (el suelo de esas tomas es la escalera, no la nieve)
+  var LARG = ESC.b[2] - ESC.a[2],
+    PEL = 0.30 * LARG / Math.hypot(LARG, ESC.b[1] - ESC.a[1]); // cada cuanto hay un peldano, medido en z
+  var enEsc = function (x, z) {
+    var k = (z - ESC.a[2]) / LARG,
+      y = lerp(ESC.a[1], ESC.b[1], clamp(k, 0, 1)) + 0.036;
+    return lerp(y, enSen(ESC.x, z), suave(ESC.a[2] + 0.05, ESC.a[2] - 0.35, z) + suave(ESC.b[2] - 0.05, ESC.b[2] + 0.35, z));
+  };
+  // las dos cuerdas de pasamanos, a la altura de la mano, atadas a cuatro estacas clavadas en la nieve
+  var PASA = 0.50,
+    pasamano = function (l, z) {
+      var z0 = ESC.a[2] - 0.75,
+        z1 = ESC.b[2] + 0.75,
+        k = clamp((z - z0) / (z1 - z0), 0, 1);
+      return [ESC.x + l * PASA, lerp(ESC.a[1], ESC.b[1], (z - ESC.a[2]) / LARG) + 0.98 - 0.10 * Math.sin(Math.PI * k), z];
+    };
+  // el paso cae en un peldano: dos peldanos por paso; z es donde arranca (peldano n) y v la velocidad
+  var CRUZA = function (n, v) {
+    return {
+      x: ESC.x,
+      z: ESC.a[2] + PEL * (n + 0.5) - 0.045 + C.CAMINA.adelanta * -1,
+      v: v,
+      f: v / (4 * PEL),
+      fase: 0.33,
+      ancho: 0.085,
+      talon: 3,
+      despega: 22,
+      alza: 0.10,
+      hunde: 0,
+      incl: 6,
+      ruta: null,
+      retoca: function (p, t, A) {
+        C.agarrado(p, t, A, {
+          manos: 'dos',
+          d: 0.66,
+          adel: 0.26,
+          alza: 0.03,
+          linea: pasamano,
+          polo: function (l) {
+            return [l * 0.9, -0.35, -0.45];
+          },
+          dedos: function (l) {
+            return [l * 0.55, -0.75, 0.2];
+          }
+        });
+        p.cabeza[0] += 7;
+        return p;
+      }
+    };
+  };
   function escalon(ob) {
     pone(ob, 'h-esc', function () {
       return C.escalera(ESC.a, ESC.b, {
@@ -868,15 +918,24 @@
     });
     [-1, 1].forEach(function (l) {
       pone(ob, 'h-pasa' + l, function () {
-        var L = [];
-        for (var i = 0; i <= 14; i++) {
-          var p = mez(add(ESC.a, [l * 0.62, 0.85, -0.7]), add(ESC.b, [l * 0.62, 0.85, 0.7]), i / 14);
-          p[1] -= 0.10 * Math.sin(Math.PI * i / 14);
-          L.push(p);
-        }
-        return C.soga(L, 0.012, l > 0 ? 0xD9362B : 0x3F7FA8);
+        var L = [],
+          z0 = ESC.a[2] - 0.75,
+          z1 = ESC.b[2] + 0.75;
+        for (var i = 0; i <= 16; i++) L.push(pasamano(l, lerp(z0, z1, i / 16)));
+        return C.soga(L, 0.011, l > 0 ? 0xD9362B : 0x3F7FA8);
       }, FINA);
     });
+    pone(ob, 'h-estacas', function () {
+      var g = new C.Malla();
+      [-1, 1].forEach(function (l) {
+        [[ESC.a[2] - 0.75, -1], [ESC.b[2] + 0.75, 1]].forEach(function (q) {
+          var p = pasamano(l, q[0]),
+            y = altoH(p[0], q[0]);
+          g.tubo([[p[0], y - 0.5, q[0] - q[1] * 0.10], [p[0], p[1] + 0.07, q[0] + q[1] * 0.04]], 0.020, C.colorL(0xC9CED4), 3, 8);
+        });
+      });
+      return g.geo();
+    }, FINA);
   }
 
   // el Valle del Silencio: una U blanca enorme
@@ -1167,7 +1226,7 @@
       e = V.eje,
       z0 = r.z,
       x = r.x || 0;
-    if (e) r.ruta = function (s) {
+    if (e && c.ruta === undefined) r.ruta = function (s) {
       return [e(z0 + s) + x, z0 + s];
     };
     if (br !== false && !c.retoca) r.retoca = conCuerda(V, function (z) {
@@ -1426,13 +1485,15 @@
   function habla(a, b, n, V, p, o) {
     Z.habla(a, b, n, Object.assign({
       modelo: CARA,
+      ancho: 0.16,
       luz: DIA,
       lugar: lug(V, p[2], o.lug),
       p: p,
       sombraR: 3
     }, o));
   }
-  habla(3.88, 4.80, 'mira', CAMPO, [0, 0, 2.2], {
+  habla(3.88, 4.8, 'mira', CAMPO, [0, 0, 2.2], {
+    vuelta: 180,
     luz: luz(DIA, [-0.50, 0.48, -0.42], {
       reb: 0xD8D0C8,
       rebK: 0.6
@@ -1504,7 +1565,7 @@
      ANTES DE SUBIR: permiso, entrenamiento, visa, rescate y la avioneta
      ============================================================ */
   // 5 — con la mochila puesta, mira la montaña desde el valle
-  anda(4.80, 6.40, 'preparacion', VALLE, de(PASEO, {
+  anda(4.8, 6.4, 'preparacion', VALLE, de(PASEO, {
     z: 8,
     modelo: TREK
   }), {
@@ -1621,7 +1682,7 @@
     ap: 0.006
   });
   // 7 — el entrenamiento: sube corriendo la cuesta
-  Z.pista(8.40, 9.63, 'entreno', {
+  Z.pista(8.4, 9.63, 'entreno', {
     luz: luz(VALLEL, [0.60, 0.42, 0.45]),
     lugar: lug(VALLE, 30),
     desde: 0.8,
@@ -1676,7 +1737,7 @@
     ap: 0.006
   });
   // 9 — el helicoptero de rescate
-  fotoLibre(10.55, 11.90, 'rescate', CWM, 0, {
+  fotoLibre(10.8167, 12.1667, 'rescate', CWM, 0, {
     luz: luz(DIA, [-0.60, 0.50, -0.45]),
     lug: {
       paso: 1,
@@ -1686,7 +1747,7 @@
     som: [0, 9, 14, 9],
     objetos: function (ob, u, t) {
       silencio(ob);
-      var q = (t - 10.55) / 1.35;
+      var q = (t - 10.8167) / 1.35;
       C.ponHeli(ob, 'heli', C.Mr([lerp(7, -3.5, q), lerp(9, 8.2, q), lerp(24, 12, q)], 9, 205, lerp(-14, 5, q)), t);
     },
     p: [[-1.5, 5.6, -1], [-2.2, 5.9, 0]],
@@ -1712,7 +1773,7 @@
       rx: lerp(-3, -6.7, suave(-10, 12, z))
     };
   }
-  fotoLibre(11.90, 13.84, 'lukla', LUKLA, 20, {
+  fotoLibre(12.1667, 14.1567, 'lukla', LUKLA, 20, {
     luz: luz(VALLEL, [0.55, 0.50, 0.40]),
     lug: {
       paso: 0.9,
@@ -1722,11 +1783,11 @@
     som: [0, altoL(0, 14), 14, 14],
     objetos: function (ob, u, t) {
       pista(ob);
-      var v = vuelo((t - 11.9) / 1.94);
+      var v = vuelo((t - 12.1667) / 1.94);
       C.ponAvion(ob, 'av', C.Mr(v.p, v.rx, 0, 0), t);
     },
     polvo: function (e, u, t) {
-      var q = (t - 11.9) / 1.94,
+      var q = (t - 12.1667) / 1.94,
         d = q - 0.42;
       if (d > 0 && d < 0.4) for (var i = 0; i < 24; i++) e((i % 2 ? 1.4 : -1.4) + (azar(i) - 0.5) * 2 * d, altoL(0, 6) + 0.3 + 3 * d * azar(i + 9), 6 - 3 * azar(i + 4) + 6 * d, 0.3 + 2.4 * d, i, 1.5, 0, azar(i) * 9, 0.85, 0.85, 0.85, 0.3 * (1 - d / 0.4));
     },
@@ -1748,7 +1809,7 @@
      ETAPA 2: el trekking al campo base
      ============================================================ */
   // 11 — el camino con los yaks
-  anda(13.84, 16.05, 'trekking', VALLE, de(PASEO, {
+  anda(14.1567, 16.3667, 'trekking', VALLE, de(PASEO, {
     z: 44,
     modelo: TREK
   }), {
@@ -1768,7 +1829,7 @@
           x: SEN(z),
           z: z - 1.15 * u,
           v: 1.15,
-          f: 0.95,
+          f: 1.05,
           sem: i + (i ? 1 : 0),
           rumbo: 0
         }, function (x, zz) {
@@ -1783,7 +1844,7 @@
     sombraR: 5
   });
   // 12 — la camara sube y aparece el campo base entero
-  fotoLibre(16.05, 18.55, 'campo base', CAMPO, 10, {
+  fotoLibre(16.3667, 18.8667, 'campo base', CAMPO, 10, {
     luz: luz(DIA, [-0.60, 0.48, -0.42], {
       reb: 0xD8D0C8
     }),
@@ -1819,7 +1880,7 @@
     });
   }
   // 13 — llega: 5.364 metros
-  anda(18.55, 21.80, 'llegada', CAMPO, de(PASEO, {
+  anda(18.8667, 23.3667, 'llegada', CAMPO, de(PASEO, {
     z: -1.6,
     modelo: TREK
   }), {
@@ -1840,7 +1901,7 @@
     sombraR: 4
   });
   // 14 — el puente colgante lleno de banderas
-  anda(21.80, 24.60, 'puente', PUENTE, de(PASEO, {
+  anda(23.3667, 26.1667, 'puente', PUENTE, de(PASEO, {
     z: -10,
     v: 0.95,
     f: 0.76,
@@ -1868,7 +1929,7 @@
     sombraR: 4
   });
   // 15 — Namche Bazaar
-  fotoLibre(24.60, 26.40, 'namche', NAMCHE, 0, {
+  fotoLibre(26.1667, 27.9667, 'namche', NAMCHE, 0, {
     luz: luz(VALLEL, [-0.60, 0.55, -0.35]),
     lug: {
       paso: 1.1,
@@ -1885,7 +1946,8 @@
     rola: [6, -2]
   });
   // 16 — se aclimata: respira hondo
-  habla(26.40, 27.58, 'aclimatarte', CAMPO, [0.4, 0, -2.2], {
+  habla(27.9667, 29.28, 'aclimatarte', CAMPO, [0.4, 0, -2.2], {
+    vuelta: 188,
     modelo: de(TREK, {
       mochila: false
     }),
@@ -1904,7 +1966,7 @@
     },
     pose: function (p, T) {
       p.rumbo = 188;
-      var r = Math.sin((T - 26.4) * 4.2);
+      var r = Math.sin((T - 27.9667) * 4.2);
       p.torax[0] -= 5 * r;
       p.hombroL = p.hombroR = 6 * r;
       p.cabeza[0] -= 5 + 4 * r;
@@ -1913,7 +1975,7 @@
     cara: function (T) {
       return {
         boca: 'o',
-        abre: 0.3 + 0.3 * Math.sin((T - 26.4) * 4.2),
+        abre: 0.3 + 0.3 * Math.sin((T - 27.9667) * 4.2),
         parpado: 0.85,
         cejas: -0.2
       };
@@ -1950,7 +2012,7 @@
     });
   };
   // 17 — entran a la cascada con las linternas
-  anda(27.58, 29.25, 'entrada', KHUMBU, {
+  anda(29.28, 30.95, 'entrada', KHUMBU, {
     z: -7,
     modelo: HIELO
   }, {
@@ -1977,17 +2039,16 @@
     sombraR: 4
   });
   // 18 — desde el aire: un rio de hielo
-  fotoLibre(29.25, 31.40, 'cascada', KHUMBU, 18, {
+  fotoLibre(30.95, 33.1, 'cascada', KHUMBU, 18, {
     luz: ALBA,
     lug: {
       largo: [-34, 60],
       ancho: [-26, 26],
-      paso: 0.45
+      paso: 0.24
     },
     som: [0, 5, 26, 20],
     objetos: function (ob) {
       cascada(ob);
-      escalon(ob);
     },
     p: [[-7, 9, -20], [5, 17, -9]],
     m: [[0, 4, 14], [0, 5, 24]],
@@ -1995,7 +2056,7 @@
     rola: [-8, 4]
   });
   // 19 — el laberinto de bloques
-  anda(31.40, 34.35, 'laberinto', KHUMBU, {
+  anda(33.1, 36.0667, 'laberinto', KHUMBU, {
     z: 11.4,
     v: 0.75,
     f: 0.72,
@@ -2024,33 +2085,18 @@
     sombraR: 4
   });
   // 20 — la grieta: pasa por encima del lente
-  anda(34.35, 35.75, 'grieta', KHUMBU, {
-    z: ESC.a[2] - 0.55,
-    v: 0.6,
-    f: 0.66,
-    ancho: 0.09,
-    talon: 6,
-    despega: 30,
-    modelo: HIELO,
-    x: 0,
-    ruta: null
-  }, {
-    camino: function (x, z) {
-      return enSen(ESC.x, z) + (z > ESC.a[2] && z < ESC.b[2] ? 0.09 : 0.06);
-    },
+  anda(36.0667, 37.4667, 'grieta', KHUMBU, de(CRUZA(1, 0.62), {
+    modelo: HIELO
+  }), {
+    camino: enEsc,
     luz: ALBA,
     lug: {
       paso: 0.20,
       largo: [-10, 14]
     },
     pos: 21,
-    desde: 1.2,
+    desde: 0.6,
     cara: SERIO,
-    brazos: {
-      cuerda: false,
-      piolet: false
-    },
-    retoca2: 1,
     objetos: function (ob) {
       cascada(ob);
       escalon(ob);
@@ -2072,21 +2118,12 @@
     };
   }
   // 21 — la escalera de aluminio, con el vacio abajo
-  anda(35.75, 37.72, 'escalera', KHUMBU, {
-    z: ESC.a[2] + 0.1,
-    v: 0.6,
-    f: 0.66,
-    ancho: 0.09,
-    talon: 6,
-    despega: 30,
+  anda(37.4667, 39.4367, 'escalera', KHUMBU, de(CRUZA(2, 0.62), {
     modelo: de(HIELO, {
       fino: true
-    }),
-    ruta: null
-  }, {
-    camino: function (x, z) {
-      return enSen(ESC.x, z) + (z > ESC.a[2] && z < ESC.b[2] ? 0.09 : 0.06);
-    },
+    })
+  }), {
+    camino: enEsc,
     luz: ALBA,
     lug: {
       paso: 0.20,
@@ -2095,24 +2132,20 @@
     pos: 21,
     desde: 1.0,
     cara: SERIO,
-    brazos: {
-      cuerda: false,
-      piolet: false
-    },
     objetos: function (ob) {
       cascada(ob);
       escalon(ob);
     },
     emite: vaho,
-    p: [[1.7, 2.5, 3.2], [0.8, 2.8, 2.5]],
-    m: [[0, 1.05, 0.1], [0, 1.12, 0.1]],
-    fov: [54, 54],
+    p: [[1.15, 2.35, 3.3], [0.55, 2.65, 2.7]],
+    m: [[0, 1.02, 0.1], [0, 1.06, 0.1]],
+    fov: [57, 57],
     rola: [-6, 5],
     libre: true,
     sombraR: 4
   });
   // 22 — antes del amanecer: las siluetas contra el cielo
-  anda(37.72, 39.29, 'alba', KHUMBU, {
+  anda(39.4367, 41.0067, 'alba', KHUMBU, {
     z: 38,
     modelo: HIELO
   }, {
@@ -2144,7 +2177,7 @@
      ETAPA 4: el Valle del Silencio
      ============================================================ */
   // 23 — tres hormigas en un valle enorme
-  anda(39.29, 41.45, 'silencio', CWM, {
+  anda(41.0067, 43.5333, 'silencio', CWM, {
     z: -8,
     modelo: SOL_
   }, {
@@ -2171,7 +2204,7 @@
     sombraR: 9
   });
   // 24 — el paso y el aliento, de cerca
-  anda(41.45, 44.05, 'aclimatando', CWM, {
+  anda(43.5333, 46.1333, 'aclimatando', CWM, {
     z: 2,
     modelo: de(SOL_, {
       fino: true
@@ -2208,7 +2241,7 @@
     ap: 0.006
   });
   // 25 — el campamento: llega entre las carpas
-  anda(44.05, 47.14, 'campamento 1', CWM, {
+  anda(46.1333, 49.2233, 'campamento 1', CWM, {
     z: 1.0,
     v: 0.8,
     f: 0.74,
@@ -2269,7 +2302,7 @@
     }, -18, 46, 0.86);
   }
   // 26 — la pared entera, y ellos colgados de una cuerda
-  anda(47.14, 49.40, 'pared', PARED, {
+  anda(49.2233, 51.4833, 'pared', PARED, {
     z: 6,
     v: 0.42,
     f: 0.52,
@@ -2307,7 +2340,7 @@
     sombraR: 7
   });
   // 27 — de costado: 7.100 metros
-  anda(49.40, 52.50, 'altura', PARED, {
+  anda(51.4833, 56.25, 'altura', PARED, {
     z: 14,
     v: 0.42,
     f: 0.52,
@@ -2337,7 +2370,7 @@
     sombraR: 3.4
   });
   // 28 — el piolet entra en el hielo azul
-  Z.escena(52.50, 54.80, 'hielo azul', {
+  Z.escena(56.25, 58.6667, 'hielo azul', {
     luz: luz(DIA, [0.50, 0.55, -0.40]),
     lugar: lug(PARED, 26, {
       paso: 0.20
@@ -2389,7 +2422,7 @@
      ETAPA 6: el Collado Sur
      ============================================================ */
   // 29 — llega con el viento de frente
-  anda(54.80, 57.75, 'collado', COLLADO, {
+  anda(58.6667, 61.6333, 'collado', COLLADO, {
     z: -3,
     incl: 15,
     modelo: ALTA
@@ -2412,7 +2445,7 @@
     sombraR: 5
   });
   // 30 — 7.950: el viento lo empuja
-  anda(57.75, 60.60, 'viento', COLLADO, {
+  anda(61.6333, 65.6, 'viento', COLLADO, {
     z: 2,
     incl: 17,
     modelo: de(ALTA, {
@@ -2470,7 +2503,7 @@
       }
     };
   }
-  Z.escena(60.60, 63.41, 'descanso', {
+  Z.escena(65.6, 68.4267, 'descanso', {
     luz: luz(DIA, [-0.55, 0.26, -0.55], {
       solC: 0xFFD0A0
     }),
@@ -2561,7 +2594,7 @@
     baston(ob, 'pio', F, 'L');
   }
   // 32 — sale de noche
-  anda(63.41, 65.60, 'ataque', ARISTA, {
+  anda(68.4267, 70.6167, 'ataque', ARISTA, {
     z: 2,
     incl: 13,
     modelo: NOCHE
@@ -2585,7 +2618,7 @@
     sombraR: 4
   });
   // 33 — la fila de luces en la cresta sureste
-  anda(65.60, 68.50, 'cresta', ARISTA, {
+  anda(70.6167, 73.5167, 'cresta', ARISTA, {
     z: 9,
     incl: 13,
     modelo: NOCHE
@@ -2616,7 +2649,7 @@
     sombraR: 5
   });
   // 34 — el Balcon: rompe el sol
-  anda(68.50, 69.92, 'balcon', ARISTA, {
+  anda(73.5167, 75.12, 'balcon', ARISTA, {
     z: 22,
     incl: 11,
     modelo: de(NOCHE, {
@@ -2638,7 +2671,7 @@
     libre: true
   });
   // 35 — la cumbre sur
-  anda(69.92, 71.30, 'cumbre sur', ARISTA, {
+  anda(75.12, 76.5167, 'cumbre sur', ARISTA, {
     z: 33,
     incl: 13,
     modelo: ALTA
@@ -2664,7 +2697,7 @@
     sombraR: 5
   });
   // 36 — la arista final
-  anda(71.30, 73.86, 'arista final', ARISTA, {
+  anda(76.5167, 79.0767, 'arista final', ARISTA, {
     z: 51.2,
     v: 0.72,
     f: 0.68,
@@ -2720,7 +2753,7 @@
     }, o));
   }
   // 37 — los brazos arriba, el mundo abajo
-  enCima(73.86, 77.02, 'cumbre', {
+  enCima(79.0767, 82.32, 'cumbre', {
     figuras: [{
       modelo: de(CARA, {
         fino: false,
@@ -2735,7 +2768,7 @@
         });
         p.torax[0] -= 5;
         p.cabeza[0] -= 6;
-        return C.festeja(p, T, suave(73.95, 74.5, T), {
+        return C.festeja(p, T, suave(79.1667, 79.7167, T), {
           vel: 6
         });
       },
@@ -2761,7 +2794,8 @@
      EL REGRESO
      ============================================================ */
   // 38 — que no se acaba ahi
-  Z.habla(77.02, 79.05, 'no creas', {
+  Z.habla(82.32, 84.35, 'no creas', {
+    vuelta: 180,
     modelo: de(CARA, {
       mochila: false
     }),
@@ -2779,10 +2813,10 @@
     },
     pose: function (p, T, v) {
       p.rumbo = 180;
-      p.cabeza[1] += 14 * Math.sin((T - 77.0) * 8) * suave(77.05, 77.3, T) * suave(78.7, 78.3, T);
+      p.cabeza[1] += 14 * Math.sin((T - 82.3) * 8) * suave(82.35, 82.6, T) * suave(84, 83.6, T);
       p.cabeza[0] += 3 * v;
       var F = C.esqueleto(p),
-        k = suave(76.9, 77.25, T),
+        k = suave(82.2, 82.55, T),
         s = 0.05 * Math.sin(T * 12);
       return C.lleva(p, 'R', add(F.brazoR.o, [0.02 + s, 0.02, -0.40]), k, {
         dedos: [s * 2, 1, -0.15],
@@ -2825,7 +2859,7 @@
     talon: 12,
     cansa: 0.5
   };
-  anda(79.05, 81.90, 'bajada', BAJA, de(DESC, {
+  anda(84.35, 87.2, 'bajada', BAJA, de(DESC, {
     z: 4,
     modelo: ALTA
   }), {
@@ -2847,7 +2881,7 @@
     sombraR: 5
   });
   // 40 — la tormenta: casi no se ve
-  anda(81.90, 85.42, 'tormenta', BAJA, de(DESC, {
+  anda(87.2, 90.72, 'tormenta', BAJA, de(DESC, {
     z: 24,
     incl: 12,
     modelo: de(ALTA, {
@@ -2922,7 +2956,7 @@
     p.torax[0] -= 4;
     return p;
   }
-  enCima(85.42, 86.46, 'foto', {
+  enCima(90.72, 91.76, 'foto', {
     figuras: [{
       modelo: de(CARA, {
         fino: true,
@@ -2956,7 +2990,7 @@
       };
     }
   });
-  enCima(86.46, 87.44, 'presume', {
+  enCima(91.76, 92.74, 'presume', {
     figuras: [{
       modelo: de(CARA, {
         fino: true,
@@ -3003,7 +3037,7 @@
     }
   });
   // 43 — y baja lento y con cuidado
-  anda(87.44, 90.42, 'lento', PARED_(), de(DESC, {
+  anda(92.74, 95.72, 'lento', PARED_(), de(DESC, {
     z: 6,
     v: 0.44,
     f: 0.56,
@@ -3039,7 +3073,8 @@
   /* ============================================================
      LA PREGUNTA, LA ACCION Y EL CIERRE
      ============================================================ */
-  habla(90.42, 93.72, 'pregunta', CAMPO, [0, 0, -1.2], {
+  habla(95.72, 99.02, 'pregunta', CAMPO, [0, 0, -1.2], {
+    vuelta: 180,
     mano: 'abierta',
     luz: luz(DIA, [-0.50, 0.44, -0.50], {
       solC: 0xFFE0B8,
@@ -3055,8 +3090,8 @@
       });
     },
     pose: function (p, T, v) {
-      var k = suave(90.35, 90.7, T) * (1 - suave(91.7, 92.1, T)),
-        s = suave(92.3, 92.6, T);
+      var k = suave(95.65, 96, T) * (1 - suave(97, 97.4, T)),
+        s = suave(97.6, 97.9, T);
       p.rumbo = 180;
       p.torax[1] += 4 * Math.sin(T * 1.7);
       p.cabeza[0] += 3 * v;
@@ -3087,7 +3122,8 @@
       };
     }
   });
-  habla(93.72, 95.12, 'te leo', CAMPO, [0, 0, -1.2], {
+  habla(99.02, 100.42, 'te leo', CAMPO, [0, 0, -1.2], {
+    vuelta: 180,
     modelo: CARA,
     mano: 'senala',
     luz: luz(DIA, [-0.50, 0.44, -0.50], {
@@ -3100,7 +3136,7 @@
     },
     pose: function (p, T) {
       p.rumbo = 180;
-      var k = suave(93.65, 93.95, T),
+      var k = suave(98.95, 99.25, T),
         y = 0.03 * Math.sin(T * 9);
       return C.apunta(p, k, [-0.02, -0.34 + y, -0.32], [0.0, -1, -0.12], [-0.6, 0, -0.8], [0.9, -0.3, 0.3]);
     },
@@ -3125,52 +3161,52 @@
     etapaPre: 'ETAPA ',
     paso: 'paso',
     escenas: ESCENAS(),
-    rotulos: [[-0.45, 1.5, '¿ESTÁS *LOCO*?', 1.35], [2.98, 4.70, 'MONTE *EVEREST*', 1.15], [73.95, 76.9, '¡LA *CUMBRE*!', 1.35], [79.1, 81.8, '¡FALTA *BAJAR*!', 1.2], [85.5, 87.4, '¡TU *FOTO*!', 1.3], [90.5, 93.6, '¿TE *ATREVES*?', 1.25], [93.75, null, '¡TE LEO *ABAJO*!', 1.15]],
-    etapas: [[4.9, 13.74, 1, 'PREPARACIÓN'], [13.90, 27.5, 2, 'CAMPO BASE'], [27.65, 39.2, 3, 'CASCADA DE HIELO'], [39.36, 47.05, 4, 'VALLE DEL SILENCIO', 46], [47.22, 54.7, 5, 'PARED DEL LHOTSE', 48], [54.88, 63.3, 6, 'COLLADO SUR'], [63.48, 73.8, 7, 'A LA CUMBRE']],
-    fichas: [[6.5, 8.35, 'PERMISO', 'verde'], [8.45, 9.6, 'ENTRENAMIENTO'], [9.68, 10.5, 'VISA', 'verde'], [10.6, 11.85, 'SEGURO DE RESCATE', 'rojo'], [11.95, 13.75, 'VUELO A LUKLA'], [24.8, 26.3, 'NAMCHE BAZAAR'], [26.45, 27.5, 'ACLIMATARTE', 'verde'], [33.0, 34.3, 'BLOQUES DE HIELO'], [34.45, 35.7, 'GRIETAS', 'rojo'], [35.85, 37.65, 'ESCALERAS', 'rojo'], [44.2, 47.0, 'CAMPAMENTOS 1 Y 2', 'verde'], [53.3, 54.7, 'HIELO AZUL'], [60.8, 63.3, 'ÚLTIMO DESCANSO', 'verde'], [68.55, 69.85, 'EL BALCÓN · 8.400 M'], [69.95, 71.25, 'CUMBRE SUR · 8.750 M'], [72.0, 73.8, 'ARISTA FINAL', 'rojo'], [87.6, 90.3, 'LENTO Y CON CUIDADO', 'verde']],
+    rotulos: [[-0.45, 1.5, '¿ESTÁS *LOCO*?', 1.35], [2.98, 4.7, 'MONTE *EVEREST*', 1.15], [79.1667, 82.1167, '¡LA *CUMBRE*!', 1.35], [84.4, 87.1, '¡FALTA *BAJAR*!', 1.2], [90.8, 92.7, '¡TU *FOTO*!', 1.3], [95.8, 98.9, '¿TE *ATREVES*?', 1.25], [99.05, null, '¡TE LEO *ABAJO*!', 1.15]],
+    etapas: [[4.9, 14.0567, 1, 'PREPARACIÓN'], [14.2167, 29.0667, 2, 'CAMPO BASE'], [29.35, 40.9167, 3, 'CASCADA DE HIELO'], [41.0767, 49.1333, 4, 'VALLE DEL SILENCIO', 46], [49.3033, 58.45, 5, 'PARED DEL LHOTSE', 48], [58.7467, 68.3, 6, 'COLLADO SUR'], [68.4967, 79.0167, 7, 'A LA CUMBRE']],
+    fichas: [[6.5, 8.35, 'PERMISO', 'verde'], [8.45, 9.6, 'ENTRENAMIENTO'], [9.68, 10.7667, 'VISA', 'verde'], [10.8667, 12.1167, 'SEGURO DE RESCATE', 'rojo'], [12.2167, 14.0667, 'VUELO A LUKLA'], [26.3667, 27.8667, 'NAMCHE BAZAAR'], [28.0167, 29.0667, 'ACLIMATARTE', 'verde'], [34.7167, 36.0167, 'BLOQUES DE HIELO'], [36.1667, 37.4167, 'GRIETAS', 'rojo'], [37.5667, 39.3667, 'ESCALERAS', 'rojo'], [46.2833, 49.0833, 'CAMPAMENTOS 1 Y 2', 'verde'], [57.05, 58.45, 'HIELO AZUL'], [65.8, 68.3, 'ÚLTIMO DESCANSO', 'verde'], [73.5667, 75.05, 'EL BALCÓN · 8.400 M'], [75.15, 76.4667, 'CUMBRE SUR · 8.750 M'], [77.2167, 79.0167, 'ARISTA FINAL', 'rojo'], [92.9, 95.6, 'LENTO Y CON CUIDADO', 'verde']],
     contadores: [{
       de: 2860,
       a: 5364,
       unidad: 'M',
-      cuando: 18.65,
-      corre: [18.75, 20.6],
-      hasta: 21.7,
+      cuando: 18.9667,
+      corre: [19.0667, 20.9167],
+      hasta: 22.0167,
       y: 1240,
       px: 210
     }, {
       de: 5364,
       a: 6400,
       unidad: 'M',
-      cuando: 41.6,
-      corre: [41.7, 42.9],
-      hasta: 43.95,
+      cuando: 43.6833,
+      corre: [43.7833, 44.9833],
+      hasta: 46.0333,
       y: 1240,
       px: 200
     }, {
       de: 6400,
       a: 7100,
       unidad: 'M',
-      cuando: 50.4,
-      corre: [50.5, 51.7],
-      hasta: 52.45,
+      cuando: 52.4833,
+      corre: [52.5833, 53.7833],
+      hasta: 56.2,
       y: 1240,
       px: 210
     }, {
       de: 7100,
       a: 7950,
       unidad: 'M',
-      cuando: 57.8,
-      corre: [57.9, 59.4],
-      hasta: 60.5,
+      cuando: 61.6833,
+      corre: [61.7833, 63.2833],
+      hasta: 65.5,
       y: 1240,
       px: 210
     }, {
       de: 7950,
       a: 8849,
       unidad: 'M',
-      cuando: 74.7,
-      corre: [74.8, 75.9],
-      hasta: 76.95,
+      cuando: 79.9167,
+      corre: [80.0167, 81.1167],
+      hasta: 82.25,
       y: 1240,
       px: 220
     }],
@@ -3184,56 +3220,56 @@
       peligroso: 'rojo',
       cuidado: 'verde'
     },
-    suena: [['whoosh', 1.5, 0.5], ['golpe', 1.9, 0.35], ['whoosh', 2.9, 0.6], ['golpe', 7.62, 0.8], ['pop', 8.0, 0.4], ['whoosh', 8.38, 0.4], ['golpe', 10.02, 0.7], ['whoosh', 10.5, 0.5], ['whoosh', 11.9, 0.6], ['rueda', 12.75, 0.8], ['campana', 14.2, 0.20], ['campana', 15.3, 0.16], ['whoosh', 16.0, 0.4], ['publico', 17.4, 0.4], ['pop', 20.6, 0.5], ['whoosh', 24.55, 0.4], ['whoosh', 29.2, 0.5], ['golpe', 32.4, 0.2], ['whoosh', 34.3, 0.4], ['pop', 42.9, 0.4], ['pop', 51.7, 0.5], ['golpe', 53.1, 0.5], ['golpe', 54.0, 0.5], ['pop', 59.4, 0.5], ['whoosh', 63.35, 0.4], ['whoosh', 68.45, 0.5], ['campana', 74.0, 0.3], ['publico', 74.0, 0.5], ['pop', 75.9, 0.6], ['whoosh', 78.95, 0.4], ['pop', 85.45, 0.6], ['whoosh', 95.0, 0.5]].concat([26.5, 42.2, 43.3, 51.0, 58.6, 61.5, 66.5, 72.4].map(function (t) {
+    suena: [['whoosh', 1.5, 0.5], ['golpe', 1.9, 0.35], ['whoosh', 2.9, 0.6], ['golpe', 7.62, 0.8], ['pop', 8, 0.4], ['whoosh', 8.38, 0.4], ['golpe', 10.2867, 0.7], ['whoosh', 10.7667, 0.5], ['whoosh', 12.1667, 0.6], ['rueda', 13.0167, 0.8], ['campana', 14.5167, 0.20], ['campana', 15.6167, 0.16], ['whoosh', 16.3167, 0.4], ['publico', 17.7167, 0.4], ['pop', 20.9167, 0.5], ['whoosh', 26.1167, 0.4], ['whoosh', 30.9, 0.5], ['golpe', 34.1167, 0.2], ['whoosh', 36.0167, 0.4], ['pop', 44.9833, 0.4], ['pop', 53.7833, 0.5], ['golpe', 56.85, 0.5], ['golpe', 57.75, 0.5], ['pop', 63.2833, 0.5], ['whoosh', 68.3667, 0.4], ['whoosh', 73.4667, 0.5], ['campana', 79.2167, 0.3], ['publico', 79.2167, 0.5], ['pop', 81.1167, 0.6], ['whoosh', 84.25, 0.4], ['pop', 90.75, 0.6], ['whoosh', 100.3, 0.5]].concat([28.0667, 44.2833, 45.3833, 53.0833, 62.4833, 66.5, 71.5167, 77.6167].map(function (t) {
       return ['jadeo', t, 0.7];
-    })).concat([[0, 0.7], [3.0, 0.5], [16.1, 0.4], [21.9, 0.5], [29.3, 0.5], [39.3, 0.5], [47.2, 0.6], [49.4, 0.6], [54.8, 0.9], [57.7, 1.0], [63.4, 0.6], [65.7, 0.6], [71.3, 0.7], [75.0, 0.5], [81.9, 1.1], [83.6, 1.1], [87.5, 0.3]].map(function (q) {
+    })).concat([[0, 0.7], [3, 0.5], [16.4167, 0.4], [23.4667, 0.5], [31, 0.5], [41.0167, 0.5], [49.2833, 0.6], [51.4833, 0.6], [58.6667, 0.9], [61.5833, 1.0], [68.4167, 0.6], [70.7167, 0.6], [76.5167, 0.7], [80.2167, 0.5], [87.2, 1.1], [88.9, 1.1], [92.8, 0.3]].map(function (q) {
       return ['viento', q[0], q[1]];
     }))
   });
   function ESCENAS() {
     return [{
       nombre: 'gancho',
-      dur: 4.80,
+      dur: 4.8,
       vo: 'Si estás loco y algún día quieres subir el monte Everest, mira este video.'
     }, {
       nombre: 'permiso',
-      dur: 9.04,
+      dur: 9.3567,
       vo: 'Antes de subir necesitas la preparación y el permiso, entrenamiento previo, la visa, seguro de rescate y vuelo en avioneta a Lukla.'
     }, {
       nombre: 'base',
-      dur: 13.74,
-      vo: 'En la segunda etapa está el trekking al campo base. Aquí te encuentras a 5.364 metros. Aquí realizas la caminata por el valle Khumbu, pasando por Namche Bazaar para aclimatarte.'
+      dur: 15.1233,
+      vo: 'En la segunda etapa está el trekking al campo base. Aquí te encuentras a 5.364 metros sobre el nivel del mar. Aquí realizas la caminata por el valle Khumbu, pasando por Namche Bazaar para aclimatarte.'
     }, {
       nombre: 'cascada',
-      dur: 11.71,
+      dur: 11.7267,
       vo: 'En la siguiente etapa ya estás en la cascada de hielo de Khumbu. Aquí cruzas el laberinto de bloques de hielo, grietas y escaleras de aluminio antes del amanecer.'
     }, {
       nombre: 'silencio',
-      dur: 7.85,
+      dur: 8.2167,
       vo: 'Luego pasas al Valle del Silencio. En esta etapa te estás aclimatando, estableciéndote en el campamento 1 o 2.'
     }, {
       nombre: 'lhotse',
-      dur: 7.66,
-      vo: 'Luego viene la pared del Lhotse. Aquí te encuentras a 7.100 metros, escalando sobre hielo azul.'
+      dur: 9.4433,
+      vo: 'Luego viene la pared del Lhotse. Aquí te encuentras a 7.100 metros sobre el nivel del mar, escalando sobre hielo azul.'
     }, {
       nombre: 'collado',
-      dur: 8.61,
-      vo: 'Luego pasas a la etapa de Collado Sur, a más de 7.950 metros. Es el último descanso que vas a tener.'
+      dur: 9.76,
+      vo: 'Luego pasas a la etapa de Collado Sur, a más de 7.950 metros sobre el nivel del mar. Es el último descanso que vas a tener.'
     }, {
       nombre: 'ataque',
-      dur: 10.45,
+      dur: 10.65,
       vo: 'Pasas al ataque a la cumbre. Aquí es el ascenso nocturno por la cresta sureste, superando el balcón y la cumbre sur para finalmente llegar a la arista final.'
     }, {
       nombre: 'cumbre',
-      dur: 3.16,
+      dur: 3.2433,
       vo: 'Y aquí estás tú, llegando a la cumbre.'
     }, {
       nombre: 'regreso',
-      dur: 13.40,
+      dur: 13.4,
       vo: 'Pero no creas que acaba ahí, porque el regreso es igual de peligroso que la subida, incluso mucho más que la subida. Tómate fotos, presume y luego vuelve lento y con cuidado.'
     }, {
       nombre: 'pregunta',
-      dur: 4.70,
+      dur: 4.7,
       vo: '¿Y tú? ¿Estás tan loco para subir el monte Everest? Te leo en los comentarios.'
     }];
   }

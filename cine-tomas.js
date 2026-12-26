@@ -495,7 +495,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
           pose: function (T) {
             return o.pose(C.parado(T, {
               suelo: o.lugar.alto,
-              ancho: 0.14,
+              ancho: o.ancho || 0.14,
+              rumbo: o.vuelta || 0,
               p: o.p || [0, 0, 0]
             }), T, voz(T));
           },

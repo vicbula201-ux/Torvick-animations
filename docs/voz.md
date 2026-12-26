@@ -91,6 +91,8 @@ Quita silencios o frases enteras de la imagen, la voz y los efectos con una sola
 grabar todo. Pedido del autor (malecón, diciembre de 2026): **entre frases no quedan silencios de casi un segundo**, porque cortan el hilo; tampoco se pegan.
 
 - Se dejan de 0,30 a 0,38 s entre una frase y la otra. Se mide con `herramientas/silencios.py voz.wav` antes y después (`silencedetect` parte el hueco en dos si hay una respiración en el medio y engaña). Conviene hacerlo al armar la pista,
+- **Nunca se corta dentro de una frase** ni se le quita el final ("…metros | sobre el nivel del mar" se oía cortado, pedido del autor en el Everest): se corta solo donde la voz ya terminó, se deja el aire natural
+  de la toma y la unión lleva un fundido corto (30 a 45 ms). Si eso alarga el video unos segundos, gana la naturalidad.
   antes de grabar el video.
 - El corte se come la cola de la toma que termina y llega justo al cambio de plano: así la imagen no salta.
 - Al quitar una frase entera, lo quitado termina justo donde empieza la primera palabra que sigue: antes de eso todavía se ve el subtítulo de lo quitado.

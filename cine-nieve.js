@@ -511,14 +511,17 @@
     B([0, 1.12, 0.78], 0.30, 1.0);
     B([0, 0.98, 1.02], 0.215, 1.0);
     B([0, 0.86, 1.18], 0.135, 0.95, col(0x8A7A6C)); // cuerpo, cuello, cabeza, hocico
-    for (var i = 0; i < 46; i++) {
-      var l = i % 2 ? 1 : -1,
-        z = -0.72 + 1.45 * azar(s + i * 3),
-        y = 0.86 - 0.05 * azar(i);
-      m.tubo([[l * 0.37, y + 0.12, z], [l * 0.41, y - 0.12, z], [l * 0.39, y - 0.42 - 0.12 * azar(i * 5), z + 0.03]], function (u) {
-        return 0.050 * (1 - u * 0.85);
-      }, tono([0x3A2E28, 0x2B2422, 0x5A4636][s % 3], 0.8 + 0.4 * azar(i)), 2, 5);
-    } // la falda de lana
+    // la falda de lana: una masa pareja a cada lado y un fleco corto de mechones gordos (los hilos largos se leian como patas de mas)
+    [-1, 1].forEach(function (l) {
+      for (var k = 0; k < 6; k++) B([l * 0.23, 0.84 - 0.03 * (k % 2), -0.62 + k * 0.25], 0.235, 0.92);
+      for (k = 0; k < 13; k++) {
+        var z = -0.76 + 1.44 * k / 12,
+          y = 0.72 - 0.03 * azar(s + k * 3 + l);
+        m.tubo([[l * 0.33, y + 0.08, z], [l * 0.35, y - 0.05, z + 0.01], [l * 0.32, y - 0.15 - 0.05 * azar(k * 5 + l), z + 0.03]], function (u) {
+          return 0.088 * (1 - 0.92 * u * u);
+        }, tono([0x3A2E28, 0x2B2422, 0x5A4636][s % 3], 0.85 + 0.25 * azar(k + l * 7)), 2, 7);
+      }
+    });
     [-1, 1].forEach(function (l) {
       m.tubo([[l * 0.12, 1.12, 1.02], [l * 0.30, 1.16, 1.03], [l * 0.40, 1.32, 1.08], [l * 0.35, 1.48, 1.10]], function (u) {
         return 0.034 * (1 - 0.8 * u);
@@ -552,38 +555,79 @@
     }, ne, 2, 7);
     return _yk[s] = m.geo();
   }
-  var _yp = null;
-  function yakPata() {
-    if (_yp) return _yp;
-    var m = new C.Malla(),
-      ne = col(0x2B2422);
-    m.tubo([[0, 0, 0], [0, -0.32, 0.02], [0, -0.62, 0]], function (u) {
-      return 0.115 * (1 - 0.55 * u);
-    }, ne, 2, 9);
-    m.tubo([[0, -0.60, 0.005], [0, -0.70, 0.02]], function (u) {
-      return 0.062 + 0.012 * u;
-    }, col(0x17130F), 0, 9);
-    return _yp = m.geo();
+  // la pata en dos tramos: el muslo lanudo y la cana con su casco (un poco mas clara, para que se despegue del cuerpo)
+  var YM = 0.42,
+    YC = 0.40,
+    _yp = {};
+  function yakPata(q) {
+    if (_yp[q]) return _yp[q];
+    var m = new C.Malla();
+    if (q === 'm') m.tubo([[0, 0.10, 0], [0, -0.10, 0], [0, -0.28, 0], [0, -YM - 0.02, 0]], function (u) {
+      return lerp(0.150, 0.078, Math.pow(u, 0.8));
+    }, col(0x33291F), 2, 12);else {
+      m.tubo([[0, 0.02, 0], [0, -0.16, 0], [0, -YC + 0.09, 0]], function (u) {
+        return 0.076 - 0.018 * Math.sin(Math.PI * Math.min(1, u * 1.1));
+      }, col(0x4A3A2C), 2, 11);
+      m.tubo([[0, -YC + 0.10, 0.0], [0, -YC + 0.05, 0.012], [0, -YC, 0.022]], function (u) {
+        return 0.070 + 0.018 * u;
+      }, col(0x17130F), 0, 11);
+    }
+    return _yp[q] = m.geo();
   }
-  // Y: { x, z, rumbo, v, f, sem }; alto(x, z)
+  // Y: { x, z, rumbo, v, f, sem }; alto(x, z). Cada casco se queda clavado en el suelo mientras apoya (0.68 del paso) y la rodilla sale de la cuenta
   function yak(ob, id, t, Y, alto) {
     var a = (Y.rumbo || 0) * G2R,
       d = [Math.sin(a), 0, Math.cos(a)],
-      c = (Y.f || 0.85) * t + (Y.sem || 0) * 0.37,
-      p = add([Y.x, 0, Y.z], mul(d, (Y.v || 0) * t)),
-      an = 24 * ((Y.v || 0) / 0.85),
-      y = alto(p[0], p[2]) + 0.015 * Math.sin(c * 12.566),
-      M = C.Mr([p[0], y, p[2]], Y.rumbo || 0, 0.9 * Math.sin(c * 6.283));
+      X = [Math.cos(a), 0, -Math.sin(a)],
+      v = Y.v || 0,
+      f = Y.f || 0.85,
+      c = f * t + (Y.sem || 0) * 0.37,
+      AP = 0.68,
+      o = add([Y.x, 0, Y.z], mul(d, v * t)),
+      en = function (x, z) {
+        var p = add(o, add(mul(X, x), mul(d, z)));
+        return [p[0], alto(p[0], p[2]), p[2]];
+      };
+    var y = (en(0, 0.52)[1] + en(0, -0.55)[1]) / 2 + 0.012 * Math.sin(c * 12.566),
+      pend = Math.atan2(en(0, 0.52)[1] - en(0, -0.55)[1], 1.07) / G2R,
+      M = C.Mr([o[0], y, o[2]], -pend, Y.rumbo || 0, 0.9 * Math.sin(c * 6.283));
     ob.push({
       id: id + 'c',
       geo: yakCuerpo(Y.sem || 0),
       M: M
     });
-    [[0.17, 0.52, 0], [-0.17, 0.52, 0.5], [0.17, -0.55, 0.75], [-0.17, -0.55, 0.25]].forEach(function (q, i) {
-      ob.push({
-        id: id + 'p' + i,
-        geo: yakPata(),
-        M: C.matrizEn(M, [q[0], 0.72, q[1]], an * Math.sin((c + q[2]) * 6.283))
+    [[0.17, 0.50, 0, 1], [-0.17, 0.50, 0.5, 1], [0.17, -0.55, 0.75, -1], [-0.17, -0.55, 0.25, -1]].forEach(function (q, i) {
+      var g = c + q[2],
+        u = g - Math.floor(g),
+        S = v * AP / f,
+        z,
+        up = 0;
+      if (u < AP) z = S * (0.5 - u / AP);else {
+        var w = (u - AP) / (1 - AP);
+        z = S * (-0.5 + w * w * (3 - 2 * w));
+        up = 0.13 * Math.sin(Math.PI * w);
+      }
+      var pie = en(q[0], q[1] + z),
+        ca = add(o, add(mul(X, q[0]), mul(d, q[1])));
+      pie[1] += up;
+      ca[1] = y + 0.775 + Math.tan(pend * G2R) * q[1];
+      var D = sub(pie, ca),
+        L = Math.min(YM + YC - 0.004, largo(D)),
+        e = norma(D),
+        h = (YM * YM - YC * YC + L * L) / (2 * L),
+        r = Math.sqrt(Math.max(0, YM * YM - h * h)),
+        n = mul(d, q[3]);
+      n = norma(sub(n, mul(e, ve.dot(n, e))));
+      var ro = add(ca, add(mul(e, h), mul(n, r))),
+        fin = add(ca, mul(e, L));
+      [['m', ca, ro], ['c', ro, fin]].forEach(function (s) {
+        var Yy = norma(sub(s[1], s[2])),
+          Zz = norma(cruz(X, Yy));
+        ob.push({
+          id: id + 'p' + i + s[0],
+          geo: yakPata(s[0]),
+          M: C.Me(s[1], X, Yy, Zz)
+        });
       });
     });
   }

@@ -570,8 +570,8 @@
     return p.concat(deLosDos(m), [corte([0, 0.945, 0], [0, -1, 0])]);
   }
   function pantalonPlumasP() {
-    var x = REP.cadera[0], m = []; for (var i = 0; i < 11; i++) { var y = 0.862 - i * 0.069, r = y > 0.5 ? 0.079 + (y - 0.5) * 0.085 : 0.062 + (y - 0.12) * 0.045; m.push(elip([x + (y > 0.6 ? 0.012 : 0.004), y, y > 0.5 ? 0 : -0.004], [r, 0.062, r], y > 0.56 ? 'musloL' : y > 0.44 ? 'rodillaL' : 'piernaL', 0.016)); }
-    return [elip([0, 0.955, -0.004], [0.163, 0.112, 0.118], 'pelvis', 0.05), elip([0, 0.868, 0], [0.078, 0.062, 0.088], 'pelvis', 0.04)].concat(deLosDos([elip([0.072, 0.93, -0.062], [0.094, 0.098, 0.079], 'caderaL', 0.035)].concat(m)), [corte([0, 1.01, 0], [0, 1, 0]), corte([0, 0.125, 0], [0, -1, 0])]);
+    var x = REP.cadera[0], m = []; for (var i = 0; i < 11; i++) { var y = 0.862 - i * 0.069, r = y > 0.5 ? 0.074 + (y - 0.5) * 0.055 : 0.061 + (y - 0.12) * 0.034; m.push(elip([x + (y > 0.6 ? 0.014 : 0.004), y, y > 0.5 ? 0 : -0.004], [r, 0.066, r], y > 0.56 ? 'musloL' : y > 0.44 ? 'rodillaL' : 'piernaL', 0.020)); }
+    return [elip([0, 0.935, -0.004], [0.150, 0.100, 0.108], 'pelvis', 0.05), elip([0, 0.868, 0], [0.078, 0.062, 0.088], 'pelvis', 0.04)].concat(deLosDos([elip([0.070, 0.915, -0.050], [0.084, 0.090, 0.072], 'caderaL', 0.035)].concat(m)), [corte([0, 0.985, 0], [0, 1, 0]), corte([0, 0.125, 0], [0, -1, 0])]);
   }
   function cuelloPlumasP() { return [toro([0, 1.492, -0.006], 0.070, 0.026, [0, 1, 0.22], 'cuello', 0.012), toro([0, 1.522, 0.000], 0.071, 0.022, [0, 1, 0.22], 'cuello', 0.012)]; }
   function cierreP() { return [{ h: 'torax', k: 0.004, caja: [-0.02, 1.0, 0.04, 0.02, 1.46, 0.18], f: (function () { var ps = camperaP().filter(function (q) { return !q.corta; }); return function (x, y, z) { return Math.max(campo(ps, x, y, z) - 0.003, Math.abs(x) - 0.007, 0.04 - z); }; })() }]; }

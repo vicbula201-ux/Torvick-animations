@@ -103,7 +103,7 @@
     // le habla a la camara, parado
     function habla(de, a, nombre, o) {
       escena(de, a, nombre, Object.assign({}, o, { tau: function (t) { return t; },
-        figuras: [{ modelo: Object.assign({}, o.modelo || TOR, { fino: true, manoL: o.manoL || 'puno', manoR: o.mano || 'senala' }), ropa: o.ropa, parche: o.parche || pecho(), sudor: o.sudor, pose: function (T) { return o.pose(C.parado(T, { suelo: o.lugar.alto, ancho: 0.14, p: o.p || [0, 0, 0] }), T, voz(T)); }, cara: function (T) { var v = voz(T); return Object.assign({ boca: v > 0.06 ? 'abierta' : 'sonrisa', abre: 0.10 + labios(T) * 1.05, feliz: false, parpado: C.parpado(T, 0.35), cejas: 0.1 }, o.cara ? o.cara(T, v) : {}); } }].concat(o.mas || []),
+        figuras: [{ modelo: Object.assign({}, o.modelo || TOR, { fino: true, manoL: o.manoL || 'puno', manoR: o.mano || 'senala' }), ropa: o.ropa, parche: o.parche || pecho(), sudor: o.sudor, pose: function (T) { return o.pose(C.parado(T, { suelo: o.lugar.alto, ancho: o.ancho || 0.14, rumbo: o.vuelta || 0, p: o.p || [0, 0, 0] }), T, voz(T)); }, cara: function (T) { var v = voz(T); return Object.assign({ boca: v > 0.06 ? 'abierta' : 'sonrisa', abre: 0.10 + labios(T) * 1.05, feliz: false, parpado: C.parpado(T, 0.35), cejas: 0.1 }, o.cara ? o.cara(T, v) : {}); } }].concat(o.mas || []),
         cam: function (q, T) { var p = o.p || [0, 0, 0]; return o.cam(q, T, o.lugar.alto(p[0], p[2])); } }));
     }
 
