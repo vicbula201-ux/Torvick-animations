@@ -84,6 +84,7 @@
   {
    "n": "durmiendo",
    "fuente": "largos/habitos-grasa/media/tomas/durmiendo.mov",
+   "recorte": "2200:1238:1335:330",
    "desde": 4.0,
    "hasta": 20.0,
    "ancho": 1920,
@@ -127,6 +128,7 @@
   {
    "n": "yogur",
    "fuente": "largos/habitos-grasa/media/tomas/frutas-yogur-griego.mov",
+   "giro": 270,
    "desde": 0.3,
    "hasta": 8.6,
    "ancho": 720,

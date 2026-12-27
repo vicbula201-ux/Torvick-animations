@@ -2501,47 +2501,48 @@
       puntos: false
     }, /*#__PURE__*/React.createElement(K.Telefono, {
       T: T,
-      x: 1400,
-      y: 550,
-      w: 470,
+      horizontal: true,
+      x: 1290,
+      y: 560,
+      w: 530,
       c: at + 0.02,
       clip: props.clip,
       cClip: at - 0.1,
       bucle: true,
-      giro: -8,
-      rot: 3
+      giro: -7,
+      rot: -2
     }), /*#__PURE__*/React.createElement(E.Titulo, {
       T: T,
-      x: 130,
-      y: 340,
+      x: 90,
+      y: 320,
       c: props.cSnack,
       ancla: "izq",
-      tam: 1.35
+      tam: 1.0
     }, 'Un snack\nsaludable'), /*#__PURE__*/React.createElement(E.Rot, {
       T: T,
-      x: 130,
-      y: 620,
+      x: 90,
+      y: 560,
       c: props.cYog,
       ancla: "izq",
       dir: "ninguna",
-      tam: 1.6
+      tam: 1.5
     }, "Yogur"), /*#__PURE__*/React.createElement(E.Rot, {
       T: T,
-      x: 450,
-      y: 620,
+      x: 90,
+      y: 668,
       c: props.cFru,
       ancla: "izq",
       dir: "ninguna",
-      tam: 1.6,
+      tam: 1.5,
       fondo: "blanco"
     }, "Frutas"), /*#__PURE__*/React.createElement(E.Titulo, {
       T: T,
-      x: 130,
-      y: 810,
+      x: 90,
+      y: 860,
       c: props.cAns,
       ancla: "izq",
-      tam: 0.72
-    }, "Para cuando te d\xE9 ansiedad"));
+      tam: 0.66
+    }, 'Para cuando\nte dé ansiedad'));
   }
 
   // la manana antes de entrenar: cada paso es una valla entre la cama y el gimnasio. Con la ropa lista desde la noche anterior, dos menos

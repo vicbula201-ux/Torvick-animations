@@ -31,8 +31,9 @@ del plan. Lo esencial:
   con transición `latigo`, `barrido` o `zoom`, o divididas (la cámara en una
   tarjeta al costado).
 - Las 2 reglas de oro valen igual: todo entra animado y todo deriva.
-- La cámara tiene que estar en pantalla más de la mitad del tiempo: las
-  escenas explican, pero el que conecta es el presentador.
+- **Víctor nunca sale mirando la pantalla** (pedido suyo): si lee, solo la animación a pantalla llena, sin él en la
+  esquina; y poco aire entre frases. `LARGOS.md`, "Ritmo entre frases y mirada". Esto manda sobre cuánto tiempo sale la
+  cámara: el presentador conecta, pero solo cuando te mira.
 - `largos/<id>/media/` no va a git (videos pesados y máscaras); sí van el plan
   y la transcripción. Los `.js` de `largos/` también se generan con `compilar.js`.
 - `largos/disciplina/` es la reedición del video ya publicado (sin crudo):

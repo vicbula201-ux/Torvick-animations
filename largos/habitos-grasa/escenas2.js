@@ -1659,11 +1659,11 @@
     var sat = 0.3 * tramo(T, props.cSobre, props.cSobre + 0.8) + 0.7 * tramo(T, props.cSobre + 1.4, props.cSat + 0.2, Easing.easeInOutSine),
       tie = Math.sin(T * 34) * 3 * sat;
     var brS = {
-        I: [96 + tie, 184],
-        D: [96 - tie, 184]
+        I: [142 + tie, 176],
+        D: [142 - tie, 176]
       },
       pS = HG.poseTor(brS),
-      mS = HG.enTor(400, 970, 0.42, 600, (pS.izq.mano[1] + pS.der.mano[1]) / 2 - 8);
+      mS = HG.enTor(400, 985, 0.42, 600, (pS.izq.mano[1] + pS.der.mano[1]) / 2 - 8);
     return /*#__PURE__*/React.createElement(E.Escena, {
       T: T,
       at: at,
@@ -1822,7 +1822,7 @@
     }, /*#__PURE__*/React.createElement(E.Titulo, {
       T: T,
       x: 90,
-      y: 225,
+      y: 190,
       c: props.cSobre,
       ancla: "izq",
       tam: 1.05,
@@ -1830,7 +1830,7 @@
     }, 'No te\nsobreesfuerces'), /*#__PURE__*/React.createElement(Tor, {
       T: T,
       x: 400,
-      y: 970,
+      y: 985,
       s: 0.42,
       c: props.cSobre + 0.1,
       boca: sat > 0.5 ? 'dientes' : 'triste',

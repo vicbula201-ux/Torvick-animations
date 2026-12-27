@@ -79,7 +79,8 @@
   // telefono con un clip vertical: entra subiendo, flota, se inclina un poco
   function Telefono(props) {
     var T = props.T, w = props.w || 380;
-    var h = w * 2.04;
+    // horizontal: el celular acostado (w es siempre su lado corto), para mostrar una toma apaisada
+    var acostado = !!props.horizontal, h = acostado ? w : w * 2.04, a = acostado ? w * 2.04 : w;
     var e = junta(entra(T, props.c, { dy: 140, blur: 14, desde: 0.08, dur: 0.85, ease: mov.suave }), sale(T, props.s, 0.3));
     if (e.opacity <= 0.002) return null;
     var giro = (props.giro == null ? -10 : props.giro) * (1 - e.p) + Math.sin((T + hash(props.x)) * 0.9) * 2.2;
@@ -87,7 +88,7 @@
     return (
       <E.Pos x={props.x} y={props.y} e={e} rot={props.rot || 0} dy={deriva(T, hash(props.x + 'tel'), 6)}>
         <div style={{ perspective: 1800 }}>
-          <div style={{ width: w, height: h, borderRadius: radio, background: INK, padding: bisel, position: 'relative',
+          <div style={{ width: a, height: h, borderRadius: radio, background: INK, padding: bisel, boxSizing: 'border-box', position: 'relative',
             boxShadow: '0 3px 6px rgba(20,17,15,0.18), 0 40px 90px rgba(20,17,15,0.34)',
             transform: 'rotateY(' + giro.toFixed(2) + 'deg) rotateX(' + (6 * (1 - e.p)).toFixed(2) + 'deg)' }}>
             <div style={{ width: '100%', height: '100%', borderRadius: radio - bisel, overflow: 'hidden', background: '#2A2522', position: 'relative' }}>
@@ -95,8 +96,8 @@
                 velocidad={props.velocidad} foco={props.foco} /> : null}
               {props.children}
             </div>
-            <div style={{ position: 'absolute', left: '50%', top: bisel + w * 0.03, width: w * 0.28, height: w * 0.075,
-              marginLeft: -w * 0.14, borderRadius: w * 0.04, background: INK }} />
+            <div style={acostado ? { position: 'absolute', top: '50%', left: bisel + w * 0.03, width: w * 0.075, height: w * 0.28, marginTop: -w * 0.14, borderRadius: w * 0.04, background: INK }
+              : { position: 'absolute', left: '50%', top: bisel + w * 0.03, width: w * 0.28, height: w * 0.075, marginLeft: -w * 0.14, borderRadius: w * 0.04, background: INK }} />
           </div>
         </div>
         {props.rotulo ? (

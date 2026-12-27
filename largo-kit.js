@@ -119,7 +119,10 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   function Telefono(props) {
     var T = props.T,
       w = props.w || 380;
-    var h = w * 2.04;
+    // horizontal: el celular acostado (w es siempre su lado corto), para mostrar una toma apaisada
+    var acostado = !!props.horizontal,
+      h = acostado ? w : w * 2.04,
+      a = acostado ? w * 2.04 : w;
     var e = junta(entra(T, props.c, {
       dy: 140,
       blur: 14,
@@ -143,11 +146,12 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       }
     }, /*#__PURE__*/React.createElement("div", {
       style: {
-        width: w,
+        width: a,
         height: h,
         borderRadius: radio,
         background: INK,
         padding: bisel,
+        boxSizing: 'border-box',
         position: 'relative',
         boxShadow: '0 3px 6px rgba(20,17,15,0.18), 0 40px 90px rgba(20,17,15,0.34)',
         transform: 'rotateY(' + giro.toFixed(2) + 'deg) rotateX(' + (6 * (1 - e.p)).toFixed(2) + 'deg)'
@@ -169,7 +173,16 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       velocidad: props.velocidad,
       foco: props.foco
     }) : null, props.children), /*#__PURE__*/React.createElement("div", {
-      style: {
+      style: acostado ? {
+        position: 'absolute',
+        top: '50%',
+        left: bisel + w * 0.03,
+        width: w * 0.075,
+        height: w * 0.28,
+        marginTop: -w * 0.14,
+        borderRadius: w * 0.04,
+        background: INK
+      } : {
         position: 'absolute',
         left: '50%',
         top: bisel + w * 0.03,

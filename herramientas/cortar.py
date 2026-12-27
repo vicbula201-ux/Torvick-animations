@@ -17,8 +17,9 @@ Siempre:
   - rehace la transcripcion en la linea de tiempo del corte:
     largos/<id>/transcripcion.json/.js/.txt (con las correcciones del json);
   - arma la voz: corta el audio con fundidos cruzados de 20 ms en cada salto,
-    centra la voz, saca graves y un poco de ruido, comprime suave y la deja en
-    -14 LUFS (lo que usa YouTube) -> largos/<id>/media/voz-corte.wav
+    centra la voz y le da UNA ganancia pareja (hacia -14 LUFS sin pasar de -1 dBFS
+    de pico) -> largos/<id>/media/voz-corte.wav. Con "pulir": true en el json
+    ademas ecualiza, limpia y comprime (audio de celular con ruido)
 
 Opciones:
   --video liviano     largos/<id>/media/fuente.mp4 (1280x720) para planificar y
@@ -139,10 +140,17 @@ def restar(rangos, quitar):
     return out
 
 
-def acortar_silencios(rangos, env, cfg):
-    """saca el medio de los silencios largos sobre la linea de tiempo ya cortada"""
+def acortar_silencios(rangos, env, cfg, toma=None, aire=None):
+    """saca el medio de los silencios largos sobre la linea de tiempo ya cortada.
+      max / queda / antes         una pausa dentro de una toma: si pasa de max, queda en "queda" (con "antes"
+                                  justo delante de la palabra que sigue)
+      uniones {max, queda, antes} el silencio en la union de dos tomas: es donde mas se nota el tiempo muerto
+                                  (la persona ya termino la linea y se queda mirando), va mas corto
+      aire {toma: s}              una toma que pide su propio aire delante (un capitulo): "aire" en su tramo"""
     umbral = cfg.get('umbral_db', -44)
     refl = [tuple(r) for r in cfg.get('tramos_reflexivos', [])]
+    toma = toma or list(range(len(rangos)))
+    aire = aire or {}
     # linea de tiempo virtual: cuadros de 10 ms de cada tramo, en orden
     idx = []  # (tramo, segundo crudo)
     for k, (a, b) in enumerate(rangos):
@@ -161,13 +169,18 @@ def acortar_silencios(rangos, env, cfg):
             j += 1
         largo = (j - i) / 100.0
         s0 = idx[i][1]
-        es_refl = any(x <= s0 < y for x, y in refl)
-        mx = cfg['reflexivo']['max'] if es_refl else cfg['max']
-        queda = cfg['reflexivo']['queda'] if es_refl else cfg['queda']
-        antes = cfg.get('antes', 0.17)
+        t0, t1 = toma[idx[i][0]], toma[idx[j - 1][0]] if j < n else None
+        regla = cfg
+        if t1 is not None and t0 != t1:
+            regla = cfg.get('uniones', cfg)
+            if t1 in aire:
+                regla = {'max': aire[t1], 'queda': aire[t1], 'antes': min(0.12, aire[t1] / 2)}
+        elif any(x <= s0 < y for x, y in refl):
+            regla = cfg['reflexivo']
+        antes = regla.get('antes', cfg.get('antes', 0.17))
         # el silencio del principio y del final del video no se toca
-        if largo > mx and i > 0 and j < n:
-            v0 = i + int(round((queda - antes) * 100))
+        if largo > regla['max'] and i > 0 and j < n:
+            v0 = i + int(round((regla['queda'] - antes) * 100))
             v1 = j - int(round(antes * 100))
             if v1 - v0 >= 6:
                 sacar.append((v0, v1))
@@ -233,7 +246,23 @@ def armar_voz(x, cuadros):
     return y[XF:XF + total]
 
 
+def ganancia_voz(y, salida):
+    """la voz tal cual: solo los cortes y una ganancia pareja (regla del autor: su voz no se procesa). Sube lo que
+    deje el pico, hasta -14 LUFS y sin pasar de -1 dBFS"""
+    pico = float(np.abs(y).max()) or 1.0
+    pcm = (np.clip(y, -1, 1) * 32767).astype(np.int16)
+    log = subprocess.run(['ffmpeg', '-v', 'info', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-',
+                          '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], input=pcm.tobytes(), capture_output=True).stderr.decode()
+    lufs = float(log[log.rfind('I:') + 2:].split('LUFS')[0])
+    db = min(-14 - lufs, -1 - 20 * math.log10(pico))
+    pcm = (np.clip(y * 10 ** (db / 20), -1, 1) * 32767).astype(np.int16)
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', salida],
+                   input=pcm.tobytes(), check=True)
+    return {'input_i': '%.1f' % lufs, 'input_tp': '%.1f' % (20 * math.log10(pico)), 'gana': db}
+
+
 def pulir_voz(y, salida):
+    """ecualiza, baja el ruido y comprime. Solo si cortes.json lo pide ("pulir": true): un audio de celular con ruido"""
     # voz al centro (la mitad del ancho estereo), sin cambiar el nivel
     m, s = (y[:, 0] + y[:, 1]) / 2, (y[:, 0] - y[:, 1]) / 2
     y = np.stack([m + 0.5 * s, m - 0.5 * s], axis=1)
@@ -376,9 +405,21 @@ def main():
             print('ojo: el corte', q, 'no tiene palabras adentro (no se aplica)', file=sys.stderr)
         else:
             quitar.append(r)
-    base = []
-    for tr in cfg['tramos']:
-        base.extend(restar([(tr['de'], tr['a'])], quitar))
+    # "pegar": pausas de adentro de una frase que se cierran a mano, en tiempos de la fuente
+    # (dejan la frase dicha de un solo impulso; solo si ahi hay silencio de verdad)
+    for qa, qb in cfg.get('pegar', []):
+        nivel = float(np.max(env[int(qa * 100):int(qb * 100) + 1]))
+        if nivel > cfg['silencios'].get('umbral_db', -40) + 6:
+            print('ojo: "pegar" %.2f-%.2f no es silencio (%.0f dB): no se aplica' % (qa, qb, nivel), file=sys.stderr)
+        else:
+            quitar.append((qa, qb))
+    base, toma, aire = [], [], {}
+    for k, tr in enumerate(cfg['tramos']):
+        r = restar([(tr['de'], tr['a'])], quitar)
+        base.extend(r)
+        toma.extend([k] * len(r))
+        if 'aire' in tr:
+            aire[k] = tr['aire']
     crudo_s = sum(b - a for a, b in base)
 
     if a.revisar:
@@ -390,7 +431,7 @@ def main():
             print('%7.2f-%7.2f  %s [%s] %s' % (qa, qb, ' '.join(antes), ' '.join(dentro), ' '.join(despues)))
 
     # 2) silencios largos
-    rangos, sacado, nsil = acortar_silencios(base, env, cfg['silencios'])
+    rangos, sacado, nsil = acortar_silencios(base, env, cfg['silencios'], toma, aire)
     cuadros = cuadrar(rangos)
     dur = sum(fb - fa for fa, fb in cuadros) / FPS
     print('corte: %.1f s (de %.1f s de tramos; %d silencios acortados, -%.1f s) · %d tramos' %
@@ -445,7 +486,7 @@ def main():
         for w in dueno.get(k, []):
             p = w['p']
             for c in corr:
-                if c['de'] <= w['ini'] <= c['a'] and c['busca'] in p:
+                if c['de'] <= w['ini'] <= c['a'] and c['busca'] in p and c['pon'] not in p:
                     p = p.replace(c['busca'], c['pon'])
             pal.append({'p': p, 'ini': round(t0 + max(w['ini'], a0) - a0, 3),
                         'fin': round(t0 + min(w['fin'], b0) - a0, 3)})
@@ -467,7 +508,8 @@ def main():
     voz = os.path.join(media, 'voz-corte.wav')
     if not a.sin_voz or not os.path.exists(voz):
         xv = x
-        if cfg.get('voz'):
+        # si "audio" ya es el microfono puesto en el tiempo de la camara (voz-mic.wav), la voz sale directo de ahi
+        if cfg.get('voz') and os.path.basename(cfg['audio']) != 'voz-mic.wav':
             # microfono externo sincronizado (herramientas/sincronizar-mic.py): la voz sale de ahi,
             # los cortes y silencios siguen saliendo del audio de la camara
             v = cfg['voz']
@@ -492,9 +534,10 @@ def main():
             print('voz del microfono: %s (%s)' % (v['archivo'], ('curva de %d puntos' % len(curva)) if curva else
                   ('desfase %+.4f s, deriva %.2e' % (v['desfase'], v.get('deriva', 0.0)))), file=sys.stderr)
         y = armar_voz(xv, cuadros)
-        j = pulir_voz(y, voz)
+        j = pulir_voz(y, voz) if cfg.get('pulir') else ganancia_voz(y, voz)
         xv = y = None        # varios GB: se sueltan antes del video
-        print('voz: %s (estaba en %s LUFS, pico %s dBTP)' % (voz, j['input_i'], j['input_tp']), file=sys.stderr)
+        print('voz: %s (estaba en %s LUFS, pico %s dB%s)' % (voz, j['input_i'], j['input_tp'], '' if cfg.get('pulir') else
+              '; solo ganancia, %+.1f dB' % j['gana']), file=sys.stderr)
     del x
 
     # 6) video
