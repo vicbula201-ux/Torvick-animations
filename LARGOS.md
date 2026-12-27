@@ -20,7 +20,7 @@ largos/<id>/
 herramientas/
   transcribir.py      voz -> palabras con tiempo (parakeet + whisper, sin internet)
   mirada.py           en qué ratos mira a la cámara (ver "Ritmo entre frases y mirada")
-  recortar.py         separa a la persona del fondo (Robust Video Matting) para p.detras
+  persona.py          separa a la persona del fondo (Robust Video Matting) para p.detras
   revisar-largo.js    revisa el plan antes de grabar
   grabar-largo.js     graba el MP4 final (1080p o 4K) + subtítulos .srt
   tramos.py           solo para reeditar un video que ya traía edición

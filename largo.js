@@ -8,7 +8,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 
      camara   el video con encuadres (plano, primer plano, golpe de zoom,
               empuje lento), blanco y negro, y metida en una tarjeta al costado
-     detras   textos gigantes DETRAS de la persona (mascara de recortar.py)
+     detras   textos gigantes DETRAS de la persona (mascara de persona.py)
      escenas  explicaciones a pantalla completa (papel claro o tinta) con
               entradas de latigo, barrido, zoom o fundido
      encima   titulares al costado, frases clave, etiquetas, tarjetas, datos,
@@ -1053,7 +1053,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   /* =========================================================
      DETRAS: la persona recortada encima de los textos gigantes.
      Las mascaras (PNG en grises, una por cuadro) las calcula
-     herramientas/recortar.py en largos/<id>/media/recorte/.
+     herramientas/persona.py en largos/<id>/media/recorte/.
      ========================================================= */
 
   var PENDIENTES = []; // dibujos asincronos que el grabador espera antes de la foto

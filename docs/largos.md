@@ -27,7 +27,7 @@ del plan. Lo esencial:
   se veían "chafa"); el lienzo usa la paleta de cinco + blanco/papel.
 - Sobre la cámara: frases clave al ritmo de la voz, titulares al costado de la
   cara, palabras gigantes **detrás de la persona** (`p.detras`, máscaras de
-  `herramientas/recortar.py`), tarjetas, datos, recortes de estudios. Escenas
+  `herramientas/persona.py`), tarjetas, datos, recortes de estudios. Escenas
   con transición `latigo`, `barrido` o `zoom`, o divididas (la cámara en una
   tarjeta al costado).
 - Las 2 reglas de oro valen igual: todo entra animado y todo deriva.
