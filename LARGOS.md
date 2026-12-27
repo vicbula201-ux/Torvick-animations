@@ -22,6 +22,7 @@ herramientas/
   mirada.py           en qué ratos mira a la cámara (ver "Ritmo entre frases y mirada")
   persona.py          separa a la persona del fondo (Robust Video Matting) para p.detras
   revisar-largo.js    revisa el plan antes de grabar
+  textos-largo.js     textos cortados por el borde, encimados o que duran muy poco
   grabar-largo.js     graba el MP4 final (1080p o 4K) + subtítulos .srt
   tramos.py           solo para reeditar un video que ya traía edición
   audio.py            mezcla voz + efectos (+ música opcional)
@@ -42,7 +43,8 @@ herramientas/
 3. `python3 herramientas/transcribir.py largos/<id>/media/fuente.mp4 --out largos/<id>/transcripcion.json`
 4. Escribir `largos/<id>/plan.jsx` (receta abajo) y sumar sus dos `<script>`
    en `largo.html`.
-5. `node compilar.js && node herramientas/revisar-largo.js <id>`
+5. `node compilar.js && node herramientas/revisar-largo.js <id>`, y luego `node herramientas/textos-largo.js <id>` (unos 4 min;
+   con `desde hasta` en segundos mira solo ese rato). Lo que avise se mira con una foto.
 6. Mirar `largo.html#<id>` o fotos sueltas:
    `node herramientas/grabar-largo.js <id> --cuadros 12.5,40,61`
 7. **Exportar en 4K con el master**:
@@ -315,7 +317,8 @@ mirando la pantalla. Las reglas, y lo que las cumple solo:
 4. Un capítulo termina en la última idea ("sostenibilidad"), no en la frase de relleno que viene después.
 
 Una escena pensada para la esquina que se queda sola se corre al centro (215 px; `corre` en el beat lo cambia), y las
-listas a pantalla llena llevan un dibujo al costado (`dibujo: (T, props) => elemento`).
+listas a pantalla llena llevan un dibujo al costado (`dibujo: (T, props) => elemento`). Si la escena ya usa el lado derecho
+(un título o un rótulo pasado de x 1400), lleva `corre: 0`: al correrse, el borde corta el texto.
 
 **Tomas de apoyo:** en `clips.json`, `"recorte": "ancho:alto:x:y"` (en píxeles del original) acerca el plano para dejar algo
 afuera (la computadora en la esquina) y `"giro": 270` endereza una toma vertical. Un video grabado acostado va en un

@@ -828,7 +828,7 @@
     cJusto: t('justo antes de dormir') - 0.05,
     cInter: t('va a interferir') + 0.2,
     cDesp: t('cómo te vas a despertar') + 0.3,
-    cDolor: t('dolor de barriga') - 0.1
+    cDolor: t('probablemente con dolor') - 0.05
   }, {
     camara: 'izq'
   }), esc(t('tengo otro vídeo'), t('Capítulo 7') - 0.12, HG.EscPilares, {
@@ -859,7 +859,7 @@
     pq = t('porque tenía un sistema');
   pon(capit(7, 809.4, 'Diseña tu entorno', ['entorno'], {
     dice: 'Diseña tu entorno',
-    fin: od - 0.1,
+    fin: od + 0.5,
     fs: 124,
     sub: 'Haz que sea fácil',
     cSub: t('Haz que sea fácil') - 0.05,
@@ -889,7 +889,8 @@
     cNada: t('por nada del mundo, aunque') - 0.05
   }, {
     camara: 'pip',
-    sinCara: [[t('unas sirenas') - 0.5, t('antes de llegar a esa') + 0.6]]
+    sinCara: [[t('unas sirenas') - 0.5, t('antes de llegar a esa') + 0.6]],
+    corre: 0
   }), golpe(pro - 0.1, asi - 0.1, 1.2), p.texto(pro - 0.05, asi - 0.1, 'No se iba a poner protector auditivo', {
     marcadas: ['No']
   }), esc(asi, pq - 0.1, HG.EscOdisea2, {
@@ -1012,7 +1013,7 @@
     }],
     titulos: [{
       txt: 'Entrenar temprano',
-      c: t('levantarte temprano') + 0.3,
+      c: t('levantarte temprano') + 0.95,
       s: t('Una cosa que hacen') - 0.1,
       m: ['temprano']
     }, {
@@ -1097,7 +1098,8 @@
     cDec: t('cantidad posible de') - 0.2,
     cVol: t('fuerza de voluntad', 1079.7) - 0.1
   }, {
-    camara: 'pip'
+    camara: 'pip',
+    corre: 0
   }), golpe(nd - 0.1, se - 0.05, 1.18), p.titular(nd, se - 0.1, 'No dependas\nde tu\nmotivación', {
     lado: 'der',
     pos: [1840, 480],
@@ -1110,7 +1112,8 @@
     cFac: t('que te facilite a') - 0.05,
     cGan: t('incluso cuando no') - 0.05
   }, {
-    camara: 'pip'
+    camara: 'pip',
+    corre: 0
   }));
 
   /* ---------------- habito 8 ---------------- */
@@ -1152,9 +1155,6 @@
   }), golpe(t('esa mentalidad') - 0.1, t('Nada es perfecto') - 0.05, 1.12), p.detras(t('todo o nada') - 0.35, t('Nada es perfecto') - 0.05, 'TODO O NADA', {
     color: 'rojo',
     y: 196
-  }), p.caja(t('Nada es perfecto') - 0.02, t('Y yo también he sido') - 0.05, 'Nada es perfecto', {
-    pos: 'abajo',
-    tam: 1.2
   }), esc(t('Y yo también he sido') - 0.05, t('Y lo único que hace') + 0.1, HG.EscEstricto, {
     muy: [t('muy, pero muy') - 0.05, t('muy, muy estricto') - 0.05, t('muy estricto') - 0.05],
     cApr: t('Y lo que he aprendido'),
@@ -1168,7 +1168,7 @@
     marcadas: ['Ansiedad:rojo']
   }), esc(nes, pf - 0.05, HG.EscSiguiente, {
     cLun: t('siguiente lunes') + 0.3,
-    cSig: t('tu siguiente comida') - 0.05
+    cSig: t('Puedes comenzar desde') - 0.05
   }, {
     camara: 'pip'
   }), esc(pf, t('Eso sí es verdaderamente') - 0.05, HG.EscFluctua, {

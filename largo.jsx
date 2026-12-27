@@ -540,8 +540,11 @@
     var tx = R.w / 2 - fx * vw, ty = R.h / 2 - fy * vh;
     tx = clamp(tx, R.w - vw, 0);
     ty = clamp(ty, R.h - vh, 0);
-    tx += st.dx + (ext ? ext.dx : 0);
-    ty += st.dy + (ext ? ext.dy : 0);
+    // empujada por otra escena: a pantalla llena se corre el cuadro; en tarjeta, la tarjeta entera (con su dibujo)
+    var ex = ext ? ext.dx : 0, ey = ext ? ext.dy : 0;
+    tx += st.dx + ex * (1 - k);
+    ty += st.dy + ey * (1 - k);
+    if (k > 0) R = { x: R.x + ex * k, y: R.y + ey * k, w: R.w, h: R.h };
     var radio = 40, borde = 0;
     if (k > 0 && st.rect) { radio = st.rect.radio == null ? 40 : st.rect.radio; borde = st.rect.borde || 0; }
     return { R: R, k: k, s: s, tx: tx, ty: ty, radio: radio * k, borde: borde * k };

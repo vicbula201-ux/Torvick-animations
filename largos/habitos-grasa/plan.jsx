@@ -268,7 +268,7 @@
   pon(
     golpe(sinc - 0.1, t('Pero de eso se trata') - 0.1, 1.2),
     p.titular(sinc, t('Pero de eso se trata') - 0.2, 'Te soy\nsincero', { lado: 'der', pos: TIT, marcadas: ['sincero'] }),
-    esc(t('Y por supuesto, evita') + 0.1, t('tengo otro vídeo') - 0.1, HG.EscNoche, { cUltra: t('evita ultra procesados') + 0.3, cPes: t('comidas pesadas') - 0.05, cJusto: t('justo antes de dormir') - 0.05, cInter: t('va a interferir') + 0.2, cDesp: t('cómo te vas a despertar') + 0.3, cDolor: t('dolor de barriga') - 0.1 }, { camara: 'izq' }),
+    esc(t('Y por supuesto, evita') + 0.1, t('tengo otro vídeo') - 0.1, HG.EscNoche, { cUltra: t('evita ultra procesados') + 0.3, cPes: t('comidas pesadas') - 0.05, cJusto: t('justo antes de dormir') - 0.05, cInter: t('va a interferir') + 0.2, cDesp: t('cómo te vas a despertar') + 0.3, cDolor: t('probablemente con dolor') - 0.05 }, { camara: 'izq' }),
     esc(t('tengo otro vídeo'), t('Capítulo 7') - 0.12, HG.EscPilares, { cPir: t('la pirámide del fitness') - 0.05, cEnt: t('fitness entrenamiento') + 0.4, cNut: t('nutrición y descanso') - 0.05, cDes: t('y descanso', 807.4) + 0.1, cAqui: t('te dejo el vídeo') - 0.05, cProf: t('ahí profundizo más'), a: clip('pilares-a'), b: clip('pilares-b'), d: clip('pilares-d'), e: clip('pilares-c'), f: clip('pilares-e') }, { entra: 'desliza', sale: 'sube' })
   );
 
@@ -277,11 +277,11 @@
   var od = t('Te has visto la película'), hom = t('está inspirada de'), tr = t('hay un tramo'), pa = t('le iban a estar diciendo');
   var pro = t('no se iba a poner'), asi = t('así que él iba a estar'), pq = t('porque tenía un sistema');
   pon(
-    capit(7, 809.4, 'Diseña tu entorno', ['entorno'], { dice: 'Diseña tu entorno', fin: od - 0.1, fs: 124, sub: 'Haz que sea fácil', cSub: t('Haz que sea fácil') - 0.05, sale: 'iris' }),
+    capit(7, 809.4, 'Diseña tu entorno', ['entorno'], { dice: 'Diseña tu entorno', fin: od + 0.5, fs: 124, sub: 'Haz que sea fácil', cSub: t('Haz que sea fácil') - 0.05, sale: 'iris' }),
     p.titular(t('La Odisea') - 0.05, hom - 0.35, 'La\nOdisea', { lado: 'der', pos: TIT, marcadas: ['Odisea'] }),
     p.etiqueta(t('Christopher Nolan') - 0.1, hom - 0.35, 'Christopher Nolan · 2026', { pos: [1830, 720], ancla: 'der', dir: 'ninguna' }),
     esc(hom, t('El punto es que hay') - 0.05, HG.EscHomero, { cAnos: t('3.000 años'), cHom: t('por Homero') + 0.2, cSim: t('Simpson') - 0.05, cHom2: t('Homero, el escritor'), cGri: t('el escritor griego') }, { camara: 'pip' }),
-    esc(tr - 0.05, t('y tras de eso') - 0.05, HG.EscOdisea1, { cSir: t('unas sirenas') - 0.1, cTent: t('sentir tentado') - 0.05, cTrampa: t('es una trampa') - 0.05, cAntes: t('antes de llegar a esa'), cAmarra: t('lo amarraran') - 0.05, cNada: t('por nada del mundo, aunque') - 0.05 }, { camara: 'pip', sinCara: [[t('unas sirenas') - 0.5, t('antes de llegar a esa') + 0.6]] }),
+    esc(tr - 0.05, t('y tras de eso') - 0.05, HG.EscOdisea1, { cSir: t('unas sirenas') - 0.1, cTent: t('sentir tentado') - 0.05, cTrampa: t('es una trampa') - 0.05, cAntes: t('antes de llegar a esa'), cAmarra: t('lo amarraran') - 0.05, cNada: t('por nada del mundo, aunque') - 0.05 }, { camara: 'pip', sinCara: [[t('unas sirenas') - 0.5, t('antes de llegar a esa') + 0.6]], corre: 0 }),
     golpe(pro - 0.1, asi - 0.1, 1.2),
     p.texto(pro - 0.05, asi - 0.1, 'No se iba a poner protector auditivo', { marcadas: ['No'] }),
     esc(asi, pq - 0.1, HG.EscOdisea2, { cEsc: t('escuchando todo el tiempo') - 0.05, cTrip: t('los tripulantes de'), cTap: t('protectores auditivos', 876.3) - 0.05, cRem: t('mientras ellos remaban'), cQuer: t('con todas sus fuerzas') - 0.1, cNoP: t('Desamarrarse') + 0.1 }, { entra: 'desliza', sale: 'iris' })
@@ -309,7 +309,7 @@
   var co = t('También intenta comer'), fav = t('El punto de todo el capítulo'), re = t('que reduzcas la mayor'), nd = t('No dependas constantemente'), se = t('Sé inteligente');
   pon(
     esc(mn, yo - 0.05, HG.EscManana, { cs: cs, cQuita: t('estar cambiados'), tomas: [{ x: 560, y: 520, z: 1.15 }, { c: t('levantarte temprano') + 0.2, d: 1.6, x: 1480, y: 490, z: 0.66, ease: Easing.easeInOutQuart }, { c: cs[0] - 0.4, d: 1.3, x: 1010, y: 520, z: 0.92, ease: Easing.easeInOutSine }, { c: cs[2] - 0.4, d: 4, x: 1440, y: 490, z: 0.66, ease: Easing.easeInOutSine }],
-      titulos: [{ txt: 'Entrenar temprano', c: t('levantarte temprano') + 0.3, s: t('Una cosa que hacen') - 0.1, m: ['temprano'] }, { txt: 'La noche anterior', c: t('la noche anterior', 1009.3) - 0.05, m: ['noche'] }] }, { entra: 'desliza', sale: 'iris' }),
+      titulos: [{ txt: 'Entrenar temprano', c: t('levantarte temprano') + 0.95, s: t('Una cosa que hacen') - 0.1, m: ['temprano'] }, { txt: 'La noche anterior', c: t('la noche anterior', 1009.3) - 0.05, m: ['noche'] }] }, { entra: 'desliza', sale: 'iris' }),
     suave(yo, t('pero sí tengo la ropa') - 0.1, 1.15),
     esc(t('pero sí tengo la ropa') - 0.05, si - 0.05, HG.EscCloset, { cRopa: t('tengo la ropa en mi closet') + 0.2, cSeg: t('es cuestión de segundos') - 0.05, cPon: t('que me la pongo') + 0.35 }, { entra: 'desliza', sale: 'zoom' }),
     esc(si, me - 0.05, HG.EscManana, { cs: [si - 1, si - 1, si - 1, si - 1, si - 1], cQuita: t('Puedes ponerte la ropa'), cCorre: t('un paso menos') - 0.5, tomas: [{ x: 1480, y: 490, z: 0.66 }, { c: t('un paso menos') - 0.8, d: 1.6, x: 1210, y: 415, z: 0.76 }],
@@ -318,10 +318,10 @@
     esc(cr - 0.02, co - 0.05, HG.EscAyuda, { cSolo: t('si crees que no puedes solo') - 0.05, cPide: t('lo más inteligente es que') - 0.05, cEntr: t('no necesariamente un entrenador') + 0.5, cMama: t('tu mamá') - 0.05, cPapa: t('tu papá') - 0.05, cHer: t('tu hermano') - 0.05, cAmi: t('un amigo') - 0.05, cVoz: t('ser tu voz') - 0.05, cAcomp: t('tu acompañante') - 0.05 }, { camara: 'pip' }),
     esc(co, fav - 0.05, K.EscToma, { tomas: [{ clip: clip('consciente'), origen: '50% 0%' }], titulo: { txt: 'Come sin pantallas', c: t('sin estar constantemente') - 0.05, marcadas: ['sin', 'pantallas'], y: 900, tam: 1.3 } }, { entra: 'desliza', sale: 'iris' }),
     p.etiqueta(t('que para mí es el favorito') - 0.05, re - 0.1, 'Mi capítulo favorito', { pos: [1830, 420], ancla: 'der', dir: 'ninguna', fondo: 'amarillo' }),
-    esc(re, nd - 0.1, HG.EscEntorno, { cDec: t('cantidad posible de') - 0.2, cVol: t('fuerza de voluntad', 1079.7) - 0.1 }, { camara: 'pip' }),
+    esc(re, nd - 0.1, HG.EscEntorno, { cDec: t('cantidad posible de') - 0.2, cVol: t('fuerza de voluntad', 1079.7) - 0.1 }, { camara: 'pip', corre: 0 }),
     golpe(nd - 0.1, se - 0.05, 1.18),
     p.titular(nd, se - 0.1, 'No dependas\nde tu\nmotivación', { lado: 'der', pos: [1840, 480], marcadas: ['motivación:rojo'], tam: 0.72 }),
-    esc(se, t('Capítulo 8') - 0.12, HG.EscEntorno, { fase: 2, cSis: t('ten un sistema') - 0.05, cDis: t('diseña un entorno') - 0.05, cFac: t('que te facilite a') - 0.05, cGan: t('incluso cuando no') - 0.05 }, { camara: 'pip' })
+    esc(se, t('Capítulo 8') - 0.12, HG.EscEntorno, { fase: 2, cSis: t('ten un sistema') - 0.05, cDis: t('diseña un entorno') - 0.05, cFac: t('que te facilite a') - 0.05, cGan: t('incluso cuando no') - 0.05 }, { camara: 'pip', corre: 0 })
   );
 
   /* ---------------- habito 8 ---------------- */
@@ -339,10 +339,9 @@
     esc(t('El problema es que', 1125.4) - 0.05, qt - 0.1, HG.EscLunes, Object.assign({ desde: c8 }, LUNES), { entra: 'zoom', sale: 'iris' }),
     golpe(t('esa mentalidad') - 0.1, t('Nada es perfecto') - 0.05, 1.12),
     p.detras(t('todo o nada') - 0.35, t('Nada es perfecto') - 0.05, 'TODO O NADA', { color: 'rojo', y: 196 }),
-    p.caja(t('Nada es perfecto') - 0.02, t('Y yo también he sido') - 0.05, 'Nada es perfecto', { pos: 'abajo', tam: 1.2 }),
     esc(t('Y yo también he sido') - 0.05, t('Y lo único que hace') + 0.1, HG.EscEstricto, { muy: [t('muy, pero muy') - 0.05, t('muy, muy estricto') - 0.05, t('muy estricto') - 0.05], cApr: t('Y lo que he aprendido'), cNo: t('no sirve para absolutamente') }, { entra: 'desliza', sale: 'desliza' }),
     p.titular(t('niveles de ansiedad') - 0.05, nes - 0.15, 'Ansiedad\ny estrés', { lado: 'der', pos: TIT, marcadas: ['Ansiedad:rojo'] }),
-    esc(nes, pf - 0.05, HG.EscSiguiente, { cLun: t('siguiente lunes') + 0.3, cSig: t('tu siguiente comida') - 0.05 }, { camara: 'pip' }),
+    esc(nes, pf - 0.05, HG.EscSiguiente, { cLun: t('siguiente lunes') + 0.3, cSig: t('Puedes comenzar desde') - 0.05 }, { camara: 'pip' }),
     esc(pf, t('Eso sí es verdaderamente') - 0.05, HG.EscFluctua, { cFlu: t('tu peso fluctúa') - 0.05, cHid: t('la hidratación') - 0.05, cGlu: t('el glucógeno') - 0.05, cCom: t('cantidad de comida', 1171.4) - 0.05, cObs: t('en lugar de obsesionarte') - 0.05, cTend: t('en las tendencias') - 0.05, cRend: t('en tu rendimiento') - 0.05, cSen: t('en tus sensaciones') - 0.05, cFot: t('en tus fotografías') - 0.05 }, { entra: 'sube', sale: 'desliza' }),
     esc(t('Eso sí es verdaderamente') - 0.05, cmp - 0.05, HG.EscBalanza, { cMas: t('más importante que pesarte'), cPes: t('que pesarte en la báscula') + 0.15 }, { entra: 'desliza', sale: 'desliza' }),
     esc(cmp, gen - 0.05, K.EscToma, { tomas: [{ clip: clip('comparando'), origen: '50% 45%', empuje: 0.12 }],

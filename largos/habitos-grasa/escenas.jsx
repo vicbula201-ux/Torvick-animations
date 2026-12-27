@@ -647,7 +647,7 @@
     var kF = tramo(T, props.cCasa - 0.35, props.cCasa + 0.5);
     return (
       <E.Escena T={T} at={at} dur={props.dur} empuje={0}>
-        <K.Viaje T={T} tomas={[{ x: 470, y: 560, z: 1.3 }, { c: props.cCasa - 0.6, d: 1.3, x: 960, y: 540, z: 1 }, { c: props.cRep - 0.3, d: 1.2, x: 1060, y: 580, z: 1.1 }]}>
+        <K.Viaje T={T} tomas={[{ x: 470, y: 545, z: 1.16 }, { c: props.cCasa - 0.6, d: 1.3, x: 960, y: 540, z: 1 }, { c: props.cRep - 0.3, d: 1.2, x: 1060, y: 580, z: 1.1 }]}>
         <Suelo x={X} y={Y + 8} w={760} op={kF} />
         <E.Rot T={T} x={110} y={130} c={at + 0.1} s={props.cRep - 0.45} dir="ninguna" ancla="izq" tam={1.1} fondo="amarillo">Función 1</E.Rot>
         <E.Titulo T={T} x={110} y={310} c={props.cConservar} s={props.cRep - 0.5} ancla="izq" tam={1.12} marcadas={['músculo']}>{'Conservar\ntu músculo'}</E.Titulo>

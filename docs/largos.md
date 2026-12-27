@@ -16,7 +16,7 @@ del plan. Lo esencial:
   `t = LARGOS.buscador(id)` → `t('frase', desde)`. Dentro de una escena sigue
   valiendo `f(fracción)` o los tiempos de `t()`; nunca segundos inventados.
 - Flujo: `herramientas/transcribir.py` → `largos/<id>/plan.jsx` →
-  `node compilar.js && node herramientas/revisar-largo.js <id>` →
+  `node compilar.js && node herramientas/revisar-largo.js <id>; node herramientas/textos-largo.js <id>` →
   `largo.html#<id>` → `node herramientas/grabar-largo.js <id> [--fuente master.mp4 --fps 60 --4k]`
   (MP4 + .srt en `videos/`; graba por trozos: se retoma, y `--rehacer a-b` corrige solo un pedazo).
 - El estilo parte de las animaciones **originales** de disciplina (línea de
