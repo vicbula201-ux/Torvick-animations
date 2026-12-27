@@ -888,8 +888,8 @@
     cAmarra: t('lo amarraran') - 0.05,
     cNada: t('por nada del mundo, aunque') - 0.05
   }, {
-    entra: 'desliza',
-    sale: 'desliza'
+    camara: 'pip',
+    sinCara: [[t('unas sirenas') - 0.5, t('antes de llegar a esa') + 0.6]]
   }), golpe(pro - 0.1, asi - 0.1, 1.2), p.texto(pro - 0.05, asi - 0.1, 'No se iba a poner protector auditivo', {
     marcadas: ['No']
   }), esc(asi, pq - 0.1, HG.EscOdisea2, {

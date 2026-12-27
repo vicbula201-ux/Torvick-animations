@@ -281,7 +281,7 @@
     p.titular(t('La Odisea') - 0.05, hom - 0.35, 'La\nOdisea', { lado: 'der', pos: TIT, marcadas: ['Odisea'] }),
     p.etiqueta(t('Christopher Nolan') - 0.1, hom - 0.35, 'Christopher Nolan · 2026', { pos: [1830, 720], ancla: 'der', dir: 'ninguna' }),
     esc(hom, t('El punto es que hay') - 0.05, HG.EscHomero, { cAnos: t('3.000 años'), cHom: t('por Homero') + 0.2, cSim: t('Simpson') - 0.05, cHom2: t('Homero, el escritor'), cGri: t('el escritor griego') }, { camara: 'pip' }),
-    esc(tr - 0.05, t('y tras de eso') - 0.05, HG.EscOdisea1, { cSir: t('unas sirenas') - 0.1, cTent: t('sentir tentado') - 0.05, cTrampa: t('es una trampa') - 0.05, cAntes: t('antes de llegar a esa'), cAmarra: t('lo amarraran') - 0.05, cNada: t('por nada del mundo, aunque') - 0.05 }, { entra: 'desliza', sale: 'desliza' }),
+    esc(tr - 0.05, t('y tras de eso') - 0.05, HG.EscOdisea1, { cSir: t('unas sirenas') - 0.1, cTent: t('sentir tentado') - 0.05, cTrampa: t('es una trampa') - 0.05, cAntes: t('antes de llegar a esa'), cAmarra: t('lo amarraran') - 0.05, cNada: t('por nada del mundo, aunque') - 0.05 }, { camara: 'pip', sinCara: [[t('unas sirenas') - 0.5, t('antes de llegar a esa') + 0.6]] }),
     golpe(pro - 0.1, asi - 0.1, 1.2),
     p.texto(pro - 0.05, asi - 0.1, 'No se iba a poner protector auditivo', { marcadas: ['No'] }),
     esc(asi, pq - 0.1, HG.EscOdisea2, { cEsc: t('escuchando todo el tiempo') - 0.05, cTrip: t('los tripulantes de'), cTap: t('protectores auditivos', 876.3) - 0.05, cRem: t('mientras ellos remaban'), cQuer: t('con todas sus fuerzas') - 0.1, cNoP: t('Desamarrarse') + 0.1 }, { entra: 'desliza', sale: 'iris' })

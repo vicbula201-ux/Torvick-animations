@@ -308,6 +308,8 @@ mirando la pantalla. Las reglas, y lo que las cumple solo:
 3. **La cara se destapa cuando ya está mirando a la cámara**, y se tapa antes de que deje de mirar; ningún corte cae
    dentro de una transición. Con `mirada.js`, `largo.jsx` (`ajustarMirada`) corre las entradas y salidas, pega dos escenas
    si entre ellas quedaría menos de 1,5 s de cara y pasa a pantalla llena las tarjetas donde se va la mirada.
+   En esas, la tarjeta **se asoma** en su sitio solo mientras mira a la cámara (`b.asoma`, ratos de 3,2 s o más) y el dibujo
+   vuelve al centro cuando se va; `sinAsoma: true` la apaga y `sinCara: [[desde, hasta]]` la esconde cuando tapa el dibujo.
    `revisar-largo.js <id>` avisa lo que no pudo arreglar (`MIRADA …`) y con `--mirada` lista lo que movió. Un pestañeo o un
    gesto de menos de medio segundo se queda: es natural. Lo demás se tapa con una **escena nueva**, no con un texto encima.
 4. Un capítulo termina en la última idea ("sostenibilidad"), no en la frase de relleno que viene después.
