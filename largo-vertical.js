@@ -294,7 +294,13 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     var bloques = [];
     segs.forEach(function (s) {
       var ws = tr.palabras.filter(function (w) {
+        // con tramos ajustados al silencio: solo la palabra que se oye (no la que quedo cortada en la union)
+        if (propias) return Math.min(w.fin, s.b) - Math.max(w.ini, s.a) >= (w.ini < s.a ? 0.7 : 0.4) * (w.fin - w.ini);
         return w.ini >= s.a - 0.05 && w.ini < s.b - 0.02;
+      });
+      // el reconocedor a veces anota dos veces la misma palabra
+      if (propias) ws = ws.filter(function (w, i) {
+        return !i || w.p !== ws[i - 1].p || w.ini - ws[i - 1].ini > 0.1;
       });
       // reemplazos de secuencias ('mil 173' -> '1.173')
       var pal = [];
@@ -1190,6 +1196,11 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         aT: function (tt) {
           return P.aT(tt);
         },
+        subtitulos: P.bloques.map(function (b) {
+          return [+P.aTau(b.ini).toFixed(2), b.ws.map(function (w) {
+            return w.txt;
+          }).join(' ')];
+        }),
         seek: function (tt) {
           I.PENDIENTES.length = 0;
           setTau(tt);

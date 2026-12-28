@@ -30,7 +30,7 @@
     tramos: [
       [t('Te has visto la película') - 0.03, t.fin('Christopher Nolan') + 0.06],
       [t('hay un tramo') - 0.04, t.fin('te van a comer', 851) + 0.12],
-      [t('Odiseo, antes de llegar') - 0.1, t.fin('no lo desamarraran', 866) + 0.1],
+      [t('Odiseo, antes de llegar') + 0.08, t.fin('no lo desamarraran', 866) + 0.1],
       [t('odiseo no esperó', 901) - 0.08, t.fin('alimento ultra procesado', 922) + 0.12],
       [t('No dependas constantemente') - 0.06, t.fin('conseguir el objetivo', 1093) + 0.03]
     ],
@@ -89,7 +89,10 @@
     n: 3, nombre: 'mi-cambio-6-meses', titulo: 'Mi cambio físico: 6 meses',
     tramos: [
       [t('una cosa es conocer') - 0.04, t.fin('durante seis meses') + 0.06],
-      [t('te voy a ir compartiendo') - 0.08, t.fin('Instagram y de TikTok') + 0.15]
+      // dos pausas largas recortadas mientras la animacion llena la pantalla (el corte no se ve)
+      [t('te voy a ir compartiendo') - 0.08, t.fin('en mi columna') - 0.233],
+      [t('saben que es un proceso') - 0.066, t.fin('durante el medio') - 0.486],
+      [t('sin rodeos') - 0.286, t.fin('Instagram y de TikTok') + 0.06]
     ],
     claves: { conocer: 'amarillo', aplicarla: 'verde', cambio: 'amarillo', seis: 'amarillo', meses: 'amarillo', espalda: 'rojo', cirugía: 'rojo', columna: 'rojo', adaptar: 'amarillo', medio: 'amarillo', rodeos: 'amarillo',
       transparencia: 'amarillo', instagram: 'amarillo', tiktok: 'amarillo' }
