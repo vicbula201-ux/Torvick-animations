@@ -23,8 +23,8 @@ const URL_BABEL = 'https://cdn.jsdelivr.net/npm/@babel/standalone@7.26.4/babel.m
 // (los videos largos: motor -> primitivas -> marca -> largo -> largo-iconos -> largo-plantillas -> largos/<id>/)
 const FUENTES = [
   'primitivas.jsx', 'app.jsx',
-  'cine-tor.jsx', 'cine3d.jsx', 'cine-luz.jsx', 'cine-mundo.jsx', 'cine-hud.jsx', 'marathon-sables.jsx', 'cine-tomas.jsx', 'cine-lugares.jsx', 'cine-deportes.jsx', 'cine-maquinas.jsx', 'cine-montana.jsx', 'cine-nieve.jsx', 'cine-gym.jsx', 'cine-sitios.jsx', 'cine-malecon.jsx', 'cine-quilla.jsx', 'cine-mando.jsx', 'cine-cosas.jsx', 'cine-aire.jsx',
-  'red-bull-400.jsx', 'ultraman.jsx', 'formula-1.jsx', 'alto-de-letras.jsx', 'everest.jsx', 'review-huevo-3d.jsx', 'delicioso-3d.jsx', 'primer-l-sit-3d.jsx', 'cinturon-3d.jsx', 'que-es-peor-3d.jsx', 'malecon-3d.jsx', 'navy-seals-3d.jsx', 'siete-errores-3d.jsx', 'paracaidismo-3d.jsx', 'skysurf-3d.jsx',
+  'cine-tor.jsx', 'cine3d.jsx', 'cine-luz.jsx', 'cine-mundo.jsx', 'cine-hud.jsx', 'marathon-sables.jsx', 'cine-tomas.jsx', 'cine-lugares.jsx', 'cine-deportes.jsx', 'cine-maquinas.jsx', 'cine-montana.jsx', 'cine-nieve.jsx', 'cine-gym.jsx', 'cine-sitios.jsx', 'cine-malecon.jsx', 'cine-quilla.jsx', 'cine-mando.jsx', 'cine-cosas.jsx', 'cine-aire.jsx', 'cine-agua.jsx',
+  'red-bull-400.jsx', 'ultraman.jsx', 'formula-1.jsx', 'alto-de-letras.jsx', 'everest.jsx', 'review-huevo-3d.jsx', 'delicioso-3d.jsx', 'primer-l-sit-3d.jsx', 'cinturon-3d.jsx', 'que-es-peor-3d.jsx', 'malecon-3d.jsx', 'navy-seals-3d.jsx', 'siete-errores-3d.jsx', 'paracaidismo-3d.jsx', 'skysurf-3d.jsx', 'buceo-3d.jsx',
   'cuerpo.jsx', 'perfil.jsx', 'frente.jsx', 'equipo.jsx', 'tor.jsx', 'novia.jsx',
   'nutricion.jsx', 'muebles.jsx', 'marca.jsx', 'reel.jsx', 'plantillas.jsx', 'vivo.jsx', 'identidad.jsx', 'tor-hoja.jsx',
   'face-pull.jsx', 'sentadilla-sumo.jsx', 'elevacion-piernas.jsx', 'press-banca.jsx', 'dominadas.jsx',

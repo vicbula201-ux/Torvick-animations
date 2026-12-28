@@ -9,7 +9,7 @@
 
      CINET.modelo({ res, piezas })   -> { geo, partes }    la malla con sus huesos (se guarda en memoria)
      CINET.HUESOS, CINET.BIND        los huesos y su marco en reposo (brazos a 45 grados)
-     CINET.manos(pose)               'puno' | 'relajada' | 'abierta' | 'senala' | 'agarra'
+     CINET.manos(pose)               'puno' | 'relajada' | 'abierta' | 'senala' | 'agarra' | 'pulgar' | 'ok' | 'tres'
 
    Unidades: metros, y arriba, Tor mira a +z y mide 1,80. L = su izquierda (+x), R = su derecha (-x).
    Cada pieza es { prims: [...], color, tipo, res }: tipo 0 liso, 1 piel, 2 tela, 3 brillante, 4 la cara,
@@ -648,6 +648,24 @@
       c: [0.66, 0.68, 0.7, 0.74],
       ab: 0.05,
       p: [0.55, 0.5]
+    },
+    // las señas: el pulgar arriba, el OK de los buzos (indice y pulgar en circulo) y el tres. T: los tres puntos del pulgar
+    pulgar: {
+      c: [0.95, 0.97, 0.98, 1.0],
+      ab: 0,
+      p: [0, 0],
+      T: [[0.034, 0.012, 0.056], [0.034, 0.010, 0.086], [0.030, 0.006, 0.112]]
+    },
+    ok: {
+      c: [0.50, 0.16, 0.08, 0.05],
+      ab: 1,
+      p: [0, 0],
+      T: [[0.050, 0.030, 0.050], [0.078, 0.047, 0.048], [0.099, 0.055, 0.036]]
+    },
+    tres: {
+      c: [0.02, 0.02, 0.05, 1.0],
+      ab: 1,
+      p: [0.85, 0.75]
     }
   };
   function manoP(pose) {
@@ -694,6 +712,11 @@
       p1 = pt(0.052, 0.016 + 0.014 * cz, 0.05 - 0.012 * cz),
       p2 = pt(0.074 - 0.004 * ci, 0.02 + 0.028 * cz, 0.055 - 0.034 * ci),
       p3 = pt(0.09 - 0.018 * ci, 0.022 + 0.034 * cz, 0.054 - 0.062 * ci);
+    if (M.T) {
+      p1 = pt.apply(null, M.T[0]);
+      p2 = pt.apply(null, M.T[1]);
+      p3 = pt.apply(null, M.T[2]);
+    }
     ps.push(cono(p0, p1, 0.0135, 0.0125, 'manoL', 0.012), cono(p1, p2, 0.0118, 0.0112, 'manoL', 0.005), cono(p2, p3, 0.011, 0.0092, 'manoL', 0.004));
     return ps;
   }

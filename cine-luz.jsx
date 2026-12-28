@@ -46,25 +46,31 @@
     'uniform vec3 uSol, uSolC, uCielo, uHoriz, uRebote, uNiebla, uNieblaSol, uOjo; uniform float uDens, uSuelo0;',
     'uniform mat4 uSomM; uniform sampler2D uSom; uniform vec4 uSomJ; uniform float uSomK;',
     'uniform vec4 uFoco[2]; uniform vec3 uFocoC[2]; uniform vec4 uFocoD[2];',
+    // bajo el agua (LUZ.x.causticas: { k, e, y }, LUZ.x.rayos): la red de luz que baila sobre todo lo que mira al sol, y los rayos que entran por la superficie
+    'uniform vec4 uCaus; uniform float uRayos;',
+    'float causticas(vec3 w) { if (uCaus.x <= 0.0 || w.y > uCaus.z) return 1.0; vec2 p = mod((w.xz - uSol.xz / max(uSol.y, 0.3) * (w.y - uCaus.z)) * uCaus.y * 6.2832, 6.2832) - 250.0, i = p; float c = 1.0, t = uCaus.w * 0.62 + 23.0; for (int n = 0; n < 4; n++) { float q = t * (1.0 - 3.5 / float(n + 1)); i = p + vec2(cos(q - i.x) + sin(q + i.y), sin(q - i.y) + cos(q + i.x)); c += 1.0 / length(vec2(p.x / (sin(i.x + q) / 0.005), p.y / (cos(i.y + q) / 0.005))); } c = pow(abs(1.17 - pow(c / 4.0, 1.4)), 8.0); return mix(1.0, 0.52 + 2.1 * min(c, 1.4), uCaus.x * exp((w.y - uCaus.z) * 0.05)); }',
+    'float rayos(vec3 w) { vec3 d = w - uOjo; float r = length(d), l = min(r, 15.0), h = fract(sin(dot(floor(gl_FragCoord.xy) + fract(uOjo.xy * 977.0) * 61.0, vec2(12.9898, 78.233))) * 43758.5453), s = 0.0, t = uCaus.w; d /= max(r, 1e-4); for (int i = 0; i < 5; i++) { vec3 p = uOjo + d * l * (float(i) + h) / 5.0; if (p.y > uCaus.z) continue; vec2 q = p.xz - uSol.xz / max(uSol.y, 0.3) * (p.y - uCaus.z); float a = sin(q.x * 1.25 + t * 0.33 + 1.7 * sin(q.y * 0.80 + t * 0.21)) * sin(q.y * 1.05 - t * 0.26 + 1.5 * sin(q.x * 0.62 - t * 0.17)); s += smoothstep(0.28, 0.92, a) * exp((p.y - uCaus.z) * 0.13); } return s * 0.2 * (1.0 - exp(-l * 0.16)); }',
     'float sombra(vec3 w, vec3 n) {',
     '  vec4 q = uSomM * vec4(w + n * 0.014, 1.0); vec3 p = q.xyz * 0.5 + 0.5;',
-    '  if (p.x < 0.003 || p.x > 0.997 || p.y < 0.003 || p.y > 0.997 || p.z > 1.0) return 1.0;',
+    '  if (p.x < 0.003 || p.x > 0.997 || p.y < 0.003 || p.y > 0.997 || p.z > 1.0) return causticas(w);',
     '  float b = p.z - 0.0009, s = 0.0; vec2 a = uSomJ.xy, c = uSomJ.zw;',
     '  s += step(b, texture2D(uSom, p.xy + a).r); s += step(b, texture2D(uSom, p.xy + c).r);',
-    '  return mix(1.0, s * 0.5, uSomK); }',
+    '  return mix(1.0, s * 0.5, uSomK) * causticas(w); }',
     'vec3 niebla(vec3 c, vec3 w) { vec3 d = w - uOjo; float r = length(d); vec3 v = d / max(r, 1e-4); float alto = exp(-max(0.0, (w.y - uSuelo0) * 0.5 + (uOjo.y - uSuelo0) * 0.5) * 0.012);',
-    '  float f = 1.0 - exp(-pow(r * uDens, 1.15) * alto); float s = pow(max(0.0, dot(v, uSol)), 6.0); return mix(c, mix(uNiebla, uNieblaSol, s), clamp(f, 0.0, 1.0)); }',
+    '  float f = 1.0 - exp(-pow(r * uDens, 1.15) * alto); float s = pow(max(0.0, dot(v, uSol)), 6.0); vec3 k = mix(c, mix(uNiebla, uNieblaSol, s), clamp(f, 0.0, 1.0)); return uRayos > 0.0 ? k + uNieblaSol * uRayos * rayos(w) : k; }',
     // luces chicas (linterna, fogata): xyz lugar, w alcance; D: xyz direccion, w coseno del cono (o -2)
     'vec3 focos(vec3 w, vec3 n) { vec3 r = vec3(0.0); for (int i = 0; i < 2; i++) { if (uFoco[i].w <= 0.0) continue; vec3 d = uFoco[i].xyz - w; float l = length(d); d /= l; float at = pow(clamp(1.0 - l / uFoco[i].w, 0.0, 1.0), 2.0) / (0.35 + l * l * 0.35); float co = uFocoD[i].w < -1.5 ? 1.0 : smoothstep(uFocoD[i].w, uFocoD[i].w + 0.13, dot(-d, uFocoD[i].xyz)); r += uFocoC[i] * at * co * clamp(dot(n, d) * 0.8 + 0.2, 0.0, 1.0); } return r; }'
   ].join('\n');
 
   function vertCuerpo(piel, linea) {
     return [
-      piel ? 'attribute vec4 huesos, pesos; uniform mat4 uH[' + NH + '];' : 'uniform mat4 uObj;',
+      piel ? 'attribute vec4 huesos, pesos; uniform mat4 uH[' + NH + '];' : 'uniform mat4 uObj; uniform vec4 uNada;',
       'attribute vec2 dato; attribute vec3 color; varying vec3 vW, vN, vC, vR; varying vec2 vD; varying vec3 vNr; uniform float uLinea, uTope, uT, uAnimo; uniform vec3 uSacude;',
       'void main() {',
       piel ? '  mat4 m = uH[int(huesos.x)] * pesos.x + uH[int(huesos.y)] * pesos.y + uH[int(huesos.z)] * pesos.z + uH[int(huesos.w)] * pesos.w;' : '  mat4 m = uObj;',
-      '  vec4 w = m * vec4(position, 1.0); vec3 n = normalize(mat3(m) * normal);',
+      // uNada: lo que nada ondula de la cabeza a la cola (amplitud, largo, fase, z de la cabeza)
+      piel ? '  vec3 po = position;' : '  vec3 po = position; if (uNada.x != 0.0) { float a = clamp((uNada.w - po.z) / uNada.y, 0.0, 1.3); po.x += uNada.x * (0.10 + 0.90 * a * a) * sin(4.6 * a - uNada.z); }',
+      '  vec4 w = m * vec4(po, 1.0); vec3 n = normalize(mat3(m) * normal);',
       piel ? '' : '  if (dato.x > 9.5 && dato.x < 10.5) { float a = max(0.0, dato.y - 0.35); w.x += a * (0.035 * sin(uT * 2.3 + w.x * 1.1 + w.z * 0.7) + 0.02 * sin(uT * 5.1 + w.z * 2.3)) * uAnimo; w.z += a * 0.03 * sin(uT * 1.9 + w.x * 0.9) * uAnimo; } else if (dato.x > 10.5 && dato.x < 11.5) { float f = dato.y * 6.2832; w.y += uAnimo * (0.10 + 0.12 * fract(dato.y * 7.0)) * abs(sin(uT * (5.2 + 2.6 * fract(dato.y * 13.0)) + f)); w.x += uAnimo * 0.035 * sin(uT * 3.1 + f); }',
       '  vW = w.xyz; vN = n; vC = color; vD = dato; vR = position; vNr = normal;',
       linea ? '  vec4 c = viewMatrix * w; w.xyz += n * min(uLinea * -c.z, uTope) * (0.72 + 0.5 * clamp(dot(n, vec3(0.0, -0.6, 0.0)) + 0.3, 0.0, 1.0));' : '',
@@ -196,7 +202,7 @@
     '  vec3 up = -v; float cr = clamp(up.y, 0.0, 1.0); vec2 pr = vec2(p.x * 0.8 - p.y * 0.6, p.x * 0.6 + p.y * 0.8); vec4 q1 = texture2D(uRuido, pr * 0.62 + uT * vec2(0.05, 0.03)), q2 = texture2D(uRuido, p * 0.80 - uT * vec2(0.06, 0.04)), q3 = texture2D(uRuido, pr * 1.3 + uT * 0.09); vec2 on = (np.xz * 1.4 + (q2.rg - 0.5) * 0.5 + (q3.rg - 0.5) * 0.22);',
     // dentro del cono se ve el cielo; afuera la superficie es un espejo del azul del fondo
     '  float ven = smoothstep(0.60, 0.80, cr + dot(on, normalize(up.xz + 0.001)) * 0.34); vec3 rf = normalize(vec3(up.x * 1.33 + on.x * 0.75, max(0.15, up.y), up.z * 1.33 + on.y * 0.75)); float so2 = max(0.0, dot(rf, uSol)); float red = pow(clamp(1.0 - abs(q1.r - q2.g) * 3.4, 0.0, 1.0), 4.0) * smoothstep(16.0, 5.0, dist);',
-    '  vec3 c2 = mix(uAgua * (0.55 + 0.7 * q2.r), uAgua2 * (0.75 + 0.5 * q1.g) + uCielo * 0.30, ven) + uSolC * (pow(so2, 60.0) * 2.4 + pow(so2, 9.0) * 0.45) * (0.4 + 0.6 * ven) + uSolC * red * (0.05 + 0.16 * ven); float d2 = 1.0 - exp(-dist * uDens); gl_FragColor = vec4(mix(c2, uNiebla, clamp(d2, 0.0, 1.0)), 1.0); return;',
+    '  vec3 c2 = mix(uAgua * (0.55 + 0.7 * q2.r), uAgua2 * (0.75 + 0.5 * q1.g) + uCielo * 0.30, ven) + uSolC * (pow(so2, 60.0) * 2.4 + pow(so2, 9.0) * 0.45) * (0.4 + 0.6 * ven) + uSolC * red * (0.05 + 0.16 * ven); float d2 = 1.0 - exp(-dist * uDens); gl_FragColor = vec4(mix(c2, uNiebla, clamp(d2, 0.0, 1.0)) + (uRayos > 0.0 ? uNieblaSol * uRayos * rayos(vW) : vec3(0.0)), 1.0); return;',
     '#endif',
     '  float nv = max(0.0, dot(np, v)), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); vec3 r = reflect(-v, np); r.y = abs(r.y); vec3 ci = mix(uHoriz * 1.35, uCielo * 1.15, smoothstep(0.02, 0.55, r.y));',
     '  float playa = clamp(vE.y, 0.0, 1.0), so = sombra(vW + vec3(0.0, 0.02, 0.0), vec3(0.0, 1.0, 0.0)); float al = clamp(h0 * 1.9 / max(uMar, 0.05) + 0.42, 0.0, 1.0); vec3 ag = mix(uAgua, uAgua2, clamp(al * 0.55 + playa * 0.9 + (r1.b - 0.5) * 0.1, 0.0, 1.0)); ag *= 0.55 * uCielo + 0.35 * uHoriz + uSolC * (0.22 + 0.55 * pow(max(0.0, dot(-v, uSol)), 3.0) * al) * mix(0.55, 1.0, so);',
@@ -236,6 +242,7 @@
     '  if (vK < 0.5) { vec4 q = texture2D(uRuido, vU * 0.21 + vS); float e = smoothstep(0.98, 0.0, r + (q.r - 0.42) * 1.25); a *= e * e * smoothstep(0.18, 0.72, q.g + 0.18 * (1.0 - r)); a *= smoothstep(-0.62, 0.05, vH); a *= smoothstep(0.08, 0.55, length(vW - uOjo)); if (a < 0.003) discard; float co = pow(max(0.0, dot(normalize(vW - uOjo), uSol)), 4.0); float lado = 0.55 + 0.45 * dot(normalize(vec3(vU, 0.6)), normalize((viewMatrix * vec4(uSol, 0.0)).xyz)); b *= uHoriz * 0.6 + uCielo * 0.4 + uSolC * (0.42 * lado + 0.9 * co) + focos(vW, normalize(uOjo - vW)); }',
     '  else if (vK < 1.5) { if (r > 1.0) discard; b *= uHoriz * 0.6 + uSolC * (0.62 + 0.4 * vU.y) + focos(vW, vec3(0.0, 1.0, 0.0)); a *= smoothstep(1.0, 0.7, r); }',
     '  else if (vK < 2.5) { b *= uHoriz * 0.8 + uSolC * 0.6; }',                                   // papelito
+    '  else if (vK > 3.5) { if (r > 1.0) discard; float hl = smoothstep(0.34, 0.06, length(vU - vec2(-0.34, 0.40))), h2 = 0.5 * smoothstep(0.22, 0.05, length(vU - vec2(0.38, -0.44))); a *= smoothstep(0.02, 0.12, length(vW - uOjo) - 0.45) * smoothstep(1.0, 0.90, r) * (0.16 + 0.84 * pow(r, 3.2)); a = max(a, vC.a * max(hl, h2)); b *= uHoriz * 0.75 + uSolC * (0.42 + 0.30 * vU.y + 0.8 * hl); }',   // burbuja: el borde claro, el centro transparente y dos brillos
     '  else { a *= smoothstep(1.0, 0.0, r); gl_FragColor = vec4(b * a, 0.0); return; }',                 // chispa / resplandor (suma)
     '  b = niebla(b, vW); gl_FragColor = vec4(b * a, a); }'
   ].join('\n');
@@ -285,7 +292,7 @@
     var V3 = function (x, y, z) { return new T.Vector3(x || 0, y || 0, z || 0); }, u = G.u = {
       uSol: { value: V3(0, 1, 0) }, uSolC: { value: V3(1, 1, 1) }, uCielo: { value: V3(1, 1, 1) }, uHoriz: { value: V3(1, 1, 1) }, uRebote: { value: V3(1, 1, 1) }, uNiebla: { value: V3() }, uNieblaSol: { value: V3() }, uOjo: { value: V3() }, uDens: { value: 0 }, uSuelo0: { value: 0 },
       uSomM: { value: new T.Matrix4() }, uSom: { value: G.som.depthTexture }, uSomJ: { value: new T.Vector4() }, uSomK: { value: 1 }, uRuido: { value: G.ruido }, uOndas: { value: G.ondas }, uT: { value: 0 }, uAnimo: { value: 1 },
-      uFoco: { value: [new T.Vector4(), new T.Vector4()] }, uFocoC: { value: [V3(), V3()] }, uFocoD: { value: [new T.Vector4(0, 0, 0, -2), new T.Vector4(0, 0, 0, -2)] },
+      uCaus: { value: new T.Vector4(0, 1, 0, 0) }, uRayos: { value: 0 }, uFoco: { value: [new T.Vector4(), new T.Vector4()] }, uFocoC: { value: [V3(), V3()] }, uFocoD: { value: [new T.Vector4(0, 0, 0, -2), new T.Vector4(0, 0, 0, -2)] },
       uHue: { value: G.hue.texture }, uHueA: { value: new T.Vector4(0, 0, 16, 0) }, uHunde: { value: 0 }
     };
     var mat = G.mat = function (v, f, un, o) { return new T.ShaderMaterial(Object.assign({ vertexShader: v, fragmentShader: f, uniforms: Object.assign({}, u, un || {}) }, o || {})); };
@@ -387,8 +394,9 @@
   // objetos: { id, geo, M (Matrix4 | [x,y,z] ), rumbo, escala, linea, sombra }
   function ponerObjeto(o) {
     if (o.tela) { o.tela.poner(o.pts); o = Object.assign({}, o, { geo: o.tela.geo }); }
-    var p = G.pool.obj[o.id]; if (!p) p = G.pool.obj[o.id] = trio(o.geo, false, { uObj: { value: new G.T.Matrix4() } });
+    var p = G.pool.obj[o.id]; if (!p) p = G.pool.obj[o.id] = trio(o.geo, false, { uObj: { value: new G.T.Matrix4() }, uNada: { value: new G.T.Vector4() } });
     if (p.geo !== o.geo) { p.geo = p.m.geometry = p.l.geometry = p.s.geometry = o.geo; ['m', 'l', 's'].forEach(function (q) { p[q].material = p.mat[q].uno; }); }
+    if (o.nada) p.u.uNada.value.set(o.nada[0], o.nada[1], o.nada[2], o.nada[3]); else p.u.uNada.value.set(0, 1, 0, 0);
     var m = p.u.uObj.value; if (o.M) m.copy(o.M); else { m.makeRotationY((o.rumbo || 0) * C.G2R); var e = o.escala || 1; m.scale(new G.T.Vector3(e, e, e)); m.setPosition((o.p || [0, 0, 0])[0], (o.p || [0, 0, 0])[1], (o.p || [0, 0, 0])[2]); }
     p.u.uLinea.value = (o.linea == null ? 0.0019 : o.linea) * G.lenteK; p.u.uBrillo.value = o.brillo || 6; if (o.tinte) p.u.uTinte.value.fromArray(o.tinte); if (o.cartel) { p.u.uCartel.value = o.cartel; p.u.uCartelA.value.fromArray(o.cartelA); } if (o.sudor) p.u.uSudor.value = o.sudor; p.usado = true; p.ver(true, o.linea !== 0, o.sombra);
   }
@@ -523,6 +531,7 @@
     if (to.luzT && !to._luz0) to._luz0 = luzDe(to.luzT(to.de, to)); G.oSuelo.geometry = terreno(to.lugar, to._luz0 || Lz); G.oSuelo.visible = true;
     var mS = G.uSuelo, L = to.lugar; if (L.suelo) ponerPiso(L); ponerMar(L, to._luz0 || Lz); var cl = L.suelo ? 'x' + L.suelo : (L.roca ? 'R' : '') + (L.piedra ? 'P' : '') + (L.vuela !== 0 ? 'V' : ''); if (!L.suelo && !G.mSuelos[cl]) { var de = {}; if (L.roca) de.ROCA = 1; if (L.piedra) de.PIEDRA = 1; if (L.vuela !== 0) de.VUELA = 1; G.mSuelos[cl] = G.mat(VERT_SUELO, FRAG_SUELO, G.uSuelo, { side: TT.DoubleSide, defines: de }); } G.oSuelo.material = G.mSuelos[cl]; mS.uArena.value.copy(C.lin(L.arena || 0xE7A867)); mS.uArena2.value.copy(C.lin(L.arena2 || 0xD98F4E)); mS.uRoca.value.copy(C.lin(L.colRoca || 0x6E4A3A)); mS.uRoca2.value.copy(C.lin(L.colRoca2 || 0xA66E4C)); mS.uViento.value.set((L.viento || [0.94, 0.34])[0], (L.viento || [0.94, 0.34])[1]).normalize(); mS.uOnda.value = L.ondas == null ? 1 : L.ondas; mS.uPiedra.value = L.piedra || 0; mS.uVuela.value = L.vuela == null ? 0.35 : L.vuela;
     var MC = G.mCielo.uniforms, Ci = Lz.cielo; MC.uAlto.value.copy(C.lin(Ci.alto, Ci.k)); MC.uMedio.value.copy(C.lin(Ci.medio, Ci.k)); MC.uBajo.value.copy(C.lin(Ci.bajo, Ci.k)); MC.uHalo.value.copy(C.lin(Ci.halo || 0xFFD9A0, Ci.haloK == null ? 1 : Ci.haloK)); MC.uSolD.value.copy(C.lin(Ci.disco || 0xFFF3D8, Ci.discoK == null ? 14 : Ci.discoK)); MC.uNubeC.value.copy(C.lin(Ci.nube || 0xFFE9D0, Ci.k)); MC.uNubes.value = Ci.nubes || 0; MC.uEstrellas.value = Ci.estrellas || 0; MC.uDisco.value = Math.cos((Ci.tam || 1.5) * C.G2R); MC.uLuna.value = Ci.luna ? 1 : 0;
+    var cau = Lz.causticas; u.uCaus.value.set(cau ? cau.k : 0, cau ? cau.e || 0.34 : 1, cau ? cau.y || 0 : 0, T0); u.uRayos.value = Lz.rayos || 0;
     u.uSolC.value.copy(C.lin(Lz.solC, Lz.solK)); u.uCielo.value.copy(C.lin(Lz.amb, Lz.ambK)); u.uHoriz.value.copy(C.lin(Lz.hor, Lz.horK)); u.uRebote.value.copy(C.lin(Lz.reb, Lz.rebK)); u.uNiebla.value.copy(C.lin(Lz.niebla, Lz.nieblaK == null ? 1 : Lz.nieblaK)); u.uNieblaSol.value.copy(C.lin(Lz.nieblaSol || Lz.niebla, Lz.nieblaSolK || 1.3)); u.uDens.value = Lz.dens; u.uSuelo0.value = L.base || 0; u.uSomK.value = Lz.sombraK == null ? 1 : Lz.sombraK;
 
     // CINE_ESCALA < 1: cada foto se dibuja mas chica y corrida una fraccion de pixel; al juntarlas se recupera el detalle (con 1, como siempre)
