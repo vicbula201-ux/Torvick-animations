@@ -90,6 +90,10 @@ async function abrirPagina(browser, id, n) {
   return p;
 }
 
+// color: la camara es BT.709 pero un JPEG se lee como BT.601 (igual que en grabar-largo.js)
+const A_JPEG = 'scale=in_color_matrix=bt709:out_color_matrix=bt601:out_range=pc,format=yuvj420p';
+const A_VIDEO = 'scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p';
+
 // lee un flujo MJPEG de ffmpeg y entrega los cuadros de a uno
 function lectorCuadros(args) {
   const ff = spawn('ffmpeg', args, { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -269,10 +273,11 @@ async function grabarClip(browser, o, id, n) {
     if (i1 <= i0) return null;
     const p = await abrirPagina(browser, id, info.n);
     const lector = lectorCuadros(['-v', 'error', '-ss', (i0 / SAL).toFixed(4), '-i', cara, '-frames:v', String(Math.ceil((i1 - i0) / veces)),
-      '-f', 'image2pipe', '-c:v', 'mjpeg', '-q:v', '3', '-']);
+      '-vf', A_JPEG, '-f', 'image2pipe', '-c:v', 'mjpeg', '-q:v', '3', '-']);
     const seg = path.join(tmp, 'tramo-' + String(k).padStart(2, '0') + '.mp4');
     const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(SAL), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-pix_fmt', 'yuv420p', '-r', String(SAL), seg], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-vf', A_VIDEO, '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-colorspace', 'bt709', '-color_primaries', 'bt709',
+      '-color_trc', 'bt709', '-color_range', 'tv', '-r', String(SAL), seg], { stdio: ['pipe', 'inherit', 'inherit'] });
     let ultimo = null;
     for (let i = i0; i < i1; i++) {
       if (i % veces === 0) {
