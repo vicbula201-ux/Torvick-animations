@@ -228,7 +228,7 @@
       e22 = u('En 2022'),
       rut = u('rutina de sueño', 755);
     return {
-      propias: [esc(-0.6, u('Y es que dormir', 713) - 0.12, V.VBateria, {
+      propias: [esc(-0.6, u.en(713.74) + 0.06, V.VBateria, {
         cNoche: u('habiéndolo cargado') - 0.1,
         cCarg: u('cargado solamente') - 0.05,
         c30: u('30%', 742.6),

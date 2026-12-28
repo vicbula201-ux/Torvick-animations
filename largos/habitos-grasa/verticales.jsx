@@ -96,7 +96,7 @@
     var dec = u('a la hora de decidir'), e22 = u('En 2022'), rut = u('rutina de sueño', 755);
     return {
       propias: [
-        esc(-0.6, u('Y es que dormir', 713) - 0.12, V.VBateria, { cNoche: u('habiéndolo cargado') - 0.1, cCarg: u('cargado solamente') - 0.05, c30: u('30%', 742.6), cTu: u('En algún momento', 751), cMitad: u('a mitad del día', 754) }, { alto: 'llena' }),
+        esc(-0.6, u.en(713.74) + 0.06, V.VBateria, { cNoche: u('habiéndolo cargado') - 0.1, cCarg: u('cargado solamente') - 0.05, c30: u('30%', 742.6), cTu: u('En algún momento', 751), cMitad: u('a mitad del día', 754) }, { alto: 'llena' }),
         esc(dec - 0.05, e22 - 0.05, V.VPoco, { cs: [dec + 0.25, u('da más ansiedad') - 0.05, u('en nuestra recuperación') - 0.05, u('nada de ganas') - 0.05] }, { alto: 960 }),
         esc(e22 - 0.05, u.fin('grupo de control', 704) - 0.05, V.VEstudioSueno, { c80: u('80 adultos'), cMenos: u('menos de 6', 693) - 0.05, cGrupo: u('Aquellos que consiguieron') + 0.3, c270: u('270', 701) }, { alto: 'llena', entra: 'sube' }),
         esc(rut + 0.1, u.en(761.233) + 0.6, V.VDuerme, { clip: CLIPS.durmiendo, cHoras: u('entre 7', 759) - 0.05 }, { alto: [[0, 960], [u('entre 7', 759) + 0.8, 'llena']] })
