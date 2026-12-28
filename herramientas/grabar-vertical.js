@@ -9,6 +9,7 @@
      --sin-4k             la camara sale del master 1080 (mas rapido, menos nitido)
      --trabajos <n>       paginas en paralelo (por defecto: nucleos - 1, hasta 4)
      --crf <n>            calidad x264 (por defecto 18) · --preset (por defecto medium)
+     --fps 60             las animaciones a 60 cuadros (la camara sigue a los suyos); por defecto 30
      --nivel-efectos <dB> volumen de los efectos (por defecto -9, como el largo)
 
    La camara: el recorte vertical usa solo una franja del cuadro (~un tercio
@@ -20,7 +21,8 @@
 
    La voz: los mismos tramos del master del corte (la voz del microfono), con
    fundidos de 12 ms en cada union; encima los efectos que marcan las escenas
-   (herramientas/audio.py) y al final -14 LUFS, pico -1 dBTP.
+   (herramientas/audio.py) y al final -14 LUFS, pico -1 dBTP. Con vozPareja en el
+   clip no hay procesador: solo una ganancia igual para todo.
 
    Deja <salida>/<id>-vertical-<n>-<nombre>.mp4 y su -cues.json.
    Necesita Node, Playwright, ffmpeg (con zscale para el HDR) y python3 con numpy.
@@ -31,7 +33,7 @@
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { spawn, execFileSync } = require('child_process');
+const { spawn, spawnSync, execFileSync } = require('child_process');
 
 function cargarPlaywright() {
   const rutas = ['playwright', '/opt/node22/lib/node_modules/playwright'];
@@ -214,7 +216,7 @@ function armarVoz(master, tramos, dest) {
 async function grabarClip(browser, o, id, n) {
   const p0 = await abrirPagina(browser, id, n);
   const info = await p0.evaluate(() => ({ total: window.LARGO.total, tramos: window.LARGO.tramos, banda: window.LARGO.banda,
-    n: window.LARGO.n, nombre: window.LARGO.nombre, titulo: window.LARGO.titulo }));
+    n: window.LARGO.n, nombre: window.LARGO.nombre, titulo: window.LARGO.titulo, vozPareja: window.LARGO.vozPareja }));
   const master = path.join(raiz, 'largos', id, 'media', 'master-corte.mov');
   if (!fs.existsSync(master)) throw new Error('falta el master del corte: ' + master + ' (herramientas/cortar.py --video master)');
   console.log('clip ' + info.n + ' · ' + info.titulo + ' · ' + info.total.toFixed(1) + ' s · ' + info.tramos.length + ' tramo(s)');
@@ -252,11 +254,13 @@ async function grabarClip(browser, o, id, n) {
   const cues = await p0.evaluate(() => window.LARGO.cues());
   await p0.close();
 
-  const nTot = Math.round(info.total * FPS);
+  // --fps 60: la camara va a sus 30 cuadros y las animaciones a 60 (cada cuadro de camara se repite)
+  const veces = Math.max(1, Math.round(Number(o.fps || FPS) / FPS)), SAL = FPS * veces;
+  const nTot = Math.round(info.total * FPS) * veces;
   const trabajos = Math.max(1, Number(o.trabajos || Math.min(4, Math.max(1, os.cpus().length - 1))));
   const crf = String(o.crf || 18), preset = String(o.preset || 'medium');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vertical-' + id + '-' + info.n + '-'));
-  const por = Math.ceil(nTot / trabajos);
+  const por = Math.ceil(nTot / veces / trabajos) * veces;
   const t0 = Date.now();
   let hechos = 0;
 
@@ -264,17 +268,19 @@ async function grabarClip(browser, o, id, n) {
     const i0 = k * por, i1 = Math.min(nTot, (k + 1) * por);
     if (i1 <= i0) return null;
     const p = await abrirPagina(browser, id, info.n);
-    const lector = lectorCuadros(['-v', 'error', '-ss', (i0 / FPS).toFixed(4), '-i', cara, '-frames:v', String(i1 - i0),
+    const lector = lectorCuadros(['-v', 'error', '-ss', (i0 / SAL).toFixed(4), '-i', cara, '-frames:v', String(Math.ceil((i1 - i0) / veces)),
       '-f', 'image2pipe', '-c:v', 'mjpeg', '-q:v', '3', '-']);
     const seg = path.join(tmp, 'tramo-' + String(k).padStart(2, '0') + '.mp4');
-    const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-      '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-pix_fmt', 'yuv420p', '-r', String(FPS), seg], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const enc = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(SAL), '-c:v', 'mjpeg', '-i', '-',
+      '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-pix_fmt', 'yuv420p', '-r', String(SAL), seg], { stdio: ['pipe', 'inherit', 'inherit'] });
     let ultimo = null;
     for (let i = i0; i < i1; i++) {
-      const c = await lector.siguiente();
-      if (c) ultimo = c;
-      if (ultimo) await p.cuadro(ultimo);
-      await p.ver(i / FPS);
+      if (i % veces === 0) {
+        const c = await lector.siguiente();
+        if (c) ultimo = c;
+        if (ultimo) await p.cuadro(ultimo);
+      }
+      await p.ver(i / SAL);
       const foto = await p.screenshot({ type: 'jpeg', quality: 95, clip: { x: 0, y: 0, width: VW, height: VH } });
       if (!enc.stdin.write(foto)) await new Promise((r) => enc.stdin.once('drain', r));
       hechos++;
@@ -306,8 +312,18 @@ async function grabarClip(browser, o, id, n) {
   execFileSync('python3', [path.join(raiz, 'herramientas', 'audio.py'), '--dur', String(info.total), '--cues', fCues,
     '--out', mezcla, '--base', voz, '--nivel-efectos', String(o['nivel-efectos'] || -9), '--sin-musica'], { stdio: 'inherit' });
   const final = path.join(salida, base + '.mp4');
+  // vozPareja: la voz no se procesa, solo una ganancia igual para todo el clip hasta que el pico llegue a -1 dBTP
+  let volumen = 'loudnorm=I=-14:TP=-1:LRA=11:linear=true';
+  if (info.vozPareja) {
+    const med = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', mezcla, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+    const res = med.slice(med.lastIndexOf('Summary:'));
+    const I = Number(/I:\s*(-?[\d.]+) LUFS/.exec(res)[1]), TP = Number(/Peak:\s*(-?[\d.]+) dBFS/.exec(res)[1]);
+    const g = Math.min(-14 - I, -1 - TP);
+    volumen = 'volume=' + g.toFixed(2) + 'dB';
+    console.log('voz: ' + I + ' LUFS, pico ' + TP + ' dBTP -> ganancia pareja ' + g.toFixed(2) + ' dB = ' + (I + g).toFixed(1) + ' LUFS');
+  }
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', mudo, '-i', mezcla, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
-    '-af', 'loudnorm=I=-14:TP=-1:LRA=11:linear=true,afade=t=out:st=' + Math.max(0, info.total - 0.25).toFixed(3) + ':d=0.25',
+    '-af', volumen + ',afade=t=out:st=' + Math.max(0, info.total - 0.25).toFixed(3) + ':d=0.25',
     '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', final], { stdio: 'inherit' });
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log('listo: ' + final + ' · ' + info.total.toFixed(1) + ' s · ' + cues.length + ' efectos · ' + Math.round((Date.now() - t0) / 1000) + ' s');

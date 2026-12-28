@@ -172,6 +172,24 @@
    "hasta": 20.2,
    "ancho": 360,
    "fps": 30
+  },
+  {
+   "n": "cambio-v",
+   "fuente": "largos/habitos-grasa/media/tomas/cambio-fisico.mov",
+   "recorte": "1216:2160:1352:0",
+   "desde": 7.0,
+   "hasta": 24.0,
+   "ancho": 1080,
+   "fps": 60
+  },
+  {
+   "n": "papitas-v",
+   "fuente": "largos/habitos-grasa/media/tomas/comiendo-papitas.mov",
+   "recorte": "1216:2160:1430:0",
+   "desde": 4.0,
+   "hasta": 13.0,
+   "ancho": 1080,
+   "fps": 60
   }
  ]
 }

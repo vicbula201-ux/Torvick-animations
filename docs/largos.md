@@ -41,4 +41,5 @@ del plan. Lo esencial:
   `p.mantener`) y esconde las placas viejas con primeros planos. Para videos
   nuevos no hace falta.
 - `largos/habitos-grasa/` es la referencia de un largo desde la grabación cruda, a 60 cuadros, con escenas propias en
-  varios archivos; lo aprendido está en `LARGOS.md`.
+  varios archivos; lo aprendido está en `LARGOS.md`. También de los clips verticales con escenas propias, las miniaturas
+  y los textos para publicar (`ENTREGA.md`).

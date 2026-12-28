@@ -154,5 +154,19 @@ window.CLIPS["habitos-grasa"] = {
   "fps": 30,
   "w": 360,
   "h": 640
+ },
+ "cambio-v": {
+  "dir": "largos/habitos-grasa/media/clips/cambio-v",
+  "cuadros": 1021,
+  "fps": 60,
+  "w": 1080,
+  "h": 1918
+ },
+ "papitas-v": {
+  "dir": "largos/habitos-grasa/media/clips/papitas-v",
+  "cuadros": 540,
+  "fps": 60,
+  "w": 1080,
+  "h": 1918
  }
 };

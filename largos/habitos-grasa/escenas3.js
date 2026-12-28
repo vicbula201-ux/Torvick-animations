@@ -1250,7 +1250,7 @@
       x0 = props.x0,
       x1 = props.x1;
     return /*#__PURE__*/React.createElement("g", null, /*#__PURE__*/React.createElement("path", {
-      d: ola(T, props.y, 13, 110, 1.5, x0, x1) + ' L ' + x1 + ' 1500 L ' + x0 + ' 1500 Z',
+      d: ola(T, props.y, 13, 110, 1.5, x0, x1) + ' L ' + x1 + ' ' + (props.hasta || 1500) + ' L ' + x0 + ' ' + (props.hasta || 1500) + ' Z',
       fill: props.atras ? '#E9E5DD' : '#F3F0EA',
       stroke: INK,
       strokeWidth: props.atras ? 8 : 11,
@@ -4591,6 +4591,9 @@
   Object.assign(HG, {
     Meses: Meses,
     Barco: Barco,
+    Mar: Mar,
+    Roca: Roca,
+    Canto: Canto,
     Cara: Cara,
     Pila: Pila,
     EscDia: EscDia,

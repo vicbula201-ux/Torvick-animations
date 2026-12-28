@@ -31,7 +31,18 @@
        reemplazos: { 'mil 173': '1.173' }, // como se escribe en los subtitulos lo que dice
        extra: [p.caja(...)],           // textos solo para el vertical
        sin: function (beat) { ... }    // beats del largo que no van
+       propias: [{ ini, fin, C, props }], // escenas hechas para el vertical (1080 de ancho, a pantalla llena), en
+                                       // segundos del CLIP: reemplazan a las del plan (ver L.relojVertical)
+       textos: [...],                  // titulares sobre la camara, tambien en segundos del clip
+       cierre: { dur, C },             // la ultima pantalla (invita al video completo)
+       sello: true, flash: false,      // la firma arriba a la izquierda; sin destello blanco en las uniones
+       vozPareja: true,                // la voz solo con una ganancia igual para todo (nada de compresor)
+       yTitular, tamTitular            // altura y tamano de los titulares
      })
+
+   L.relojVertical(tramos) da la funcion segundo del corte -> segundo del clip.
+   Con mirada.js cargado avisa en la consola si se lo ve sin mirar a la camara
+   (un aviso de 0.2 s suele ser un parpadeo: mirar el cuadro).
 
    Pagina: largo.html#<id>/vertical/<n> (vista previa) y .../render (grabar con
    herramientas/grabar-vertical.js).
@@ -62,17 +73,38 @@
 
   function lerp(a, b, k) { return a + (b - a) * k; }
   var eio = Easing.easeInOutCubic;
+  var CRUZA = 0.5;               // dos escenas propias pegadas: una empuja a la otra
+
+  // los bordes caen en un cuadro exacto (30 fps): camara, voz y capas cortan juntas
+  function enCuadro(x) { return Math.round(x * 30) / 30; }
+
+  // el reloj de un clip: u(segundo del corte) -> segundo del clip. Las escenas y los textos propios de un
+  // clip vertical (v.propias, v.textos) se escriben con el, asi cruzan la union de dos tramos sin saltar.
+  function reloj(tramos) {
+    var segs = [], acc = 0;
+    tramos.forEach(function (r) { var a = enCuadro(r[0]), b = enCuadro(r[1]); segs.push({ a: a, b: b, t0: acc }); acc += b - a; });
+    var u = function (T) {
+      var mejor = null, falta = 1e9;
+      segs.forEach(function (s) {
+        var d = T < s.a ? s.a - T : T > s.b ? T - s.b : 0;
+        if (d < falta) { falta = d; mejor = s; }
+      });
+      if (falta > 0.6 && global.console) console.warn('vertical: ese momento no esta en el clip', T.toFixed(2));
+      return mejor.t0 + (T - mejor.a);
+    };
+    u.fin = acc;
+    return u;
+  }
 
   /* =========================================================
      PREPARAR: tramos, escenas, textos, subtitulos y efectos del clip
      ========================================================= */
 
   function preparar(v, def) {
-    // los bordes caen en un cuadro exacto (30 fps): camara, voz y capas cortan juntas
-    var q = function (x) { return Math.round(x * 30) / 30; };
+    var q = enCuadro;
     var segs = [], acc = 0;
     (v.tramos || []).forEach(function (r) { var a = q(r[0]), b = q(r[1]); segs.push({ a: a, b: b, t0: acc }); acc += b - a; });
-    var dur = acc;
+    var durVoz = acc, cierre = v.cierre || null, dur = acc + (cierre ? enCuadro(cierre.dur) : 0);
     // segundo del clip -> segundo del corte
     function aT(tt) {
       for (var i = 0; i < segs.length; i++) {
@@ -91,7 +123,14 @@
     var sin = v.sin || function () { return false; };
 
     // ---------- escenas: la parte con contenido de cada una, achicada al panel ----------
-    var escenas = def.pantallas.filter(function (b) {
+    // v.propias: escenas pensadas para el vertical (1080 de ancho y el alto del panel en ese momento), en segundos
+    // del CLIP: { ini, fin, C, props, alto, entra }. alto: numero, 'llena' (tapa la camara) o [[segundo, alto], ...]
+    var propias = !!v.propias;
+    var escenas = propias ? v.propias.filter(Boolean).map(function (b) {
+      var altos = Array.isArray(b.alto) ? b.alto : [[-1e9, b.alto || PANEL_MAX]];
+      return { b: b, propia: true, ini: b.ini, fin: b.fin, entra: b.entra || 'desliza',
+        altos: altos.map(function (h) { return [h[0], h[1] === 'llena' ? VH : h[1]]; }), abierta: b.ini < 0.05 };
+    }) : def.pantallas.filter(function (b) {
       return !b.capitulo && dentro(b.ini - 0.4, b.fin + 0.3) && !sin(b);
     }).map(function (b) {
       var capa = I.capaDe(b);
@@ -117,7 +156,7 @@
     });
 
     // ---------- textos encima (titular, caja, etiqueta) ----------
-    var encima = def.encima.filter(function (b) {
+    var encima = propias ? (v.textos || []).filter(Boolean) : def.encima.filter(function (b) {
       return b.tipo === 'texto' && b.estilo && b.estilo !== 'linea' && dentro(b.ini, b.fin);
     }).concat((v.extra || []).filter(Boolean)).filter(function (b) { return !sin(b); }).map(function (b) {
       var s = segDe(b.ini) || segs[0];
@@ -125,14 +164,14 @@
     }).filter(function (b) { return b.fin - b.ini >= 0.4; });
     // lo que el vertical todavia no sabe rearmar: avisa (no sale)
     def.encima.concat(def.detras).forEach(function (b) {
-      if (!dentro(b.ini, b.fin)) return;
+      if (propias || !dentro(b.ini, b.fin)) return;
       if (b.tipo === 'texto') return;
       if (global.console) console.warn('vertical: no rearmo', b.tipo, b.ini.toFixed(2));
     });
 
     // ---------- subtitulos ----------
     var marcas = [];
-    def.encima.forEach(function (b) {
+    if (!propias) def.encima.forEach(function (b) {
       if (b.tipo !== 'texto' || (b.estilo || 'linea') !== 'linea' || !dentro(b.ini, b.fin)) return;
       (b.marcadas || []).forEach(function (m) {
         var pz = String(m).split(':');
@@ -191,6 +230,7 @@
       var hasta = bl.fin + 0.6;
       if (sig && sig.seg === bl.seg) hasta = Math.min(hasta, sig.ini - 0.04);
       bl.hasta = Math.max(Math.min(hasta, bl.seg.b), bl.fin);
+      bl.medio = aTau((bl.ini + bl.fin) / 2);
     });
 
     // ---------- la cara ----------
@@ -213,7 +253,7 @@
     // ---------- efectos fijos (los de las escenas se suman al dibujarlas) ----------
     var cuesFijas = [];
     var cue = function (tipo, T, g, mano) {
-      var tt = aTau(T);
+      var tt = propias && !mano ? T : aTau(T);
       if (tt == null || tt < 0 || tt > dur) return;
       var c = { tipo: tipo, t: Math.round(tt * 1000) / 1000, g: g };
       if (mano) c.mano = true;
@@ -229,24 +269,61 @@
       else if (b.estilo === 'caja') cue('pop', b.ini, 0.4);
       else if (b.estilo === 'etiqueta') cue('click', b.ini, 0.3);
     });
-    def.camaras.forEach(function (c) { if (c.mov === 'golpe') cue('golpe', c.ini, 0.4); });
+    def.camaras.forEach(function (c) { var g = propias ? aTau(c.ini) : c.ini; if (c.mov === 'golpe' && g != null) cue('golpe', g, 0.4); });
+    if (cierre) cue('whoosh', propias ? durVoz - ABRE : 1e9, 0.35);
     (def.cuesFijos || []).forEach(function (c) { if (c.mano) cue(c.tipo, c.t, c.g, true); });
     if (v.gancho) cuesFijas.push({ tipo: 'whoosh', t: 0.02, g: 0.28 });
 
-    return {
-      v: v, def: def, segs: segs, dur: dur, aT: aT, aTau: aTau, segDe: segDe, escenas: escenas, encima: encima,
+    var P = {
+      v: v, def: def, segs: segs, dur: dur, durVoz: durVoz, cierre: cierre, propias: propias, aT: aT, aTau: aTau, segDe: segDe, escenas: escenas, encima: encima,
       bloques: bloques, cara: cara, cuesFijas: cuesFijas, uniones: segs.slice(1).map(function (s) { return s.t0; }),
       banda: v.banda || BANDA
     };
+    if (propias) P.avisosMirada = revisarMirada(P);
+    return P;
+  }
+
+  // la regla del autor: si no esta mirando a la camara, no sale. Lista los ratos (segundos del clip) en que la
+  // camara se ve y el mira a otro lado (ventanas de largos/<id>/mirada.js)
+  function revisarMirada(P) {
+    var vent = (global.MIRADA || {})[P.def.id], out = [], act = null;
+    if (!vent) return out;
+    for (var i = 0; i <= Math.round(P.durVoz * 30); i++) {
+      var tau = i / 30, T = P.aT(tau + 0.001), est = estadoPanel(P, tau);
+      var mal = VH - est.hp > 420 && !vent.some(function (w) { return T >= w[0] && T <= w[1]; });
+      if (mal) { if (!act) { act = [tau, tau]; out.push(act); } act[1] = tau; } else act = null;
+    }
+    out = out.filter(function (m) { return m[1] - m[0] > 0.12; });
+    out.forEach(function (m) { if (global.console) console.warn('vertical ' + P.v.n + ': se ve y no mira a la camara', m[0].toFixed(2) + '-' + m[1].toFixed(2)); });
+    return out;
   }
 
   /* =========================================================
      EL PANEL DE LA ESCENA (arriba) y la cortina
      ========================================================= */
 
+  // el alto de una escena propia en ese segundo: pasa de un alto al siguiente en 0,55 s
+  function altoDe(e, T) {
+    var h = e.altos[0][1];
+    for (var i = 1; i < e.altos.length; i++) h = lerp(h, e.altos[i][1], Easing.easeInOutQuart(clamp((T - e.altos[i][0]) / 0.55, 0, 1)));
+    return h;
+  }
+
   function estadoPanel(P, T) {
     var act = [];
     P.escenas.forEach(function (e) {
+      if (e.propia) {
+        // pegada a otra: la que entra empuja a la que sale; sola: la cortina
+        var m = CRUZA / 2, i0 = e.vino ? e.ini - m : e.ini - ABRE, i1 = e.sigue ? e.fin + m : e.fin + 0.3;
+        if (e.abierta) i0 = -1;
+        if (T < i0 || T > i1) return;
+        var ka = e.vino || e.abierta ? 1 : eio(clamp((T - (e.ini - ABRE)) / ABRE, 0, 1));
+        var kc = e.sigue ? 1 : eio(clamp((e.fin + 0.3 - T) / CIERRA, 0, 1));
+        var en = e.vino ? 1 - Easing.easeInOutQuart(clamp((T - (e.ini - m)) / CRUZA, 0, 1)) : 0;
+        var sa = e.sigue ? Easing.easeInOutQuart(clamp((T - (e.fin - m)) / CRUZA, 0, 1)) : 0;
+        act.push({ e: e, k: Math.min(ka, kc), op: 1, h: altoDe(e, T), en: en, sa: sa, peso: (1 - en) * (1 - sa) });
+        return;
+      }
       var a0 = e.vino || e.abierta ? e.ini - (e.abierta ? 0.6 : 0) : e.ini - ABRE;
       var b1 = e.sigue ? e.fin : e.fin + 0.3;
       if (T < a0 || T > b1) return;
@@ -259,7 +336,10 @@
       act.push({ e: e, k: Math.min(kAbre, kCierra), op: op });
     });
     var k = 0, suma = 0, alto = 0;
-    act.forEach(function (a) { k = Math.max(k, a.k); suma += a.op; alto += a.e.alto * a.op; });
+    act.forEach(function (a) {
+      var w = a.e.propia ? a.peso + 1e-4 : a.op;
+      k = Math.max(k, a.k); suma += w; alto += (a.e.propia ? a.h : a.e.alto) * w;
+    });
     var H = suma > 0.001 ? alto / suma : (act[0] ? act[0].e.alto : 0);
     return { act: act, k: k, alto: H, hp: H * k };
   }
@@ -271,6 +351,19 @@
       if (a.op <= 0.002) return null;
       var e = a.e, b = e.b;
       var Cmp = b.C;
+      if (e.propia) {
+        var sig = est.act.filter(function (o) { return o !== a && Math.abs(o.e.ini - e.fin) < 0.12; })[0];
+        var dirSale = sig ? sig.e.entra : 'desliza';
+        var dx = (e.entra === 'desliza' ? a.en : 0) * VW - (dirSale === 'desliza' ? a.sa : 0) * VW;
+        var dy = (e.entra === 'sube' ? a.en : 0) * est.alto - (dirSale === 'sube' ? a.sa : 0) * est.alto;
+        var corre = Math.max(a.en > 0 && a.en < 1 ? 1 - Math.abs(2 * a.en - 1) : 0, a.sa > 0 && a.sa < 1 ? 1 - Math.abs(2 * a.sa - 1) : 0);
+        return (
+          <div key={'p' + e.ini} style={{ position: 'absolute', left: 0, top: hp - est.alto, width: VW, height: est.alto, overflow: 'hidden',
+            transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)', filter: corre > 0.15 ? 'blur(' + (corre * 7).toFixed(1) + 'px)' : undefined }}>
+            <Cmp T={T} at={b.ini} dur={b.fin - b.ini} alto={est.alto} {...(b.props || {})} />
+          </div>
+        );
+      }
       var w = e.caja[2] - e.caja[0];
       var x = (VW - w * e.sc) / 2, y = ARRIBA + (hp - e.alto);
       var extra = e.capa === 'pip' ? { pip: e.izq ? 'izq' : 'der' } : e.capa === 'dividida' ? { dividida: true, lado: e.izq ? 'izq' : 'der' } : {};
@@ -298,9 +391,9 @@
           {capas}
         </div>
         {/* el borde de la cortina: linea de tinta y una sombra sobre la camara */}
-        <div style={{ position: 'absolute', left: 0, top: hp, width: VW, height: 46, pointerEvents: 'none',
+        <div style={{ position: 'absolute', left: 0, top: hp, width: VW, height: 46, pointerEvents: 'none', display: hp > VH - 2 ? 'none' : undefined,
           background: 'linear-gradient(180deg, rgba(12,10,9,0.42) 0%, rgba(12,10,9,0) 100%)', opacity: est.k }} />
-        <div style={{ position: 'absolute', left: 0, top: hp - 4, width: VW, height: 8, background: INK }} />
+        <div style={{ position: 'absolute', left: 0, top: hp - 4, width: VW, height: 8, background: INK, display: hp > VH - 2 ? 'none' : undefined }} />
       </React.Fragment>
     );
   }
@@ -369,7 +462,7 @@
     var T = props.T, b = props.b;
     var lineas = String(b.txt).split('\n');
     var largo = Math.max.apply(null, lineas.map(function (l) { return l.length; }));
-    var fs = Math.min(124 * (b.tam || 1), 960 / (largo * 0.6));
+    var fs = Math.min(124 * (b.tam || 1) * (props.tam || 1), 960 / (largo * 0.6));
     return (
       <React.Fragment>
         {props.velo === false ? null : <VeloArriba k={kVelo(T, b.ini, b.fin)} />}
@@ -432,7 +525,7 @@
           ancla="centro" sombra mudo>{b.txt}</E.Rot>;
       }
       if (b.estilo === 'caja') return <CajaV key={i} T={T} b={b} y={y(b.y || 400)} />;
-      if (b.estilo === 'titular') return <TitularV key={i} T={T} b={b} y={y(b.y || 380)} velo={hp < 40} />;
+      if (b.estilo === 'titular') return <TitularV key={i} T={T} b={b} y={y(b.y || P.v.yTitular || 380)} tam={P.v.tamTitular} velo={hp < 40} />;
       return null;
     });
   }
@@ -449,11 +542,23 @@
       if (T >= b.ini - 0.06 && T < b.hasta) { bl = b; break; }
     }
     if (!bl) return null;
+    // con escenas propias cada bloque se queda quieto en su sitio: no cruza la cara mientras baja el panel
+    var y = props.y;
+    if (P.propias) {
+      var es = estadoPanel(P, bl.medio == null ? 0 : bl.medio);
+      y = es.k > 0.5 && es.alto > 400 ? Math.min(es.hp + 80, P.v.ySubLlena || 1420) : P.v.ySubtitulos || 1330;
+      if (es.k > 0.5 && es.k < 1) y = Math.min(es.alto + 80, P.v.ySubLlena || 1420);
+    }
+    // si el panel ya se fue a otro lado, el bloque se apaga (nunca se queda tapandole la boca)
+    var hp = props.hp, ve = 1;
+    if (P.propias) ve = y < 1300 ? 1 - clamp((Math.abs(y - 80 - hp) - 130) / 110, 0, 1)
+      : 1 - clamp((hp - 420) / 180, 0, 1) * (1 - clamp((hp - 1230) / 160, 0, 1));
+    if (ve <= 0) return null;
     var fs = P.v.tamSubtitulos || 80;
     var fuente = { fontFamily: F, fontWeight: 900, fontSize: fs, lineHeight: 1.08, letterSpacing: '-0.012em', whiteSpace: 'nowrap' };
     return (
-      <div style={{ position: 'absolute', left: 30, right: 30, top: props.y, transform: 'translateY(-50%)', display: 'flex',
-        justifyContent: 'center', flexWrap: 'wrap', columnGap: fs * 0.27, rowGap: fs * 0.06, pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', left: 30, right: 30, top: y, transform: 'translateY(-50%)', display: 'flex',
+        justifyContent: 'center', flexWrap: 'wrap', columnGap: fs * 0.27, rowGap: fs * 0.06, pointerEvents: 'none', opacity: ve }}>
         {bl.ws.map(function (w, j) {
           var p = clamp((T - (w.ini - 0.05)) / 0.17, 0, 1);
           var sig = bl.ws[j + 1];
@@ -488,23 +593,34 @@
   function LienzoV(props) {
     var P = props.P, tau = props.tau;
     var T = P.aT(tau);
-    var est = estadoPanel(P, T);
+    var Tp = P.propias ? tau : T;       // las escenas propias viven en segundos del clip
+    var est = estadoPanel(P, Tp);
     var kp = est.k;
     var g = geometriaCamara(P, T, tau, est.hp, kp, props.render ? P.banda : [0, 1]);
-    var ySub = lerp(P.v.ySubtitulos || 1330, est.hp + 80, kp);
+    var ySub = lerp(P.v.ySubtitulos || 1330, Math.min(est.hp + 80, P.v.ySubLlena || 1420), kp);
+    var kCierre = P.cierre ? eio(clamp((tau - (P.durVoz - ABRE)) / ABRE, 0, 1)) : 0, Cierre = P.cierre && P.cierre.C;
     var gancho = P.v.gancho;
     var flash = 0;
-    P.uniones.forEach(function (u) { if (tau >= u && tau < u + 0.2) flash = Math.max(flash, 0.55 * (1 - (tau - u) / 0.2)); });
+    if (P.v.flash !== false) P.uniones.forEach(function (u) { if (tau >= u && tau < u + 0.2) flash = Math.max(flash, 0.55 * (1 - (tau - u) / 0.2)); });
     return (
       <div style={{ position: 'absolute', left: 0, top: 0, width: VW, height: VH, overflow: 'hidden', background: INK }}>
         <CamaraV g={g} banda={P.banda} render={props.render} medioRef={props.medioRef} video={P.def.video} />
-        <EncimaV T={T} P={P} hp={est.hp} />
+        <EncimaV T={Tp} P={P} hp={est.hp} />
         {gancho && tau < gancho.hasta + 0.4 ? (
           <TitularV T={tau} b={{ txt: gancho.txt, marcadas: gancho.marcadas, ini: gancho.c || 0.05, fin: gancho.hasta, tam: gancho.tam,
-            sub: gancho.sub, cSub: gancho.cSub }} y={gancho.y || 380} velo={est.hp < 40} />
+            sub: gancho.sub, cSub: gancho.cSub }} y={gancho.y || P.v.yTitular || 380} tam={P.v.tamTitular} velo={est.hp < 40} />
         ) : null}
-        <Panel T={T} est={est} />
-        <Subtitulos T={T} P={P} y={ySub} />
+        <Panel T={Tp} est={est} />
+        {P.v.sello && global.MARCA ? <div style={{ position: 'absolute', left: 40, top: 148 }}><global.MARCA.Esquina s={0.8} /></div> : null}
+        {tau < P.durVoz ? <Subtitulos T={T} P={P} y={ySub} hp={est.hp} /> : null}
+        {kCierre > 0 ? (
+          <div style={{ position: 'absolute', left: 0, top: 0, width: VW, height: VH * kCierre, overflow: 'hidden', borderBottom: kCierre < 1 ? '8px solid ' + INK : undefined, boxSizing: 'border-box',
+            background: 'radial-gradient(ellipse 95% 85% at 50% 52%, #FFFFFF 0%, ' + I.PAPEL + ' 58%, #E2DED7 100%)' }}>
+            <div style={{ position: 'absolute', left: 0, top: VH * (kCierre - 1), width: VW, height: VH }}>
+              <Cierre T={tau} at={P.durVoz - ABRE} dur={P.dur - P.durVoz + ABRE} alto={VH} {...(P.cierre.props || {})} />
+            </div>
+          </div>
+        ) : null}
         {flash > 0 ? <div style={{ position: 'absolute', inset: 0, background: BLANCO, opacity: flash }} /> : null}
       </div>
     );
@@ -540,7 +656,7 @@
       global.LARGO = {
         vertical: true, total: P.dur, video: def.video, ancho: VW, alto: VH, banda: P.banda, id: def.id, n: P.v.n,
         nombre: P.v.nombre, titulo: P.v.titulo,
-        tramos: P.segs.map(function (s) { return [s.a, s.b]; }),
+        tramos: P.segs.map(function (s) { return [s.a, s.b]; }), vozPareja: !!P.v.vozPareja, avisosMirada: P.avisosMirada || [],
         aT: function (tt) { return P.aT(tt); },
         seek: function (tt) {
           I.PENDIENTES.length = 0;
@@ -571,8 +687,10 @@
         recolectar: function () {
           var ts = [];
           P.escenas.forEach(function (e) {
-            for (var k = 0; k <= 4; k++) { var tt = P.aTau(e.ini + (e.fin - e.ini) * k / 4); if (tt != null) ts.push(tt); }
+            var n = P.propias ? Math.ceil((e.fin - e.ini) / 0.5) : 4;
+            for (var k = 0; k <= n; k++) { var x = e.ini + (e.fin - e.ini) * k / n, tt = P.propias ? x : P.aTau(x); if (tt != null) ts.push(tt); }
           });
+          if (P.cierre) for (var j = 0; j <= 6; j++) ts.push(P.durVoz + (P.dur - P.durVoz) * j / 6 - 0.01);
           var i = 0;
           return new Promise(function (res) {
             var paso = function () {
@@ -587,7 +705,8 @@
           var deEscenas = [];
           I.listaCues().forEach(function (c) {
             var ok = P.escenas.some(function (e) { return c.t >= e.ini - 0.5 && c.t <= e.fin + 0.35; });
-            var tt = P.aTau(c.t);
+            var tt = P.propias ? c.t : P.aTau(c.t);
+            if (P.cierre && P.propias && c.t >= P.durVoz - 0.5) ok = true;
             if (ok && tt != null) deEscenas.push({ tipo: c.tipo, t: Math.round(tt * 1000) / 1000, g: c.g });
           });
           return I.ralear(P.cuesFijas.concat(deEscenas));
@@ -672,5 +791,5 @@
     );
   }
 
-  Object.assign(L, { vertical: vertical, verticales: verticales, Vertical: Vertical, VERTICAL: { VW: VW, VH: VH, BANDA: BANDA } });
+  Object.assign(L, { vertical: vertical, verticales: verticales, relojVertical: reloj, Vertical: Vertical, VERTICAL: { VW: VW, VH: VH, BANDA: BANDA } });
 })(window);
