@@ -954,6 +954,19 @@
           sem: o.sem
         });
       }, C.Mt([de[0], o.nubes, de[1]], 0), L0);
+      if (o.manto && o.fino) {
+        var me = new global.THREE.Matrix4().multiplyMatrices(C.Mt([de[0], o.nubes + o.fino, de[1]], 0), new global.THREE.Matrix4().makeScale(0.26, 0.24, 0.26));
+        pon(ob, 'ci-finas' + o.sem, function () {
+          return cumulos({
+            n: 330,
+            r0: 0,
+            r1: 2600,
+            tam: [80, 210],
+            sem: o.sem + 5,
+            alto: 0.42
+          });
+        }, me, L0);
+      }
       if (o.manto) pon(ob, 'ci-manto' + o.sem, function () {
         return C.nubes({
           y: 0,
@@ -1010,6 +1023,263 @@
       e(p[0], p[1], p[2], 1.5 + 1.6 * azar(q + 2), azar(q + 3) * 6, 1.4, 0, azar(q + 4) * 9, 0.97, 0.98, 1, 0.26 * Math.sin(f * 3.1416));
     }
   }
+
+  /* ---------------- la tabla de surfear el cielo ---------------- */
+  // la tabla va a lo largo de X (punta en +x); por debajo dice TOR
+  G.tablaCielo = function (ob, id, M, cs) {
+    cs = cs || [0xFFC800, 0x24262B, 0xE03A2F];
+    pon(ob, id, function () {
+      var m = new C.Malla(),
+        L = 0.74,
+        W = 0.135,
+        nx = 44,
+        nz = 10,
+        i,
+        j,
+        l,
+        c1 = col(cs[0]),
+        c2 = col(cs[1]),
+        c3 = col(cs[2]),
+        bl = col(0xF4F1EA),
+        fi = [[], []];
+      var an = function (x) {
+          var a = Math.abs(x) / L;
+          return W * Math.sqrt(Math.max(0.0004, 1 - Math.pow(a, 5.5))) * (0.92 + 0.08 * Math.pow(a, 2));
+        },
+        al = function (x) {
+          var a = Math.max(0, Math.abs(x) / L - 0.72) / 0.28;
+          return 0.085 * a * a;
+        };
+      for (l = 0; l < 2; l++) for (i = 0; i <= nx; i++) {
+        var x = (i / nx * 2 - 1) * L,
+          f = [];
+        for (j = 0; j <= nz; j++) {
+          var v = j / nz * 2 - 1,
+            z = v * an(x),
+            a = Math.abs(x) / L,
+            cc = l ? Math.abs(x) > 0.30 && Math.abs(x) < 0.36 || Math.abs(v) > 0.86 ? c2 : c1 : a > 0.80 ? c3 : a > 0.70 ? bl : Math.abs(v) < 0.16 ? c2 : c1;
+          f.push(m.v([x, al(x) + (l ? -0.011 : 0.011), z], [0, l ? -1 : 1, 0], cc, 12));
+        }
+        fi[l].push(f);
+      }
+      for (i = 0; i < nx; i++) for (j = 0; j < nz; j++) {
+        m.cuad(fi[0][i][j], fi[0][i][j + 1], fi[0][i + 1][j + 1], fi[0][i + 1][j]);
+        m.cuad(fi[1][i][j], fi[1][i + 1][j], fi[1][i + 1][j + 1], fi[1][i][j + 1]);
+      }
+      for (l = 0; l < 2; l++) {
+        var J = l ? nz : 0,
+          s = l ? 1 : -1;
+        for (i = 0; i < nx; i++) {
+          var A = [i, i + 1].map(function (q) {
+            var x = (q / nx * 2 - 1) * L;
+            return [[x, al(x) + 0.011, s * an(x)], [x, al(x) - 0.011, s * an(x)]];
+          });
+          cara4(m, A[0][0], A[1][0], A[1][1], A[0][1], c2, 12, [0, 0, s]);
+        }
+      }
+      // TOR, para el que mira desde abajo
+      var pl = function (a, b) {
+          m.viga([a[0], -0.0125, a[1]], [b[0], -0.0125, b[1]], 0.0135, 0.0022, c2, 0, [0, -1, 0]);
+        },
+        T0 = -0.225,
+        h = 0.068;
+      pl([T0, h], [T0 + 0.12, h]);
+      pl([T0 + 0.06, h], [T0 + 0.06, -h]);
+      pl([T0 + 0.165, h], [T0 + 0.165, -h]);
+      pl([T0 + 0.275, h], [T0 + 0.275, -h]);
+      pl([T0 + 0.155, h], [T0 + 0.285, h]);
+      pl([T0 + 0.155, -h], [T0 + 0.285, -h]);
+      pl([T0 + 0.335, h + 0.012], [T0 + 0.335, -h - 0.012]);
+      pl([T0 + 0.325, h], [T0 + 0.435, h]);
+      pl([T0 + 0.430, h], [T0 + 0.430, 0.0]);
+      pl([T0 + 0.335, 0.002], [T0 + 0.440, 0.002]);
+      pl([T0 + 0.375, 0.0], [T0 + 0.440, -h - 0.008]);
+      // las fijaciones
+      [-1, 1].forEach(function (s) {
+        var x = s * 0.255;
+        m.viga([x, 0.018, -0.105], [x, 0.018, 0.105], 0.062, 0.007, c2, 0);
+        [0.045, -0.045].forEach(function (z, i) {
+          var p = [];
+          for (var q = 0; q <= 8; q++) {
+            var g = q / 8 * Math.PI;
+            p.push([x + Math.cos(g) * 0.062, 0.018 + Math.sin(g) * (i ? 0.128 : 0.092), z]);
+          }
+          m.tubo(p, 0.0095, i ? c3 : bl, 0, 8);
+        });
+        m.tubo([[x - 0.045, 0.02, -0.10], [x - 0.045, 0.15, -0.115], [x + 0.045, 0.15, -0.115], [x + 0.045, 0.02, -0.10]], 0.010, c2, 0, 8);
+      });
+      return m.geo();
+    }, M, {
+      g: id + cs.join(),
+      linea: 0.0012
+    });
+  };
+  // la base de quien va sobre la tabla: gira (grados, la vuelta de helicoptero), cab (0 derecho, 180 de cabeza), echa (inclinado al borde), rumbo del eje de la voltereta
+  function baseTabla(o) {
+    var a = (o.gira || 0) * G2R,
+      X = [Math.cos(a), 0, -Math.sin(a)],
+      Z = [Math.sin(a), 0, Math.cos(a)],
+      Y = U.slice(),
+      r = function (e, g) {
+        var k = (g || 0) * G2R;
+        X = gira(X, e, k);
+        Y = gira(Y, e, k);
+        Z = gira(Z, e, k);
+      };
+    r(X.slice(), o.echa);
+    r(Z.slice(), o.punta);
+    r(norma([Math.cos((o.rumbo || 0) * G2R), 0, -Math.sin((o.rumbo || 0) * G2R)]), o.cab);
+    return {
+      X: X,
+      Y: Y,
+      Z: Z
+    };
+  }
+  // parado de costado en la tabla. p: el centro del cuerpo (la cadera); E: la base (baseTabla) o sus datos sueltos en o; agacha 0..1; frente: 1 mira a la punta, -1 a la cola
+  function enTabla(t, o) {
+    o = Object.assign({
+      p: [0, 0, 0],
+      agacha: 0.3,
+      frente: 1,
+      viento: 1,
+      brazos: 0,
+      tuerce: 1,
+      f: 0
+    }, o || {});
+    var E = o.E || baseTabla(o),
+      ag = o.agacha,
+      f = o.f,
+      vi = o.viento,
+      h = 0.775 - 0.24 * ag + 0.012 * vi * Math.sin(t * 5.3 + f),
+      w = function (a, b, c) {
+        return a * vi * (Math.sin(t * b + c + f) + 0.4 * Math.sin(t * b * 2.3 + c * 2));
+      };
+    var P = function (x, y, z) {
+        return add(o.p, add(add(mul(E.X, x), mul(E.Y, y)), mul(E.Z, z)));
+      },
+      D = function (x, y, z) {
+        return norma(add(add(mul(E.X, x), mul(E.Y, y)), mul(E.Z, z)));
+      },
+      s = o.frente,
+      tu = o.tuerce;
+    var q = {
+      o: o.p,
+      ejes: E,
+      pelvis: [14 + 16 * ag, 12 * s * tu, 0],
+      abdomen: [6 + 5 * ag, 10 * s * tu, w(1, 4, 1)],
+      torax: [4 + 4 * ag, 10 * s * tu, w(1.2, 3.3, 2)],
+      cuello: [-6 - 6 * ag, 14 * s * tu, 0],
+      cabeza: [-10 - 12 * ag, 26 * s * tu + (o.gc || 0), 0],
+      choca: false,
+      hombroL: 8,
+      hombroR: 8
+    };
+    DOS.forEach(function (n) {
+      var l = n[1];
+      q['pie' + n[0]] = {
+        p: P(l * 0.255, -h, -0.005),
+        gira: l * 9,
+        cab: 0,
+        polo: D(l * 0.42, 0.05, 1)
+      };
+    });
+    var B = o.manos || [[0.66 + 0.05 * s, 0.42 + 0.10 * s, 0.16], [-0.66 + 0.05 * s, 0.42 - 0.10 * s, 0.16]];
+    DOS.forEach(function (n, i) {
+      var l = n[1],
+        b = B[i];
+      C.lleva(q, n[0], P(b[0] + 0.02 * w(1, 6.1, i * 2), b[1] + 0.025 * w(1, 5.2, i * 3 + 1), b[2] + 0.02 * w(1, 7, i)), 1, {
+        polo: D(l * 0.3, -0.8, -0.5),
+        dedos: D(l * 0.95, 0.25, 0.15),
+        pulgar: D(0, 0.35, 1)
+      });
+    });
+    q.M = C.Me(P(0, -h - 0.076 - 0.030, 0), E.X, E.Y, E.Z);
+    q.loc = P;
+    q.dir = D;
+    return q;
+  }
+  // la estela de las puntas de la tabla en un giro: pos(u) -> [punta, cola]
+  function estela(e, u, pos, o) {
+    o = Object.assign({
+      n: 34,
+      alfa: 0.55,
+      r: 0.05
+    }, o || {});
+    var N = o.n * 3;
+    for (var i = 1; i < N; i++) {
+      var v = u - i * 0.0055,
+        k = 1 - i / N;
+      if (v < (o.desde || 0)) break;
+      pos(v).forEach(function (p, j) {
+        e(p[0], p[1] + 0.35 * i * 0.0055 * (o.sube == null ? 1 : o.sube), p[2], o.r * (1 + 1.6 * (1 - k)), j * 3 + i, 1, 0, i, 1, 1, 1, o.alfa * 0.5 * k * k);
+      });
+    }
+  }
+
+  /* ---------------- Egipto: las tres piramides, con sus hiladas de piedra, y el verde del Nilo al fondo ---------------- */
+  function piramides(o) {
+    o = Object.assign({
+      k: 1
+    }, o || {});
+    var m = new C.Malla(),
+      T = [0xD9B878, 0xC9A566, 0xE3C68C, 0xBF9A5C].map(col),
+      lis = col(0xEAD9B4),
+      i,
+      j;
+    var una = function (x, z, b, h, n, tapa) {
+      for (var i = 0; i < n; i++) {
+        var y0 = h * i / n,
+          y1 = h * (i + 1) / n,
+          w0 = b * (1 - i / n),
+          w1 = b * (1 - (i + 0.86) / n),
+          li = tapa && i / n > 0.76,
+          c = li ? lis : tn(T[Math.floor(azar(i * 3.3 + x) * 4)], 0.90 + 0.16 * azar(i * 7 + z));
+        [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(function (d) {
+          var A = function (w, y, s) {
+            return d[0] ? [x + d[0] * w, y, z + s * w * d[0]] : [x - s * w * d[1], y, z + d[1] * w];
+          };
+          cara4(m, A(w0, y0, -1), A(w0, y0, 1), A(w1, y1, 1), A(w1, y1, -1), c, 0, norma([d[0], 0.75, d[1]]));
+        });
+      }
+    };
+    if (o.suelo) {
+      var nn = 60,
+        R = 7000,
+        pt = function (i, j) {
+          var x = (i / nn - 0.5) * 2,
+            z = (j / nn - 0.5) * 2,
+            q = 0.25 + 0.75 * Math.max(Math.abs(x), Math.abs(z));
+          return [x * q * R, -1, z * q * R];
+        };
+      for (j = 0; j < nn; j++) for (i = 0; i < nn; i++) cara4(m, pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), tn(col(0xDDC08C), 0.93 + 0.12 * C.fbm(i / 5 + 2, j / 5, 2)), 0, U);
+    }
+    una(0, 0, 115 * o.k, 146 * o.k, 46, false);
+    una(-330 * o.k, -300 * o.k, 108 * o.k, 143 * o.k, 46, true);
+    una(-600 * o.k, -640 * o.k, 54 * o.k, 65 * o.k, 24, false);
+    [[-660, -760], [-610, -790], [-560, -800]].forEach(function (q) {
+      una(q[0] * o.k, q[1] * o.k, 22 * o.k, 28 * o.k, 9, false);
+    });
+    // la ciudad y el verde, a lo lejos
+    for (i = 0; i < 900; i++) {
+      var a = lerp(20, 150, azar(i * 3.1)) * G2R,
+        d = lerp(620, 2600, Math.pow(azar(i * 5.7), 0.8)) * o.k,
+        x = Math.sin(a) * d,
+        z = Math.cos(a) * d,
+        w = lerp(9, 24, azar(i * 7.3)) * o.k,
+        h = lerp(8, 34, azar(i * 9.1)) * o.k;
+      m.viga([x, h / 2, z - w], [x, h / 2, z + w], w * lerp(0.6, 1, azar(i)), h / 2, tn(T[i % 4], 0.88 + 0.2 * azar(i * 2.2)), 0);
+    }
+    for (i = 0; i < 260; i++) {
+      a = lerp(20, 150, azar(i * 4.7)) * G2R;
+      d = lerp(560, 2400, azar(i * 6.1)) * o.k;
+      C.bulto(m, [Math.sin(a) * d, 2, Math.cos(a) * d], lerp(8, 26, azar(i * 2.9)) * o.k, i, col(i % 2 ? 0x6E8A44 : 0x5B7A3C), 0, {
+        d: 1,
+        ru: 0.6,
+        ey: 0.4
+      });
+    }
+    return m.geo();
+  }
   Object.assign(C, {
     caja: cajaL,
     asa: asa,
@@ -1021,6 +1291,10 @@
     campos: campos,
     cieloAbierto: cieloAbierto,
     vientoDe: vientoDe,
+    baseTabla: baseTabla,
+    enTabla: enTabla,
+    estela: estela,
+    piramides: piramides,
     PUERTA: PUERTA,
     giraV: gira
   });
