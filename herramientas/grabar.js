@@ -54,8 +54,10 @@ function fmtT(s) {
   // --fluido: desenfoque de movimiento en el 3D (cada cuadro promedia los instantes de medio cuadro; ver tor3d.jsx)
   const fluido = args.includes('--fluido');
   const valor = (op) => { const i = args.indexOf(op); return i >= 0 ? args[i + 1] : null; };
-  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look', '--obreros', '--muestras', '--nivel-voz'];
+  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look', '--obreros', '--muestras', '--nivel-voz', '--escala'];
   // --obreros N: N paginas graban a la vez, cada una el siguiente tramo libre (el estilo cine es lento)
+  // --escala 0.8: cada foto del estilo cine se dibuja a esa escala, corrida una fraccion de pixel; al juntarlas vuelve el detalle
+  const escala = +valor('--escala') || 0;
   // --muestras N: cuantas fotos se promedian por cuadro en el estilo cine (cine-luz.jsx)
   const obreros = Math.max(1, +valor('--obreros') || 1), muestras = +valor('--muestras') || (valor('--solo-guion') ? 1 : 0);
   const tema = valor('--musica') ? path.resolve(valor('--musica')) : null;
@@ -86,6 +88,7 @@ function fmtT(s) {
     });
   }
   if (fluido) await p.addInitScript(() => { window.TOR3D_MB = { fps: 60, obturador: 0.5, max: 8, px: 2.5, registro: [] }; });
+  if (escala) await p.addInitScript((m) => { window.CINE_ESCALA = m; }, escala);
   if (muestras) await p.addInitScript((m) => { window.CINE_MUESTRAS = m; }, muestras);
   return p;
   };
@@ -142,7 +145,7 @@ function fmtT(s) {
   const dirTrozos = path.join(salida, id + '.trozos');
   // con varios obreros los tramos son de 4 s: si la maquina se corta se pierde menos
   const TROZO = fps * (obreros > 1 ? 4 : 10);
-  const firma = JSON.stringify(Object.assign({ n, fps, total, tiempos, pista, durs }, fluido ? { fluido: true } : {}, muestras ? { muestras } : {}, obreros > 1 ? { tramo: TROZO } : {}));
+  const firma = JSON.stringify(Object.assign({ n, fps, total, tiempos, pista, durs }, fluido ? { fluido: true } : {}, muestras ? { muestras } : {}, escala ? { escala } : {}, obreros > 1 ? { tramo: TROZO } : {}));
   const fFirma = path.join(dirTrozos, 'firma.json');
   if (fs.existsSync(dirTrozos) && (!fs.existsSync(fFirma) || fs.readFileSync(fFirma, 'utf8') !== firma)) {
     fs.rmSync(dirTrozos, { recursive: true, force: true });
@@ -168,7 +171,7 @@ function fmtT(s) {
         await cuadroNuevo(p);
         // el primer cuadro del tramo se pide dos veces: si el reloj se movio, vuelve a su lugar
         if (i === c * TROZO) { await p.evaluate((t) => window.REEL.seek(t), i / fps); await cuadroNuevo(p); }
-        const buf = await p.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 }, type: 'png' });
+        const buf = await p.screenshot({ clip: { x: 0, y: 0, width: 1080, height: 1920 }, type: 'jpeg', quality: 98 });
         if (errorPagina) {
           ff.stdin.end(); await new Promise(r => ff.on('close', r)); fs.rmSync(parcial, { force: true });
           throw new Error('la pagina fallo cerca del cuadro ' + i + ' (' + (i / fps).toFixed(2) + ' s): ' + errorPagina);

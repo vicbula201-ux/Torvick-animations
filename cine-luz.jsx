@@ -251,14 +251,14 @@
 
   /* ---------------- acumular y revelar ---------------- */
   var VERT_2D = 'varying vec2 vU; void main() { vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-  var FRAG_COPIA = 'varying vec2 vU; uniform sampler2D uA; uniform float uK; void main() { vec3 c = min(texture2D(uA, vU).rgb, vec3(24.0)); gl_FragColor = vec4(c * uK, uK); }';
+  var FRAG_COPIA = 'varying vec2 vU; uniform sampler2D uA; uniform float uK; uniform vec4 uTrozo; void main() { vec3 c = min(texture2D(uA, vU * uTrozo.xy + uTrozo.zw).rgb, vec3(24.0)); gl_FragColor = vec4(c * uK, uK); }';
   var FRAG_BAJA = 'varying vec2 vU; uniform sampler2D uA; uniform vec2 uP; uniform float uU; void main() { vec3 c = vec3(0.0); c += texture2D(uA, vU + uP * vec2(-1.0, -1.0)).rgb; c += texture2D(uA, vU + uP * vec2(1.0, -1.0)).rgb; c += texture2D(uA, vU + uP * vec2(-1.0, 1.0)).rgb; c += texture2D(uA, vU + uP * vec2(1.0, 1.0)).rgb; c *= 0.25; float l = max(c.r, max(c.g, c.b)); c *= smoothstep(uU, uU + 0.9, l); gl_FragColor = vec4(min(c, vec3(9.0)), 1.0); }';
   var FRAG_BORRA = 'varying vec2 vU; uniform sampler2D uA; uniform vec2 uP; void main() { vec3 c = texture2D(uA, vU).rgb * 0.1964; c += (texture2D(uA, vU + uP * 1.411).rgb + texture2D(uA, vU - uP * 1.411).rgb) * 0.2969; c += (texture2D(uA, vU + uP * 3.294).rgb + texture2D(uA, vU - uP * 3.294).rgb) * 0.0945; c += (texture2D(uA, vU + uP * 5.18).rgb + texture2D(uA, vU - uP * 5.18).rgb) * 0.0104; gl_FragColor = vec4(c, 1.0); }';
   var FRAG_REVELA = [
-    'varying vec2 vU; uniform sampler2D uA, uB1, uB2, uRuido; uniform float uExp, uBri, uVin, uSat, uGrano, uT, uCalor, uCalorY, uContr, uFundido; uniform vec3 uSombraT, uLuzT;',
+    'varying vec2 vU; uniform sampler2D uA, uB1, uB2, uRuido; uniform float uExp, uBri, uVin, uSat, uGrano, uT, uCalor, uCalorY, uContr, uFundido, uNitido; uniform vec3 uSombraT, uLuzT;',
     'vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }',
     'void main() { vec2 u = vU; if (uCalor > 0.0) { float k = uCalor * exp(-pow((u.y - uCalorY) * 7.0, 2.0)); vec2 q = texture2D(uRuido, vec2(u.x * 0.55, u.y * 1.5 - uT * 0.085)).rg - 0.5; u += q * vec2(0.011, 0.006) * k; }',
-    '  vec3 c = texture2D(uA, u).rgb; c += texture2D(uB1, u).rgb * uBri * 0.55 + texture2D(uB2, u).rgb * uBri * 0.75; c *= uExp;',
+    '  vec3 c = texture2D(uA, u).rgb; if (uNitido > 0.0) { vec2 e = vec2(1.0 / 1080.0, 1.0 / 1920.0); vec3 n1 = texture2D(uA, u + vec2(e.x, 0.0)).rgb, n2 = texture2D(uA, u - vec2(e.x, 0.0)).rgb, n3 = texture2D(uA, u + vec2(0.0, e.y)).rgb, n4 = texture2D(uA, u - vec2(0.0, e.y)).rgb, lo = min(min(min(n1, n2), min(n3, n4)), c), hi = max(max(max(n1, n2), max(n3, n4)), c); c = clamp(c + (c - 0.25 * (n1 + n2 + n3 + n4)) * uNitido, lo * 0.94, hi * 1.06); } c += texture2D(uB1, u).rgb * uBri * 0.55 + texture2D(uB2, u).rgb * uBri * 0.75; c *= uExp;',
     '  vec2 d = (vU - 0.5) * vec2(0.72, 1.0); c *= mix(1.0, smoothstep(0.86, 0.22, length(d)), uVin);',
     '  c = aces(c * 0.72); float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat); c = mix(c * (1.0 + uSombraT * (1.0 - l) * (1.0 - l)), c * (1.0 + uLuzT * l), 0.5) ; c = mix(c, c * c * (3.0 - 2.0 * c), uContr);',
     '  c = pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2)); float g = texture2D(uRuido, vU * vec2(2.11, 3.75) + vec2(fract(uT * 7.13), fract(uT * 3.77))).b - 0.5; c += g * uGrano; gl_FragColor = vec4(c * uFundido, 1.0); }'
@@ -308,9 +308,9 @@
     G.oHuella = new T.Mesh(hg, G.mHuella); G.oHuella.frustumCulled = false; G.esHuella = new T.Scene(); G.esHuella.add(G.oHuella);
     // pasadas de pantalla
     var p2 = function (f, un, o) { return new T.ShaderMaterial(Object.assign({ vertexShader: VERT_2D, fragmentShader: f, uniforms: un, depthTest: false, depthWrite: false }, o || {})); };
-    G.mCopia = p2(FRAG_COPIA, { uA: { value: null }, uK: { value: 1 } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
+    G.mCopia = p2(FRAG_COPIA, { uA: { value: null }, uK: { value: 1 }, uTrozo: { value: new T.Vector4(1, 1, 0, 0) } }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor });
     G.mBaja = p2(FRAG_BAJA, { uA: { value: null }, uP: { value: new T.Vector2() }, uU: { value: 0.9 } }); G.mBorra = p2(FRAG_BORRA, { uA: { value: null }, uP: { value: new T.Vector2() } });
-    G.mRevela = p2(FRAG_REVELA, { uA: { value: null }, uB1: { value: null }, uB2: { value: null }, uRuido: { value: G.ruido }, uExp: { value: 1 }, uBri: { value: 0.3 }, uVin: { value: 0.35 }, uSat: { value: 1.08 }, uGrano: { value: 0.02 }, uT: { value: 0 }, uCalor: { value: 0 }, uCalorY: { value: 0.5 }, uContr: { value: 0.25 }, uFundido: { value: 1 }, uSombraT: { value: V3(0.02, -0.01, 0.06) }, uLuzT: { value: V3(0.03, 0.01, -0.05) } });
+    G.mRevela = p2(FRAG_REVELA, { uA: { value: null }, uB1: { value: null }, uB2: { value: null }, uRuido: { value: G.ruido }, uExp: { value: 1 }, uBri: { value: 0.3 }, uVin: { value: 0.35 }, uSat: { value: 1.08 }, uGrano: { value: 0.02 }, uT: { value: 0 }, uCalor: { value: 0 }, uCalorY: { value: 0.5 }, uContr: { value: 0.25 }, uNitido: { value: 0 }, uFundido: { value: 1 }, uSombraT: { value: V3(0.02, -0.01, 0.06) }, uLuzT: { value: V3(0.03, 0.01, -0.05) } });
     G.oPant = new T.Mesh(tri, G.mCopia); G.oPant.frustumCulled = false; G.plano.add(G.oPant);
     G.parche = texParche(); G.caras = {}; G.pool = { actor: [], obj: {} };
     G.camS = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
@@ -366,11 +366,20 @@
     var T = G.T, u = Object.assign({ uTope: { value: piel ? 0.0125 : 0.5 }, uLinea: { value: 0.0022 }, uSacude: { value: new T.Vector3() }, uTinta: { value: C.lin(INK, 0.6) }, uCara: { value: null }, uParche: { value: G.parche }, uCartel: { value: null }, uCartelA: { value: new T.Vector4(0, 0, 1, 1) }, uSudor: { value: 0 }, uArruga: { value: 0 }, uTinte: { value: new T.Vector3(1, 1, 1) }, uBrillo: { value: 6 } }, un), o = {};
     o.u = u; o.m = new T.Mesh(geo, G.mat(vertCuerpo(piel, false), FRAG_CUERPO, u, { side: T.DoubleSide })); o.l = new T.Mesh(geo, G.mat(vertCuerpo(piel, true), FRAG_LINEA, u, { side: T.BackSide })); o.s = new T.Mesh(geo, G.mat(vertCuerpo(piel, false), FRAG_NADA, u, { side: T.DoubleSide }));
     [o.m, o.l, o.s].forEach(function (x) { x.frustumCulled = false; x.matrixAutoUpdate = false; }); o.m.renderOrder = 10; o.l.renderOrder = 11; G.escena.add(o.m, o.l); G.sombra.add(o.s);
-    o.ver = function (v, linea, som) { o.m.visible = v; o.l.visible = v && linea !== false; o.s.visible = v && som !== false; }; return o;
+    o.mat = {}; ['m', 'l', 's'].forEach(function (q) { o.mat[q] = { uno: o[q].material, L: [o[q].material] }; }); o.geo = geo;
+    o.ver = function (v, linea, som) { o.vM = o.m.visible = !!v; o.vL = o.l.visible = !!v && linea !== false; o.vS = o.s.visible = !!v && som !== false; }; return o;
   }
-  function ponerActor(i, a, F, k) {
+  // el detalle del modelo sigue al tamaño con que se ve en esa toma: de cerca todo, de lejos menos triangulos
+  var DET = [1, 1.3, 1.62, 2.1, 2.6, 3.3], _det = new Map();
+  function conDetalle(m, d) { var q = _det.get(m); if (!q) { if (_det.size > 400) _det.clear(); _det.set(m, q = {}); } return q[d] || (q[d] = Object.assign({}, m, { det: d })); }
+  function detalles(to) {
+    if (to._det) return to._det; var L = [], n = 6; to._det = [];
+    for (var s = 0; s <= n; s++) { var E = to.estado(lerp(to.de + 1e-3, to.a - 1e-3, s / n), to); (E.actores || []).forEach(function (a, q) { var o = (a.F || C.esqueleto(a.pose)).pelvis.o, p = proyectar(E.cam, o), h = 1.8 * p[3]; if (L[q] == null) L[q] = 0; if (p[2] < 0.35) { if (largo(sub(o, E.cam.p)) < 2) L[q] = 1e5; return; } if (Math.abs(p[0] - W / 2) < W / 2 + h * 0.7 && Math.abs(p[1] - H / 2) < H / 2 + h * 0.7) L[q] = Math.max(L[q], h); }); }
+    return (to._det = L.map(function (h) { var f = 1700 / Math.max(1, h), d = 1; DET.forEach(function (v) { if (v <= f) d = v; }); return d; }));
+  }
+  function ponerActor(i, a, F, k, det) {
     var p = G.pool.actor[i]; if (!p) { var hs = []; for (var j = 0; j < NH; j++) hs.push(new G.T.Matrix4()); p = G.pool.actor[i] = trio(new G.T.BufferGeometry(), true, { uH: { value: hs } }); p.arr = new Float32Array(NH * 16); }
-    p.m.geometry = p.l.geometry = p.s.geometry = K.modelo(a.modelo || {}).geo;
+    p.m.geometry = p.l.geometry = p.s.geometry = p.geo = K.modelo(det > 1 ? conDetalle(a.modelo || {}, det) : a.modelo || {}).geo; p.bola = { c: F.pelvis.o, r: 1.75, L: null };
     C.matrices(F, p.arr); for (j = 0; j < NH; j++) p.u.uH.value[j].fromArray(p.arr, j * 16);
     var ca = cara(a.caraId || 'tor'); if (k === 0) pintarCara(ca, a.cara); p.u.uCara.value = ca.t; p.u.uLinea.value = (a.linea == null ? 0.0019 : a.linea) * G.lenteK; p.u.uSudor.value = a.sudor || 0; p.u.uArruga.value = a.arruga || 0; p.u.uBrillo.value = a.brillo || 6; p.u.uParche.value = a.parche ? a.parche() : G.parche;
     p.ver(true, a.linea !== 0, a.sombra);
@@ -379,7 +388,7 @@
   function ponerObjeto(o) {
     if (o.tela) { o.tela.poner(o.pts); o = Object.assign({}, o, { geo: o.tela.geo }); }
     var p = G.pool.obj[o.id]; if (!p) p = G.pool.obj[o.id] = trio(o.geo, false, { uObj: { value: new G.T.Matrix4() } });
-    if (p.m.geometry !== o.geo) p.m.geometry = p.l.geometry = p.s.geometry = o.geo;
+    if (p.geo !== o.geo) { p.geo = p.m.geometry = p.l.geometry = p.s.geometry = o.geo; ['m', 'l', 's'].forEach(function (q) { p[q].material = p.mat[q].uno; }); }
     var m = p.u.uObj.value; if (o.M) m.copy(o.M); else { m.makeRotationY((o.rumbo || 0) * C.G2R); var e = o.escala || 1; m.scale(new G.T.Vector3(e, e, e)); m.setPosition((o.p || [0, 0, 0])[0], (o.p || [0, 0, 0])[1], (o.p || [0, 0, 0])[2]); }
     p.u.uLinea.value = (o.linea == null ? 0.0019 : o.linea) * G.lenteK; p.u.uBrillo.value = o.brillo || 6; if (o.tinte) p.u.uTinte.value.fromArray(o.tinte); if (o.cartel) { p.u.uCartel.value = o.cartel; p.u.uCartelA.value.fromArray(o.cartelA); } if (o.sudor) p.u.uSudor.value = o.sudor; p.usado = true; p.ver(true, o.linea !== 0, o.sombra);
   }
@@ -441,6 +450,43 @@
     return (L._geo[cual] = g);
   }
 
+  /* ---------------- solo se dibuja lo que se ve ----------------
+     Una malla grande (un bosque, un publico, un pueblo) se parte en racimos por cercania: cada foto dibuja los que caen en el
+     encuadre, y la sombra los que caen en su caja. Lo chico se guarda o se saca entero. La imagen es la misma, en menos tiempo. */
+  function racimos(geo) {
+    if (geo._rac !== undefined) return geo._rac;
+    var T = G.T, pa = geo.attributes.position, ix = geo.index; if (!pa || pa.usage === T.DynamicDrawUsage) return (geo._rac = null);
+    var P = pa.array, n = ix ? ix.count / 3 : 0, i, j, k; geo.computeBoundingSphere(); var bs = geo.boundingSphere, R = { c: [bs.center.x, bs.center.y, bs.center.z], r: bs.radius, L: null };
+    if (!(n > 5000)) return (geo._rac = R);
+    var A = ix.array, cl = new Float64Array(n), S = Math.max(1e-6, bs.radius * 2), mn = [bs.center.x - bs.radius, bs.center.y - bs.radius, bs.center.z - bs.radius], abre = function (v) { v = clamp(v, 0, 1023) | 0; v = (v | (v << 16)) & 0x030000FF; v = (v | (v << 8)) & 0x0300F00F; v = (v | (v << 4)) & 0x030C30C3; return (v | (v << 2)) & 0x09249249; };
+    for (i = 0; i < n; i++) { var q = [0, 0, 0]; for (j = 0; j < 3; j++) { k = A[i * 3 + j] * 3; q[0] += P[k]; q[1] += P[k + 1]; q[2] += P[k + 2]; } cl[i] = (abre(((q[0] / 3 - mn[0]) / S) * 1023) + 2 * abre(((q[1] / 3 - mn[1]) / S) * 1023) + 4 * abre(((q[2] / 3 - mn[2]) / S) * 1023)) * 4194304 + i; }
+    cl.sort(); var B = new A.constructor(A.length), por = Math.max(1200, Math.ceil(n / 160)), L = [];
+    for (i = 0; i < n; i++) { var o = cl[i] % 4194304; B[i * 3] = A[o * 3]; B[i * 3 + 1] = A[o * 3 + 1]; B[i * 3 + 2] = A[o * 3 + 2]; }
+    for (i = 0; i < n; i += por) { var a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9], m = Math.min(n, i + por); for (k = i * 3; k < m * 3; k++) for (j = 0; j < 3; j++) { var v = P[B[k] * 3 + j]; if (v < a[j]) a[j] = v; if (v > b[j]) b[j] = v; } L.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, Math.sqrt((b[0] - a[0]) * (b[0] - a[0]) + (b[1] - a[1]) * (b[1] - a[1]) + (b[2] - a[2]) * (b[2] - a[2])) / 2, i * 3, (m - i) * 3]); }
+    geo.index = new T.BufferAttribute(B, 1); R.L = L; var g = new T.BufferGeometry(); for (k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g._rac = null; R.som = g; return (geo._rac = R);
+  }
+  // deja a la vista los racimos que entran en la caja de esa camara (MP: proyeccion x vista). Devuelve lo cerca que esta lo mas cercano, o null si no hay nada
+  function recorta(p, M, malla, geo, R, MP, orto) {
+    var e = MP.elements, m = M ? M.elements : null, es = m ? Math.sqrt(Math.max(m[0] * m[0] + m[1] * m[1] + m[2] * m[2], m[4] * m[4] + m[5] * m[5] + m[6] * m[6], m[8] * m[8] + m[9] * m[9] + m[10] * m[10])) : 1, pl = G._pl, i;
+    if (G._plDe !== MP) { pl = G._pl = []; [[0, 1], [0, -1], [1, 1], [1, -1]].concat(orto ? [] : [[2, 1]]).forEach(function (q) { var a = e[3] + q[1] * e[q[0]], b = e[7] + q[1] * e[4 + q[0]], c = e[11] + q[1] * e[8 + q[0]], d = e[15] + q[1] * e[12 + q[0]], l = Math.sqrt(a * a + b * b + c * c); pl.push([a / l, b / l, c / l, d / l]); }); G._plDe = MP; }
+    var dentro = function (x, y, z, r) { var X = x, Y = y, Z = z; if (m) { X = m[0] * x + m[4] * y + m[8] * z + m[12]; Y = m[1] * x + m[5] * y + m[9] * z + m[13]; Z = m[2] * x + m[6] * y + m[10] * z + m[14]; } r = r * es; var w = orto ? 0 : e[3] * X + e[7] * Y + e[11] * Z + e[15], ma = 0.35 + 0.012 * Math.abs(w); for (i = 0; i < pl.length; i++) if (pl[i][0] * X + pl[i][1] * Y + pl[i][2] * Z + pl[i][3] < -r - ma) return null; return Math.max(0, w - r); };
+    if (!R.L) return dentro(R.c[0], R.c[1], R.c[2], R.r); if (dentro(R.c[0], R.c[1], R.c[2], R.r) == null) return null;
+    var gs = geo.groups, n = 0, u = null, cerca = 1e9; for (var k = 0; k < R.L.length; k++) { var q = R.L[k], d = dentro(q[0], q[1], q[2], q[3]); if (d == null) { u = null; continue; } if (d < cerca) cerca = d; if (u) u.count += q[5]; else { u = gs[n] || (gs[n] = { start: 0, count: 0, materialIndex: 0 }); u.start = q[4]; u.count = q[5]; n++; } } gs.length = n; return n ? cerca : null;
+  }
+  // una vez puestos los objetos y los actores, para la camara (quien: 'm') o para la sombra ('s')
+  function encuadre(quien, cam, orto) {
+    var MP = new G.T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); G._plDe = null;
+    var uno = function (p, M, R0) {
+      var ma = p[quien]; if (quien === 's' ? !p.vS : !p.vM) return; var R = R0 || racimos(p.geo), d = 0; if (R) {
+        if (R.L) { var ge = quien === 's' ? R.som : p.geo; if (ma.geometry !== ge) ma.geometry = ge; if (quien === 'm' && p.l.geometry !== ge) p.l.geometry = ge; }
+        [quien].concat(quien === 'm' ? ['l'] : []).forEach(function (q) { var x = p[q], mt = p.mat[q]; x.material = R.L ? mt.L : mt.uno; });
+        d = recorta(p, M, ma, ma.geometry, R, MP, orto);
+      }
+      ma.visible = d != null; if (quien === 'm') { p.l.visible = d != null && p.vL; ma.renderOrder = 10 + Math.min(0.9, (d || 0) / 500); }
+    };
+    for (var id in G.pool.obj) { var p = G.pool.obj[id]; if (p.usado) uno(p, p.u.uObj.value); } G.pool.actor.forEach(function (p) { if (p.vM || p.vS) uno(p, null, p.bola); });
+  }
+
   /* ---------------- halton: el reparto parejo de las muestras ---------------- */
   function hal(i, b) { var f = 1, r = 0; i++; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
 
@@ -479,6 +525,8 @@
     var MC = G.mCielo.uniforms, Ci = Lz.cielo; MC.uAlto.value.copy(C.lin(Ci.alto, Ci.k)); MC.uMedio.value.copy(C.lin(Ci.medio, Ci.k)); MC.uBajo.value.copy(C.lin(Ci.bajo, Ci.k)); MC.uHalo.value.copy(C.lin(Ci.halo || 0xFFD9A0, Ci.haloK == null ? 1 : Ci.haloK)); MC.uSolD.value.copy(C.lin(Ci.disco || 0xFFF3D8, Ci.discoK == null ? 14 : Ci.discoK)); MC.uNubeC.value.copy(C.lin(Ci.nube || 0xFFE9D0, Ci.k)); MC.uNubes.value = Ci.nubes || 0; MC.uEstrellas.value = Ci.estrellas || 0; MC.uDisco.value = Math.cos((Ci.tam || 1.5) * C.G2R); MC.uLuna.value = Ci.luna ? 1 : 0;
     u.uSolC.value.copy(C.lin(Lz.solC, Lz.solK)); u.uCielo.value.copy(C.lin(Lz.amb, Lz.ambK)); u.uHoriz.value.copy(C.lin(Lz.hor, Lz.horK)); u.uRebote.value.copy(C.lin(Lz.reb, Lz.rebK)); u.uNiebla.value.copy(C.lin(Lz.niebla, Lz.nieblaK == null ? 1 : Lz.nieblaK)); u.uNieblaSol.value.copy(C.lin(Lz.nieblaSol || Lz.niebla, Lz.nieblaSolK || 1.3)); u.uDens.value = Lz.dens; u.uSuelo0.value = L.base || 0; u.uSomK.value = Lz.sombraK == null ? 1 : Lz.sombraK;
 
+    // CINE_ESCALA < 1: cada foto se dibuja mas chica y corrida una fraccion de pixel; al juntarlas se recupera el detalle (con 1, como siempre)
+    var dets = global.CINE_DETALLE === 0 ? [] : detalles(to), es = clamp(global.CINE_ESCALA || 1, 0.25, 1), Wf = Math.round(W * es), Hf = Math.round(H * es); G.hdr.viewport.set(0, 0, Wf, Hf);
     r.setRenderTarget(G.acum); r.setClearColor(0, 0); r.clear(); var est0 = null;
     for (k = 0; k < N; k++) {
       var tk = clamp(T0 + ((k + 0.5) / N - 0.5) * obt * (N > 1 ? 1 : 0), to.de, to.a - 1e-5), E = to.estado(tk, to), cam = E.cam, jj = (k * 5) % N;
@@ -489,28 +537,28 @@
       // la camara
       var c = G.cam, ojo = cam.p, mi = cam.m, dF = cam.foco || largo(sub(mi, ojo)), ade = norma(sub(mi, ojo)), der = norma(cruz(ade, [0, 1, 0])), arr = cruz(der, ade), ro = (cam.rola || 0) * C.G2R; var d2 = add(mul(der, Math.cos(ro)), mul(arr, Math.sin(ro))), a2 = add(mul(arr, Math.cos(ro)), mul(der, -Math.sin(ro)));
       var ap = cam.ap || 0, an = hal(jj, 2) * 6.2832, ra = Math.sqrt((jj + 0.5) / N) * ap, lx = Math.cos(an) * ra, ly = Math.sin(an) * ra, px = N > 1 ? hal(jj, 2) - 0.5 : 0, py = N > 1 ? hal(jj, 3) - 0.5 : 0, o2 = add(ojo, add(mul(d2, lx), mul(a2, ly)));
-      c.fov = cam.fov || 35; c.near = cam.cerca || 0.06; c.far = 7000; c.updateProjectionMatrix(); var pe = c.projectionMatrix.elements; pe[8] += 2 * px / W - lx / dF * pe[0]; pe[9] += 2 * py / H - ly / dF * pe[5] + 2 * (cam.baja || 0) / H; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+      c.fov = cam.fov || 35; c.near = cam.cerca || 0.06; c.far = 7000; c.updateProjectionMatrix(); var pe = c.projectionMatrix.elements; pe[8] += 2 * px / Wf - lx / dF * pe[0]; pe[9] += 2 * py / Hf - ly / dF * pe[5] + 2 * (cam.baja || 0) / H; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
       c.matrixWorld.set(d2[0], a2[0], -ade[0], o2[0], d2[1], a2[1], -ade[1], o2[1], d2[2], a2[2], -ade[2], o2[2], 0, 0, 0, 1); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.matrixWorldAutoUpdate = false; u.uOjo.value.fromArray(o2);
       G.mCielo.uniforms.uInv.value.multiplyMatrices(c.matrixWorld, c.projectionMatrixInverse); G.mPolvo.uniforms.uDer.value.fromArray(d2); G.mPolvo.uniforms.uArr.value.fromArray(a2);
       // luces chicas
       for (i = 0; i < 2; i++) { var fo = (E.focos || [])[i]; if (fo) { u.uFoco.value[i].set(fo.p[0], fo.p[1], fo.p[2], fo.alcance); u.uFocoC.value[i].copy(C.lin(fo.color, fo.k)); if (fo.dir) { var df = norma(fo.dir); u.uFocoD.value[i].set(df[0], df[1], df[2], fo.cono == null ? 0.86 : fo.cono); } else u.uFocoD.value[i].set(0, 0, 0, -2); } else u.uFoco.value[i].w = 0; }
       G.lenteK = Math.tan((cam.fov || 35) * C.G2R / 2) / 0.3153;
       // quien esta en escena
-      (E.actores || []).forEach(function (a, q) { ponerActor(q, a, a.F || C.esqueleto(a.pose), k); }); for (i = (E.actores || []).length; i < G.pool.actor.length; i++) G.pool.actor[i].ver(false);
+      (E.actores || []).forEach(function (a, q) { ponerActor(q, a, a.F || C.esqueleto(a.pose), k, dets[q]); }); for (i = (E.actores || []).length; i < G.pool.actor.length; i++) G.pool.actor[i].ver(false);
       for (var id in G.pool.obj) G.pool.obj[id].usado = false; (E.objetos || []).forEach(ponerObjeto); for (id in G.pool.obj) if (!G.pool.obj[id].usado) G.pool.obj[id].ver(false);
       // polvo
       var B = G.buf || (G.buf = { l: G.oPolvo.geometry.attributes.lugar.array, f: G.oPolvo.geometry.attributes.forma.array, c: G.oPolvo.geometry.attributes.tono.array, n: 0 }); B.n = 0; if (E.polvo) { E.polvo(function (x, y, z, tam, ang, asp, tipo, sem, cr, cg, cb, ca) { if (tipo === 1 && sem === 9) { var pk = E.cam.p; ca *= Math.min(1, Math.max(0, (Math.hypot(x - pk[0], y - pk[1], z - pk[2]) - 1.2) / 1.0)); } if (tipo === 2) { var pc = E.cam.p, dc = Math.hypot(x - pc[0], y - pc[1], z - pc[2]); ca *= Math.min(1, Math.max(0, (dc - 0.7) / 0.6)); } if (B.n >= G.MAXP || ca <= 0.002) return; var o = B.n * 4; B.l[o] = x; B.l[o + 1] = y; B.l[o + 2] = z; B.l[o + 3] = tam; B.f[o] = ang; B.f[o + 1] = asp; B.f[o + 2] = tipo; B.f[o + 3] = sem; B.c[o] = cr; B.c[o + 1] = cg; B.c[o + 2] = cb; B.c[o + 3] = ca; B.n++; }, { ojo: o2, ade: ade }); }
       G.oPolvo.geometry.instanceCount = B.n; G.oPolvo.visible = B.n > 0; ['lugar', 'forma', 'tono'].forEach(function (q) { G.oPolvo.geometry.attributes[q].needsUpdate = true; });
       // huellas (una vez por cuadro)
       if (k === 0) { var hs = E.huellas || [], hl = G.oHuella.geometry.attributes.lugar, hf = G.oHuella.geometry.attributes.forma, nh = Math.min(hs.length, G.MAXH), ar = E.areaHuellas || [ojo[0], ojo[2], 16]; u.uHueA.value.set(ar[0], ar[1], ar[2], 0); for (i = 0; i < nh; i++) { var hh = hs[i]; hl.array[i * 4] = hh.p[0]; hl.array[i * 4 + 1] = hh.p[2]; hl.array[i * 4 + 2] = hh.rumbo * C.G2R; hl.array[i * 4 + 3] = hh.k == null ? 1 : hh.k; hf.array[i * 4 + 1] = hh.lado || 1; } hl.needsUpdate = hf.needsUpdate = true; G.oHuella.geometry.instanceCount = nh; r.setRenderTarget(G.hue); r.setClearColor(0, 0); r.clear(); if (nh) r.render(G.esHuella, G.orto); u.uHunde.value = E.hunde || 0; }
-      // sombra
-      var so = E.sombra || [mi[0], mi[1], mi[2], 4], cs = G.camS, R = so[3], cen = [so[0], so[1], so[2]], px2 = 2 * R / 2048, sd = norma(cruz([0, 1, 0.001], sj)), sa2 = cruz(sj, sd); cen = add(add(mul(sd, Math.round(dot(cen, sd) / px2) * px2), mul(sa2, Math.round(dot(cen, sa2) / px2) * px2)), mul(sj, dot(cen, sj)));
-      cs.left = -R; cs.right = R; cs.top = R; cs.bottom = -R; cs.near = 0.1; cs.far = 12 + R * 4; cs.updateProjectionMatrix(); var po = add(cen, mul(sj, 6 + R * 2)); cs.matrixAutoUpdate = false; cs.matrixWorld.set(sd[0], sa2[0], sj[0], po[0], sd[1], sa2[1], sj[1], po[1], sd[2], sa2[2], sj[2], po[2], 0, 0, 0, 1); cs.matrixWorldInverse.copy(cs.matrixWorld).invert(); cs.matrixWorldAutoUpdate = false; u.uSomM.value.multiplyMatrices(cs.projectionMatrix, cs.matrixWorldInverse);
       var tx = 1.1 / 2048, gi = hal(k, 5) * 3.1416; u.uSomJ.value.set(Math.cos(gi) * tx * 0.7, Math.sin(gi) * tx * 0.7, -Math.sin(gi) * tx * 1.6, Math.cos(gi) * tx * 1.6);
-      r.setRenderTarget(G.som); r.setClearColor(0xffffff, 1); r.clear(); u.uSom.value = null; r.render(G.sombra, cs); u.uSom.value = G.som.depthTexture;
+      // sombra (se vuelve a dibujar cada dos fotos: entre una y otra no pasa ni un milisegundo)
+      if (N < 4 || k % 2 === 0) { var so = E.sombra || [mi[0], mi[1], mi[2], 4], cs = G.camS, R = so[3], cen = [so[0], so[1], so[2]], px2 = 2 * R / 2048, sd = norma(cruz([0, 1, 0.001], sj)), sa2 = cruz(sj, sd); cen = add(add(mul(sd, Math.round(dot(cen, sd) / px2) * px2), mul(sa2, Math.round(dot(cen, sa2) / px2) * px2)), mul(sj, dot(cen, sj)));
+      cs.left = -R; cs.right = R; cs.top = R; cs.bottom = -R; cs.near = 0.1; cs.far = 12 + R * 4; cs.updateProjectionMatrix(); var po = add(cen, mul(sj, 6 + R * 2)); cs.matrixAutoUpdate = false; cs.matrixWorld.set(sd[0], sa2[0], sj[0], po[0], sd[1], sa2[1], sj[1], po[1], sd[2], sa2[2], sj[2], po[2], 0, 0, 0, 1); cs.matrixWorldInverse.copy(cs.matrixWorld).invert(); cs.matrixWorldAutoUpdate = false; u.uSomM.value.multiplyMatrices(cs.projectionMatrix, cs.matrixWorldInverse);
+      encuadre('s', cs, true); r.setRenderTarget(G.som); r.setClearColor(0xffffff, 1); r.clear(); u.uSom.value = null; r.render(G.sombra, cs); u.uSom.value = G.som.depthTexture; }
       // el cuadro
-      r.setRenderTarget(G.hdr); r.setClearColor(0, 1); r.clear(); r.render(G.escena, c);
-      G.mCopia.uniforms.uA.value = G.hdr.texture; G.mCopia.uniforms.uK.value = 1 / N; pasada(G.mCopia, G.acum);
+      r.setRenderTarget(G.hdr); r.setClearColor(0, 1); r.clear(); encuadre('m', c, false); r.render(G.escena, c);
+      G.mCopia.uniforms.uA.value = G.hdr.texture; G.mCopia.uniforms.uK.value = 1 / N; G.mCopia.uniforms.uTrozo.value.set(Wf / W, Hf / H, es < 1 ? -px / W : 0, es < 1 ? -py / H : 0); pasada(G.mCopia, G.acum);
     }
     // resplandor y revelado
     var R2 = Object.assign({ exp: 1, bri: 0.3, vin: 0.45, sat: 1.0, grano: 0.018, contr: 0.3, umbral: 1.1 }, video.revelado, to.revelado, est0.revelado);
@@ -518,7 +566,7 @@
     var bor = function (a, b, dx, dy) { G.mBorra.uniforms.uA.value = a.texture; G.mBorra.uniforms.uP.value.set(dx, dy); pasada(G.mBorra, b); };
     bor(G.b1, G.b1b, 4 / W, 0); bor(G.b1b, G.b1, 0, 4 / H); bor(G.b1, G.b1b, 8 / W, 0); bor(G.b1b, G.b1, 0, 8 / H);
     G.mBaja.uniforms.uA.value = G.b1.texture; G.mBaja.uniforms.uP.value.set(4 / W, 4 / H); G.mBaja.uniforms.uU.value = 0; pasada(G.mBaja, G.b2); bor(G.b2, G.b2b, 16 / W, 0); bor(G.b2b, G.b2, 0, 16 / H); bor(G.b2, G.b2b, 34 / W, 0); bor(G.b2b, G.b2, 0, 34 / H);
-    var V = G.mRevela.uniforms; V.uA.value = G.acum.texture; V.uB1.value = G.b1.texture; V.uB2.value = G.b2.texture; V.uExp.value = R2.exp; V.uBri.value = R2.bri; V.uVin.value = R2.vin; V.uSat.value = R2.sat; V.uGrano.value = R2.grano; V.uContr.value = R2.contr; V.uT.value = Math.round(T0 * 60) * 0.0137; V.uCalor.value = R2.calor || 0; V.uCalorY.value = R2.calorY || 0.5; V.uFundido.value = R2.fundido == null ? 1 : R2.fundido; if (R2.sombraT) V.uSombraT.value.fromArray(R2.sombraT); if (R2.luzT) V.uLuzT.value.fromArray(R2.luzT);
+    var V = G.mRevela.uniforms; V.uA.value = G.acum.texture; V.uB1.value = G.b1.texture; V.uB2.value = G.b2.texture; V.uExp.value = R2.exp; V.uBri.value = R2.bri; V.uVin.value = R2.vin; V.uSat.value = R2.sat; V.uGrano.value = R2.grano; V.uContr.value = R2.contr; V.uT.value = Math.round(T0 * 60) * 0.0137; V.uCalor.value = R2.calor || 0; V.uNitido.value = es < 0.99 ? 0.9 : 0; V.uCalorY.value = R2.calorY || 0.5; V.uFundido.value = R2.fundido == null ? 1 : R2.fundido; if (R2.sombraT) V.uSombraT.value.fromArray(R2.sombraT); if (R2.luzT) V.uLuzT.value.fromArray(R2.luzT);
     pasada(G.mRevela, null);
     return G.cv;
   }
