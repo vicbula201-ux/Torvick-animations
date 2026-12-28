@@ -1441,6 +1441,7 @@
     }, o.colores || {});
     var F = o.lejos ? 2.6 : o.fino ? 1 : 1.62,
       L = [];
+    if (o.det > F) F = o.det; // det: lo grueso que puede ser segun su tamaño en pantalla (cine-luz.jsx)
     var pon = function (prims, color, tipo, res, extra) {
       L.push(Object.assign({
         prims: prims,
