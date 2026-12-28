@@ -47,6 +47,18 @@
      1 · LA ODISEA
      ========================================================= */
 
+  // el arranque del clip: sin titulo, el barco ya navegando desde el primer cuadro
+  function VBarcoAbre(props) {
+    var T = props.T, u = tramo(T, 0, props.at + props.dur + 0.3, Easing.linear);
+    return (
+      <ViajeV T={T} tomas={[{ x: 880, y: 470, z: 1.3 }, { c: 0, d: 1.1, x: 930, y: 470, z: 1.16, ease: Easing.linear }, { c: props.cBajaP, d: 0.75, x: 1000, y: 480, z: 0.8, ease: Easing.easeInOutQuart }, { c: props.cBajaP + 0.8, d: 3.4, x: 1100, y: 480, z: 0.72, ease: Easing.linear }]} alto={props.alto} cy={lerp(0.63, 0.5, lleno(props.alto))}>
+        <Svg><HG.Mar T={T} y={740} x0={-900} x1={3600} hasta={4200} atras /></Svg>
+        <HG.Barco T={T} x={lerp(860, 1130, u)} y={690} cuerda={0} rema={1.25} brazos={HG.gestos(T, [{ b: { I: [14, 10], D: [82, 112] } }, { c: props.cOdi, b: { I: [150, 12], D: [150, 12] } }, { c: props.cBaja, b: HG.QUIETO }])} />
+        <Svg><HG.Mar T={T} y={850} x0={-900} x1={3600} hasta={4200} /></Svg>
+      </ViajeV>
+    );
+  }
+
   // el barco, las sirenas y la trampa
   function VSirenas(props) {
     var T = props.T, at = props.at, H = props.alto, XR = 3050;
@@ -145,11 +157,12 @@
   function VLunes(props) {
     var T = props.T, H = props.alto, at = props.desde != null ? props.desde : props.at, w = 126, g = 14, x0 = 540 - (7 * w + 6 * g) / 2;
     var k = props.cProb == null ? 0 : 1, h = k ? 150 : 196;   // k = 1: segunda parte, las cuatro semanas
-    var y1 = lerp(620, lerp(780, 480, k), lleno(H)), paso = k ? 212 : 270;
+    var y1 = lerp(770, lerp(960, 480, k), lleno(H)), paso = k ? 212 : 270;
     var cx = function (d) { return x0 + w / 2 + d * (w + g); }, cy = function (f) { return y1 + f * paso; };
     var des = T >= props.cUltra, lun0 = props.cLunes, lapso = k ? props.cAban - props.cProb : 1;
     var otra = k ? [props.cProb + 0.5, props.cProb + lapso * 0.38, props.cProb + lapso * 0.68] : [];
     var aban = k ? tramo(T, props.cAban - 0.2, props.cAban + 1.0) : 0;
+    var anda = k ? 0 : tramo(T, 0.15, props.cUltra - 0.15, Easing.linear);   // un salto por dia, hasta el jueves
     var malos = [];
     [4, 5, 6].forEach(function (d, i) { malos.push([d, 0, lun0 - 0.1 + i * 0.12]); });
     otra.forEach(function (c, f) { for (var d = 1; d < 7; d++) malos.push([d, f + 1, c + 0.3 + d * lapso * 0.034]); });
@@ -165,13 +178,13 @@
           return DIAS.map(function (d, i) {
             var c = f === 0 ? at - 0.28 + i * 0.045 : f === 1 ? lun0 - 0.35 + i * 0.04 : otra[f - 1] - 0.35 + i * 0.03;
             if (T < c) return null;
-            var ok = f === 0 && i < 3, malo = malos.filter(function (q) { return q[0] === i && q[1] === f; })[0], km = malo ? prog(T, malo[2], 0.3) : 0, lun = i === 0 && f > 0;
+            var ok = f === 0 && i < 3 && (!props.cVistos || T >= props.cVistos[i]), malo = malos.filter(function (q) { return q[0] === i && q[1] === f; })[0], km = malo ? prog(T, malo[2], 0.3) : 0, lun = i === 0 && f > 0;
             var cl = lun ? prog(T, f === 1 ? lun0 : otra[f - 1] + 0.1, 0.3) : 0;
             var cae = aban > 0 ? Math.pow(clamp(aban * 1.8 - ((i * 7 + f * 3) % 11) * 0.07, 0, 1), 2) : 0;
             return (
               <E.Pos key={f + ':' + i} x={cx(i)} y={cy(f) + 1700 * cae} e={entra(T, c, { dy: 60 })} rot={cae * ((i * 13 + f * 7) % 9 - 4) * 12}>
                 <Casilla dia={d} w={w} h={h} fondo={ok ? '#D9F0E5' : km > 0.4 ? '#E9E5DD' : cl > 0.5 ? YEL : BLANCO} colorDia={cl > 0.5 ? INK : undefined}>
-                  {ok ? <svg width={66} height={66} viewBox="0 0 86 86"><Traza T={T} c={at + 0.02 + i * 0.13} dur={0.3} d="M 14 46 L 36 68 L 74 20" color={GRN} g={16} /></svg> : null}
+                  {ok ? <svg width={66} height={66} viewBox="0 0 86 86"><Traza T={T} c={props.cVistos ? props.cVistos[i] : at + 0.02 + i * 0.13} dur={0.3} d="M 14 46 L 36 68 L 74 20" color={GRN} g={16} /></svg> : null}
                   {f === 0 && i === 3 && des ? <div style={{ position: 'relative', width: w, height: 96 }}>
                     <div style={{ position: 'absolute', left: props.cAlc && T > props.cAlc ? 4 : 20, top: 4, transform: 'scale(' + ePop(T, props.cUltra, 0.45).escala.toFixed(3) + ')' }}><Com n="pizza" tam={84} /></div>
                     {T > props.cAlc ? <div style={{ position: 'absolute', left: 64, top: 26, transform: 'scale(' + ePop(T, props.cAlc, 0.45).escala.toFixed(3) + ')' }}><E.Ico n="vaso" p={1} tam={62} grosor={13} /></div> : null}</div> : null}
@@ -182,9 +195,10 @@
           });
         })}
         <Svg op={1 - aban}>{salta(0, lun0 - 0.1)}{k ? salta(1, otra[1] - 0.25) : null}{k ? salta(2, otra[2] - 0.25) : null}</Svg>
-        {k ? null : <E.Titulo T={T} x={540} y={360} c={at - 0.2} s={props.cPiensa - 0.45} tam={1.0}>Vas bien… hasta que</E.Titulo>}
-        {k ? null : <E.Burbuja T={T} x={620} y={lerp(360, 540, lleno(H))} c={props.cPiensa} s={props.cLunes - 0.2} tam={2.1}>Ya la cagué…</E.Burbuja>}
-        {k ? null : <E.Burbuja T={T} x={600} y={lerp(360, 540, lleno(H))} c={props.cLunes - 0.1} tam={1.9}>Empiezo el lunes</E.Burbuja>}
+        {k ? null : <Tor T={T} x={lerp(cx(0), cx(3), anda)} y={y1 - h / 2 + 2 - 40 * Math.abs(Math.sin(anda * 3 * Math.PI))} s={0.27} c={-1} boca={T > props.cPiensa - 0.2 ? 'ondulada' : 'sonrisa'} gesto={T > props.cPiensa - 0.2 ? { cejas: 'triste' } : null}
+          brazos={HG.gestos(T, [{ b: { I: [26, 62], D: [26, 62] } }, { c: props.cUltra, b: { I: [14, 10], D: [58, 118] } }, { c: props.cPiensa, b: { I: [34, 158], D: [34, 158] } }])} />}
+        {k ? null : <E.Burbuja T={T} x={620} y={lerp(300, 330, lleno(H))} c={props.cPiensa} s={props.cLunes - 0.2} tam={2.1}>Ya la cagué…</E.Burbuja>}
+        {k ? null : <E.Burbuja T={T} x={600} y={lerp(300, 330, lleno(H))} c={props.cLunes - 0.1} tam={1.9}>Empiezo el lunes</E.Burbuja>}
         {k ? <E.Titulo T={T} x={540} y={305} c={props.at + 0.15} s={props.cAban - 0.35} tam={1.0} marcadas={['lunes']}>Otro lunes… y otro</E.Titulo> : null}
         {k ? <E.Titulo T={T} x={540} y={470} c={props.cAban + 0.1} s={props.cQuita - 0.1} tam={1.75} marcadas={['Abandono:rojo']}>Abandono</E.Titulo> : null}
         {k && aban > 0 ? <React.Fragment>
@@ -223,7 +237,128 @@
   }
 
   /* =========================================================
-     3 · MI CAMBIO FISICO, 6 MESES
+     3 · LA BATERIA AL 30 % (dormir poco)
+     ========================================================= */
+
+  // pila de energia: k 0..1
+  function PilaV(props) {
+    var k = clamp(props.k, 0, 1), col = k < 0.22 ? RED : k < 0.45 ? YEL : GRN, w = props.w, h = props.h;
+    return <g transform={'translate(' + props.x + ' ' + props.y + ')'}><rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h * 0.22} fill={BLANCO} stroke={INK} strokeWidth={h * 0.085} /><rect x={w / 2 + h * 0.05} y={-h * 0.2} width={h * 0.14} height={h * 0.4} rx={h * 0.05} fill={INK} />
+      <rect x={-w / 2 + h * 0.13} y={-h / 2 + h * 0.13} width={Math.max(0, (w - h * 0.26) * k)} height={h * 0.74} rx={h * 0.12} fill={col} /></g>;
+  }
+
+  // el celular: pasa el dia, llega la noche y carga solo hasta 30. Despues, el y tu se apagan a mitad del dia
+  function VBateria(props) {
+    var T = props.T, carga = tramo(T, props.cCarg, props.c30 + 0.35, Easing.easeInOutSine), dos = tramo(T, props.cTu - 0.45, props.cTu + 0.35, Easing.easeInOutQuart);
+    var gasta = tramo(T, props.cTu + 0.3, props.cMitad + 0.15, Easing.easeInOutSine), fin = props.cMitad + 0.2, muerto = T >= fin;
+    var k = T < props.cCarg ? lerp(0.62, 0.04, tramo(T, 0, props.cCarg - 0.2, Easing.linear)) : lerp(0.04, 0.3, carga) * (1 - gasta);
+    var noche = tramo(T, props.cNoche - 0.5, props.cNoche + 0.3) * (1 - dos), dia = tramo(T, -0.8, props.cNoche - 0.2, Easing.linear), hora = lerp(7, 12, gasta), hh = Math.floor(hora), mm = Math.floor((hora - hh) * 12) * 5;
+    var ang = Math.PI * (1 - dia), z = lerp(1.22, 0.86, dos), tiembla = muerto ? Math.sin(T * 60) * 2.5 * Math.exp(-(T - fin) * 6) : 0;
+    if (T > fin - 0.1) sonido('golpe', fin, 0.4);
+    return (
+      <React.Fragment>
+        <div style={{ position: 'absolute', inset: 0, background: '#1B1714', opacity: noche }} />
+        <svg width={10} height={10} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+          <g transform={'translate(' + (540 + 430 * Math.cos(ang)).toFixed(1) + ' ' + (820 - 480 * Math.sin(ang)).toFixed(1) + ')'} opacity={1 - tramo(T, props.cNoche - 0.4, props.cNoche)}>
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (i) { var a = i * Math.PI / 5 + T * 0.4; return <path key={i} d={'M ' + 100 * Math.cos(a) + ' ' + 100 * Math.sin(a) + ' L ' + 130 * Math.cos(a) + ' ' + 130 * Math.sin(a)} stroke={INK} strokeWidth={11} strokeLinecap="round" />; })}
+            <circle r={76} fill={YEL} stroke={INK} strokeWidth={11} /></g>
+          <g transform={'translate(920 ' + (420 + 90 * (1 - noche) + deriva(T, 0.3, 6)).toFixed(1) + ')'} opacity={noche * noche * noche}><path d="M 30 -92 A 96 96 0 1 0 92 40 A 78 78 0 0 1 30 -92 Z" fill={YEL} stroke={INK} strokeWidth={11} strokeLinejoin="round" /></g>
+        </svg>
+        <div style={{ position: 'absolute', left: lerp(540, 285, dos), top: lerp(810, 860, dos) + deriva(T, 0.7, 5), transform: 'translate(-50%,-50%) scale(' + z.toFixed(3) + ') rotate(' + (-3 + tiembla + Math.sin(T * 0.9) * 0.8).toFixed(2) + 'deg)' }}>
+          <div style={{ width: 420, height: 800, borderRadius: 66, background: INK, padding: 20, boxSizing: 'border-box', boxShadow: noche > 0.5 ? '0 0 0 5px rgba(255,255,255,0.55)' : L.SOMBRA }}>
+            <div style={{ width: '100%', height: '100%', borderRadius: 48, background: muerto ? '#0c0a09' : BLANCO, position: 'relative', overflow: 'hidden' }}>
+              <svg width={380} height={760} style={{ position: 'absolute', left: 0, top: 0 }}>
+                {muerto ? <g stroke={RED} strokeWidth={9} fill="none" strokeLinecap="round"><rect x={69} y={344} width={230} height={112} rx={24} /><path d="M 316 384 L 316 416" strokeWidth={16} /><path d="M 98 372 L 98 428" strokeWidth={18} opacity={0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.cos((T - fin) * 6), 2)} /></g> : <PilaV x={184} y={400} w={230} h={112} k={k} />}
+                {T > props.cCarg && dos < 0.1 ? <path d="M 198 494 L 168 556 L 190 556 L 176 608 L 214 540 L 192 540 L 206 494 Z" fill={YEL} stroke={INK} strokeWidth={7} strokeLinejoin="round" /> : null}
+              </svg>
+              <div style={{ position: 'absolute', left: 0, right: 0, top: 130, textAlign: 'center', fontFamily: F, fontWeight: 900, fontSize: 124, letterSpacing: '-0.05em', color: muerto || k < 0.1 ? RED : INK }}>{(muerto ? 0 : Math.round(k * 100)) + ' %'}</div>
+            </div>
+          </div>
+        </div>
+        {dos > 0 ? <div style={{ position: 'absolute', inset: 0, transform: 'translateX(' + (700 * (1 - dos)).toFixed(0) + 'px)' }}>
+          <Suelo x={775} y={1210} w={420} />
+          <Tor T={T} x={775} y={1210 + (muerto ? 8 : 0)} s={0.47} boca={muerto ? 'triste' : gasta > 0.5 ? 'ondulada' : 'sonrisa'} gesto={{ cejas: muerto ? 'triste' : undefined }} ojos={muerto ? 'dormido' : undefined}
+            brazos={{ I: [lerp(13, 5, gasta), lerp(8, 2, gasta)], D: [lerp(13, 5, gasta), lerp(8, 2, gasta)] }} rot={muerto ? 3 * Math.sin(T * 1.6) : 0} extra={function () { return <PilaV x={600} y={742} w={200} h={96} k={muerto ? 0 : k} />; }} />
+          <E.Pos x={540} y={350}><div style={{ fontFamily: F, fontWeight: 900, fontSize: 150, letterSpacing: '-0.04em', color: muerto ? RED : INK, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{(hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm}</div></E.Pos>
+        </div> : null}
+      </React.Fragment>
+    );
+  }
+
+  // cada efecto de dormir poco le baja una raya a la pila
+  var POCO = [['cerebro', 'Decides peor'], ['hamburguesa', 'Más ansiedad por comer'], ['bateria', 'Menos recuperación'], ['sofa', 'Cero ganas de entrenar']];
+  function VPoco(props) {
+    var T = props.T, k = 0.94;
+    props.cs.forEach(function (c) { k -= 0.21 * tramo(T, c, c + 0.5, Easing.easeInOutCubic); });
+    return (
+      <React.Fragment>
+        <E.Pos x={540} y={310} e={entra(T, props.at - 0.28, { dy: 50 })}><svg width={10} height={10} style={{ overflow: 'visible', display: 'block' }}><PilaV x={0} y={0} w={480} h={128} k={k} /></svg></E.Pos>
+        {POCO.map(function (q, i) {
+          var c = props.cs[i], act = T >= c && (i === 3 || T < props.cs[i + 1]);
+          return (
+            <Pop key={i} T={T} x={540} y={470 + i * 126} c={c} sonido="pop" amp={2}>
+              <div style={{ width: 920, height: 110, borderRadius: 28, background: act ? YEL : BLANCO, boxShadow: L.SOMBRA_CHICA, display: 'flex', alignItems: 'center', gap: 32, padding: '0 36px', boxSizing: 'border-box' }}>
+                <E.Ico n={q[0]} p={tramo(T, c, c + 0.5)} tam={76} grosor={10} acento={act ? BLANCO : YEL} />
+                <div style={{ fontFamily: F, fontWeight: 900, fontSize: 56, letterSpacing: '-0.03em', color: INK, whiteSpace: 'nowrap' }}>{q[1]}</div>
+              </div>
+            </Pop>
+          );
+        })}
+      </React.Fragment>
+    );
+  }
+
+  // Tasali 2022: 80 adultos, la mitad duerme mas, unas 270 calorias menos al dia
+  function VEstudioSueno(props) {
+    var T = props.T, a = tramo(T, props.c80 - 0.5, props.c80 + 0.15, Easing.easeInOutQuart), b = tramo(T, props.c270 - 0.95, props.c270 - 0.25, Easing.easeInOutQuart), parte = tramo(T, props.cGrupo, props.cGrupo + 0.9, Easing.easeInOutQuart);
+    var kC = tramo(T, props.c270 - 0.6, props.c270 + 0.1, Easing.easeOutQuart), kB = tramo(T, props.c270 + 0.1, props.c270 + 1.1, Easing.easeInOutCubic), h2 = 560 * kC * (1 - 0.2 * kB);
+    var pag = function (x, hijos) { return <div style={{ position: 'absolute', inset: 0, transform: 'translateX(' + x.toFixed(0) + 'px)' }}>{hijos}</div>; };
+    return (
+      <React.Fragment>
+        {a < 1 ? pag(-1080 * a, <K.Estudio T={T} x={540} y={760} w={960} c={props.at - 0.25} revista="JAMA INTERNAL MEDICINE" ano="2022" tipo="ENSAYO ALEATORIZADO" fs={50} rot={-1}
+          titulo="Effect of Sleep Extension on Objectively Assessed Energy Intake Among Adults With Overweight in Real-life Settings: A Randomized Clinical Trial"
+          resaltar={[{ txt: 'Sleep Extension', c: props.at + 0.7 }, { txt: 'Energy Intake', c: props.at + 1.4 }]} autores="Tasali E et al." doi="10.1001/jamainternmed.2021.8098" />) : null}
+        {a > 0 && b < 1 ? pag(1080 * (1 - a) - 1080 * b, <React.Fragment>
+          <E.Titulo T={T} x={540} y={330} c={props.c80 - 0.1} tam={1.5} marcadas={['80']}>80 adultos</E.Titulo>
+          <svg width={10} height={10} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+            {Array.apply(null, { length: 80 }).map(function (_, i) {
+              var c = i % 10, f = Math.floor(i / 10), der = c >= 5, k = Easing.easeOutBack(clamp((T - props.c80 + 0.3 - (c + f) * 0.03) / 0.35, 0, 1));
+              return k > 0 ? <g key={i} transform={'translate(' + (540 + (c - 4.5) * 90 + (der ? 38 : -38) * parte) + ' ' + (510 + f * 92 + Math.sin(T * 2.6 + i) * 2.5) + ') scale(' + (0.7 * k).toFixed(3) + ')'}><HG.Persona x={0} y={0} color={der && parte > 0.5 ? YEL : BLANCO} /></g> : null;
+            })}
+          </svg>
+          <E.Rot T={T} x={540} y={1262} c={props.cMenos} s={props.cGrupo - 0.1} ancla="centro" dir="ninguna" tam={1.7} fondo="rojo">Dormían menos de 6,5 h</E.Rot>
+          <E.Rot T={T} x={277} y={1262} c={props.cGrupo + 0.5} ancla="centro" dir="ninguna" tam={1.45} fondo="blanco">Siguieron igual</E.Rot>
+          <E.Rot T={T} x={803} y={1262} c={props.cGrupo + 0.3} ancla="centro" dir="ninguna" tam={1.45} fondo="amarillo">Durmieron más</E.Rot>
+        </React.Fragment>) : null}
+        {b > 0 ? pag(1080 * (1 - b), <React.Fragment>
+          <E.Num T={T} x={540} y={365} c={props.c270 - 0.05} desde={0} hasta={270} prefijo="−" tam={1.45} color="verde" dur={0.9} ancla="centro" />
+          <E.Titulo T={T} x={540} y={510} c={props.c270 + 0.5} tam={0.95}>calorías al día</E.Titulo>
+          <svg width={10} height={10} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
+            <rect x={200} y={1190 - 560 * kC} width={270} height={560 * kC} rx={18} fill={GRY} stroke={INK} strokeWidth={10} /><rect x={610} y={1190 - h2} width={270} height={h2} rx={18} fill={YEL} stroke={INK} strokeWidth={10} />
+            {kB > 0.05 ? <path d={'M 745 645 L 745 ' + (620 + 112 * kB) + ' m -28 -30 l 28 30 l 28 -30'} fill="none" stroke={GRN} strokeWidth={15} strokeLinecap="round" strokeLinejoin="round" /> : null}
+            <path d="M 130 1190 L 950 1190" stroke={INK} strokeWidth={11} strokeLinecap="round" />
+          </svg>
+          <E.Texto T={T} x={335} y={1240} c={props.c270 - 0.4} tam={1.0} peso={800} quieto>Grupo control</E.Texto>
+          <E.Texto T={T} x={745} y={1240} c={props.c270 - 0.3} tam={1.0} peso={800} quieto>Durmieron más</E.Texto>
+          <E.Texto T={T} x={540} y={1318} c={props.c270 + 0.2} mono tam={0.62} color={TENUE} quieto>Tasali et al., 2022 · barras ilustrativas</E.Texto>
+        </React.Fragment>) : null}
+      </React.Fragment>
+    );
+  }
+
+  // su toma durmiendo y la pila que por fin carga completa
+  function VDuerme(props) {
+    var T = props.T, k = lerp(0.06, 1, tramo(T, props.at + 0.2, props.cHoras + 1.5, Easing.easeInOutSine));
+    return (
+      <TomaV {...props} clip={props.clip} velocidad={0.6} desde={8.2} origen="50% 45%">
+        <E.Pos x={540} y={lerp(370, 1060, lleno(props.alto))} e={entra(T, props.at - 0.2, { dy: 50 })}><svg width={10} height={10} style={{ overflow: 'visible', display: 'block' }}><PilaV x={0} y={0} w={520} h={140} k={k} /></svg></E.Pos>
+        <E.Titulo T={T} x={540} y={lerp(810, 1235, lleno(props.alto))} c={props.cHoras} tam={1.5} color="blanco" marcadas={['7', '9']} sombra>7 a 9 horas</E.Titulo>
+      </TomaV>
+    );
+  }
+
+  /* =========================================================
+     MI CAMBIO FISICO, 6 MESES (clip retirado: el autor pidio otro; las escenas quedan para el proximo video)
      ========================================================= */
 
   // conocer no es aplicar
@@ -377,6 +512,6 @@
     );
   }
 
-  global.HGV = { VSirenas: VSirenas, VMastil: VMastil, VPlan: VPlan, VPapitas: VPapitas, VSistema: VSistema, VLunes: VLunes, VSiguiente: VSiguiente, VAplicar: VAplicar, VCambio: VCambio,
+  global.HGV = { VBarcoAbre: VBarcoAbre, VBateria: VBateria, VPoco: VPoco, VEstudioSueno: VEstudioSueno, VDuerme: VDuerme, VSirenas: VSirenas, VMastil: VMastil, VPlan: VPlan, VPapitas: VPapitas, VSistema: VSistema, VLunes: VLunes, VSiguiente: VSiguiente, VAplicar: VAplicar, VCambio: VCambio,
     VLista: VLista, VEspalda: VEspalda, VMedio: VMedio, VSigueme: VSigueme, VCierre: VCierre };
 })(window);

@@ -6,6 +6,9 @@
    si no mira a la camara no sale (la animacion tapa toda la pantalla), nada de silencio entre frases
    y transiciones con buen ritmo. Las escenas son de escenas-v.jsx (dibujadas para 1080 de ancho).
 
+   Pedido del autor: nada de titular de entrada. Cada clip abre de golpe con la animacion ya andando y los
+   subtitulos (la primera escena empieza antes del segundo 0).
+
    Los tramos son segundos del CORTE (t('frase', desde)); las escenas y los textos van en segundos
    del CLIP: u(t(...)).
    ============================================================ */
@@ -85,15 +88,13 @@
     var ej = u('como por ejemplo', 921),
       sis = u('ten un sistema', 1091);
     return {
-      gancho: {
-        c: -0.62,
-        cSub: 0.05,
-        txt: 'El truco\nde Odiseo',
-        marcadas: ['Odiseo'],
-        sub: 'para no caer en la tentación',
-        hasta: u.fin('Christopher Nolan') - 0.25
-      },
-      propias: [esc(u('en donde Odiseo') + 0.38, u.fin('te van a comer', 851) - 0.1, V.VSirenas, {
+      propias: [esc(-0.6, u.fin('Christopher Nolan') - 0.3, V.VBarcoAbre, {
+        cOdi: u('La Odisea') - 0.05,
+        cBaja: u('Christopher Nolan') - 0.3,
+        cBajaP: u('La Odisea') - 0.06
+      }, {
+        alto: [[0, 'llena'], [u('La Odisea') - 0.06, 960]]
+      }), esc(u('en donde Odiseo') + 0.38, u.fin('te van a comer', 851) - 0.1, V.VSirenas, {
         cSir: sir - 0.05,
         cTent: u('sentir tentado') - 0.05,
         cTrampa: tr - 0.05,
@@ -161,23 +162,16 @@
       nes = u('No es necesario empezar'),
       sig = u('Puedes comenzar desde');
     return {
-      gancho: {
-        c: -0.62,
-        cSub: 0.05,
-        txt: '«Empiezo\nel lunes»',
-        marcadas: ['lunes»'],
-        hasta: ej - 0.2,
-        sub: 'así es como abandonas'
-      },
-      propias: [esc(ej + 0.36, fam - 0.3, V.VLunes, {
+      propias: [esc(-0.25, fam - 0.3, V.VLunes, {
+        cVistos: [0.2, 0.2 + ej * 0.33, 0.2 + ej * 0.66],
         cUltra: u('un alimento ultraprocesado', 1110.6) + 0.15,
         cAlc: u('tomar alcohol') + 0.15,
         cPiensa: pi - 0.1,
         cLunes: u('vuelvo a empezar el lunes') + 0.3
       }, {
-        alto: [[0, 960], [pi - 0.35, 'llena']]
+        alto: [[0, 'llena'], [0.86, 960], [pi - 0.35, 'llena']]
       }), esc(pro - 0.05, cab - 0.5, V.VLunes, {
-        desde: ej + 0.36,
+        desde: -0.25,
         cUltra: u('un alimento ultraprocesado', 1110.6),
         cAlc: u('tomar alcohol'),
         cPiensa: 0,
@@ -205,88 +199,63 @@
     };
   });
 
-  /* 3 · Mi cambio fisico, seis meses */
+  /* 3 · Dormir poco = salir con el celular al 30 %. Los tramos van en otro orden que en el largo: primero la
+     comparacion (abre con el celular), despues los efectos, el estudio y el consejo */
   clip({
     n: 3,
-    nombre: 'mi-cambio-6-meses',
-    titulo: 'Mi cambio físico: 6 meses',
-    tramos: [[t('una cosa es conocer') - 0.04, t.fin('durante seis meses') + 0.06],
-    // dos pausas largas recortadas mientras la animacion llena la pantalla (el corte no se ve)
-    [t('te voy a ir compartiendo') - 0.08, t.fin('en mi columna') - 0.233], [t('saben que es un proceso') - 0.066, t.fin('durante el medio') - 0.486], [t('sin rodeos') - 0.286, t.fin('Instagram y de TikTok') + 0.06]],
+    nombre: 'bateria-al-30',
+    titulo: 'Tu batería al 30 %',
+    tramos: [[739.3, 747.367], [751.333, 755.467], [713.733, 739.233], [685.433, 705.9], [755.5, 761.233]],
     claves: {
-      conocer: 'amarillo',
-      aplicarla: 'verde',
-      cambio: 'amarillo',
-      seis: 'amarillo',
-      meses: 'amarillo',
-      espalda: 'rojo',
-      cirugía: 'rojo',
-      columna: 'rojo',
-      adaptar: 'amarillo',
-      medio: 'amarillo',
-      rodeos: 'amarillo',
-      transparencia: 'amarillo',
-      instagram: 'amarillo',
-      tiktok: 'amarillo'
+      teléfono: 'amarillo',
+      '30': 'rojo',
+      agotar: 'rojo',
+      insuficiente: 'rojo',
+      negativos: 'rojo',
+      decidir: 'amarillo',
+      ansiedad: 'rojo',
+      recuperación: 'amarillo',
+      nada: 'rojo',
+      '80': 'amarillo',
+      '270': 'verde',
+      prolongar: 'verde',
+      rutina: 'amarillo',
+      '7': 'verde',
+      '9': 'verde'
     }
   }, function (u) {
-    var ot = u('y otra cosa muy'),
-      porq = u('es por eso que he decidido'),
-      doc = u('documentar mi propio'),
-      voy = u('te voy a ir compartiendo'),
-      qui = u('Y quienes conocen'),
-      nos = u('yo no quiero simplemente'),
-      sin = u('sin rodeos'),
-      asi = u('Así que si quieres'),
-      rec = u('te recomiendo seguirme');
+    var dec = u('a la hora de decidir'),
+      e22 = u('En 2022'),
+      rut = u('rutina de sueño', 755);
     return {
-      gancho: {
-        c: -0.62,
-        cSub: 0.05,
-        txt: '6 meses de\ncambio físico',
-        marcadas: ['6', 'meses'],
-        sub: 'te lo voy a mostrar todo',
-        hasta: ot - 0.55
-      },
-      propias: [esc(ot - 0.02, porq - 0.05, V.VAplicar, {
-        cDif: u('muy diferente', 1280) - 0.05,
-        cAp: u('aplicarla') - 0.1
+      propias: [esc(-0.6, u.en(713.74) + 0.06, V.VBateria, {
+        cNoche: u('habiéndolo cargado') - 0.1,
+        cCarg: u('cargado solamente') - 0.05,
+        c30: u('30%', 742.6),
+        cTu: u('En algún momento', 751),
+        cMitad: u('a mitad del día', 754)
       }, {
         alto: 'llena'
-      }), esc(doc - 0.05, voy + 0.05, V.VCambio, {
-        clip: CLIPS['cambio-v'],
-        desde: 7.2,
-        cTit: u('mi propio cambio') - 0.05,
-        cMes: u('durante seis meses') - 0.05
-      }, {
-        alto: 'llena'
-      }), esc(u('cómo me voy sintiendo') + 0.36, qui - 0.05, V.VLista, {
-        cs: [u('cómo me voy sintiendo') + 0.4, u('qué es lo que voy comiendo') - 0.05, u('mis entrenamientos') - 0.05, u('cómo voy evolucionando') - 0.05]
-      }, {
-        alto: 1040
-      }), esc(u('situación de la espalda') - 0.05, nos - 0.1, V.VEspalda, {
-        a: CLIPS['espalda-1'],
-        b: CLIPS['espalda-2'],
-        cCir: u('mi cirugía') - 0.05,
-        cAda: u('tendré que adaptar') - 0.05
-      }, {
-        alto: 'llena'
-      }), esc(u('mostrarte el antes') + 0.05, sin - 0.1, V.VMedio, {
-        cAnt: u('el antes', 1317),
-        cDes: u('y el después') - 0.05,
-        cMedio: u('todo lo que ocurre') - 0.05
-      }, {
-        alto: 'llena'
-      }), esc(rec + 0.36, u.fin('Instagram y de TikTok') + 0.6, V.VSigueme, {
-        cIg: u('Instagram') - 0.05,
-        cTt: u('TikTok') - 0.05
+      }), esc(dec - 0.05, e22 - 0.05, V.VPoco, {
+        cs: [dec + 0.25, u('da más ansiedad') - 0.05, u('en nuestra recuperación') - 0.05, u('nada de ganas') - 0.05]
       }, {
         alto: 960
+      }), esc(e22 - 0.05, u.fin('grupo de control', 704) - 0.05, V.VEstudioSueno, {
+        c80: u('80 adultos'),
+        cMenos: u('menos de 6', 693) - 0.05,
+        cGrupo: u('Aquellos que consiguieron') + 0.3,
+        c270: u('270', 701)
+      }, {
+        alto: 'llena',
+        entra: 'sube'
+      }), esc(rut + 0.1, u.en(761.233) + 0.6, V.VDuerme, {
+        clip: CLIPS.durmiendo,
+        cHoras: u('entre 7', 759) - 0.05
+      }, {
+        alto: [[0, 960], [u('entre 7', 759) + 0.8, 'llena']]
       })],
-      textos: [p.titular(sin + 0.25, asi - 0.1, 'Transparencia\ntotal', {
-        marcadas: ['total']
-      }), p.titular(asi + 0.35, rec - 0.15, 'Acompáñame', {
-        marcadas: ['Acompáñame']
+      textos: [p.titular(u('dormir insuficiente') - 0.05, u('no hace falta ni', 715) + 0.9, 'Dormir poco', {
+        marcadas: ['poco:rojo']
       })]
     };
   });
