@@ -1643,6 +1643,7 @@
       L = to.lugar;
     if (L.suelo) ponerPiso(L);
     ponerMar(L, to._luz0 || Lz);
+    if (C.gigante) C.gigante.poner(G, L);
     var cl = L.suelo ? 'x' + L.suelo : (L.roca ? 'R' : '') + (L.piedra ? 'P' : '') + (L.vuela !== 0 ? 'V' : '');
     if (!L.suelo && !G.mSuelos[cl]) {
       var de = {};
@@ -1704,6 +1705,7 @@
         cam = E.cam,
         jj = k * 5 % N;
       if (k === 0) est0 = E;
+      if (L.gig) C.gigante.mover(G, L.gig(tk - to.de, tk));
       u.uT.value = E.tiempo == null ? tk : E.tiempo;
       u.uAnimo.value = E.animo == null ? 1 : E.animo;
       G.uPiso.uCorre.value = E.corre || 0;
@@ -1980,6 +1982,8 @@
       }
     });
   }
+  C.GLSL_LUZ = LUZ;
+  C.GLSL_OLA = GLSL_OLA;
   Object.assign(C, {
     preparar: preparar,
     dibujar: dibujar,
