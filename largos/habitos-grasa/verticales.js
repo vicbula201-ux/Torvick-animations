@@ -212,7 +212,7 @@
     titulo: 'Mi cambio físico: 6 meses',
     tramos: [[t('una cosa es conocer') - 0.04, t.fin('durante seis meses') + 0.06],
     // dos pausas largas recortadas mientras la animacion llena la pantalla (el corte no se ve)
-    [t('te voy a ir compartiendo') - 0.08, t.fin('en mi columna') - 0.233], [t('saben que es un proceso') - 0.066, t.fin('durante el medio') - 0.486], [t('sin rodeos') - 0.286, t.fin('Instagram y de TikTok') + 0.15]],
+    [t('te voy a ir compartiendo') - 0.08, t.fin('en mi columna') - 0.233], [t('saben que es un proceso') - 0.066, t.fin('durante el medio') - 0.486], [t('sin rodeos') - 0.286, t.fin('Instagram y de TikTok') + 0.06]],
     claves: {
       conocer: 'amarillo',
       aplicarla: 'verde',
