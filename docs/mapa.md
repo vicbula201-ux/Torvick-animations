@@ -182,6 +182,7 @@ largo-iconos.jsx  LARGOS.I: íconos de línea de los largos (prueba-largos.html 
 largo-plantillas.jsx  LARGOS.X: escenas armadas con datos para los largos
 largo-vertical.jsx    LARGOS.vertical: clips 9:16 de un largo (largos/<id>/verticales.jsx; ver LARGOS.md)
 largos/<id>/      un video largo: plan.jsx + transcripcion.* (+ media/, fuera de git)
+miniaturas.html   miniaturas de YouTube de un largo (largos/<id>/miniaturas.jsx)
 largos/perfil.jpg     foto de perfil del botón de suscripción
 LARGOS.md         guía de estilo y flujo de los videos largos
 compilar.js       regenera los .js desde los .jsx
@@ -202,6 +203,7 @@ herramientas/     grabar.js (exporta MP4 con música y efectos; --voz dobla; --t
                   los PNG de identidad.html) y las de los largos: transcribir.py,
                   persona.py (la silueta), revisar-largo.js, textos-largo.js, grabar-largo.js, tramos.py,
                   seguir-cara.py y grabar-vertical.js (los clips verticales),
+                  recorte-foto.py y miniaturas.js (las miniaturas de YouTube),
                   sincronizar-mic.py (la voz de un micrófono aparte, alineada con la cámara);
                   no son parte de la app
 ```

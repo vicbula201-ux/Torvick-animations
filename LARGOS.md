@@ -392,3 +392,32 @@ animaciones **rearmadas para vertical**, no recortadas. Tres piezas:
   Deja `videos/<id>-vertical-<n>-<nombre>.mp4`.
 
 `largo.html#<id>/vertical/<n>` lo muestra en el navegador (sin video si no está `media/fuente.mp4`).
+
+**Segunda forma, la que se usa ahora: escenas propias** (`largos/habitos-grasa/verticales.jsx` y `escenas-v.jsx`). En
+vez de recortar las del 16:9, cada clip trae sus escenas dibujadas para 1080x1920 (`propias`, en segundos del clip con
+`L.relojVertical(tramos)`), sus titulares (`textos`), la firma (`sello`) y una última pantalla (`cierre`). Lo que se
+aprendió:
+
+- La escena baja a pantalla llena, sin Víctor en la esquina, justo donde él lee; cuando se va, él ya mira a la cámara.
+- El panel arranca en el borde de una palabra, y lo de adentro empieza **mientras baja** (0,2-0,3 s antes de que
+  termine): si espera a que llegue, queda medio segundo de tablero vacío.
+- El gancho ya está escrito en el primer cuadro (`c: -0.62`): es también la portada que muestran las apps.
+- El subtítulo no cambia de altura a mitad de una frase y se apaga cuando el panel le pasa por encima.
+- **El borde de cada tramo se busca en el silencio**, no en la hora de la palabra: `transcripcion.json` se pasa hasta
+  0,1 s y deja el arranque de la palabra siguiente ("di…"). Se mira el volumen cada 20 ms.
+- `--fps 60` para la entrega. La cámara es a 30: solo las animaciones van a 60.
+
+## Miniaturas de YouTube
+
+`largos/<id>/miniaturas.jsx` define `window.MINIATURAS['<id>'] = [{ nombre, C }]` (1920x1080) y
+`node herramientas/miniaturas.js <id>` deja un JPG de menos de 2 MB por cada una y una hoja a 320 px, para ver si se
+leen en el celular. `miniaturas.html?id=<id>&n=1` las muestra.
+
+- La foto es un **cuadro real del video** con una expresión clara y mirando a la cámara:
+  `herramientas/recorte-foto.py` lo recorta con la silueta de `persona.py` y le pone el borde blanco. No se le cambia
+  la cara ni el cuerpo.
+- Una idea por miniatura, 2 a 4 palabras en Archivo Black, él de un lado y el dibujo del otro. Abajo a la derecha
+  YouTube pone la duración: ahí nada importante.
+- El título y la miniatura no dicen lo mismo: uno completa al otro.
+- Los textos para publicar (títulos, descripción con capítulos y estudios, hashtags y los de cada clip) van en
+  `largos/<id>/ENTREGA.md`.

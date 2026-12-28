@@ -280,7 +280,7 @@
   function Mar(props) {
     var T = props.T, x0 = props.x0, x1 = props.x1;
     return <g>
-      <path d={ola(T, props.y, 13, 110, 1.5, x0, x1) + ' L ' + x1 + ' 1500 L ' + x0 + ' 1500 Z'} fill={props.atras ? '#E9E5DD' : '#F3F0EA'} stroke={INK} strokeWidth={props.atras ? 8 : 11} strokeLinejoin="round" />
+      <path d={ola(T, props.y, 13, 110, 1.5, x0, x1) + ' L ' + x1 + ' ' + (props.hasta || 1500) + ' L ' + x0 + ' ' + (props.hasta || 1500) + ' Z'} fill={props.atras ? '#E9E5DD' : '#F3F0EA'} stroke={INK} strokeWidth={props.atras ? 8 : 11} strokeLinejoin="round" />
       {props.atras ? null : [0, 1, 2].map(function (i) { return <path key={i} d={ola(T + i * 2, props.y + 70 + i * 62, 9, 90, 1.2, x0, x1)} fill="none" stroke={GRY} strokeWidth={9} strokeLinecap="round" strokeDasharray={(110 + i * 40) + ' ' + (170 + i * 50)} strokeDashoffset={-T * 40 * (i + 1)} />; })}
     </g>;
   }
@@ -1014,7 +1014,7 @@
   }
 
   Object.assign(HG, {
-    Meses: Meses, Barco: Barco, Cara: Cara, Pila: Pila,
+    Meses: Meses, Barco: Barco, Mar: Mar, Roca: Roca, Canto: Canto, Cara: Cara, Pila: Pila,
     EscDia: EscDia, EscTasali: EscTasali, EscBateria: EscBateria, EscNoche: EscNoche, EscPilares: EscPilares,
     EscHomero: EscHomero, EscOdisea1: EscOdisea1, EscOdisea2: EscOdisea2, EscApuesta: EscApuesta, EscDomicilio: EscDomicilio, EscPlatos34: EscPlatos34, EscSnack: EscSnack, EscManana: EscManana,
     EscListaCompras: EscListaCompras, EscAyuda: EscAyuda, EscEntorno: EscEntorno,
