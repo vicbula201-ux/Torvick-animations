@@ -401,7 +401,10 @@ aprendió:
 - La escena baja a pantalla llena, sin Víctor en la esquina, justo donde él lee; cuando se va, él ya mira a la cámara.
 - El panel arranca en el borde de una palabra, y lo de adentro empieza **mientras baja** (0,2-0,3 s antes de que
   termine): si espera a que llegue, queda medio segundo de tablero vacío.
-- El gancho ya está escrito en el primer cuadro (`c: -0.62`): es también la portada que muestran las apps.
+- **Nada de titular de entrada** (pedido del autor, vale para todos los verticales): el clip abre de golpe con los
+  subtítulos y la animación ya andando. La primera escena propia empieza antes del 0 (`ini: -0.6`), a pantalla llena, y
+  baja a 960 cerca del segundo 1: así tampoco se ve el cuadro suelto de la toma anterior que puede traer la cámara en
+  el primer cuadro. `gancho` sigue en el motor solo por los clips viejos del rumbo.
 - El subtítulo no cambia de altura a mitad de una frase y se apaga cuando el panel le pasa por encima.
 - **El borde de cada tramo se busca en el silencio**, no en la hora de la palabra: `transcripcion.json` se pasa hasta
   0,1 s y deja el arranque de la palabra siguiente ("di…"). Se mira el volumen cada 20 ms.

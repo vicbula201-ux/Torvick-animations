@@ -66,7 +66,7 @@ motivacion fitness, perder grasa sin pasar hambre, el torvick
 - Texto: ¿Te suena "ya la cagué, vuelvo a empezar el lunes"? A mí también me ha pasado. No esperes al lunes: empieza desde tu siguiente comida. Envíaselo a quien siempre empieza el lunes. Video completo en YouTube: Torvick.
 - #EmpiezoElLunes #PerderGrasa #Dieta #Hábitos #Fitness
 
-**3 · Mi cambio de 6 meses** (1:01)
-- Título del Short: 6 MESES de cambio físico: te lo voy a mostrar todo
-- Texto: Una cosa es conocer la información y otra muy diferente es aplicarla. Voy a documentar mi cambio físico durante 6 meses: comida, entrenamientos y todo lo que pasa entre el antes y el después. Sígueme para acompañarme.
-- #CambioFísico #PerderGrasa #Transformación #Fitness #Entrenamiento
+**3 · Tu batería al 30 %** (1:06)
+- Título del Short: Dormir poco te deja al 30 % (y con más ANSIEDAD por comer)
+- Texto: ¿Saldrías todo el día con el celular cargado al 30 %? Eso haces cuando duermes poco: decides peor, te da más ansiedad por comer y cero ganas de entrenar. ¿Cuántas horas dormiste anoche? Te leo en los comentarios. Video completo en YouTube: Torvick. Estudio: Tasali et al., 2022, JAMA Internal Medicine.
+- #Dormir #PerderGrasa #Hábitos #Sueño #Fitness
