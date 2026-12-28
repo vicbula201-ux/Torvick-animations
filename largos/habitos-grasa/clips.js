@@ -117,8 +117,8 @@ window.CLIPS["habitos-grasa"] = {
   "dir": "largos/habitos-grasa/media/clips/yogur",
   "cuadros": 498,
   "fps": 60,
-  "w": 720,
-  "h": 1280
+  "w": 1280,
+  "h": 720
  },
  "consciente": {
   "dir": "largos/habitos-grasa/media/clips/consciente",

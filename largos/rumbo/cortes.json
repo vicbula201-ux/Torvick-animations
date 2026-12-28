@@ -1,5 +1,6 @@
 {
   "id": "rumbo",
+  "pulir": true,
   "nota": "Lista de cortes (EDL) sobre la grabacion CRUDA, en segundos del archivo original. La genera y la lee herramientas/cortar.py: tramos que se usan, en orden, menos lo que se quita (arranques en falso, palabras repetidas, muletillas), y los silencios largos se acortan solos. El original no se toca.",
   "fuente": "largos/rumbo/media/master/rumbo-master.mov",
   "audio": "largos/rumbo/media/voz-original.wav",

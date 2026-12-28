@@ -200,7 +200,7 @@ herramientas/     grabar.js (exporta MP4 con música y efectos; --voz dobla; --t
                   (la voz de Torvick: perfil y líneas), audio.py
                   (sintetiza la música y los efectos), imagenes.js (exporta
                   los PNG de identidad.html) y las de los largos: transcribir.py,
-                  recortar.py, revisar-largo.js, grabar-largo.js, tramos.py,
+                  persona.py (la silueta), revisar-largo.js, textos-largo.js, grabar-largo.js, tramos.py,
                   seguir-cara.py y grabar-vertical.js (los clips verticales),
                   sincronizar-mic.py (la voz de un micrófono aparte, alineada con la cámara);
                   no son parte de la app

@@ -19,8 +19,10 @@ largos/<id>/
   plan.jsx            el plan de edición de ese video
 herramientas/
   transcribir.py      voz -> palabras con tiempo (parakeet + whisper, sin internet)
-  recortar.py         separa a la persona del fondo (Robust Video Matting) para p.detras
+  mirada.py           en qué ratos mira a la cámara (ver "Ritmo entre frases y mirada")
+  persona.py          separa a la persona del fondo (Robust Video Matting) para p.detras
   revisar-largo.js    revisa el plan antes de grabar
+  textos-largo.js     textos cortados por el borde, encimados o que duran muy poco
   grabar-largo.js     graba el MP4 final (1080p o 4K) + subtítulos .srt
   tramos.py           solo para reeditar un video que ya traía edición
   audio.py            mezcla voz + efectos (+ música opcional)
@@ -41,7 +43,8 @@ herramientas/
 3. `python3 herramientas/transcribir.py largos/<id>/media/fuente.mp4 --out largos/<id>/transcripcion.json`
 4. Escribir `largos/<id>/plan.jsx` (receta abajo) y sumar sus dos `<script>`
    en `largo.html`.
-5. `node compilar.js && node herramientas/revisar-largo.js <id>`
+5. `node compilar.js && node herramientas/revisar-largo.js <id>`, y luego `node herramientas/textos-largo.js <id>` (unos 4 min;
+   con `desde hasta` en segundos mira solo ese rato). Lo que avise se mira con una foto.
 6. Mirar `largo.html#<id>` o fotos sueltas:
    `node herramientas/grabar-largo.js <id> --cuadros 12.5,40,61`
 7. **Exportar en 4K con el master**:
@@ -206,8 +209,9 @@ Reglas automáticas (no hace falta cuidarlas a mano):
 - **dos escenas con tarjeta seguidas** (`der`, `izq`, `pip`, en cualquier orden): la cámara viaja directo de una tarjeta a
   la otra, sin volver a crecer; el dibujo de una se funde con el de la otra;
 - menos de 0,65 s de cámara entre dos escenas no se ve (una transición pisa a la otra): el motor las pega;
-- el volumen final queda en -14 LUFS con una ganancia pareja (hasta diciembre de 2026 salía en -19: "El rumbo del
-  canal" quedó así);
+- el volumen final apunta a -14 LUFS con una sola ganancia pareja, sin pasar de -1 dBFS de pico: si la voz tiene picos
+  altos queda más baja (los "8 hábitos" quedaron cerca de -20) y **no se comprime ni se limita**: la voz de Víctor no se
+  procesa. Los efectos se bajan lo mismo (`--nivel-efectos -15` en ese video) para que no la tapen;
 - antes de entregar, buscar saltos de un solo cuadro en los trozos exportados (diferencia entre cuadros mucho mayor que
   la de sus vecinos) y mirar cada uno: ahí aparecen los brillos que cambian de golpe, los clips que se pasan de su
   último plano y las fotos que se cuelan. En los clips de apoyo, revisar el primer y el último cuadro;
@@ -285,9 +289,40 @@ apoyo, datos reales y la cara en una esquina.
 
 **Grabación cruda:** `herramientas/cortar.py largos/<id>/cortes.json` arma el corte
 sin tocar el original. Los tramos y lo que se quita salen de `cortes.json`, y los
-bordes caen entre palabras. Deja la transcripción y la voz (-14 LUFS) en tiempo de
+bordes caen entre palabras. Deja la transcripción y la voz (solo cortes y una ganancia pareja) en tiempo de
 corte. Con `--video liviano` hace la copia para planificar y con `--video master`
 la del export.
+
+## Ritmo entre frases y mirada (pedidos del autor, valen para todo largo nuevo)
+
+Víctor corrigió lo mismo 20 veces en la primera entrega de los "8 hábitos": silencios entre frases y planos suyos
+mirando la pantalla. Las reglas, y lo que las cumple solo:
+
+1. **Menos aire entre frases, sin comerse la última palabra.** En `cortes.json`, `silencios`: dentro de una toma
+   `max .42 / queda .28 / antes .12`; donde se unen dos tomas (`uniones`) `max .22 / queda .18 / antes .07`, que es donde
+   más se nota. Los títulos de capítulo llevan `"aire": 0.34` en su tramo. Una pausa de adentro de una frase que la deja
+   "colgada" se cierra a mano con `"pegar": [[a, b]]` (segundos de la fuente; solo se aplica si ahí hay silencio).
+   Después de cortar, medir: ninguna pausa de más de 0,45 s y ningún borde con voz pegada (nivel en los 100 ms de afuera).
+2. **Nunca se lo ve mirando la pantalla.** Cuando lee, va solo la animación a pantalla llena: ni en la esquina ni en una
+   tarjeta. `~/.torvick/py/bin/python herramientas/mirada.py` mide hacia dónde mira en cada cuadro (`media/mirada.npz`, una vez por
+   grabación) y con `--ventanas largos/<id>` escribe `mirada.js`, los ratos en que mira a la cámara en el corte. **Se
+   vuelve a correr cada vez que cambia el corte.**
+3. **La cara se destapa cuando ya está mirando a la cámara**, y se tapa antes de que deje de mirar; ningún corte cae
+   dentro de una transición. Con `mirada.js`, `largo.jsx` (`ajustarMirada`) corre las entradas y salidas, pega dos escenas
+   si entre ellas quedaría menos de 1,5 s de cara y pasa a pantalla llena las tarjetas donde se va la mirada.
+   En esas, la tarjeta **se asoma** en su sitio solo mientras mira a la cámara (`b.asoma`, ratos de 3,2 s o más) y el dibujo
+   vuelve al centro cuando se va; `sinAsoma: true` la apaga y `sinCara: [[desde, hasta]]` la esconde cuando tapa el dibujo.
+   `revisar-largo.js <id>` avisa lo que no pudo arreglar (`MIRADA …`) y con `--mirada` lista lo que movió. Un pestañeo o un
+   gesto de menos de medio segundo se queda: es natural. Lo demás se tapa con una **escena nueva**, no con un texto encima.
+4. Un capítulo termina en la última idea ("sostenibilidad"), no en la frase de relleno que viene después.
+
+Una escena pensada para la esquina que se queda sola se corre al centro (215 px; `corre` en el beat lo cambia), y las
+listas a pantalla llena llevan un dibujo al costado (`dibujo: (T, props) => elemento`). Si la escena ya usa el lado derecho
+(un título o un rótulo pasado de x 1400), lleva `corre: 0`: al correrse, el borde corta el texto.
+
+**Tomas de apoyo:** en `clips.json`, `"recorte": "ancho:alto:x:y"` (en píxeles del original) acerca el plano para dejar algo
+afuera (la computadora en la esquina) y `"giro": 270` endereza una toma vertical. Un video grabado acostado va en un
+`K.Telefono` con `horizontal`.
 
 ## Exportar a 60 cuadros, por trozos
 
@@ -300,7 +335,7 @@ amarillo de la marca salía `255,203,0` y la cámara pálida). Si se agrega otro
 
 ## Lo que se aprendió con "8 hábitos para perder grasa" (`largos/habitos-grasa/`)
 
-23,5 minutos, 78 escenas propias repartidas en `escenas.jsx`, `escenas2.jsx` y `escenas3.jsx` (el plan solo las llama).
+22,8 minutos, más de 80 escenas propias repartidas en `escenas.jsx`, `escenas2.jsx`, `escenas3.jsx` y `escenas4.jsx` (el plan solo las llama).
 - **Una escena nunca entra vacía**: algo de lo que se nombra ya está (en gris, punteado o a medio dibujar) cuando la
   transición termina, y se completa con la palabra. Los huecos punteados del rompecabezas y los platos vacíos salen de ahí.
 - **Una escena de más de ~15 s se parte en dos con un momento de cámara** en el remate ("¿Y qué sucedió?"). La segunda

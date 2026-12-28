@@ -1959,8 +1959,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       T: T,
       tomas: [{
         x: 470,
-        y: 560,
-        z: 1.3
+        y: 545,
+        z: 1.16
       }, {
         c: props.cCasa - 0.6,
         d: 1.3,

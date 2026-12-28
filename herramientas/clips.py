@@ -17,6 +17,9 @@ Un clip que ya esta con los mismos parametros no se rehace.
 
 Los videos del iPhone (HDR HLG) se pasan a SDR con el mismo tono que el corte
 (cortar.HDR_A_SDR); los grabados en vertical (rotacion -90) salen verticales.
+"recorte": "w:h:x:y" (px del original) acerca el plano sin perder nitidez: sirve
+para dejar afuera algo que no deberia verse. "giro": 90 | 180 | 270 (a la
+derecha) endereza una toma cenital que el celular guardo de lado.
 "fps": 60 en un clip de 60 cuadros deja hacer camara lenta suave (K.Clip con
 velocidad 0.5).
 """
@@ -79,6 +82,8 @@ def main():
                 vf = 'fps=%d,scale=%d:-2:flags=lanczos' % (fps, ancho)
             if c.get('recorte'):
                 vf = 'crop=%s,' % c['recorte'] + vf
+            giro = {90: ',transpose=1', 180: ',hflip,vflip', 270: ',transpose=2'}.get(c.get('giro'), '')
+            vf += giro
             # un JPEG siempre se lee como BT.601: sin esto las tomas en HD salen palidas en el navegador
             vf += ',scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p'
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(c['desde']), '-to', str(c['hasta']), '-i', fuente,

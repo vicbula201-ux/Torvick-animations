@@ -458,7 +458,7 @@
     var gira = props.cCar + 0.6, vueltas = T > gira ? (T - gira) : 0;
     var rompe = clamp((T - props.cNo) / 0.5, 0, 1), fuera = tramo(T, props.cSobre - 0.4, props.cSobre + 0.2);
     var sat = 0.3 * tramo(T, props.cSobre, props.cSobre + 0.8) + 0.7 * tramo(T, props.cSobre + 1.4, props.cSat + 0.2, Easing.easeInOutSine), tie = Math.sin(T * 34) * 3 * sat;
-    var brS = { I: [96 + tie, 184], D: [96 - tie, 184] }, pS = HG.poseTor(brS), mS = HG.enTor(400, 970, 0.42, 600, (pS.izq.mano[1] + pS.der.mano[1]) / 2 - 8);
+    var brS = { I: [142 + tie, 176], D: [142 - tie, 176] }, pS = HG.poseTor(brS), mS = HG.enTor(400, 985, 0.42, 600, (pS.izq.mano[1] + pS.der.mano[1]) / 2 - 8);
     return (
       <E.Escena T={T} at={at} dur={props.dur} dividida>
         <div style={{ position: 'absolute', inset: 0, opacity: 1 - fuera, transform: 'scale(' + (1 - 0.1 * fuera).toFixed(3) + ')', transformOrigin: CX + 'px ' + CY + 'px', filter: rompe > 0 ? 'grayscale(' + (0.8 * rompe).toFixed(2) + ')' : undefined }}>
@@ -490,8 +490,8 @@
         <E.Titulo T={T} x={90} y={150} c={props.cNo + 0.05} s={props.cSobre - 0.3} ancla="izq" tam={1.1} marcadas={['No', 'funciona', 'así'].map(function (w) { return w + ':rojo'; })}>No funciona así</E.Titulo>
         {fuera > 0 ? (
           <div style={{ position: 'absolute', inset: 0, opacity: fuera }}>
-            <E.Titulo T={T} x={90} y={225} c={props.cSobre} ancla="izq" tam={1.05} marcadas={['sobreesfuerces:rojo']}>{'No te\nsobreesfuerces'}</E.Titulo>
-            <Tor T={T} x={400} y={970} s={0.42} c={props.cSobre + 0.1} boca={sat > 0.5 ? 'dientes' : 'triste'} gesto={{ cejas: 'triste', cara: { color: RED, v: 0.55 * sat }, mejillas: sat > 0.5 }}
+            <E.Titulo T={T} x={90} y={190} c={props.cSobre} ancla="izq" tam={1.05} marcadas={['sobreesfuerces:rojo']}>{'No te\nsobreesfuerces'}</E.Titulo>
+            <Tor T={T} x={400} y={985} s={0.42} c={props.cSobre + 0.1} boca={sat > 0.5 ? 'dientes' : 'triste'} gesto={{ cejas: 'triste', cara: { color: RED, v: 0.55 * sat }, mejillas: sat > 0.5 }}
               brazos={brS} />
             <Svg op={clamp((T - props.cSobre - 0.3) / 0.2, 0, 1)}><BarraManos x={mS[0]} y={mS[1]} w={660} s={1.15} /></Svg>
             <Svg>

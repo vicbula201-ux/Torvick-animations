@@ -517,11 +517,11 @@
     var T = props.T, at = props.at;
     return (
       <E.Escena T={T} at={at} dur={props.dur} fondo="amarillo" puntos={false}>
-        <K.Telefono T={T} x={1400} y={550} w={470} c={at + 0.02} clip={props.clip} cClip={at - 0.1} bucle giro={-8} rot={3} />
-        <E.Titulo T={T} x={130} y={340} c={props.cSnack} ancla="izq" tam={1.35}>{'Un snack\nsaludable'}</E.Titulo>
-        <E.Rot T={T} x={130} y={620} c={props.cYog} ancla="izq" dir="ninguna" tam={1.6}>Yogur</E.Rot>
-        <E.Rot T={T} x={450} y={620} c={props.cFru} ancla="izq" dir="ninguna" tam={1.6} fondo="blanco">Frutas</E.Rot>
-        <E.Titulo T={T} x={130} y={810} c={props.cAns} ancla="izq" tam={0.72}>Para cuando te dé ansiedad</E.Titulo>
+        <K.Telefono T={T} horizontal x={1290} y={560} w={530} c={at + 0.02} clip={props.clip} cClip={at - 0.1} bucle giro={-7} rot={-2} />
+        <E.Titulo T={T} x={90} y={320} c={props.cSnack} ancla="izq" tam={1.0}>{'Un snack\nsaludable'}</E.Titulo>
+        <E.Rot T={T} x={90} y={560} c={props.cYog} ancla="izq" dir="ninguna" tam={1.5}>Yogur</E.Rot>
+        <E.Rot T={T} x={90} y={668} c={props.cFru} ancla="izq" dir="ninguna" tam={1.5} fondo="blanco">Frutas</E.Rot>
+        <E.Titulo T={T} x={90} y={860} c={props.cAns} ancla="izq" tam={0.66}>{'Para cuando\nte dé ansiedad'}</E.Titulo>
       </E.Escena>
     );
   }

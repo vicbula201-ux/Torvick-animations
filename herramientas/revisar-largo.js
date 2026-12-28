@@ -5,6 +5,7 @@
 
    Abre largo.html#<id>/render y avisa de:
      - frases del plan que no aparecen en la transcripcion (t('...') no las halla)
+     - ratos en que la cara esta en pantalla y no mira a la camara (con mirada.js)
      - iconos que no estan en LARGOS.I (largo-iconos.jsx)
      - escenas a pantalla completa que se pisan
      - si existe largos/<id>/fuente-tramos.json (video que ya traia edicion):
@@ -77,6 +78,11 @@ const PAGINAS = 3;   // el recorrido se reparte entre varias paginas a la vez
       problemas++;
     }
   }
+
+  // la cara solo se muestra cuando mira a la camara (largos/<id>/mirada.js, de herramientas/mirada.py --ventanas)
+  const mmss = (t) => Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0');
+  tr.mirada.avisos.forEach(([a, z, q]) => { console.log('MIRADA  %s - %s (%s s) %s', mmss(a), mmss(z), (z - a).toFixed(2), q); problemas++; });
+  if (process.argv.includes('--mirada')) tr.mirada.ajustes.forEach((q) => console.log('  ajuste', q.tipo, mmss(q.t), q.a != null ? '-> ' + mmss(q.a) : '', q.dur ? q.dur.toFixed(1) + ' s' : '', q.hueco ? 'hueco ' + q.hueco.toFixed(2) : ''));
 
   // insertos viejos sin tapar
   const fTramos = path.join(raiz, 'largos', id, 'fuente-tramos.json');

@@ -27,7 +27,7 @@
    3840x2160 con --4k). Los cuadros en que no hay nada encima de la camara pasan
    directo, sin navegador (mas rapido y sin perder calidad). Si el plan pone
    textos detras de la persona (p.detras), antes calcula las mascaras con
-   herramientas/recortar.py.
+   herramientas/persona.py.
    Graba por tramos de 20 s en <salida>/<id>.trozos/: si la maquina se reinicia, la
    misma orden sigue donde quedo; si cambio el plan (o el motor) avisa y empieza de
    nuevo, salvo con --rehacer, que conserva lo que no se toca. Los trozos quedan ahi
@@ -208,7 +208,7 @@ function leerTranscripcion(id) {
   const recorte = await p0.evaluate(() => window.LARGO.tramos().recorte || []);
   if (recorte.length && !o['sin-recorte']) {
     console.log('recortando a la persona en', recorte.length, 'tramos…');
-    execFileSync('python3', [path.join(raiz, 'herramientas', 'recortar.py'), fuente, '--tramos',
+    execFileSync('python3', [path.join(raiz, 'herramientas', 'persona.py'), fuente, '--tramos',
       recorte.map((r) => r[0].toFixed(2) + '-' + r[1].toFixed(2)).join(','),
       '--out', path.join(raiz, 'largos', id, 'media', 'recorte'), '--desde', String(off)], { stdio: 'inherit' });
   }

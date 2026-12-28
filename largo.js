@@ -8,7 +8,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 
      camara   el video con encuadres (plano, primer plano, golpe de zoom,
               empuje lento), blanco y negro, y metida en una tarjeta al costado
-     detras   textos gigantes DETRAS de la persona (mascara de recortar.py)
+     detras   textos gigantes DETRAS de la persona (mascara de persona.py)
      escenas  explicaciones a pantalla completa (papel claro o tinta) con
               entradas de latigo, barrido, zoom o fundido
      encima   titulares al costado, frases clave, etiquetas, tarjetas, datos,
@@ -928,8 +928,17 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       ty = R.h / 2 - fy * vh;
     tx = clamp(tx, R.w - vw, 0);
     ty = clamp(ty, R.h - vh, 0);
-    tx += st.dx + (ext ? ext.dx : 0);
-    ty += st.dy + (ext ? ext.dy : 0);
+    // empujada por otra escena: a pantalla llena se corre el cuadro; en tarjeta, la tarjeta entera (con su dibujo)
+    var ex = ext ? ext.dx : 0,
+      ey = ext ? ext.dy : 0;
+    tx += st.dx + ex * (1 - k);
+    ty += st.dy + ey * (1 - k);
+    if (k > 0) R = {
+      x: R.x + ex * k,
+      y: R.y + ey * k,
+      w: R.w,
+      h: R.h
+    };
     var radio = 40,
       borde = 0;
     if (k > 0 && st.rect) {
@@ -1053,7 +1062,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   /* =========================================================
      DETRAS: la persona recortada encima de los textos gigantes.
      Las mascaras (PNG en grises, una por cuadro) las calcula
-     herramientas/recortar.py en largos/<id>/media/recorte/.
+     herramientas/persona.py en largos/<id>/media/recorte/.
      ========================================================= */
 
   var PENDIENTES = []; // dibujos asincronos que el grabador espera antes de la foto
@@ -1729,11 +1738,48 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         dividida: true,
         lado: lado
       } : {};
+      var mitad = b.sola === 'der' || b.sola === 'izq';
+      if (mitad) extra = {
+        dividida: true,
+        lado: b.sola,
+        sola: true
+      };
+      if (b.sola === 'pip') extra = {
+        pip: b.eraCamara === 'pipizq' ? 'izq' : 'der'
+      };
+      var asoma = b.sola && b.asoma ? asomaEn(b, T) : null,
+        solo = 1 - (asoma ? asoma.lugar : 0);
       var dentro = /*#__PURE__*/React.createElement(C, _extends({
         T: T,
         at: b.ini,
         dur: b.fin - b.ini
       }, b.props || {}, extra));
+      // era una escena dividida y quedo sin la camara al lado: su mitad va al centro, un poco mas grande
+      if (mitad) {
+        var cx = b.sola === 'der' ? 565 : 1355;
+        dentro = /*#__PURE__*/React.createElement("div", {
+          style: {
+            position: 'absolute',
+            inset: 0
+          }
+        }, /*#__PURE__*/React.createElement(Fondo, {
+          tipo: b.fondo || 'claro'
+        }), /*#__PURE__*/React.createElement("div", {
+          style: {
+            position: 'absolute',
+            inset: 0,
+            transform: 'translateX(' + ((960 - cx) * solo).toFixed(1) + 'px) scale(' + (1 + 0.07 * solo).toFixed(4) + ')',
+            transformOrigin: cx + 'px 540px'
+          }
+        }, dentro));
+      }
+      if (b.sola === 'pip') dentro = /*#__PURE__*/React.createElement(CorreSola.Provider, {
+        value: (b.corre == null ? 215 : b.corre) * solo
+      }, dentro);
+      if (asoma && asoma.op > 0.002) dentro = /*#__PURE__*/React.createElement(React.Fragment, null, dentro, /*#__PURE__*/React.createElement(CaraAsoma, {
+        b: b,
+        e: asoma
+      }));
       if (empujon) {
         var hayDir = empujon.bx + empujon.by > 0.3;
         if (hayDir) filtrosDir.push(/*#__PURE__*/React.createElement(FiltroDir, {
@@ -1757,6 +1803,90 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       }, dentro));
     });
     return /*#__PURE__*/React.createElement(React.Fragment, null, filtrosDir, capas, bandas);
+  }
+
+  /* La tarjeta que se asoma: en una escena que quedo a pantalla completa porque el mira a otro lado a ratos
+     (b.asoma = [[desde, hasta], ...], lo arma ajustarMirada), la cara aparece en su lugar de siempre solo mientras
+     mira a la camara. El dibujo le abre campo cuando llega y vuelve al centro cuando se va. */
+  var medioCamara = null; // el <img>/<video> de la camara, para copiar su cuadro
+  function asomaEn(b, T) {
+    // lugar: 0 la escena esta sola en el centro, 1 en su sitio con la tarjeta al lado
+    var out = {
+      lugar: 0,
+      op: 0,
+      esc: 1
+    };
+    (b.asoma || []).forEach(function (q) {
+      if (T < q[0] - 0.2 || T > q[1] + 0.4) return;
+      out.lugar = Math.max(out.lugar, Math.min(Easing.easeInOutCubic(clamp((T - q[0] + 0.2) / 0.55, 0, 1)), 1 - Easing.easeInOutCubic(clamp((T - q[1] + 0.2) / 0.55, 0, 1))));
+      if (T < q[0] || T > q[1]) return;
+      var u = clamp((T - q[0]) / 0.42, 0, 1),
+        v = clamp((q[1] - T) / 0.26, 0, 1);
+      out.op = Math.min(clamp(u / 0.3, 0, 1), clamp(v / 0.6, 0, 1));
+      out.esc = (0.55 + 0.45 * Easing.easeOutBack(u)) * (0.72 + 0.28 * Easing.easeOutCubic(v));
+      if (T < q[0] + 0.3) sonido('whoosh', q[0], 0.14);
+    });
+    return out;
+  }
+  function CaraAsoma(props) {
+    var ref = useRef(null),
+      b = {
+        camara: props.b.eraCamara,
+        focoCamara: props.b.focoCamara
+      },
+      R = rectDe(b),
+      foco = focoDe(b),
+      e = props.e;
+    var dpr = global.devicePixelRatio || 1;
+    useLayoutEffect(function () {
+      var cv = ref.current,
+        f = medioCamara && medioCamara.current;
+      if (!cv || !f) return;
+      var fw = f.naturalWidth || f.videoWidth || 0,
+        fh = f.naturalHeight || f.videoHeight || 0;
+      if (!fw) return;
+      var s = Math.max(R.w / fw, R.h / fh),
+        sw = R.w / s,
+        sh = R.h / s;
+      var ctx = cv.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      try {
+        ctx.drawImage(f, clamp(foco[0] * fw - sw / 2, 0, fw - sw), clamp(foco[1] * fh - sh / 2, 0, fh - sh), sw, sh, 0, 0, cv.width, cv.height);
+      } catch (err) {/* video sin cuadro todavia */}
+    });
+    var radio = R.radio == null ? 40 : R.radio;
+    return /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        left: R.x,
+        top: R.y,
+        width: R.w,
+        height: R.h,
+        borderRadius: radio,
+        overflow: 'hidden',
+        boxShadow: SOMBRA,
+        opacity: e.op,
+        transform: 'scale(' + e.esc.toFixed(4) + ')'
+      }
+    }, /*#__PURE__*/React.createElement("canvas", {
+      ref: ref,
+      width: Math.round(R.w * dpr),
+      height: Math.round(R.h * dpr),
+      style: {
+        position: 'absolute',
+        left: 0,
+        top: 0,
+        width: R.w,
+        height: R.h
+      }
+    }), R.borde ? /*#__PURE__*/React.createElement("div", {
+      style: {
+        position: 'absolute',
+        inset: 0,
+        borderRadius: radio,
+        boxShadow: 'inset 0 0 0 ' + R.borde + 'px ' + BLANCO
+      }
+    }) : null);
   }
 
   // fondo de las escenas divididas: va DEBAJO de la camara (que se achica a su tarjeta)
@@ -1785,10 +1915,13 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
      ========================================================= */
 
   // marco de una escena: fondo + contenido con empuje lento (nada queda quieto)
+  // una escena pensada para la camara en la esquina que se quedo sola se corre al centro (el fondo no se mueve)
+  var CorreSola = React.createContext(0);
   function Escena(props) {
     var T = props.T,
       at = props.at,
-      dur = props.dur || 1;
+      dur = props.dur || 1,
+      corre = React.useContext(CorreSola);
     var u = clamp((T - at) / Math.max(0.5, dur), 0, 1);
     var empuje = 1 + (props.empuje == null ? 0.035 : props.empuje) * Easing.easeInOutSine(u);
     return /*#__PURE__*/React.createElement("div", {
@@ -1804,7 +1937,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       style: {
         position: 'absolute',
         inset: 0,
-        transform: 'scale(' + empuje.toFixed(4) + ')',
+        transform: (corre ? 'translateX(' + corre + 'px) ' : '') + 'scale(' + empuje.toFixed(4) + ')',
         transformOrigin: props.origen || '50% 50%'
       }
     }, props.children));
@@ -3406,7 +3539,8 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
       return at + dur * v;
     };
     var items = props.items || [];
-    var izq = props.dividida ? 130 : 330;
+    // dibujo: una funcion (T, props) => elemento que acompana la lista en la mitad derecha (x 1150-1850)
+    var izq = props.dividida ? 130 : props.dibujo ? 150 : 330;
     var alto = Math.min(170, 700 / Math.max(1, items.length));
     var y0 = 560 - (items.length - 1) * alto / 2 + (props.titulo ? 50 : 0);
     var largo = Math.max.apply(null, items.map(function (it) {
@@ -3417,7 +3551,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     var conIco = items.some(function (it) {
       return it.ico;
     });
-    var disp = (props.dividida ? 1080 : 1600) - izq - 68;
+    var disp = (props.dividida ? 1080 : props.dibujo ? 1240 : 1600) - izq - 68;
     var fs = Math.min(alto * 0.5, disp / (1.2 + (conIco ? 1.4 : 0) + largo * 0.56));
     return /*#__PURE__*/React.createElement(Escena, {
       T: T,
@@ -3517,7 +3651,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         strokeDasharray: "1 1",
         strokeDashoffset: 1 - prog(T, it.check + 0.05, 0.4, Easing.easeInOutCubic)
       }))) : null));
-    }));
+    }), props.dibujo ? props.dibujo(T, props) : null);
   }
 
   // pantalla final: los dos huecos de YouTube + marca y redes
@@ -4205,6 +4339,261 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     if (b.tipo === 'tarjeta' || b.tipo === 'imagen' || b.tipo === 'paper' || b.tipo === 'dato') return 'lado:' + (b.lado || anclaDe(b.pos || 'izq'));
     return null;
   }
+
+  /* La mirada (window.MIRADA[id], la hace herramientas/mirada.py --ventanas): los ratos del corte en que la persona
+     mira a la camara. Regla del autor: "nunca me muestres mirando a la pantalla". Con eso, antes de armar nada:
+       - una escena con la camara en tarjeta o en la esquina donde se le va la mirada pasa a pantalla completa, y la
+         tarjeta se asoma solo en los ratos en que mira a la camara (b.asoma);
+       - una escena que destapa la cara espera a que ya este mirando a la camara, y la que la tapa llega antes de
+         que se vaya la mirada; ninguna transicion cae encima de un corte de la toma;
+       - si entre dos escenas queda menos de MIN_CARA de cara, no se muestra.
+     Lo que no se puede arreglar corriendo bordes (lee en medio de un rato largo de camara) queda en d.avisosMirada:
+     ahi va una escena o una toma de apoyo (revisar-largo.js los lista). */
+  // un gesto corto se perdona (cerrar los ojos al enfatizar, sobre todo en una tarjeta); leer, nunca: por eso junto
+  // a un corte se exige mas, que es cuando se va a leer lo que sigue
+  var MIN_CARA = 1.5,
+    MALA = 0.36,
+    MALA_CORTE = 0.25,
+    MALA_TARJETA = 0.36,
+    SEGUIDO = 1.7,
+    CORRE = 3.4,
+    ASOMA = 3.2;
+  function malas(vent, a, b, min) {
+    // ratos de [a, b] en que no mira a la camara (los de menos de MALA son un parpadeo o un gesto)
+    var out = [],
+      x = a;
+    min = min || MALA;
+    for (var i = 0; i < vent.length && x < b; i++) {
+      if (vent[i][1] <= x) continue;
+      if (vent[i][0] > x) {
+        var h = Math.min(b, vent[i][0]);
+        if (h - x > min) out.push([x, h]);
+      }
+      x = Math.max(x, vent[i][1]);
+    }
+    if (b - x > min) out.push([x, b]);
+    return out;
+  }
+  function ajustarMirada(d, pant) {
+    var vent = (global.MIRADA || {})[d.id],
+      saltos = ((global.CORTES || {})[d.id] || {}).saltos || [];
+    d.avisosMirada = [];
+    d.ajustesMirada = [];
+    if (!vent) return pant;
+    var nota = function (q) {
+      d.ajustesMirada.push(q);
+    };
+    pant = pant.map(function (b) {
+      return Object.assign({}, b);
+    }).sort(function (a, b) {
+      return a.ini - b.ini;
+    });
+    var fin = transcripcion(d.id).dur || 1e9;
+    // desde donde (hacia adelante) mira a la camara sin un corte en los "ancho" segundos que siguen; y hasta donde (hacia atras)
+    var desdeOk = function (x, ancho, tope) {
+      for (var n = 0, x0 = null; n < 40 && x !== x0 && x < tope; n++) {
+        x0 = x;
+        var w = vent.filter(function (v) {
+          return v[1] > x + 0.35;
+        })[0];
+        if (w && w[0] > x + 0.02) x = w[0];
+        saltos.forEach(function (s) {
+          if (s > x + 0.01 && s < x + ancho + 0.12) x = s;
+        });
+        // si apenas aparece se le va la mirada, mejor esperar a la vuelta
+        malas(vent, x, Math.min(tope, x + SEGUIDO + 1.5), 0.4).forEach(function (m) {
+          if (m[0] < x + SEGUIDO) x = Math.max(x, m[1]);
+        });
+      }
+      return x;
+    };
+    var hastaOk = function (y, ancho, tope) {
+      for (var n = 0, y0 = null; n < 40 && y !== y0 && y > tope; n++) {
+        y0 = y;
+        var z = vent.filter(function (v) {
+          return v[0] < y - 0.35;
+        }).slice(-1)[0];
+        if (z && z[1] < y - 0.02) y = z[1];
+        saltos.forEach(function (s) {
+          if (s < y - 0.01 && s > y - ancho - 0.12) y = s;
+        });
+        malas(vent, Math.max(tope, y - SEGUIDO - 1.5), y, 0.4).reverse().forEach(function (m) {
+          if (m[1] > y - SEGUIDO) y = Math.min(y, m[0]);
+        });
+      }
+      return y;
+    };
+    pant.forEach(function (b, k) {
+      if (!b.camara || b.fija) return;
+      // pegada a una escena llena: la tarjeta se ve desde que esa empieza a irse (o hasta que la otra termina de entrar)
+      var A = pant[k - 1],
+        B = pant[k + 1],
+        v0 = b.ini - T_TARJETA,
+        v1 = b.fin + T_TARJETA,
+        x,
+        y;
+      if (A && !A.camara && b.ini - A.fin < 0.65) {
+        var hs = VENTANA[A.sale || 'latigo'] || 0;
+        v0 = A.fin - hs;
+        x = desdeOk(v0, 2 * hs, b.fin);
+        if (x > v0 + 0.02 && x - v0 < 1.6) {
+          var g = Math.max(0, b.ini - A.fin);
+          nota({
+            tipo: 'sale',
+            t: A.fin,
+            a: x + hs
+          });
+          A.fin = x + hs;
+          b.ini = A.fin + g;
+          v0 = x;
+        }
+      }
+      if (B && !B.camara && B.ini - b.fin < 0.65) {
+        var he = VENTANA[B.entra || 'latigo'] || 0;
+        v1 = B.ini + he;
+        y = hastaOk(v1, 2 * he, b.ini);
+        if (y < v1 - 0.02 && v1 - y < 1.6) {
+          var g2 = Math.max(0, B.ini - b.fin);
+          nota({
+            tipo: 'entra',
+            t: B.ini,
+            a: y - he
+          });
+          B.ini = y - he;
+          b.fin = B.ini - g2;
+          v1 = y;
+        }
+      }
+      var tot = 0,
+        peor = 0;
+      malas(vent, v0, Math.min(fin, v1), 0.15).forEach(function (q) {
+        var junto = saltos.some(function (s) {
+            return s > q[0] - 0.1 && s < q[1] + 0.1;
+          }),
+          l = q[1] - q[0];
+        tot += l;
+        peor = Math.max(peor, junto && l > MALA_CORTE ? 9 : l);
+      });
+      if (peor < MALA_TARJETA && tot < 0.08 * (b.fin - b.ini)) return;
+      b.eraCamara = b.camara;
+      b.sola = esPip(b.camara) ? 'pip' : typeof b.camara === 'string' && b.camara.indexOf('izq') >= 0 ? 'izq' : 'der';
+      b.camara = null;
+      if (!b.entraMira) b.entra = b.entra || 'sube';
+      b.sale = b.sale || 'desliza';
+      nota({
+        tipo: 'sola',
+        t: b.ini,
+        dur: b.fin - b.ini,
+        mala: tot
+      });
+    });
+    var llenas = pant.filter(function (b) {
+      return !b.camara;
+    });
+    var tarjEn = function (a, b) {
+      return pant.filter(function (q) {
+        return q.camara && q.fin > a && q.ini < b;
+      });
+    };
+    for (var i = -1; i < llenas.length; i++) {
+      var A = llenas[i],
+        B = llenas[i + 1];
+      var hs = A ? VENTANA[A.sale || 'latigo'] || 0 : 0,
+        he = B ? VENTANA[B.entra || 'latigo'] || 0 : 0;
+      var a0 = A ? A.fin - hs : 0,
+        b0 = B ? B.ini + he : fin;
+      if (A && B && B.ini - A.fin < 0.65) continue;
+      // una tarjeta pegada ya se acomodo arriba
+      if (A && pant.some(function (q) {
+        return q.camara && Math.abs(q.ini - A.fin) < 0.65;
+      })) a0 = A.fin + 0.3;
+      if (B && pant.some(function (q) {
+        return q.camara && Math.abs(B.ini - q.fin) < 0.65;
+      })) b0 = B.ini - 0.3;
+      var tj = tarjEn(a0, b0);
+      // la cara se destapa mirando a la camara y se tapa antes de que se vaya; ningun corte adentro de la transicion
+      var x = A && A.sale !== 'corte' ? desdeOk(a0, 2 * hs, b0) : a0,
+        y = B && B.entra !== 'corte' ? hastaOk(b0, 2 * he, a0) : b0;
+      if (A && B && !tj.length && y - x < MIN_CARA + hs + he) {
+        nota({
+          tipo: 'junta',
+          t: A.fin,
+          a: B.ini,
+          hueco: B.ini - A.fin
+        });
+        if (B.ini - A.fin > CORRE) d.avisosMirada.push([A.fin, B.ini, 'hueco largo sin cara']);
+        A.fin = B.ini;
+        continue;
+      }
+      if (A && x > a0 + 0.02 && x - a0 <= CORRE && (!tj.length || x + hs < tj[0].ini - T_TARJETA - 0.65)) {
+        nota({
+          tipo: 'sale',
+          t: A.fin,
+          a: x + hs
+        });
+        A.fin = x + hs;
+        a0 = x;
+      }
+      if (B && y < b0 - 0.02 && b0 - y <= CORRE && (!tj.length || y - he > tj[tj.length - 1].fin + T_TARJETA + 0.65)) {
+        nota({
+          tipo: 'entra',
+          t: B.ini,
+          a: y - he
+        });
+        B.ini = y - he;
+        b0 = y;
+      }
+      malas(vent, a0, b0).forEach(function (m) {
+        if (m[0] < fin - 2.2) d.avisosMirada.push([m[0], m[1], 'mira a otro lado']);
+      });
+      // un corte de camara a camara: del otro lado tiene que estar mirando ya
+      saltos.forEach(function (s) {
+        if (s < a0 + 0.1 || s > b0 - 0.1) return;
+        malas(vent, s - 0.5, s + 0.5, MALA_CORTE).forEach(function (m) {
+          if (m[1] - m[0] <= MALA && m[0] < s + 0.12 && m[1] > s - 0.12) d.avisosMirada.push([m[0], m[1], 'en un corte']);
+        });
+      });
+    }
+    // las que quedaron solas: la tarjeta se asoma mientras mira a la camara (ASOMA segundos o mas) y se esconde antes de que se vaya
+    pant.forEach(function (b) {
+      if (!b.sola || b.sinAsoma) return;
+      var lo = b.ini + (VENTANA[b.entra || 'latigo'] || 0) + 0.3,
+        hi = b.fin - (VENTANA[b.sale || 'latigo'] || 0) - 0.12,
+        x = lo,
+        lista = [];
+      var mete = function (a, z) {
+        var ant = lista[lista.length - 1];
+        if (ant) a = Math.max(a, ant[1] + 2.6); // irse y volver enseguida marea
+        // que no aparezca ni se vaya encima de un corte de la toma
+        saltos.forEach(function (s) {
+          if (s > a - 0.05 && s < a + 0.6) a = s + 0.02;
+        });
+        saltos.slice().reverse().forEach(function (s) {
+          if (s > z - 0.5 && s < z + 0.05) z = s - 0.02;
+        });
+        if (z - a >= ASOMA) lista.push([a, z]);
+      };
+      // b.sinCara = [[desde, hasta], ...]: ratos en que el dibujo ocupa ese sitio
+      malas(vent, lo, hi, 0.28).concat(b.sinCara || []).sort(function (p, q) {
+        return p[0] - q[0];
+      }).forEach(function (m) {
+        if (m[0] > x) mete(x, m[0]);
+        x = Math.max(x, m[1] + 0.05);
+      });
+      mete(x, hi);
+      if (lista.length) {
+        b.asoma = lista;
+        lista.forEach(function (q) {
+          nota({
+            tipo: 'asoma',
+            t: q[0],
+            a: q[1]
+          });
+        });
+      }
+    });
+    return pant;
+  }
   function preparar(def) {
     var d = Object.assign({
       encuadre: {
@@ -4216,9 +4605,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     d.camaras = beats.filter(function (b) {
       return b.tipo === 'camara';
     });
-    d.pantallas = beats.filter(function (b) {
+    d.pantallas = ajustarMirada(d, beats.filter(function (b) {
       return b.tipo === 'pantalla';
-    });
+    }));
     d.encima = beats.filter(function (b) {
       return ENCIMA.indexOf(b.tipo) >= 0;
     });
@@ -4348,6 +4737,12 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         // (lo de detras va dentro de la camara y se va con ella)
         var margen = b.tipo === 'detras' ? 0 : 0.3;
         if (corte > b.ini && corte < b.fin + margen) b.fin = Math.max(b.ini, Math.min(b.fin, corte - margen));else if (b.ini >= corte && b.ini < pn.fin) {
+          // la escena se alargo un poco (la mirada) y el texto quedo adentro: entra apenas se destapa la camara
+          var libre = pn.fin + (VENTANA[pn.sale || 'latigo'] || 0) - 0.05;
+          if (b.fin - libre > 0.95 && libre - b.ini < 1.6) {
+            b.ini = libre;
+            return;
+          }
           if (global.console) console.warn('texto dentro de una escena (no sale):', b.txt || b.tipo, b.ini.toFixed(2));
           b.fin = b.ini;
         }
@@ -4393,7 +4788,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
         g: g == null ? 1 : g
       });
     };
-    beats.forEach(function (b) {
+    beats.filter(function (b) {
+      return b.tipo !== 'pantalla';
+    }).concat(d.pantallas).forEach(function (b) {
       if (b.sfx === false) return;
       if (ENCIMA.indexOf(b.tipo) >= 0 && d.encima.indexOf(b) < 0) return;
       if (b.tipo === 'texto') {
@@ -4454,6 +4851,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
   function Lienzo(props) {
     var T = props.T,
       def = props.def;
+    medioCamara = props.medioRef;
     var st = estadoCamara(T, def);
     var ext = extCamara(T, def);
     var corrido = Math.abs(ext.dx) + Math.abs(ext.dy) > 0.05 ? 'translate(' + ext.dx.toFixed(1) + 'px,' + ext.dy.toFixed(1) + 'px)' : undefined;
@@ -4707,6 +5105,10 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
             pantallas: def.pantallas.map(function (b) {
               return [b.ini, b.fin, b.entra || 'latigo', b.sale || 'latigo', b.camara ? 'dividida' : ''];
             }),
+            mirada: {
+              avisos: def.avisosMirada || [],
+              ajustes: def.ajustesMirada || []
+            },
             mantener: def.mantener.map(function (b) {
               return [b.ini, b.fin];
             }),

@@ -16,7 +16,7 @@ del plan. Lo esencial:
   `t = LARGOS.buscador(id)` → `t('frase', desde)`. Dentro de una escena sigue
   valiendo `f(fracción)` o los tiempos de `t()`; nunca segundos inventados.
 - Flujo: `herramientas/transcribir.py` → `largos/<id>/plan.jsx` →
-  `node compilar.js && node herramientas/revisar-largo.js <id>` →
+  `node compilar.js && node herramientas/revisar-largo.js <id>; node herramientas/textos-largo.js <id>` →
   `largo.html#<id>` → `node herramientas/grabar-largo.js <id> [--fuente master.mp4 --fps 60 --4k]`
   (MP4 + .srt en `videos/`; graba por trozos: se retoma, y `--rehacer a-b` corrige solo un pedazo).
 - El estilo parte de las animaciones **originales** de disciplina (línea de
@@ -27,12 +27,13 @@ del plan. Lo esencial:
   se veían "chafa"); el lienzo usa la paleta de cinco + blanco/papel.
 - Sobre la cámara: frases clave al ritmo de la voz, titulares al costado de la
   cara, palabras gigantes **detrás de la persona** (`p.detras`, máscaras de
-  `herramientas/recortar.py`), tarjetas, datos, recortes de estudios. Escenas
+  `herramientas/persona.py`), tarjetas, datos, recortes de estudios. Escenas
   con transición `latigo`, `barrido` o `zoom`, o divididas (la cámara en una
   tarjeta al costado).
 - Las 2 reglas de oro valen igual: todo entra animado y todo deriva.
-- La cámara tiene que estar en pantalla más de la mitad del tiempo: las
-  escenas explican, pero el que conecta es el presentador.
+- **Víctor nunca sale mirando la pantalla** (pedido suyo): si lee, solo la animación a pantalla llena, sin él en la
+  esquina; y poco aire entre frases. `LARGOS.md`, "Ritmo entre frases y mirada". Esto manda sobre cuánto tiempo sale la
+  cámara: el presentador conecta, pero solo cuando te mira.
 - `largos/<id>/media/` no va a git (videos pesados y máscaras); sí van el plan
   y la transcripción. Los `.js` de `largos/` también se generan con `compilar.js`.
 - `largos/disciplina/` es la reedición del video ya publicado (sin crudo):
