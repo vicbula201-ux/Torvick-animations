@@ -13,6 +13,7 @@
              (Tor y un invitado); alto 1920 (historia) o 1080 (cuadrada). NOMBRES[tipo] es
              el nombre que va debajo en Instagram (el orden de ICONOS es el sugerido)
    <IDENTIDAD.Icono tipo s />   el icono suelto (viewBox 400x400)
+   <IDENTIDAD.Pregunta />   historia 1080x1920: Tor señala el hueco (y 640-1060) de la caja de preguntas
    <IDENTIDAD.Maqueta />   vista previa de la cabecera del perfil con la bio y las destacadas
 
    identidad.html las muestra; herramientas/imagenes.js las exporta a PNG.
@@ -394,5 +395,78 @@
     );
   }
 
-  global.IDENTIDAD = { Perfil: Perfil, Destacada: Destacada, Icono: Icono, Maqueta: Maqueta, ICONOS: Object.keys(ICONOS), NOMBRES: NOMBRES };
+  /* ---------------- historia: la caja de preguntas ---------------- */
+
+  // mano que señala: el puño de frente con el indice estirado hacia `hacia` (grados, 0 = arriba)
+  function ManoSenala(props) {
+    var T = { stroke: C.INK, strokeWidth: 13, strokeLinecap: 'round', strokeLinejoin: 'round' };
+    return (
+      <g transform={'translate(' + props.x + ' ' + props.y + ') rotate(' + (props.hacia || 0) + ')'}>
+        <path d="M -30 -16 L -30 -112 Q -30 -130 -13 -130 Q 4 -130 4 -112 L 4 -16 Z" fill={BLANCO} {...T} />
+        <path d="M -38 -18 Q -38 -34 -20 -34 L 24 -34 Q 44 -32 44 -10 L 42 24 Q 36 46 6 46 L -14 46 Q -38 42 -40 16 Z" fill={BLANCO} {...T} />
+        <path d="M 10 -32 L 10 -6 M 28 -30 L 28 -6" fill="none" {...T} strokeWidth={9} />
+        <path d="M -40 14 Q -30 -8 -8 -4 L 14 2 Q 26 8 18 20 Q 12 26 0 22 L -14 20" fill={BLANCO} {...T} strokeWidth={11} />
+      </g>
+    );
+  }
+
+  function Reto(props) {
+    var T = { fill: 'none', stroke: C.INK, strokeWidth: 9, strokeLinecap: 'round', strokeLinejoin: 'round' };
+    var dibujo = {
+      bici: <g {...T}><circle cx={-34} cy={18} r={24} /><circle cx={34} cy={18} r={24} />
+        <path d="M -34 18 L -14 -20 L 22 -20 L 2 18 Z M 2 18 L -18 -32 M -28 -32 L -8 -32 M 34 18 L 18 -36 L 32 -40" /></g>,
+      montana: <g {...T}><path d="M -58 40 L -14 -30 L 10 8 L 24 -12 L 58 40 Z" fill={BLANCO} />
+        <path d="M -30 -4 L -16 6 L -4 -6" /><path d="M -14 -30 L -14 -62 L 14 -52 L -14 -42" fill={C.RED} /></g>,
+      copa: <g {...T}><path d="M -28 -44 L 28 -44 Q 28 8 0 12 Q -28 8 -28 -44 Z" fill={C.YEL} />
+        <path d="M -28 -34 Q -54 -34 -48 -12 Q -42 2 -22 0 M 28 -34 Q 54 -34 48 -12 Q 42 2 22 0 M 0 12 L 0 34 M -24 40 L 24 40" /></g>,
+      nado: <g {...T}><circle cx={22} cy={-20} r={14} fill={C.RED} /><path d="M -46 2 L -16 -32 L 6 2" />
+        <path d="M -56 18 Q -42 4 -28 18 T 0 18 T 28 18 T 56 18 M -40 40 Q -26 26 -12 40 T 16 40 T 44 40" /></g>
+    }[props.tipo];
+    return (
+      <g transform={'translate(' + props.x + ' ' + props.y + ') rotate(' + (props.giro || 0) + ')'}>
+        <circle cx={7} cy={9} r={88} fill={C.INK} />
+        <circle r={88} fill={BLANCO} stroke={C.INK} strokeWidth={11} />
+        {dibujo}
+      </g>
+    );
+  }
+
+  // historia 1080x1920: el hueco entre y 640 y 1060 queda libre para la caja de preguntas de Instagram
+  function Pregunta() {
+    var pose = TOR.pose({ x: 600, piso: 1500 });
+    pose.der.codo = [936, 556]; pose.der.mano = [868, 398];
+    pose.izq.codo = [282, 756]; pose.izq.mano = [452, 846];
+    var s = 1.22, fuente = { fontFamily: NUM, textAnchor: 'middle', fill: C.INK };
+    var pastilla = function (x, w, t) {
+      return (
+        <g key={t}>
+          <rect x={x + 6} y={549} width={w} height={70} rx={35} fill={C.INK} />
+          <rect x={x} y={542} width={w} height={70} rx={35} fill={BLANCO} stroke={C.INK} strokeWidth={7} />
+          <text x={x + w / 2} y={591} textAnchor="middle" fill={C.INK} style={{ font: "700 42px 'Barlow Semi Condensed', sans-serif" }}>{t}</text>
+        </g>
+      );
+    };
+    return (
+      <div style={{ position: 'relative', width: 1080, height: 1920, background: C.YEL, overflow: 'hidden' }}>
+        <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', left: 0, top: 0, display: 'block' }}>
+          <text x={540} y={306} fontSize={82} {...fuente}>¿QUÉ QUIERES VER</text>
+          <text x={540} y={396} fontSize={82} {...fuente}>EN LOS PRÓXIMOS</text>
+          <rect x={312} y={416} width={456} height={100} fill={C.INK} transform="rotate(-1.5 540 466)" />
+          <text x={540} y={496} fontSize={82} {...fuente} fill={C.YEL} transform="rotate(-1.5 540 466)">VIDEOS?</text>
+          {pastilla(140, 190, 'Retos')}{pastilla(356, 250, 'Deportes')}{pastilla(632, 308, 'Competencias')}
+          <Reto tipo="bici" x={122} y={1420} giro={-6} />
+          <Reto tipo="montana" x={116} y={1196} giro={5} />
+          <Reto tipo="nado" x={966} y={1130} giro={6} />
+          <Reto tipo="copa" x={326} y={1150} giro={-5} />
+        </svg>
+        <div style={{ position: 'absolute', left: 540 - 600 * s, top: 780 }}>
+          <TOR.Tor s={s} pose={pose} boca="sonrisa" sinPiso
+            gesto={{ cejas: 'alzadas' }}
+            extra={function () { return <ManoSenala x={868} y={398} hacia={-24} />; }} />
+        </div>
+      </div>
+    );
+  }
+
+  global.IDENTIDAD = { Pregunta: Pregunta, Perfil: Perfil, Destacada: Destacada, Icono: Icono, Maqueta: Maqueta, ICONOS: Object.keys(ICONOS), NOMBRES: NOMBRES };
 })(window);
