@@ -55,7 +55,7 @@
     n: 1,
     nombre: 'la-odisea',
     titulo: 'El truco de Odiseo',
-    tramos: [[t('Te has visto la película') - 0.03, t.fin('Christopher Nolan') + 0.06], [t('hay un tramo') - 0.04, t.fin('te van a comer', 851) + 0.12], [t('Odiseo, antes de llegar') - 0.1, t.fin('no lo desamarraran', 866) + 0.1], [t('odiseo no esperó', 901) - 0.08, t.fin('alimento ultra procesado', 922) + 0.12], [t('No dependas constantemente') - 0.06, t.fin('conseguir el objetivo', 1093) + 0.03]],
+    tramos: [[t('Te has visto la película') - 0.03, t.fin('Christopher Nolan') + 0.06], [t('hay un tramo') - 0.04, t.fin('te van a comer', 851) + 0.12], [t('Odiseo, antes de llegar') + 0.08, t.fin('no lo desamarraran', 866) + 0.1], [t('odiseo no esperó', 901) - 0.08, t.fin('alimento ultra procesado', 922) + 0.12], [t('No dependas constantemente') - 0.06, t.fin('conseguir el objetivo', 1093) + 0.03]],
     claves: {
       odisea: 'amarillo',
       odiseo: 'amarillo',

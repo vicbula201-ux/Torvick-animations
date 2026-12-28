@@ -195,7 +195,7 @@
     var tr = I.transcripcion(def.id);
     var bloques = [];
     segs.forEach(function (s) {
-      var ws = tr.palabras.filter(function (w) { return w.ini >= s.a - 0.05 && w.ini < s.b - 0.02; });
+      var ws = tr.palabras.filter(function (w) { return w.ini >= s.a - 0.05 && w.ini < s.b - 0.02 && !(def.propias && w.ini > s.b - 0.12); });
       // reemplazos de secuencias ('mil 173' -> '1.173')
       var pal = [];
       for (var i = 0; i < ws.length; i++) {
