@@ -1565,13 +1565,13 @@
   // la moto lo saca en la camilla, con la espuma atras
   (function () {
     var g = ola({
-        H: 13,
+        H: 8.5,
         xb: -70,
         v: 0,
         c: 13,
         f: function (u) {
           return {
-            zc: -17 + 0.8 * u,
+            zc: -12 + 0.8 * u,
             cx: 0
           };
         }
@@ -1610,11 +1610,11 @@
         }
       }],
       ro: {
-        n: 160,
+        n: 210,
         desde: 5.0,
         hasta: 7.2,
-        golpe: 1.6,
-        tam: 0.8
+        golpe: 2.2,
+        tam: 1.0
       },
       sombraR: 5,
       ras: function (u) {
