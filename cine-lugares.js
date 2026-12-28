@@ -59,12 +59,12 @@
         m.cuad(q[0], q[1], q[2], q[3]);
       },
       L = largo(sub(b, a)) / 2;
-    cara([X, w], [Z, L], [Y, h]);
+    cara([X, w], [Y, h], [Z, L]);
     cara([X, -w], [Z, L], [Y, h]);
     cara([Y, h], [Z, L], [X, w]);
-    cara([Y, -h], [Z, L], [X, w]);
+    cara([Y, -h], [X, w], [Z, L]);
     cara([Z, L], [X, w], [Y, h]);
-    cara([Z, -L], [X, w], [Y, h]);
+    cara([Z, -L], [Y, h], [X, w]); // todas hacia afuera: si no, el contorno las tapa de negro
   };
   // un tubo por una lista de puntos
   Malla.prototype.tubo = function (pts, r, col, t, lados, ao) {
