@@ -17,7 +17,7 @@
   // un tablon de a hacia b: medio ancho w (en X), medio alto h (en Y)
   Malla.prototype.viga = function (a, b, w, h, col, t, arriba, ao) {
     var Z = norma(sub(b, a)), X = norma(cruz(arriba || [0, 1, 0], Z)), Y = cruz(Z, X), m = this, cara = function (n, e1, e2) { var q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (s) { return m.v(add(add(mez(a, b, 0.5), mul(n[0], n[1])), add(mul(e1[0], e1[1] * s[0]), mul(e2[0], e2[1] * s[1]))), n[1] < 0 ? mul(n[0], -1) : n[0], col, t, ao); }); m.cuad(q[0], q[1], q[2], q[3]); }, L = largo(sub(b, a)) / 2;
-    cara([X, w], [Z, L], [Y, h]); cara([X, -w], [Z, L], [Y, h]); cara([Y, h], [Z, L], [X, w]); cara([Y, -h], [Z, L], [X, w]); cara([Z, L], [X, w], [Y, h]); cara([Z, -L], [X, w], [Y, h]);
+    cara([X, w], [Y, h], [Z, L]); cara([X, -w], [Z, L], [Y, h]); cara([Y, h], [Z, L], [X, w]); cara([Y, -h], [X, w], [Z, L]); cara([Z, L], [X, w], [Y, h]); cara([Z, -L], [Y, h], [X, w]);   // todas hacia afuera: si no, el contorno las tapa de negro
   };
   // un tubo por una lista de puntos
   Malla.prototype.tubo = function (pts, r, col, t, lados, ao) {

@@ -1334,6 +1334,30 @@
       hombroR: 1.2 * r
     };
   }
+  // de una orientacion a otra por el camino corto (de parado a acostado en el aire, sin saltos)
+  function giraEjes(a, b, k) {
+    var T = global.THREE,
+      V = function (q) {
+        return new T.Vector3(q[0], q[1], q[2]);
+      },
+      E = function (p) {
+        var g = (p.rumbo || 0) * G2R;
+        return p.ejes || {
+          X: [Math.cos(g), 0, -Math.sin(g)],
+          Y: [0, 1, 0],
+          Z: [Math.sin(g), 0, Math.cos(g)]
+        };
+      },
+      Q = function (e) {
+        return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(V(e.X), V(e.Y), V(e.Z)));
+      };
+    var m = new T.Matrix4().makeRotationFromQuaternion(Q(E(a)).slerp(Q(E(b)), k)).elements;
+    return {
+      X: [m[0], m[1], m[2]],
+      Y: [m[4], m[5], m[6]],
+      Z: [m[8], m[9], m[10]]
+    };
+  }
   // mezcla de dos poses (los pies y manos en su lugar del mundo)
   function mezclaPose(a, b, k) {
     if (k <= 0) return a;
@@ -1354,16 +1378,24 @@
         }
         return k < 0.5 ? x : y;
       };
-    var pie = function (x) {
-      return x && x.p ? Object.assign({
-        cab: 0,
-        gira: 0,
-        ladea: 0,
-        punta: 0
-      }, x) : x;
-    };
-    for (var n in a) r[n] = n === 'pies' ? a[n] : /^pie[LR]$/.test(n) ? f(pie(a[n]), pie(b[n])) : f(a[n], b[n]);
+    var eje = a.ejes || b.ejes,
+      frente = function (p) {
+        var g = (p.rumbo || 0) * G2R;
+        return p.ejes ? p.ejes.Z : [Math.sin(g), 0, Math.cos(g)];
+      },
+      pie = function (x, p) {
+        return x && x.p ? Object.assign({
+          cab: 0,
+          gira: 0,
+          ladea: 0,
+          punta: 0
+        }, eje ? {
+          polo: frente(p)
+        } : {}, x) : x;
+      };
+    for (var n in a) r[n] = n === 'pies' ? a[n] : /^pie[LR]$/.test(n) ? f(pie(a[n], a), pie(b[n], b)) : f(a[n], b[n]);
     for (n in b) if (!(n in r)) r[n] = b[n];
+    if (a.ejes || b.ejes) r.ejes = giraEjes(a, b, k);
     return r;
   }
   function brazoA(p, s, mano, polo, dedos, pulgar) {

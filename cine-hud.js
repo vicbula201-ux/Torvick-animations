@@ -227,7 +227,8 @@
       w = L.reduce(function (a, b) {
         return a + b;
       }, 0),
-      y = p.y || 480;
+      y = p.y || 480,
+      x0 = -(w + 12 + String(p.unidad || 'KM').length * px * 0.31) / 2;
     return /*#__PURE__*/React.createElement("svg", {
       width: 1080,
       height: 1920,
@@ -244,7 +245,7 @@
       }, n.split('').map(function (c, i) {
         return /*#__PURE__*/React.createElement("text", {
           key: i,
-          x: -w / 2 - 62 + L.slice(0, i).reduce(function (a, b) {
+          x: x0 + L.slice(0, i).reduce(function (a, b) {
             return a + b;
           }, 0) + L[i] / 2,
           y: 0,
@@ -259,7 +260,7 @@
           }
         }, c);
       }), /*#__PURE__*/React.createElement("text", {
-        x: w / 2 - 50,
+        x: x0 + w + 12,
         y: 0,
         fontSize: px * 0.44,
         fill: capa ? C.INK : '#ffffff',
