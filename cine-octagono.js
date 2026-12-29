@@ -7,7 +7,7 @@
      G.cintoOro(ob, id, F)     el cinturon de campeon puesto en la cintura de F
      C.guardia(t, { p, rumbo, golpes: [[cuando, tipo]], pega: [[cuando]], ... })  tipos: jab, cruz, gancho, patada, rodilla
      C.derribado / C.encima    el que defiende de espaldas y el que ataca de rodillas a su lado (control lateral)
-     C.hincado(t, { p, rumbo })  hincado en una pierna (el entrenador)
+     C.hincadoRing(t, { p, rumbo })  hincado en una pierna (el entrenador)
      luces: LUZ.arena, LUZ.pesaje
    Sin logos: la lona y los carteles dicen TOR.
    ============================================================ */
@@ -609,7 +609,7 @@
     return p;
   };
   // hincado en una pierna, mirando a rumbo
-  C.hincado = function (t, o) {
+  C.hincadoRing = function (t, o) {
     var s = C.sitio([o.p[0], 0, o.p[2]], o.rumbo),
       y = o.p[1] || 0,
       w = function (a, b, c) {

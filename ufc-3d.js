@@ -909,7 +909,7 @@
     }].concat(o.arb ? [{
       modelo: ARB,
       pose: function (u) {
-        return C.hincado(u, {
+        return C.hincadoRing(u, {
           p: [1.65, 0, -0.55],
           rumbo: -72
         });
@@ -1002,7 +1002,7 @@
         };
       },
       pose: function (u) {
-        var p = C.hincado(u, {
+        var p = C.hincadoRing(u, {
             p: [0.95, 0, -2.75],
             rumbo: -122
           }),

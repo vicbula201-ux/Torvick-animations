@@ -6,7 +6,7 @@
      G.cintoOro(ob, id, F)     el cinturon de campeon puesto en la cintura de F
      C.guardia(t, { p, rumbo, golpes: [[cuando, tipo]], pega: [[cuando]], ... })  tipos: jab, cruz, gancho, patada, rodilla
      C.derribado / C.encima    el que defiende de espaldas y el que ataca de rodillas a su lado (control lateral)
-     C.hincado(t, { p, rumbo })  hincado en una pierna (el entrenador)
+     C.hincadoRing(t, { p, rumbo })  hincado en una pierna (el entrenador)
      luces: LUZ.arena, LUZ.pesaje
    Sin logos: la lona y los carteles dicen TOR.
    ============================================================ */
@@ -86,7 +86,7 @@
     C.lleva(p, 'L', L, 1, { polo: pL, dedos: dL, pulgar: uL }); C.lleva(p, 'R', R, 1, { polo: pR, dedos: dR, pulgar: uR }); return p;
   };
   // hincado en una pierna, mirando a rumbo
-  C.hincado = function (t, o) { var s = C.sitio([o.p[0], 0, o.p[2]], o.rumbo), y = o.p[1] || 0, w = function (a, b, c) { return add(s.w(a, b, c), [0, y, 0]); }, r = Math.sin(t * 1.9); return { o: w(0, 0.515, 0), rumbo: o.rumbo, pelvis: [4, 0, 0], abdomen: [6, 0, 0], torax: [6 - r, 0, 0], cuello: [2, 0, 0], cabeza: [0 + 2 * r, 0, 0], pieL: { p: w(0.13, 0.080, 0.42), gira: 8, polo: s.d(0.15, 0.7, 1) }, pieR: { p: w(-0.11, 0.105, -0.40), cab: 58, gira: 0, polo: s.d(-0.05, -0.8, 1) }, brazoL: { flex: 24, abre: 12, codo: 46 }, brazoR: { flex: 18, abre: 12, codo: 50 } }; };
+  C.hincadoRing = function (t, o) { var s = C.sitio([o.p[0], 0, o.p[2]], o.rumbo), y = o.p[1] || 0, w = function (a, b, c) { return add(s.w(a, b, c), [0, y, 0]); }, r = Math.sin(t * 1.9); return { o: w(0, 0.515, 0), rumbo: o.rumbo, pelvis: [4, 0, 0], abdomen: [6, 0, 0], torax: [6 - r, 0, 0], cuello: [2, 0, 0], cabeza: [0 + 2 * r, 0, 0], pieL: { p: w(0.13, 0.080, 0.42), gira: 8, polo: s.d(0.15, 0.7, 1) }, pieR: { p: w(-0.11, 0.105, -0.40), cab: 58, gira: 0, polo: s.d(-0.05, -0.8, 1) }, brazoL: { flex: 24, abre: 12, codo: 46 }, brazoR: { flex: 18, abre: 12, codo: 50 } }; };
   // de espaldas, con las manos trabadas en el pecho (cabeza hacia rumbo); lucha: 0..1
   C.derribado = function (t, o) { var p = C.acostado(t, { p: o.p, rumbo: o.rumbo, k: 1 }), a = o.rumbo * G2R, Y = [Math.sin(a), 0, Math.cos(a)], X = ve.cruz(Y, U), w = function (x, y, z) { return add(add(o.p, [0, z, 0]), add(mul(X, x), mul(Y, y))); }, q = Math.sin(t * 5.2) * (o.lucha == null ? 1 : o.lucha), sube = Math.max(0, Math.sin(t * 2.6)) * (o.lucha == null ? 1 : o.lucha);
     p.o = add(p.o, [0, 0.01 + 0.04 * sube, 0]); p.pelvis = [0, 0, 0]; p.abdomen = [2, 0, 0]; p.torax = [6 + 2 * q, 3 * q, 0]; p.cuello = [12, 0, 0]; p.cabeza = [10 + 3 * q, 8 * q, 0]; p.pieL = { p: w(0.19, -0.42 + 0.02 * q, 0.088), gira: 6, polo: [0, 1, 0] }; p.pieR = { p: w(-0.17, -0.46 - 0.02 * q, 0.088), gira: -6, polo: [0, 1, 0] }; var g = w(0.02 + 0.02 * q, 0.34 + 0.015 * q, 0.375 + 0.02 * sube); p._g = g;
