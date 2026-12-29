@@ -1311,8 +1311,10 @@
           suelo: AL.campo
         });
         p.pelvis[2] += 3 * Math.sin(u * 2.2);
-        p.rumbo = 172 - 120 * suave(1.05, 1.5, u);
-        p.pieL.gira = 0;
+        var gg = suave(1.05, 1.6, u);
+        p.pelvis[1] -= 16 * gg;
+        p.torax[1] -= 34 * gg;
+        p.cabeza[1] -= 52 * gg;
         return p;
       }
     }].concat([[-0.80, -0.05, 28, 'mano'], [0.42, -0.45, -4, 'mano'], [1.55, 0.30, -40, 'mano']].map(function (q, i) {
