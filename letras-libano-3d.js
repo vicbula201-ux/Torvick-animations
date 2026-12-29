@@ -1649,8 +1649,8 @@
       cuando: m_(18) + 0.1,
       corre: [m_(18) + 0.2, m_(18, 0.5)],
       hasta: m_(18, 0.62) - 0.05,
-      y: 1440,
-      px: 180
+      y: 1230,
+      px: 170
     }],
     claves: {
       letras: 'amarillo',
