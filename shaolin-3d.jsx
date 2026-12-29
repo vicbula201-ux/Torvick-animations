@@ -26,7 +26,7 @@
 
   /* 2 · DENGFENG */
   var PG = [[-7, 26, 5, 1.0], [-3.2, 29.5, 6, 1.15], [1.4, 26.5, 4, 0.9], [5.2, 30, 6, 1.2], [9, 26.5, 5, 1.0], [-10.5, 31, 4, 1.0], [-0.8, 34, 6, 1.25], [12.5, 32, 5, 1.05], [-6.5, 36, 5, 1.1], [6, 37, 4, 1.0]];
-  toma(5.45, 7.35, 'dengfeng china', { figs: [], luz: LUZ.temploAlba, sombraR: 12, sombra: function () { return [2, 0, 30, 12]; }, hojas: [0, 0, 28], obj: function (ob) { PG.forEach(function (q, i) { G.pagoda(ob, 'pg' + i, [q[0], C.TEMPLO.alto(q[0], q[1]), q[1]], q[2], q[3]); }); }, cam: cam([9, 4.6, 46], [0, 5.2, 10], [4, 12.5, 48], [0, 5.0, 0], [54, 56], { r: [-3, 0], ap: 0.002 }) });
+  toma(5.45, 7.35, 'dengfeng china', { figs: [], luz: LUZ.temploAlba, sombraR: 12, sombra: function () { return [2, 0, 30, 12]; }, hojas: [0, 0, 28], obj: function (ob) { PG.forEach(function (q, i) { G.pagoda(ob, 'pg' + i, [q[0], C.TEMPLO.alto(q[0], q[1]), q[1]], q[2], q[3]); }); }, cam: cam([9, C.TEMPLO.alto(9, 46) + 2.6, 46], [0, 7.2, 10], [4, 12.5, 48], [0, 5.0, 0], [54, 56], { r: [-3, 0], ap: 0.002 }) });
   toma(7.35, 9.74, 'aprender kung fu', { figs: [{ modelo: TOR, cara: FIJO, pose: cad([[0, 'caballo'], [0.45, 'palmas', 0.5], [1.5, 'golpe', 0.3]]) }].concat(coro(F5, cad([[0, 'caballo'], [0.45, 'palmas', 0.5], [1.5, 'golpe', 0.3]]))), sombraR: 7, cam: giro(9.5, 34, 5.2, 7.6, 8, 3.2, [0, 0.8, -1.5], [0, 0.95, -1.5], [52, 50]) });
 
   /* 3 · ETAPA 1: RESPIRAR */
