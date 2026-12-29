@@ -25,6 +25,9 @@
    --fluido: desenfoque de movimiento en el 3D (window.TOR3D_MB): cada cuadro promedia los instantes
    de medio cuadro alrededor, como el obturador de una camara; lo quieto no cambia ni cuesta mas.
 
+   --rehacer 64-68,8-9 vuelve a grabar solo esos segundos de un <id>-voz.mp4 que ya existe (con los mismos
+   --tiempos, --pista y --obreros): parte el video en los mismos tramos de 4 s, repite los tocados y lo vuelve a unir.
+
    Necesita: Node, Playwright (npm i -g playwright && npx playwright install chromium),
    ffmpeg y python3 con numpy. No es parte de la app: es una herramienta de escritorio.
    Si el CDN de React no esta disponible, TORVICK_VENDOR=<carpeta> con
@@ -54,7 +57,7 @@ function fmtT(s) {
   // --fluido: desenfoque de movimiento en el 3D (cada cuadro promedia los instantes de medio cuadro; ver tor3d.jsx)
   const fluido = args.includes('--fluido');
   const valor = (op) => { const i = args.indexOf(op); return i >= 0 ? args[i + 1] : null; };
-  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look', '--obreros', '--muestras', '--nivel-voz', '--escala'];
+  const conValor = ['--musica', '--tiempos', '--pista', '--solo-guion', '--look', '--obreros', '--muestras', '--nivel-voz', '--escala', '--rehacer'];
   // --obreros N: N paginas graban a la vez, cada una el siguiente tramo libre (el estilo cine es lento)
   // --escala 0.8: cada foto del estilo cine se dibuja a esa escala, corrida una fraccion de pixel; al juntarlas vuelve el detalle
   const escala = +valor('--escala') || 0;
@@ -152,6 +155,23 @@ function fmtT(s) {
   }
   fs.mkdirSync(dirTrozos, { recursive: true });
   fs.writeFileSync(fFirma, firma);
+  // --rehacer: los tramos que no cambian salen del video ya grabado, sin volver a comprimir
+  const rehacer = valor('--rehacer') ? valor('--rehacer').split(',').map(x => x.split('-').map(Number)) : null;
+  const hecho = path.join(salida, id + '-voz.mp4'), fMarca = path.join(dirTrozos, 'partido');
+  if (rehacer && !fs.existsSync(fMarca)) {
+    const cuantos = Math.ceil(n / TROZO), cortes = Array.from({ length: cuantos - 1 }, (_, k) => (k + 1) * TROZO);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', hecho, '-map', '0:v', '-c', 'copy', '-f', 'segment', '-segment_frames', cortes.join(','), '-reset_timestamps', '1', path.join(dirTrozos, '%04d.mp4')], { stdio: 'inherit' });
+    const previos = fs.readFileSync(path.join(salida, id + '-cues.json'), 'utf8');
+    for (let c = 0; c < cuantos; c++) {
+      const nom = path.join(dirTrozos, String(c).padStart(4, '0')), debe = Math.min(n, (c + 1) * TROZO) - c * TROZO;
+      const hay = +execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', nom + '.mp4']).toString().trim();
+      if (hay !== debe) throw new Error('el tramo ' + c + ' salio de ' + hay + ' cuadros y debe tener ' + debe + ': grabar el video entero');
+      if (rehacer.some(r => r[0] * fps < (c + 1) * TROZO && r[1] * fps > c * TROZO)) fs.rmSync(nom + '.mp4');
+      else fs.writeFileSync(nom + '.cues.json', c === 0 ? previos : '[]');
+    }
+    if (!fs.existsSync(path.join(dirTrozos, '0000.cues.json'))) fs.writeFileSync(path.join(dirTrozos, '0001.cues.json'), previos);
+    fs.writeFileSync(fMarca, '1');
+  }
   const trozos = [], pendientes = [];
   for (let c = 0; c * TROZO < n; c++) {
     const nom = path.join(dirTrozos, String(c).padStart(4, '0'));

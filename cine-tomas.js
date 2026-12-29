@@ -576,6 +576,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
     }
     function registrar(o) {
       ESC = o.escenas;
+      VIDEO.hud = o;
       var s = 0;
       INICIO.length = 0;
       ESC.forEach(function (e) {

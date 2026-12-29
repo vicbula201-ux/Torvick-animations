@@ -1842,7 +1842,7 @@
           alfa: 0.06
         });
       },
-      cam: cam4(add(o0, [0.95, 0.30, 2.3]), add(o0, [0.02, 0.56, 0]), add(o0, [0.62, 0.50, 3.2]), add(o0, [0.03, 1.16, 0.05]), [40, 46], {
+      cam: cam4(add(o0, [0.95, 0.46, 3.0]), add(o0, [0.02, 1.04, 0]), add(o0, [0.62, 0.62, 3.2]), add(o0, [0.03, 1.24, 0.05]), [46, 47], {
         r: [4, 0]
       })
     }));
@@ -2360,7 +2360,7 @@
       vo: 'Y tú, ¿estás tan loco para hacer una Badwater 135? Te leo en los comentarios.'
     }],
     etapas: [[27.05, 29.2, 1, 'SALIDA NOCTURNA', 64], [38.25, 40.35, 2, 'PRIMER BLOQUE', 66], [50.25, 53.2, 3, 'EL DESGASTE', 70], [67.85, 69.7, 4, 'EL REMATE', 70]],
-    rotulos: [[0.05, 1.62, '¿UNA *MARATÓN*?', 1.2], [1.78, 3.52, 'UNA *LOCURA*', 1.3], [4.30, 6.40, 'BADWATER *135*', 1.25], [6.55, 8.64, '*ASFALTO*', 1.35], [10.95, 12.05, 'SIN *PARADAS*', 1.2], [12.2, 14.28, '*CALIFORNIA*, EE. UU.', 1.0], [15.2, 17.38, 'BAJO EL *MAR*', 1.2], [17.53, 19.78, 'VALLE DE LA *MUERTE*', 1.0], [21.2, 24.28, 'HASTA *WHITNEY PORTAL*', 0.95], [29.33, 32.82, 'BAJO EL *NIVEL DEL MAR*', 0.9], [32.98, 36.07, 'PLENO *VERANO*', 1.2], [36.23, 38.12, 'GANARLE *HORAS*', 1.15], [40.5, 41.47, '*FURNACE CREEK*', 1.05], [41.7, 43.88, '*STOVEPIPE WELLS*', 0.95], [44.05, 47.07, 'PASO DE *TOWNE*', 1.1], [47.25, 50.12, 'VALLE DE *PANAMINT*', 0.95], [53.43, 55.52, 'PASAN LAS *HORAS*', 1.05], [55.68, 57.07, '*DARWIN*', 1.35], [57.25, 58.97, '*LONE PINE*', 1.3], [59.15, 61.97, 'PURO *CALOR*', 1.25], [65.3, 67.72, 'PIERNAS *DESGASTADAS*', 0.95], [69.85, 72.52, 'MEDIA *MARATÓN*', 1.15], [72.7, 74.52, 'PERO *SUBIENDO*', 1.1], [76.35, 78.0, 'LA *META*', 1.35], [78.6, 81.3, '*TRES* CADENAS', 1.25], [81.5, 83.4, 'UNA *LOCURA*', 1.3], [83.6, 87.0, '¿ESTÁS TAN *LOCO*?', 1.1]],
+    rotulos: [[0.05, 1.62, '¿UNA *MARATÓN*?', 1.2], [1.78, 3.52, 'UNA *LOCURA*', 1.3], [4.30, 6.40, 'BADWATER *135*', 1.25], [7.88, 8.66, '*ASFALTO*', 1.35], [10.95, 12.05, 'SIN *PARADAS*', 1.2], [12.2, 14.28, '*CALIFORNIA*, EE. UU.', 1.0], [15.2, 17.38, 'BAJO EL *MAR*', 1.2], [17.53, 19.78, 'VALLE DE LA *MUERTE*', 1.0], [21.2, 24.28, 'HASTA *WHITNEY PORTAL*', 0.95], [29.33, 32.82, 'BAJO EL *NIVEL DEL MAR*', 0.9], [32.98, 36.07, 'PLENO *VERANO*', 1.2], [36.23, 38.12, 'GANARLE *HORAS*', 1.15], [40.5, 41.47, '*FURNACE CREEK*', 1.05], [41.7, 43.88, '*STOVEPIPE WELLS*', 0.95], [44.05, 47.07, 'PASO DE *TOWNE*', 1.1], [47.25, 50.12, 'VALLE DE *PANAMINT*', 0.95], [53.43, 55.52, 'PASAN LAS *HORAS*', 1.05], [55.68, 57.07, '*DARWIN*', 1.35], [57.25, 58.97, '*LONE PINE*', 1.3], [59.15, 61.97, 'PURO *CALOR*', 1.25], [65.3, 67.72, 'PIERNAS *DESGASTADAS*', 0.95], [69.85, 72.52, 'MEDIA *MARATÓN*', 1.15], [72.7, 74.52, 'PERO *SUBIENDO*', 1.1], [76.35, 78.0, 'LA *META*', 1.35], [78.6, 81.3, '*TRES* CADENAS', 1.25], [81.5, 83.4, 'UNA *LOCURA*', 1.3], [83.6, 87.0, '¿ESTÁS TAN *LOCO*?', 1.1]],
     fichas: [[43.95, 47.07, '+1.510 M EN 27 KM', 'rojo'], [59.35, 61.97, 'HASTA 54 °C EN EL VALLE', 'rojo'], [81.6, 83.4, 'LÍMITE EN 2027: 45 HORAS', 'amarillo']],
     contadores: [{
       de: 0,

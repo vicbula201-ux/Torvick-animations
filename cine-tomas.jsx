@@ -125,7 +125,7 @@
       return r;
     }
     function registrar(o) {
-      ESC = o.escenas; var s = 0; INICIO.length = 0; ESC.forEach(function (e) { INICIO.push(s); s += e.dur; }); TOMAS.sort(function (a, b) { return a.de - b.de; });
+      ESC = o.escenas; VIDEO.hud = o; var s = 0; INICIO.length = 0; ESC.forEach(function (e) { INICIO.push(s); s += e.dur; }); TOMAS.sort(function (a, b) { return a.de - b.de; });
       function Rotulos(p) {
         var t = p.t, H = C.HUD, r = [], to = C.tomaDe(VIDEO, t), de = o.etapasDe || (o.etapas || []).length;
         (o.rotulos || []).forEach(function (q, i) { if (t >= q[0] && (q[1] == null || t < q[1])) r.push(<H.Rot key={'r' + i} T={t} text={q[2]} s={q[3]} cuando={q[0]} hasta={q[1]} />); });

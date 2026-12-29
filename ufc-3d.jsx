@@ -81,7 +81,7 @@
   var DP = [-0.30, 0, 0];
   function piso(a, b, n, c, o) { o = o || {}; jaula(a, b, n, [{ modelo: de({ manoL: 'agarra', manoR: 'agarra' }), cara: ESF, sudor: 1, pose: function (u) { return C.derribado(u, { p: add(DP, [0, 0.26 * (1 - suave(-0.05, 0.13, o.cae ? u : 1)), 0]), rumbo: 90, lucha: o.cae ? suave(0.4, 0.9, u) : 1 }); } }, { modelo: de(Object.assign({}, RIV, { manoL: 'agarra', manoR: 'agarra' })), cara: ESF, sudor: 1, pose: function (u) { var g = C.derribado(u, { p: DP, rumbo: 90, lucha: o.cae ? suave(0.4, 0.9, u) : 1 })._g; return C.encima(u, { p: [0.06, 0.30 * (o.cae ? 1 - suave(-0.05, 0.16, u) : 0), 0.66], rumbo: 180, agarra: g }); } }].concat(o.arb ? [{ modelo: ARB, pose: function (u) { return C.hincadoRing(u, { p: [1.65, 0, -0.55], rumbo: -72 }); } }] : []), c, { desde: 0, polvo: function (e, u) { if (o.cae) for (var i = 0; i < 24; i++) { var an = i / 24 * 6.283, x = u - 0.08; if (x > 0 && x < 0.7) e(Math.cos(an) * (0.6 + 1.4 * x), 0.06 + 0.25 * x, Math.sin(an) * (0.5 + 1.2 * x), 0.16 + 0.3 * x, an, 1, 0, i, 0.86, 0.85, 0.82, 0.20 * (1 - x / 0.7)); } } }); }
   piso(55.55, 56.95, 'al piso', cam([1.9, 1.0, -2.5], [0.05, 0.35, 0.1], [1.6, 0.8, -2.3], [0.05, 0.38, 0.1], [48, 46], { r: [5, 0], hits: [0.10] }), { cae: 1 });
-  piso(56.95, 59.95, 'la sumision', cam([-1.3, 0.62, -1.9], [0.12, 0.36, 0.05], [-0.7, 0.72, -1.75], [0.16, 0.40, 0.05], [48, 44], { r: [-4, 1], mano: 0.028 }), { arb: 1 });
+  piso(56.95, 59.95, 'la sumision', cam([-1.3, 0.66, -2.0], [0.12, 0.50, 0.05], [-0.7, 0.78, -1.9], [0.16, 0.55, 0.05], [48, 46], { r: [-4, 1], mano: 0.028 }), { arb: 1 });
 
   /* 8 · ETAPA 4: LA ESQUINA */
   var BA = [0, 0, -3.35];
