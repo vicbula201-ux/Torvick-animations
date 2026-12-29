@@ -419,6 +419,10 @@
   (function () {
     var g = ola({
       H: 44,
+      malla: 2.2,
+      grano: 0.6,
+      rompe: 1.5,
+      labio: 0.8,
       xb: 92,
       v: 0,
       c: 6,
@@ -451,6 +455,10 @@
   (function () {
     var g = ola({
         H: 40,
+        malla: 2.2,
+        grano: 0.6,
+        rompe: 1.5,
+        labio: 0.8,
         xb: 58,
         v: 0,
         c: 6,
@@ -522,6 +530,10 @@
   function enTecho(a, b, n, o, q) {
     var g = ola(Object.assign({
       H: 44,
+      malla: 2,
+      grano: 0.6,
+      rompe: 1.5,
+      labio: 0.8,
       xb: 34,
       v: 0,
       c: 6,
@@ -672,6 +684,10 @@
   (function () {
     var g = ola({
       H: 42,
+      malla: 2.2,
+      grano: 0.6,
+      rompe: 1.5,
+      labio: 0.8,
       xb: 88,
       v: 0,
       c: 14,

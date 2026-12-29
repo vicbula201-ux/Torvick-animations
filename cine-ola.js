@@ -47,37 +47,48 @@
     col = C.colorL;
 
   /* ---------------- el perfil: el mismo en GLSL y en JS ---------------- */
-  var GLSL_GIG = C.GLSL_OLA + ['float sq(float x) { return x * x; } uniform vec4 uGa, uGb, uGc; uniform sampler2D uRuido;',
+  // la malla se abre hacia los lados: gS es cuanto mide ahi el cuadro, y lo que sea mas fino que eso se apaga (si no, la ola lejana sale arrugada)
+  var LARGOS = [17.0, 9.4, 5.3, 3.1, 1.9],
+    iO = 0,
+    OLA_FINA = C.GLSL_OLA.replace(/y \+= /g, function () {
+      return 'y += (1.0 - smoothstep(0.16, 0.34, gS / ' + LARGOS[iO++].toFixed(1) + ')) * ';
+    });
+  var GLSL_GIG = 'float gS = 0.0; uniform vec4 uGe; ' + OLA_FINA + [
+  // uGe: escala de la malla, escala de la espuma, ancho del rompiente, labio
+  'float sq(float x) { return x * x; } uniform vec4 uGa, uGb, uGc; uniform sampler2D uRuido;',
   // uGa: H, zc, xb, curl · uGb: fx, fz, hombro, base · uGc: picada, tiempo de la espuma, centro de la malla en x, altura del mar
   'float alturaG(float x) { return uGa.x * mix(uGb.w, 1.0, smoothstep(-uGb.z, 0.0, x - uGa.z)) * (1.0 - smoothstep(260.0, 560.0, abs(x))) * (1.0 + 0.05 * sin(x * 0.061 + 1.3) + 0.03 * sin(x * 0.143)); }', 'float verdeG(float t, float s, float F) { return (s < 0.0 ? exp(-sq(s / (2.4 * F))) : exp(-pow(max(t, 0.0) / 0.40, 1.5))) - 0.06 * exp(-sq((t - 1.25) / 0.45)); }',
   // q: x: rota 0..1, y: alto relativo, z: labio, w: arco
-  'vec3 perfilG(float x, float s, out vec4 q) { float Hx = max(alturaG(x), 0.02), F = 1.05 * Hx, t = s / F, y = verdeG(t, s, F), dx = x - uGa.z, c = uGa.w * smoothstep(-0.85 * uGa.x, 0.0, dx), l2 = smoothstep(0.55, 1.0, c), g = exp(-sq((t - 0.07) / 0.055)) * l2;', '  float a = s > 0.0 ? s + (1.0 - y) * Hx * 0.72 : s - (1.0 - y) * Hx * 0.10; vec2 m = vec2(x + uGb.x, a + uGb.y);', '  vec3 p = vec3(x, Hx * y - Hx * 0.17 * g * g, s + c * Hx * 0.42 * pow(max(y, 0.0), 2.2) + Hx * 0.30 * g);', '  vec4 n1 = texture2D(uRuido, vec2(x + uGb.x * 0.35, a - uGc.y * 6.0) * 0.016), n2 = texture2D(uRuido, vec2(x + uGb.x * 0.35, a - uGc.y * 9.0) * 0.047 + 0.3); float bu = (n1.r - 0.5) * 1.6 + (n2.g - 0.5) * 0.8;', '  float b = uGa.w > 0.0 ? smoothstep(0.0, 1.0, (dx - 0.05 * uGa.x - bu * 0.22 * uGa.x) / (0.38 * uGa.x)) : 0.0; float yb = 0.66 * (s < 0.0 ? exp(-sq(s / (2.0 * F))) : pow(max(0.0, 1.0 - pow(clamp(t / 1.15, 0.0, 1.0), 2.6)), 0.8)); float ev = smoothstep(-0.9, -0.1, t) * smoothstep(1.32, 1.02, t);', '  vec3 r = vec3(x, Hx * (yb + 0.17 * bu * ev), s + Hx * 0.16 * bu * ev * smoothstep(0.0, 0.8, t));', '  p = mix(p, r, b); p.y += ola(m) * uGc.x * (1.0 - 0.45 * clamp(y, 0.0, 1.0)); p.z += uGa.y; q = vec4(b * smoothstep(-2.6, -0.7, t) * smoothstep(1.95, 1.20, t + bu * 0.35), clamp(y, 0.0, 1.0), max(g, l2 * smoothstep(0.80, 1.0, y) * 0.8) * (1.0 - b), a); return p; }'].join('\n');
-  var VERT_GIG = 'varying vec3 vW, vN; varying vec4 vQ; varying vec2 vM; ' + GLSL_GIG + ['void main() { vec4 q, z; float e = 0.12 + 0.006 * abs(position.z), gx = position.x + uGc.z; vec3 p = perfilG(gx, position.z, q), px = perfilG(gx + e, position.z, z) - p, ps = perfilG(gx, position.z + e, z) - p; p.y += uGc.w; vW = p; vN = normalize(cross(ps, px)); vQ = q; vM = vec2(gx + uGb.x, q.w + uGb.y); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }'].join('\n');
-  var FRAG_GIG = C.GLSL_LUZ + '\n' + ['varying vec3 vW, vN; varying vec4 vQ; varying vec2 vM; uniform sampler2D uRuido; uniform vec3 uAgua, uAgua2; uniform vec4 uGa, uGb, uGc, uGr; uniform float uGk, uT;', 'float sq2(float x) { return x * x; } float veta(float a) { return 1.0 - abs(2.0 * a - 1.0) * 5.0; }', 'void main() { vec3 v = uOjo - vW; float dist = length(v); v /= dist; vec3 n = normalize(vN); vec2 p = vM; float ce = smoothstep(110.0, 6.0, dist), h = vQ.y, cara = smoothstep(0.96, 0.55, n.y);',
+  'vec3 perfilG(float x, float s, out vec4 q) { float Hx = max(alturaG(x), 0.02), F = 1.05 * Hx, t = s / F, y = verdeG(t, s, F), dx = x - uGa.z, c = uGa.w * uGe.w * smoothstep(-0.85 * uGa.x, 0.0, dx), l2 = smoothstep(0.55, 1.0, c), g = exp(-sq((t - 0.07) / 0.055)) * l2;', '  float a = s > 0.0 ? s + (1.0 - y) * Hx * 0.72 : s - (1.0 - y) * Hx * 0.10; vec2 m = vec2(x + uGb.x, a + uGb.y);', '  vec3 p = vec3(x, Hx * y - Hx * 0.17 * g * g, s + c * Hx * 0.42 * pow(max(y, 0.0), 2.2) + Hx * 0.30 * g);', '  float lo = log2(max(gS, 0.10) * 512.0 * uGe.y) + 1.6; vec4 n1 = textureLod(uRuido, vec2(x + uGb.x * 0.35, a - uGc.y * 6.0) * 0.016 * uGe.y, max(0.0, lo - 5.97)), n2 = textureLod(uRuido, vec2(x + uGb.x * 0.35, a - uGc.y * 9.0) * 0.047 * uGe.y + 0.3, max(0.0, lo - 4.41)); float bu = (n1.r - 0.5) * 1.6 + (n2.g - 0.5) * 0.8;', '  float b = uGa.w > 0.0 ? smoothstep(0.0, 1.0, (dx - 0.05 * uGa.x - bu * 0.22 * uGa.x) / (uGe.z * uGa.x)) : 0.0; float yb = 0.66 * (s < 0.0 ? exp(-sq(s / (2.0 * F))) : pow(max(0.0, 1.0 - pow(clamp(t / 1.15, 0.0, 1.0), 2.6)), 0.8)); float ev = smoothstep(-0.9, -0.1, t) * smoothstep(1.32, 1.02, t);', '  vec3 r = vec3(x, Hx * (yb + 0.17 * bu * ev), s + Hx * 0.16 * bu * ev * smoothstep(0.0, 0.8, t));', '  p = mix(p, r, b); p.y += ola(m) * uGc.x * (1.0 - 0.45 * clamp(y, 0.0, 1.0)); p.z += uGa.y; q = vec4(b * smoothstep(-2.6, -0.7, t) * smoothstep(1.95, 1.20, t + bu * 0.35), clamp(y, 0.0, 1.0), max(g, l2 * smoothstep(0.80, 1.0, y) * 0.8) * (1.0 - b), a); return p; }'].join('\n');
+  var VERT_GIG = 'varying vec3 vW, vN; varying vec4 vQ; varying vec2 vM; ' + GLSL_GIG + ['void main() { vec4 q, z; gS = position.y * uGe.x; float e = max(0.12, gS), gx = position.x * uGe.x + uGc.z, gz = position.z * uGe.x; vec3 p = perfilG(gx, gz, q), px = perfilG(gx + e, gz, z) - p, ps = perfilG(gx, gz + e, z) - p; p.y += uGc.w; vW = p; vN = normalize(cross(ps, px)); vQ = q; vM = vec2(gx + uGb.x, q.w + uGb.y); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }'].join('\n');
+  var FRAG_GIG = C.GLSL_LUZ + '\n' + ['varying vec3 vW, vN; varying vec4 vQ; varying vec2 vM; uniform sampler2D uRuido; uniform vec3 uAgua, uAgua2; uniform vec4 uGa, uGb, uGc, uGr; uniform float uGk, uT; uniform vec4 uGe;', 'float sq2(float x) { return x * x; } float veta(float a) { return 1.0 - abs(2.0 * a - 1.0) * 5.0; }', 'void main() { vec3 v = uOjo - vW; float dist = length(v); v /= dist; vec3 n = normalize(vN); vec2 p = vM; float ce = smoothstep(110.0, 6.0, dist), h = vQ.y, cara = smoothstep(0.96, 0.55, n.y);',
   // la piel del agua: rizos cortos; en la pared se estiran hacia arriba
-  '  vec2 ps = p * mix(vec2(1.0), vec2(1.0, 0.42), cara); vec4 r1 = texture2D(uRuido, ps * 0.085 + uT * vec2(0.010, 0.006)), r2 = texture2D(uRuido, ps * 0.29 - uT * vec2(0.014, 0.010)), r3 = texture2D(uRuido, ps * 0.97 + uT * vec2(0.03, 0.02)); vec2 ri = (r1.rg - 0.5) * 0.62 + (r2.rg - 0.5) * 0.44 + (r3.rg - 0.5) * 0.26 * ce;', '  vec3 T = normalize(vec3(1.0, 0.0, 0.0) - n * n.x), B = cross(T, n); vec3 np = normalize(n + (T * ri.x + B * ri.y) * mix(0.55, 1.0, ce) * 0.95);', '  float nv = max(0.0, dot(np, v)), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); vec3 r = reflect(-v, np); vec3 ci = mix(uHoriz * 1.30, uCielo * 1.15, smoothstep(0.02, 0.55, r.y)); ci = mix(uAgua * (uCielo + uHoriz) * 0.8, ci, smoothstep(-0.22, 0.06, r.y));', '  float so = sombra(vW + n * 0.03, n), dif = max(0.0, dot(np, uSol)), con = sq2(max(0.0, dot(-v, uSol))), fino = smoothstep(0.40, 1.0, h) * (0.45 + 0.55 * vQ.z);', '  vec3 ag = mix(uAgua, uAgua2, clamp(0.06 + 0.62 * h * h + 0.55 * vQ.z + (r1.b - 0.5) * 0.30 + (r2.b - 0.5) * 0.16, 0.0, 1.0)); ag *= 0.52 * uCielo + 0.34 * uHoriz + uSolC * (0.14 + 0.52 * dif + 0.55 * fino + 0.9 * con * fino) * mix(0.55, 1.0, so);', '  vec3 c = mix(ag, ci, clamp(fr, 0.0, 0.88)); float g = pow(max(0.0, dot(r, uSol)), 110.0); c += uSolC * so * g * 2.2 * (0.3 + 0.7 * ce) + uSolC * so * pow(max(0.0, dot(r, uSol)), 14.0) * 0.10;',
+  '  vec2 ps = p * mix(vec2(1.0), vec2(1.0, 0.42), cara); vec4 r1 = texture2D(uRuido, ps * 0.085 + uT * vec2(0.010, 0.006)), r2 = texture2D(uRuido, ps * 0.29 - uT * vec2(0.014, 0.010)), r3 = texture2D(uRuido, ps * 0.97 + uT * vec2(0.03, 0.02)); vec2 ri = (r1.rg - 0.5) * 0.62 + (r2.rg - 0.5) * 0.44 + (r3.rg - 0.5) * 0.26 * ce;', '  vec3 T = normalize(vec3(1.0, 0.0, 0.0) - n * n.x), B = cross(T, n); vec3 np = normalize(n + (T * ri.x + B * ri.y) * mix(0.55, 1.0, ce) * 0.95);', '  float nv = max(0.0, dot(np, v)), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); vec3 r = reflect(-v, np); vec3 ci = mix(uHoriz * 1.30, uCielo * 1.15, smoothstep(0.02, 0.55, r.y)); ci = mix(uAgua * (uCielo + uHoriz) * 0.8, ci, smoothstep(-0.22, 0.06, r.y));', '  float so = sombra(vW + n * 0.03, n), dif = max(0.0, dot(np, uSol)), con = sq2(max(0.0, dot(-v, uSol))), fino = smoothstep(0.40, 1.0, h) * (0.45 + 0.55 * vQ.z);', '  vec3 ag = mix(uAgua, uAgua2, clamp(0.06 + 0.62 * h * h + 0.55 * vQ.z + (r1.b - 0.5) * 0.30 + (r2.b - 0.5) * 0.16, 0.0, 1.0)); ag *= 0.52 * uCielo + 0.34 * uHoriz + uSolC * (0.14 + 0.52 * dif + 0.55 * fino + 0.9 * con * fino) * mix(0.55, 1.0, so);', '  vec3 c = mix(ag, ci, clamp(fr, 0.0, 0.88)); float g = pow(max(0.0, dot(r, uSol)), 110.0); c += uSolC * so * g * 1.15 * (0.05 + 0.95 * ce * ce) + uSolC * so * pow(max(0.0, dot(r, uSol)), 14.0) * 0.10;',
   // la espuma: vetas que suben por la pared, manchas en el llano, el labio y la rompiente
-  '  vec2 pv = p + (r1.rg - 0.5) * 3.2; vec4 e1 = texture2D(uRuido, pv * vec2(0.052, 0.015)), e2 = texture2D(uRuido, pv * vec2(0.148, 0.040) + 0.37), e3 = texture2D(uRuido, pv * vec2(0.62, 0.30)), e4 = texture2D(uRuido, p * 2.1);', '  float fz = e3.g * 0.55 + e4.r * 0.45, zona = smoothstep(0.42, 0.66, texture2D(uRuido, p * 0.0085 + 0.2).g); float ve1 = smoothstep(0.55, 1.0, veta(e1.r)) , ve2 = smoothstep(0.62, 1.0, veta(e2.g)); float es = (ve1 * 0.85 + ve2 * 0.55) * smoothstep(0.30, 0.62, fz + 0.12 * ve1) * (0.22 + 0.60 * zona) * (0.45 + 0.75 * h);', '  es += smoothstep(0.10, 0.75, vQ.z + (fz - 0.5) * 0.9) * smoothstep(0.02, 0.25, vQ.z); float b = vQ.x, tur = e1.g * 0.45 + e2.r * 0.35 + fz * 0.35;', '  es += smoothstep(0.10, 0.62, b + (fz - 0.5) * 0.7) * (0.72 + 0.28 * smoothstep(0.38, 0.62, tur)); es += b * smoothstep(0.44, 0.66, tur) * 0.5;',
+  '  vec2 pv = p + (r1.rg - 0.5) * 3.2; vec4 e1 = texture2D(uRuido, pv * vec2(0.052, 0.015)), e2 = texture2D(uRuido, pv * vec2(0.148, 0.040) + 0.37), e3 = texture2D(uRuido, pv * vec2(0.62, 0.30)), e4 = texture2D(uRuido, p * 2.1);', '  float le = smoothstep(18.0, 70.0, dist); vec2 pg = vec2(p.x * 0.83 - p.y * 0.56, p.x * 0.56 + p.y * 0.83) * uGe.y, ph = vec2(p.x * 0.38 + p.y * 0.92, p.y * 0.38 - p.x * 0.92) * uGe.y; float fg = texture2D(uRuido, pg * 0.041, 1.0).g * 0.50 + texture2D(uRuido, ph * 0.113, 1.0).r * 0.50; float fz = mix(e3.g * 0.55 + e4.r * 0.45, fg, le), zona = smoothstep(0.42, 0.66, texture2D(uRuido, p * 0.0085 + 0.2).g); float ve1 = smoothstep(0.55, 1.0, veta(e1.r)) , ve2 = smoothstep(0.62, 1.0, veta(e2.g)); float es = (ve1 * 0.85 + ve2 * 0.55) * smoothstep(0.30, 0.62, fz + 0.12 * ve1) * (0.22 + 0.60 * zona) * (0.45 + 0.75 * h);', '  es += smoothstep(0.10, 0.75, vQ.z + (fz - 0.5) * mix(0.9, 0.55, le)) * smoothstep(0.02, 0.25, vQ.z); float b = vQ.x; vec4 i1 = texture2D(uRuido, pg * 0.031), i2 = texture2D(uRuido, ph * 0.083 + 0.21), i3 = texture2D(uRuido, pg * 0.27 + 0.6); float tur = mix(e1.g * 0.45 + e2.r * 0.35 + fz * 0.35, i1.g * 0.55 + i2.r * 0.35 + i3.g * 0.20, smoothstep(0.1, 0.5, b));', '  es += smoothstep(0.10, 0.62, b + (fz - 0.5) * 0.7) * (0.72 + 0.28 * smoothstep(0.38, 0.62, tur)); es += b * smoothstep(0.44, 0.66, tur) * 0.5;',
   // el rastro de la tabla (uGr: x, arco, direccion; uGk: fuerza)
-  '  if (uGk > 0.0) { vec2 q = vec2(p.x - uGb.x, p.y - uGb.y) - uGr.xy; float al = dot(q, uGr.zw), la = abs(q.x * uGr.w - q.y * uGr.z); if (al > -0.6) { float w = 0.16 + 0.085 * max(al, 0.0); float k = smoothstep(w, w * 0.15, la + (fz - 0.5) * w * 0.9) * smoothstep(-0.6, 0.4, al) * exp(-max(al, 0.0) * 0.045); es += uGk * k * (0.55 + 0.6 * fz); } }', '  es = clamp(es, 0.0, 1.0); vec3 nf = normalize(n + T * (e2.r - 0.5) * 1.5 + B * (e2.b - 0.5) * 1.5 + (T * (e3.r - 0.5) + B * (e3.b - 0.5)) * 1.1 * ce); float df = clamp(0.30 + 0.80 * dot(nf, uSol), 0.05, 1.1), oc = mix(1.0, smoothstep(0.16, 0.62, tur), b * 0.55);', '  vec3 fo = vec3(0.94, 0.975, 0.985) * (uCielo * 0.52 + uHoriz * 0.34 + uSolC * 0.60 * df * so) * mix(0.62, 1.0, oc); c = mix(c, fo, es * 0.95); gl_FragColor = vec4(niebla(c, vW), 1.0); }'].join('\n');
+  '  if (uGk > 0.0) { vec2 q = vec2(p.x - uGb.x, p.y - uGb.y) - uGr.xy; float al = dot(q, uGr.zw), la = abs(q.x * uGr.w - q.y * uGr.z); if (al > -0.6) { float w = 0.16 + 0.085 * max(al, 0.0); float k = smoothstep(w, w * 0.15, la + (fz - 0.5) * w * 0.9) * smoothstep(-0.6, 0.4, al) * exp(-max(al, 0.0) * 0.045); es += uGk * k * (0.55 + 0.6 * fz); } }', '  es = clamp(es, 0.0, 1.0); vec3 nf = normalize(n + T * ((i2.r - 0.5) * 0.9 + (i3.r - 0.5) * 0.45) + B * ((i2.g - 0.5) * 0.9 + (i3.g - 0.5) * 0.45) + (T * (e3.r - 0.5) + B * (e3.g - 0.5)) * 0.8 * ce); float df = clamp(0.30 + 0.80 * dot(nf, uSol), 0.05, 1.1), oc = mix(1.0, smoothstep(0.16, 0.62, tur), b * 0.55);', '  vec3 fo = vec3(0.94, 0.975, 0.985) * (uCielo * 0.52 + uHoriz * 0.34 + uSolC * 0.60 * df * so) * mix(0.62, 1.0, oc); c = mix(c, fo, es * 0.95); gl_FragColor = vec4(niebla(c, vW), 1.0); }'].join('\n');
   function malla() {
     // apretada cerca de la pared y cada vez mas suelta hacia el horizonte
     var T = global.THREE,
-      nx = 210,
-      ns = 250,
+      nx = 320,
+      ns = 320,
       Pp = new Float32Array(nx * ns * 3),
       I = new Uint32Array((nx - 1) * (ns - 1) * 6),
       i,
       j,
       k = 0,
+      paso = function (t, a, b) {
+        return 2 * (a + 5 * b * t * t * t * t);
+      },
       f = function (t, a, b, c) {
         return c + a * t + b * Math.pow(Math.abs(t), 5) * (t < 0 ? -1 : 1);
       };
     for (j = 0; j < ns; j++) for (i = 0; i < nx; i++) {
       var q = (j * nx + i) * 3;
       Pp[q] = f(i / (nx - 1) * 2 - 1, 58, 1100, 4);
-      Pp[q + 1] = 0;
       Pp[q + 2] = f(j / (ns - 1) * 2 - 1, 44, 1300, 11);
+      Pp[q + 1] = Math.max(paso(i / (nx - 1) * 2 - 1, 58, 1100) / nx, paso(j / (ns - 1) * 2 - 1, 44, 1300) / ns);
     }
     for (j = 0; j < ns - 1; j++) for (i = 0; i < nx - 1; i++) {
       var a = j * nx + i;
@@ -116,6 +127,7 @@
           uGk: {
             value: 0
           },
+          uGe: v4(),
           uAgua: {
             value: new T.Vector3()
           },
@@ -143,6 +155,7 @@
       UG.uGa.value.set(d.H, d.zc, d.xb, d.curl);
       UG.uGb.value.set(d.fx, d.fz, d.hombro, d.base);
       UG.uGc.value.set(d.picada, d.tb, d.cx, d.y0);
+      UG.uGe.value.set(d.malla, d.grano, d.rompe, d.labio);
       var r = d.rastro;
       UG.uGk.value = r ? r[4] == null ? 1 : r[4] : 0;
       if (r) {
@@ -166,6 +179,10 @@
       t: 0,
       cx: 0,
       y0: 0,
+      malla: 1,
+      grano: 1,
+      rompe: 0.38,
+      labio: 1,
       rastro: null,
       _ok: true
     }, d);
@@ -193,12 +210,12 @@
         t = s / F,
         y = yv(t, s, F),
         dx = x - d.xb,
-        c = d.curl * sm(-0.85 * d.H, 0, dx),
+        c = d.curl * d.labio * sm(-0.85 * d.H, 0, dx),
         l2 = sm(0.55, 1, c),
         g = Math.exp(-Math.pow((t - 0.07) / 0.055, 2)) * l2,
         a = arco(x, s);
       var r = [x, H * y - H * 0.17 * g * g, s + c * H * 0.42 * Math.pow(Math.max(y, 0), 2.2) + H * 0.30 * g],
-        b = d.curl > 0 ? sm(0, 1, (dx - 0.05 * d.H) / (0.38 * d.H)) : 0,
+        b = d.curl > 0 ? sm(0, 1, (dx - 0.05 * d.H) / (d.rompe * d.H)) : 0,
         yb = 0.66 * (s < 0 ? Math.exp(-Math.pow(-s / (2 * F), 2)) : Math.pow(Math.max(0, 1 - Math.pow(Math.min(t / 1.15, 1), 2.6)), 0.8));
       r = mez(r, [x, H * yb, s], b);
       if (!liso) r[1] += C.ola(x + d.fx, a + d.fz, d.t, d.picada) * (1 - 0.45 * clamp(y, 0, 1));

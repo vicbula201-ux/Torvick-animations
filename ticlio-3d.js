@@ -518,7 +518,7 @@
     });
     [[1, 2.35], [-1, 2.35], [1, -2.6], [-1, -2.6], [1, -3.7], [-1, -3.7]].forEach(function (w, i) {
       pon(ob, id + 'r' + i, function () {
-        return C.juntar([P.cil(0.50, 0.50, 0.34, 0x1C1D20, 0, [0, 0, 0], [0, 0, Math.PI / 2], 26), P.cil(0.24, 0.24, 0.36, 0xC8CCD0, 3, [0, 0, 0], [0, 0, Math.PI / 2], 14)]);
+        return C.juntar([P.cil(0.50, 0.50, 0.34, 0x1C1D20, 0, [0, 0, 0], [0, 0, 90], 26), P.cil(0.24, 0.24, 0.36, 0xC8CCD0, 3, [0, 0, 0], [0, 0, 90], 14)]);
       }, new global.THREE.Matrix4().multiplyMatrices(M, C.Mr([w[0] * 0.98, 0.50, w[1]], gira || 0, 0, 0)), {
         g: 'camTir',
         linea: 0.0013

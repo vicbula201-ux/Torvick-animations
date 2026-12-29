@@ -71,19 +71,26 @@
       var PF = [[-2.35, 0.42], [-2.42, 0.95], [-2.36, 1.55], [-2.22, 1.98], [-1.9, 2.06], [0.55, 2.04], [0.95, 1.92], [1.52, 1.30], [2.18, 1.12], [2.36, 0.88], [2.38, 0.46]], i, N = PF.length;
       var pt = function (i, s, k) { var q = PF[i], a = W * (q[1] > 1.2 ? lerp(1, 0.86, (q[1] - 1.2) / 0.86) : 1); return [s * a * (k || 1), q[1], q[0]]; };
       for (i = 0; i < N - 1; i++) { var a = pt(i, 1), b = pt(i + 1, 1), d = pt(i + 1, -1), e = pt(i, -1), nn = norma(cruz(sub(b, a), sub(e, a))), ce = [0, 1.1, 0]; if (ve.dot(nn, sub(a, ce)) < 0) nn = mul(nn, -1); var ids = [a, b, d, e].map(function (p) { return m.v(p, nn, i === 6 || i === 2 ? v : c, i === 6 || i === 2 ? 12 : 12, 1); }); if (ve.dot(cruz(sub(b, a), sub(d, a)), nn) > 0) m.cuad(ids[0], ids[1], ids[2], ids[3]); else m.cuad(ids[3], ids[2], ids[1], ids[0]); }
-      [1, -1].forEach(function (s) { var ids = PF.map(function (q, i) { return m.v(pt(i, s), [s, 0.12, 0], c, 12, 1); }), cc = m.v([s * W * 0.98, 1.0, 0], [s, 0.12, 0], c, 12, 1); for (i = 0; i < N; i++) { var j = (i + 1) % N; if (s > 0) m.tri(cc, ids[j], ids[i]); else m.tri(cc, ids[i], ids[j]); }
+      [1, -1].forEach(function (s) { var ids = PF.map(function (q, i) { return m.v(pt(i, s), [s, 0.12, 0], c, 12, 1); }), cc = m.v([s * W * 0.98, 1.0, 0], [s, 0.12, 0], c, 12, 1); for (i = 0; i < N; i++) { var j = (i + 1) % N; if (s > 0) m.tri(cc, ids[i], ids[j]); else m.tri(cc, ids[j], ids[i]); }
         // ventanas, raya y manijas
         [[-2.05, -1.05, 1.36, 1.84], [-0.95, -0.02, 1.36, 1.84], [0.08, 1.0, 1.36, 1.80]].forEach(function (q, i) { var x = function (y) { return s * (W * lerp(1, 0.86, (y - 1.2) / 0.86) + 0.012); }, t = i === 2 ? 0.42 : 0; var L = [[x(q[2]), q[2], q[0]], [x(q[2]), q[2], q[1] + t * 0.6], [x(q[3]), q[3], q[1] - t * 0.6], [x(q[3]), q[3], q[0]]].map(function (p) { return m.v(p, [s, 0.2, 0], v, 12, 1); }); if (s > 0) m.cuad(L[3], L[2], L[1], L[0]); else m.cuad(L[0], L[1], L[2], L[3]); });
-        m.viga([s * (W + 0.008), 0.98, -2.3], [s * (W + 0.008), 0.98, 2.2], 0.075, 0.012, r, 12, [0, 1, 0]); m.viga([s * (W + 0.01), 0.50, -2.3], [s * (W + 0.01), 0.50, 2.3], 0.07, 0.03, n, 0, [0, 1, 0]);
+        m.viga([s * (W + 0.008), 0.98, -2.3], [s * (W + 0.008), 0.98, 2.2], 0.075, 0.012, r, 12, [0, 1, 0]); m.viga([s * (W + 0.01), 0.50, -0.98], [s * (W + 0.01), 0.50, 0.98], 0.07, 0.03, n, 0, [0, 1, 0]);
+        [1.45, -1.45].forEach(function (z) { var ng = C.colorL(0x17181B), ct = m.v([s * (W + 0.028), 0.40, z], [s, 0, 0], ng, 0, 0.5), an = null, q; for (q = 0; q <= 20; q++) { var g = -0.12 + q / 20 * (Math.PI + 0.24), e = m.v([s * (W + 0.028), 0.40 + 0.43 * Math.sin(g), z + 0.45 * Math.cos(g)], [s, 0, 0], ng, 0, 0.8); if (an != null) { if (s > 0) m.tri(ct, e, an); else m.tri(ct, an, e); } an = e; } });
         m.viga([s * (W + 0.02), 1.32, 1.05], [s * (W + 0.20), 1.34, 1.02], 0.09, 0.05, n, 12, [0, 1, 0]); });
       m.viga([-0.86, 0.52, 2.42], [0.86, 0.52, 2.42], 0.13, 0.07, n, 0, [0, 1, 0]); m.viga([-0.86, 0.52, -2.44], [0.86, 0.52, -2.44], 0.13, 0.07, n, 0, [0, 1, 0]);
       // el portaequipaje con las cajas de hielo
       [-0.62, 0.62].forEach(function (x) { m.viga([x, 2.13, -1.9], [x, 2.13, 0.5], 0.02, 0.02, n, 3, [0, 1, 0]); }); [-1.7, -0.7, 0.3].forEach(function (z) { m.viga([-0.66, 2.13, z], [0.66, 2.13, z], 0.02, 0.02, n, 3, [0, 1, 0]); });
       m.viga([-0.42, 2.30, -1.5], [-0.42, 2.30, -0.7], 0.22, 0.16, C.colorL(0x2B6FC4), 0, [1, 0, 0]); m.viga([0.36, 2.28, -1.6], [0.36, 2.28, -0.5], 0.26, 0.14, C.colorL(0xE03A2F), 0, [1, 0, 0]);
-      [-0.62, 0.62].forEach(function (x) { m.viga([x, 0.86, 2.36], [x, 0.86, 2.41], 0.15, 0.075, C.colorL(0xFFF4D2), o.luces ? 7 : 12, [1, 0, 0]); m.viga([x * 1.16, 0.98, -2.42], [x * 1.16, 0.98, -2.45], 0.07, 0.13, C.colorL(0xE03A2F), o.luces ? 7 : 12, [1, 0, 0]); });
+      [-0.62, 0.62].forEach(function (x) { m.viga([x, 0.86, 2.36], [x, 0.86, 2.41], 0.16, 0.085, C.colorL(0xFFF4D2), o.luces ? 7 : 12, [0, 1, 0]); m.viga([x * 1.16, 0.98, -2.42], [x * 1.16, 0.98, -2.45], 0.07, 0.13, C.colorL(0xE03A2F), o.luces ? 7 : 12, [1, 0, 0]); });
       return m.geo();
     }, M, { g: 'vca' + o.color + (o.luces ? 'l' : ''), linea: 0.0015 });
-    [[0.80, 1.45], [-0.80, 1.45], [0.80, -1.45], [-0.80, -1.45]].forEach(function (w, i) { P.pon(ob, id + 'r' + i, function () { return C.juntar([P.torno([[0, -0.12], [0.24, -0.12], [0.34, -0.10], [0.365, -0.05], [0.365, 0.05], [0.34, 0.10], [0.24, 0.12], [0, 0.12]], 0x1C1D20, 0, [0, 0, 0], [0, 0, Math.PI / 2], 28), P.cil(0.20, 0.20, 0.25, 0xC8CCD0, 3, [0, 0, 0], [0, 0, Math.PI / 2], 14), P.caja(0.256, 0.30, 0.05, 0x4A4D55, 3, [0, 0, 0]), P.caja(0.256, 0.05, 0.30, 0x4A4D55, 3, [0, 0, 0])]); }, new global.THREE.Matrix4().multiplyMatrices(M, C.Mr([w[0], 0.365, w[1]], o.gira, 0, 0)), { g: 'vcar', linea: 0.0013 }); });
+    // las llantas: goma, aro claro de cinco rayos y tuerca; el eje es x (las piezas de C.pieza giran en GRADOS)
+    [[0.85, 1.45], [-0.85, 1.45], [0.85, -1.45], [-0.85, -1.45]].forEach(function (w, i) {
+      P.pon(ob, id + 'r' + i, function () {
+        var L = [P.torno([[0.235, -0.115], [0.33, -0.112], [0.358, -0.085], [0.365, -0.045], [0.365, 0.045], [0.358, 0.085], [0.33, 0.112], [0.235, 0.115]], 0x1C1D20, 0, [0, 0, 0], [0, 0, 90], 40), P.cil(0.238, 0.238, 0.17, 0x2A2C31, 0, [0, 0, 0], [0, 0, 90], 32), P.torno([[0.205, -0.112], [0.24, -0.116], [0.24, 0.116], [0.205, 0.112]], 0xC8CCD0, 12, [0, 0, 0], [0, 0, 90], 36), P.cil(0.062, 0.062, 0.232, 0xC8CCD0, 12, [0, 0, 0], [0, 0, 90], 18)];
+        for (var k = 0; k < 5; k++) { var g = k * 72 * C.G2R; L.push(P.caja(0.205, 0.165, 0.052, 0xC8CCD0, 12, [0, Math.cos(g) * 0.135, Math.sin(g) * 0.135], [k * 72, 0, 0])); } return C.juntar(L);
+      }, new global.THREE.Matrix4().multiplyMatrices(M, C.Mr([w[0], 0.365, w[1]], o.gira, 0, 0)), { g: 'vcar', linea: 0.0013 });
+    });
   };
 
   /* ---------------- las camaras ---------------- */
