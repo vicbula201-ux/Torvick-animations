@@ -364,8 +364,7 @@
         var ids = [a, b, d, e].map(function (p) {
           return m.v(p, nn, i === 6 || i === 2 ? v : c, i === 6 || i === 2 ? 12 : 12, 1);
         });
-        m.cuad(ids[0], ids[1], ids[2], ids[3]);
-        m.cuad(ids[3], ids[2], ids[1], ids[0]);
+        if (ve.dot(cruz(sub(b, a), sub(d, a)), nn) > 0) m.cuad(ids[0], ids[1], ids[2], ids[3]);else m.cuad(ids[3], ids[2], ids[1], ids[0]);
       }
       [1, -1].forEach(function (s) {
         var ids = PF.map(function (q, i) {
@@ -374,8 +373,7 @@
           cc = m.v([s * W * 0.98, 1.0, 0], [s, 0.12, 0], c, 12, 1);
         for (i = 0; i < N; i++) {
           var j = (i + 1) % N;
-          m.tri(cc, ids[i], ids[j]);
-          m.tri(cc, ids[j], ids[i]);
+          if (s > 0) m.tri(cc, ids[j], ids[i]);else m.tri(cc, ids[i], ids[j]);
         }
         // ventanas, raya y manijas
         [[-2.05, -1.05, 1.36, 1.84], [-0.95, -0.02, 1.36, 1.84], [0.08, 1.0, 1.36, 1.80]].forEach(function (q, i) {
@@ -386,8 +384,7 @@
           var L = [[x(q[2]), q[2], q[0]], [x(q[2]), q[2], q[1] + t * 0.6], [x(q[3]), q[3], q[1] - t * 0.6], [x(q[3]), q[3], q[0]]].map(function (p) {
             return m.v(p, [s, 0.2, 0], v, 12, 1);
           });
-          m.cuad(L[0], L[1], L[2], L[3]);
-          m.cuad(L[3], L[2], L[1], L[0]);
+          if (s > 0) m.cuad(L[3], L[2], L[1], L[0]);else m.cuad(L[0], L[1], L[2], L[3]);
         });
         m.viga([s * (W + 0.008), 0.98, -2.3], [s * (W + 0.008), 0.98, 2.2], 0.075, 0.012, r, 12, [0, 1, 0]);
         m.viga([s * (W + 0.01), 0.50, -2.3], [s * (W + 0.01), 0.50, 2.3], 0.07, 0.03, n, 0, [0, 1, 0]);

@@ -938,7 +938,7 @@
           pose: function (u, to) {
             return f.pose(u, to);
           },
-          parche: f.parche || C.LISO,
+          parche: f.parche || !i && o.pechera || C.LISO,
           cara: f.cara || (i ? function (t) {
             return {
               boca: 'seria',
