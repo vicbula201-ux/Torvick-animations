@@ -37,33 +37,8 @@
   /* ============================================================
      LAS CARRETERAS: van por z; el barranco queda a la derecha (-x) y la banca de la montaña a la izquierda (+x)
      ============================================================ */
-  var MED = 3.4, CARRIL = -1.75;
-  function via(id, o) {
-    o = Object.assign({ pen: 0.07, cur: [[5, 40, 0], [2, 17, 1]], sube: 0.8, alto: 26, cae: 0.7, hondo: 40, berma: 1.3, rug: 1, ondas: 9, tierra: 0x47682A, tierra2: 0x7E8E42, asfalto: 0x4E4F52, z: [0, 90] }, o);
-    var R = function (z) { var x = 0; for (var i = 0; i < o.cur.length; i++) x += o.cur[i][0] * Math.sin(z / o.cur[i][1] + o.cur[i][2]); return x; };
-    var EJE = function (x, z) { var dx = R(z + 0.5) - R(z - 0.5); return [(x - R(z)) / Math.sqrt(1 + dx * dx), z]; };
-    var ALTO = function (x, z) {
-      var d = EJE(x, z)[0], a = Math.abs(d), y = o.pen * clamp(z, -260, 460); if (a < MED) return y - 0.012 * a; y -= 0.04 + 0.10 * suave(MED, MED + 1, a); var w = a - MED - 0.7; if (w <= 0) return y;
-      if (d > 0) y += o.alto * (1 - Math.exp(-w * o.sube / Math.max(0.1, o.alto))) * suave(0, 2.2, w); else { var v = Math.max(0, w - o.berma); y -= o.hondo * (1 - Math.exp(-v * o.cae / Math.max(0.1, o.hondo))) * suave(0, 2, v); }
-      return y + o.rug * 0.9 * (C.fbm(x * 0.21 + 9, z * 0.21, 4) - 0.42) * suave(0, 4, w) + o.ondas * (C.fbm(x * 0.022 + 4, z * 0.022 + 2, 4) - 0.45) * suave(10, 60, w);
-    };
-    var V = Object.assign({ id: id, R: R, EJE: EJE, ALTO: ALTO }, o);
-    V.lugar = function (z, m) { return Object.assign({ alto: ALTO, eje: EJE, centro: [R(z), z], rumbo: 0, largo: [-16, 22], ancho: [-10, 10], paso: 0.32, lejos: 1300, suelo: 'pista', medio: MED, pianoL: false, pianoR: false, asfalto: o.asfalto, arena: o.tierra, arena2: o.tierra2 }, m || {}); };
-    // la distancia al eje (para no sembrar en el asfalto)
-    V.libre = function (a, b) { return function (x, z) { var d = EJE(x, z)[0]; return d > -(MED + (b == null ? a : b)) && d < MED + a; }; };
-    V.pon = function (ob, n, f, m) { pone(ob, id + n, f, m); };
-    return V;
-  }
-  // la doble linea amarilla y las blancas del borde
-  function pintura(ob, V) { V.pon(ob, 'raya', function () { var L = [], z0 = V.z[0] - 50, z1 = V.z[1] + 130; [[-0.12, 0xF2B705, 0.10], [0.12, 0xF2B705, 0.10], [-3.12, 0xECE8DE, 0.10], [3.12, 0xECE8DE, 0.10]].forEach(function (q) { var p = []; for (var z = z0; z <= z1; z += 2) p.push([V.R(z) + q[0], z]); L.push({ geo: C.cinta(V.ALTO, p, q[2], q[1], { paso: 1.2, y: 0.028 }), color: q[1] }); }); return C.juntar(L); }, { linea: 0, sombra: false }); }
-  // la defensa de metal del lado del barranco, con sus postes y sus reflectores
-  function defensa(ob, V, z0, z1) {
-    V.pon(ob, 'def' + z0, function () { var m = new C.Malla(), c = C.colorL(0xB8BDC0), z, x = function (z) { return V.R(z) - MED - 0.85; }, y = function (z) { return V.ALTO(x(z), z); }; for (z = z0; z < z1; z += 2) { var a = [x(z), y(z), z], b = [x(z + 2), y(z + 2), z + 2]; [0.52, 0.68].forEach(function (h) { m.viga(add(a, [0, h, 0]), add(b, [0, h, 0]), 0.055, 0.028, c, 3, [0, 1, 0]); }); m.viga(add(a, [0, 0.60, 0]), add(b, [0, 0.60, 0]), 0.05, 0.012, C.colorL(0x8E9296), 3, [0, 1, 0]); m.viga(add(a, [-0.07, -0.5, 0]), add(a, [-0.07, 0.72, 0]), 0.05, 0.04, C.colorL(0x7C8084), 3, [0, 0, 1]); if (Math.round((z - z0) / 2) % 3 === 0) m.viga(add(a, [0.045, 0.60, -0.06]), add(a, [0.045, 0.60, 0.06]), 0.008, 0.045, C.colorL(0xFFC800), 7, [0, 1, 0]); } return m.geo(); }, { linea: 0.0012 });
-  }
-  // la cerca de los potreros: postes y alambre
-  function cerca(ob, V, lado, d, z0, z1) { V.pon(ob, 'cer' + lado + z0, function () { var m = new C.Malla(), P = []; for (var z = z0, i = 0; z <= z1; z += 2.6, i++) { var x = V.R(z) + lado * (MED + d), y = V.ALTO(x, z), k = 0.06 * (azar(i * 3) - 0.5); m.viga([x, y - 0.3, z], [x + k, y + 1.12, z + k], 0.045, 0.045, C.tonoL(0x7A6248, 0.8 + 0.4 * azar(i)), 0, [0, 0, 1]); P.push([x + k, y, z + k]); } [0.35, 0.68, 1.0].forEach(function (h) { for (var i = 0; i < P.length - 1; i++) m.tubo([add(P[i], [0, h, 0]), add(mez(P[i], P[i + 1], 0.5), [0, h - 0.03, 0]), add(P[i + 1], [0, h, 0])], 0.006, C.colorL(0x4A4642), 3, 4); }); return m.geo(); }, { linea: 0.001 }); }
-  function sierra(ob, id, tonos, alto, hunde, mas) { pone(ob, 'si' + id, function () { return C.montanas(Object.assign({ dist: 1050, alto: alto, sem: 7, desde: -178, hasta: 178, tonos: tonos, n: 640, hunde: hunde, fr: 17 }, mas || {})); }, { linea: 0, sombra: false }); }
-  function sierra2(ob, id, tonos, alto, hunde, mas) { pone(ob, 'sj' + id, function () { return C.montanas(Object.assign({ dist: 620, alto: alto, sem: 23, desde: -178, hasta: 178, tonos: tonos, n: 640, hunde: hunde, fr: 21 }, mas || {})); }, { linea: 0, sombra: false }); }
+  // la carretera (via), la pintura, la defensa, la cerca y las sierras viven en cine-via.jsx
+  var MED = 3.4, CARRIL = -1.75, via = C.via, pintura = via.pintura, defensa = via.defensa, cerca = via.cerca, sierra = via.sierra, sierra2 = via.sierra2;
 
   // 1 — la salida de Mariquita: plano, caliente, palmas, platanos y potreros
   var PLANO = via('pl', { pen: 0.012, cur: [[4, 46, 0.4]], sube: 0.10, alto: 5, cae: 0.10, hondo: 4, berma: 5, ondas: 3, rug: 0.5, tierra: 0x5E7A2C, tierra2: 0x9A9A48 });
@@ -452,6 +427,7 @@
       .concat([3.0, 18.0, 28.3, 29.6, 51.1, 51.95, 52.8, 65.8, 68.2, 69.0, 72.95, 73.9].map(function (t, i) { return ['jadeo', t, i > 3 ? 0.9 : 0.6]; }))
       .concat([[1.1, 0.5], [16.7, 0.3], [25.7, 0.4], [46.2, 0.7], [48.6, 0.5], [54.0, 0.6], [56.5, 0.5], [59.2, 0.6], [62.6, 0.8], [63.9, 1.1], [65.2, 0.7], [69.9, 0.7], [71.2, 0.6], [77.4, 0.5], [79.5, 0.5], [85.4, 0.4]].map(function (q) { return ['viento', q[0], q[1]]; })).filter(function (q) { return q[2] > 0; }) });
 
+  C.LETRAS = { PLANO: PLANO, CAFE: CAFE, BOSQUE: BOSQUE, FILO: FILO, PARAMO: PARAMO, DURO: DURO, CIMAV: CIMAV, cima: cima, luces: { ALBA: ALBA, CALOR: CALOR, DIA: DIA, NUBE: NUBE, FRIO: FRIO, CIMA: CIMA } };   // para la ruta del Libano
   function ESCENAS() { return [
     { nombre: 'gancho', dur: 5.66, vo: 'Si estás loco y algún día quieres subir el Alto de Letras en bicicleta, mira este video.' },
     { nombre: 'que-es', dur: 4.17, vo: 'El Alto de Letras es un puerto de montaña situado en Caldas, Colombia.' },
