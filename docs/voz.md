@@ -101,3 +101,14 @@ grabar todo. Pedido del autor (malecón, diciembre de 2026): **entre frases no q
 - La pregunta final al público va entera en primer plano, con el lugar detrás.
 - **La entrega va liviana:** H.264 nivel 4.2, tope de 9 Mb/s y un cuadro clave por segundo (`LIVIANO` en `recortar.py`). Con nivel 5.0 y picos de 27 Mb/s, al
   autor se le congeló el malecón en el teléfono a los 29 s.
+
+## La voz de Víctor clonada (prueba de la ruta del Líbano, diciembre de 2026)
+
+La pidió él para `letras-libano-3d`; al publicar se marca como hecha con IA. Lo que funcionó con Chatterbox:
+
+- Tres referencias de 7 a 10 s de sus tomas buenas. Tres versiones por frase, una con cada referencia, y se elige midiendo el texto que
+  se entiende y el parecido con su voz (0,90 a 0,96; sus grabaciones entre sí dan 0,97).
+- Sale más lenta que él: elegir la versión rápida, acortar las pausas de adentro a 0,28 s y subir el ritmo un 5 %. Con 0,30 s entre frases.
+- El modelo deja un respiro bajo al final de cada frase, que suena a hueco: cortar 0,11 s después de la última sílaba, con salida suave.
+- Con una grabación en marcha, oír la pista para los subtítulos puede tardar más de media hora: transcribir por escena con 2 hilos y
+  pasarle el resultado a `voz.py` con `--oidas`.
