@@ -147,6 +147,11 @@ cinturon-3d.jsx, review-huevo-3d.jsx, delicioso-3d.jsx, primer-l-sit-3d.jsx, que
                                  cinco videos con la voz de Victor rehechos en estilo cine con `C.kit`
 red-bull-400.jsx, ultraman.jsx, formula-1.jsx
                                  tres reels cine a partir de videos de ChatGPT del autor (diciembre de 2026)
+cine-aire, cine-agua, cine-ola, cine-arena, cine-via, cine-octagono, cine-templo, cine-selva, cine-estadio, cine-apalaches (.jsx)
+                                  los mundos de deporte: cual usa cada video, en docs/3d.md ("Los mundos de deporte")
+paracaidismo, skysurf, buceo, nazare, sandboard, badwater, ticlio, ufc, shaolin, lanceros, goggins, decatlon, barkley, letras-libano (-3d.jsx)
+                                  un video cada uno; letras-libano-3d usa la voz clonada de Victor (prueba)
+herramientas/nombres.js           avisa si dos modulos cine definen el mismo nombre en C o G
 cine-montana.jsx                 lo que crece y se construye en los Andes (cafetos, platanos, helechos, frailejones, casas de
                                  balcón, chiva, letreros, nubes, lluvia, nieve, vaho); las plantas van con `linea: 0`
 alto-de-letras.jsx               la subida al Alto de Letras en bici (carretera de montaña con `via`, maqueta en relieve)
