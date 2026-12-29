@@ -105,7 +105,7 @@
      5 · ETAPA 3: SLOPESTYLE
      ============================================================ */
   var ZK = -186, ZC = -160, ZB = -136, LC = 7, LB = 8, LK = 5, HK = 1.25;
-  function modulos(ob, B) { G.rampa(ob, 'mo-ra', cuesta(H, 0, ZK).M, { l: LK, w: 3.2, h: HK }); G.cajon(ob, 'mo-ca', cuesta(H, 0, ZC).M, { l: LC, w: 0.7, h: 0.60 }); G.baranda(ob, 'mo-ba', cuesta(H, 0, ZB).M, { l: LB, h: 0.74 }); }
+  function modulos(ob, B) { G.rampa(ob, 'mo-ra', cuesta(H, 0, ZK).M, { l: LK, w: 3.2, h: HK }); G.cajonPista(ob, 'mo-ca', cuesta(H, 0, ZC).M, { l: LC, w: 0.7, h: 0.60 }); G.baranda(ob, 'mo-ba', cuesta(H, 0, ZB).M, { l: LB, h: 0.74 }); }
   // una rampa y su vuelo: zr centro, l, h, e; v; lip: el segundo en que sale; g: la gravedad (menos = camara lenta)
   function salto(o) {
     o = Object.assign({ x: 0, e: 1.9, g: 9.8, kv: 1 }, o); var B = cuesta(H, o.x, o.zr), pt = function (s) { var h = o.h * Math.pow(clamp(s / o.l + 0.5, 0, 1), o.e) + 0.05; return add(B.o, add(mul(B.Z, s), mul(B.n, h))); }, zi = pt(-o.l / 2)[2], lp = pt(o.l / 2), a = pt(o.l / 2 - 0.05), d = norma(sub(lp, a)), vz = o.v, vy = vz * d[1] / d[2] * o.kv + (o.up || 0), tl = 0; for (tl = 0.1; tl < 4; tl += 0.01) if (lp[1] + vy * tl - o.g / 2 * tl * tl < H(o.x, lp[2] + vz * tl) + 0.02) break;

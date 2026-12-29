@@ -1260,7 +1260,7 @@
       w: 3.2,
       h: HK
     });
-    G.cajon(ob, 'mo-ca', cuesta(H, 0, ZC).M, {
+    G.cajonPista(ob, 'mo-ca', cuesta(H, 0, ZC).M, {
       l: LC,
       w: 0.7,
       h: 0.60

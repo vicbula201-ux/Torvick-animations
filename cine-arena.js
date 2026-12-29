@@ -7,7 +7,7 @@
      G.oasis(ob)                 palmas, casas, paseo y botes alrededor del agua
      G.puertaEsl(ob, id, p, ry, color, vence)   puerta triangular de eslalon; vence: grados que cede al golpe
      G.arcoInfla(ob, id, p, ry, texto, o)       arco inflado con su letrero
-     G.cajon / G.baranda / G.rampa(ob, id, M, o)   los modulos del parque
+     G.cajonPista / G.baranda / G.rampa(ob, id, M, o)   los modulos del parque
      G.arenero(ob, id, M, o)     el carro tubular de las dunas (frente +z, el piso en y = 0); o.gira: grados de las ruedas
      C.riel(al, f, o)            quien baja en la tabla: f(u) -> { x, z, y, alza, aire, gira, cab, agacha, manos }; da pose, tabla, surco, polvo
    Todo es dibujo propio, sin logos.
@@ -328,7 +328,7 @@
     C.ponSenal(ob, id + 'S', S, add(p, [Math.sin((ry || 0) * G2R) * (o.r + 0.08), o.h - o.ch * 0.92, Math.cos((ry || 0) * G2R) * (o.r + 0.08)]), ry || 0);
   };
   // los modulos: el largo va por z, la entrada en -z; arriba en y = alto
-  G.cajon = function (ob, id, M, o) {
+  G.cajonPista = function (ob, id, M, o) {
     o = Object.assign({
       l: 6,
       w: 0.62,

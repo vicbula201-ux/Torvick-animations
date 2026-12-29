@@ -1,0 +1,1501 @@
+/* GENERADO por compilar.js desde ufc-3d.jsx — no editar a mano. */
+/* ============================================================
+   PELEAR POR EL TITULO DE LA UFC (diciembre de 2026) — id: ufc-3d
+   Del corte de peso a la decision, con la voz de Victor. Escenario y golpes en cine-octagono.jsx. Sin logos: se nombra, no se copia.
+   Datos: limites de peso en libras (115 a 265) pasados a kilos; pelea por titulo a 155 lb exactas, 5 asaltos de 5 minutos y 1 de
+   descanso (Reglas Unificadas de MMA). El peso paja es solo de mujeres en la UFC. Los golpes se ven, sin sangre.
+   ============================================================ */
+(function (global) {
+  'use strict';
+
+  var C = global.CINE,
+    ve = global.CINET.vec,
+    add = ve.add,
+    sub = ve.sub,
+    mul = ve.mul,
+    norma = ve.norma,
+    mez = ve.mez,
+    lerp = C.lerp,
+    clamp = C.clamp,
+    suave = C.suave,
+    azar = C.azar,
+    LUZ = C.LUZ,
+    G = C.G,
+    P = C.pieza;
+  var AM = 0xFFC800,
+    NE = 0x17181B,
+    RO = 0xE03A2F,
+    AZ = 0x2B6FC4,
+    VE = 0x16A06A,
+    BL = 0xF4F1EA,
+    L = C.OCTA.lugar,
+    PIS = C.OCTA.PISO;
+  var k = C.kit('ufc-3d', {
+      gorra: false,
+      descalzo: true,
+      colores: {
+        camiseta: AM,
+        short: NE,
+        guantes: NE
+      }
+    }),
+    Z = k.Z,
+    TOR = k.TOR,
+    voz = k.voz;
+  function de(o) {
+    return Object.assign({}, TOR, o);
+  }
+  var RIV = {
+    gorra: false,
+    pelo: 0x2A211C,
+    descalzo: true,
+    polainas: false,
+    mochila: false,
+    dorsal: false,
+    manoL: 'puno',
+    manoR: 'puno',
+    colores: {
+      camiseta: AZ,
+      short: NE,
+      guantes: NE,
+      ribete: BL
+    }
+  };
+  var ARB = {
+    gorra: false,
+    pelo: 0x4A3A2C,
+    largos: true,
+    polainas: false,
+    mochila: false,
+    dorsal: false,
+    manoL: 'abierta',
+    manoR: 'abierta',
+    colores: {
+      camiseta: 0x25272E,
+      manga: 0x25272E,
+      ribete: 0x25272E,
+      short: 0x1D1F26,
+      piernas: 0x1D1F26,
+      pantalon: 0x1D1F26,
+      guantes: 0x4A9FD8,
+      zapato: NE
+    }
+  };
+  var ENT = Object.assign({}, ARB, {
+    gorra: true,
+    colores: Object.assign({}, ARB.colores, {
+      camiseta: AM,
+      manga: AM,
+      ribete: NE,
+      gorra: RO
+    })
+  });
+  var FIJO = function (t) {
+      return {
+        boca: 'seria',
+        cejas: 0.75,
+        parpado: C.parpado(t, 0.5)
+      };
+    },
+    ESF = function (t) {
+      return {
+        boca: 'dientes',
+        cejas: 0.9,
+        parpado: Math.max(0.2, C.parpado(t, 0.5))
+      };
+    },
+    CANSA = function (t) {
+      return {
+        boca: 'abierta',
+        abre: 0.42 + 0.26 * Math.sin(t * 6.5),
+        cejas: 0.5,
+        alza: 0.3,
+        parpado: 0.42
+      };
+    },
+    FEL = function (t) {
+      return {
+        boca: 'abierta',
+        abre: 0.62,
+        feliz: true,
+        alza: 0.4,
+        parpado: C.parpado(t, 0.1)
+      };
+    };
+  // una toma en la jaula; f: las figuras
+  function jaula(a, b, n, f, cam, q) {
+    q = q || {};
+    k.plano(a, b, n, 'tarima', Object.assign({
+      sinSitio: true,
+      lugar: L,
+      luz: LUZ.arena,
+      sombraR: 3.4,
+      figs: f,
+      luces: function () {
+        return [{
+          p: [0, 7, 0],
+          alcance: 15,
+          color: 0xFFF2DC,
+          k: 1.5,
+          dir: [0, -1, 0],
+          cono: 0.80
+        }];
+      },
+      cam: cam
+    }, q, {
+      polvo: function (e, u, t, F) {
+        C.flashes(e, t);
+        if (q.polvo) q.polvo(e, u, t, F);
+      },
+      obj: function (ob, u, t, F, qq) {
+        G.octagono(ob, t, q.oct);
+        if (q.obj) q.obj(ob, u, t, F, qq);
+      }
+    }));
+  }
+  // la camara que sigue y tiembla en cada golpe; hits: segundos (u)
+  function cam(p, m, p2, m2, f, o) {
+    o = o || {};
+    return function (q, t, u) {
+      var e = o.lin ? q : suave(-0.08, 1.08, q),
+        h = C.mano(t, o.mano == null ? 0.016 : o.mano, a7(p)),
+        x = 0;
+      (o.hits || []).forEach(function (w) {
+        var z = u - w;
+        if (z >= 0 && z < 0.4) x += Math.exp(-z * 11) * Math.sin(z * 58);
+      });
+      var A = Array.isArray(f) ? lerp(f[0], f[1], e) : f,
+        r = o.r || [0, 0],
+        c = add(mez(p, p2, e), add(h, [0.035 * x, 0.045 * x, 0])),
+        d = mez(m, m2, e);
+      return {
+        p: c,
+        m: add(d, [0, 0.03 * x, 0]),
+        fov: A - 1.6 * Math.abs(x),
+        rola: lerp(r[0], r[1], e) + 1.2 * x,
+        foco: ve.largo(sub(c, d)),
+        ap: o.ap == null ? 0.0055 : o.ap,
+        libre: true
+      };
+    };
+  }
+  function a7(p) {
+    return Math.abs(p[0] * 7 + p[2] * 3) + 1;
+  }
+  function pol(r, g, y) {
+    return [Math.sin(g * C.G2R) * r, y, Math.cos(g * C.G2R) * r];
+  }
+  function giro(r0, g0, y0, r1, g1, y1, m0, m1, f) {
+    return function (q, t) {
+      var e = suave(-0.05, 1.05, q),
+        c = add(pol(lerp(r0, r1, e), lerp(g0, g1, e), lerp(y0, y1, e)), C.mano(t, 0.02, g0));
+      return {
+        p: c,
+        m: mez(m0, m1, e),
+        fov: Array.isArray(f) ? lerp(f[0], f[1], e) : f,
+        libre: true,
+        ap: 0.004
+      };
+    };
+  }
+  // salen chispas de sudor en el golpe
+  function chispa(e, u, w, c, n) {
+    var x = u - w;
+    if (x < 0 || x > 0.45) return;
+    for (var i = 0; i < (n || 22); i++) {
+      var a = azar(i * 3 + w) * 6.283,
+        b = azar(i * 5 + w) * 2 - 1,
+        v = 0.8 + 1.9 * azar(i * 7 + w);
+      e(c[0] + Math.cos(a) * v * x, c[1] + b * 0.6 * v * x - 2.4 * x * x + 0.3 * x, c[2] + Math.sin(a) * v * x, 0.0065, a, 1.6, 1, i, 0.92, 0.96, 1, 0.9 * (1 - x / 0.45));
+    }
+  }
+  var TP = [0, 0, 0.51],
+    RP = [0, 0, -0.51],
+    F1 = {
+      modelo: TOR,
+      cara: ESF,
+      sudor: 1
+    },
+    F2 = {
+      modelo: RIV,
+      sudor: 1
+    };
+  function tor(o) {
+    return Object.assign({}, F1, {
+      pose: function (u) {
+        return C.guardia(u, Object.assign({
+          p: TP,
+          rumbo: 180
+        }, typeof o === 'function' ? o(u) : o));
+      }
+    });
+  }
+  function riv(o, m) {
+    return Object.assign({}, F2, {
+      cara: ESF,
+      pose: function (u) {
+        return C.guardia(u + 0.31, Object.assign({
+          p: RP,
+          rumbo: 0
+        }, typeof o === 'function' ? o(u) : o));
+      }
+    }, m);
+  }
+  var mas = function (L) {
+    return L.map(function (x) {
+      return [x[0] + 0.31, x[1]];
+    });
+  };
+  function arbitro(p, r, o) {
+    return Object.assign({
+      modelo: ARB,
+      pose: function (u) {
+        return C.parado(u, {
+          p: p,
+          rumbo: r,
+          ancho: 0.16,
+          agacha: 0.03
+        });
+      }
+    }, o);
+  }
+
+  /* 1 · EL GANCHO */
+  jaula(0, 2.05, 'estas loco', [{
+    modelo: TOR,
+    cara: ESF,
+    sudor: 1,
+    pose: function (u) {
+      return C.guardia(u, {
+        p: [0, 0, 0],
+        rumbo: 0,
+        golpes: [[0.42, 'jab'], [0.78, 'cruz'], [1.42, 'jab'], [1.72, 'gancho']]
+      });
+    }
+  }], cam([0.95, 1.22, 2.6], [0, 1.28, 0.1], [0.45, 1.40, 2.0], [0, 1.38, 0.1], [48, 46], {
+    r: [-6, 3],
+    hits: [0.42, 0.78, 1.42, 1.72]
+  }), {
+    desde: 0
+  });
+  jaula(2.05, 4.40, 'el titulo mundial', [tor({}), riv({}), arbitro([1.6, 0, 0.1], -90)], giro(9.6, 38, 4.2, 7.4, 78, 2.7, [0, 0.9, 0], [0, 1.0, 0], [50, 46]), {
+    sombraR: 5
+  });
+  jaula(4.40, 6.00, 'mira este video', [tor({
+    golpes: [[1.0, 'jab']]
+  })], cam([-0.62, 1.42, -1.15], [0.02, 1.44, 0.45], [-0.40, 1.46, -0.78], [0.02, 1.47, 0.45], [46, 43], {
+    r: [3, -1]
+  }));
+  /* 2 · QUE ES */
+  jaula(6.00, 7.90, 'la empresa', [tor({}), riv({}), arbitro([1.6, 0, 0.1], -90)], giro(15.5, -30, 7.6, 12.0, -4, 5.4, [0, 0.4, 0], [0, 0.6, 0], [56, 52]), {
+    sombraR: 6
+  });
+  jaula(7.90, 11.16, 'artes marciales mixtas', [tor({
+    golpes: [[0.30, 'jab'], [0.62, 'cruz'], [1.30, 'gancho'], [2.25, 'patada']]
+  }), riv(function (u) {
+    return {
+      pega: [[0.62 + 0.31, 0.6], [2.25 + 0.31, 0.5]],
+      cubre: 1
+    };
+  })], cam([3.1, 1.15, 0.5], [0, 1.08, 0], [2.7, 0.95, 0.9], [0, 1.12, 0], [50, 48], {
+    r: [-4, 2],
+    hits: [0.30, 0.62, 1.30, 2.25]
+  }), {
+    polvo: function (e, u) {
+      chispa(e, u, 0.62, [0, 1.46, -0.20]);
+      chispa(e, u, 1.30, [0, 1.44, -0.05]);
+      chispa(e, u, 2.25, [0, 1.05, -0.35], 30);
+    }
+  });
+
+  /* 3 · LOS PESOS: una escalera, cada escalon un peso */
+  var KG = [['PAJA', 52], ['MOSCA', 57], ['GALLO', 61], ['PLUMA', 66], ['LIGERO', 70], ['WÉLTER', 77], ['MEDIANO', 84], ['SEMIPESADO', 93], ['PESADO', 120]],
+    XE = function (i) {
+      return (i - 4) * 1.32;
+    },
+    HE = function (i) {
+      return 0.55 + i * 0.17;
+    },
+    CP = [RO, VE, AZ, 0x8C4FB0, AM, 0xD97A2B, 0x2F9FA8, 0x9A3A4A, 0x3E4250],
+    PL = [0x2A211C, 0x6B4A2E, 0x1B1B1E, 0x8A5A34, 0, 0x2A211C, 0xB8893F, 0x1B1B1E, 0x3A2A20],
+    LPE = {
+      alto: function () {
+        return -1.1;
+      },
+      centro: [0, 0],
+      rumbo: 0,
+      largo: [-12, 12],
+      ancho: [-12, 12],
+      paso: 2,
+      lejos: 120,
+      arena: 0x23262F,
+      arena2: 0x2A2D38,
+      ondas: 0,
+      vuela: 0,
+      suelo: 'pasto'
+    };
+  function luchador(i, cuando, a) {
+    return {
+      modelo: i === 4 ? TOR : Object.assign({}, RIV, {
+        pelo: PL[i],
+        lejos: false,
+        colores: {
+          camiseta: CP[i],
+          short: NE,
+          guantes: NE,
+          ribete: BL
+        }
+      }),
+      cara: function (t) {
+        return t > cuando ? {
+          boca: 'sonrisa',
+          cejas: 0.4,
+          parpado: C.parpado(t, i)
+        } : FIJO(t);
+      },
+      pose: function (u, to) {
+        var T = a + u,
+          e = suave(cuando - 0.1, cuando + 0.22, T),
+          p = C.parado(u + i, {
+            p: [XE(i), HE(i), -0.6],
+            rumbo: 0,
+            ancho: 0.17
+          }),
+          s = C.sitio([XE(i), HE(i), -0.6], 0);
+        ['L', 'R'].forEach(function (S) {
+          var l = S === 'L' ? 1 : -1;
+          C.lleva(p, S, add([XE(i), HE(i), -0.6], i % 2 ? [l * 0.36, 1.66, 0.16] : [l * 0.12, 1.36, 0.36]), e, {
+            polo: i % 2 ? [l, -0.25, 0.1] : [l * 0.6, -1, 0],
+            dedos: i % 2 ? norma([-l * 0.45, 0.6, -0.1]) : norma([-l * 0.1, 0.75, 0.6]),
+            pulgar: i % 2 ? [0, 0, -1] : [-l, 0.3, -0.3]
+          });
+        });
+        return p;
+      }
+    };
+  }
+  function escalera(a, b, n, I, W, c) {
+    k.plano(a, b, n, 'tarima', {
+      sinSitio: true,
+      lugar: LPE,
+      luz: LUZ.pesaje,
+      sombraR: 3.2,
+      desde: 0,
+      figs: I.map(function (i, j) {
+        return luchador(i, W[j], a);
+      }),
+      obj: function (ob, u, t) {
+        G.pesaje(ob, t, {
+          telon: false
+        });
+        KG.forEach(function (q, i) {
+          G.escalon(ob, i, XE(i), HE(i), q[0], q[1]);
+        });
+      },
+      cam: c
+    });
+  }
+  k.plano(11.16, 13.55, 'varios pesos', 'tarima', {
+    sinSitio: true,
+    lugar: LPE,
+    luz: LUZ.pesaje,
+    sombraR: 6,
+    desde: 0,
+    figs: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) {
+      var f = luchador(i, 99, 11.16);
+      if (i !== 4) f.modelo = Object.assign({}, f.modelo, {
+        lejos: true
+      });
+      return f;
+    }),
+    obj: function (ob, u, t) {
+      G.pesaje(ob, t, {
+        telon: false
+      });
+      KG.forEach(function (q, i) {
+        G.escalon(ob, i, XE(i), HE(i), q[0], q[1]);
+      });
+    },
+    cam: cam([-7.2, 1.7, 4.6], [-1.6, 1.6, -0.6], [-5.6, 2.6, 7.6], [-0.6, 2.0, -0.6], [50, 54], {
+      r: [-5, 0]
+    })
+  });
+  function tira(i, j, W) {
+    return function (q, t) {
+      var x,
+        c = 0;
+      for (var n = 0; n < W.length; n++) c += n ? suave(W[n] - 0.42, W[n] + 0.05, t) : 0;
+      x = i + c;
+      var m = C.mano(t, 0.012, i),
+        X = XE(x),
+        H = HE(x);
+      return {
+        p: [X + 0.35 + m[0], H + 1.05 + m[1], 3.15],
+        m: [X, H + 0.98, -0.6],
+        fov: 50,
+        libre: true,
+        ap: 0.006,
+        foco: 3.4
+      };
+    };
+  }
+  escalera(13.55, 16.45, 'paja mosca gallo', [0, 1, 2], [13.95, 14.95, 15.85], tira(0, 2, [13.95, 14.95, 15.85]));
+  escalera(16.45, 19.45, 'pluma ligero welter', [3, 4, 5], [16.75, 17.75, 18.85], tira(3, 5, [16.75, 17.75, 18.85]));
+  escalera(19.45, 22.93, 'mediano a pesado', [6, 7, 8], [19.75, 20.50, 22.25], tira(6, 8, [19.75, 20.50, 22.25]));
+
+  /* 4 · EL PESO LIGERO */
+  var SP = [0, 0, -0.95],
+    GO = [0.45, 0.80, 1.55, 1.90, 2.25, 2.80];
+  function sala(a, b, n, q) {
+    k.plano(a, b, n, 'gym', Object.assign({
+      desde: 0
+    }, q));
+  }
+  sala(22.93, 26.00, 'vas a pelear', {
+    sudor: 1,
+    cara: ESF,
+    pose: function (u) {
+      return C.guardia(u, {
+        p: [0, 0, 0],
+        rumbo: 180,
+        golpes: [[GO[0], 'jab'], [GO[1], 'cruz'], [GO[2], 'jab'], [GO[3], 'cruz'], [GO[4], 'gancho'], [GO[5], 'cruz']]
+      });
+    },
+    obj: function (ob, u) {
+      var x = 0;
+      GO.forEach(function (g) {
+        var z = u - g;
+        if (z > 0) x += Math.exp(-z * 2.6) * Math.sin(z * 5.4) * 4.5;
+      });
+      G.sacoBox(ob, [0, 0, -1.08], [x, x * 0.25]);
+    },
+    polvo: function (e, u) {
+      GO.forEach(function (g) {
+        chispa(e, u, g, [0, 1.45, -0.86], 12);
+      });
+    },
+    cam: cam([2.3, 1.25, 0.9], [0, 1.24, -0.45], [1.9, 1.35, -0.3], [0, 1.28, -0.45], [50, 47], {
+      r: [-4, 2],
+      hits: GO
+    })
+  });
+  sala(26.00, 27.60, 'setenta kilos', {
+    modelo: de({
+      manoL: 'puno',
+      manoR: 'puno'
+    }),
+    cara: FIJO,
+    pose: function (u) {
+      var p = C.parado(u, {
+        p: [0, 0, 0],
+        ancho: 0.17
+      });
+      ['L', 'R'].forEach(function (S) {
+        var l = S === 'L' ? 1 : -1;
+        C.lleva(p, S, [l * 0.36, 1.66, 0.14], suave(0.05, 0.4, u), {
+          polo: [l, -0.25, 0.1],
+          dedos: norma([-l * 0.45, 0.6, -0.1]),
+          pulgar: [0, 0, -1]
+        });
+      });
+      return p;
+    },
+    cam: cam([-0.5, 0.85, 3.5], [0, 1.05, 0], [0.25, 0.95, 3.0], [0, 1.12, 0], [50, 48], {
+      r: [4, 0]
+    })
+  });
+  k.corre(27.60, 29.10, 'el corte', 'gym', {
+    cara: CANSA,
+    sudor: 1,
+    corr: {
+      v: 0,
+      f: 1.45,
+      z: -0.4,
+      x: 0,
+      modelo: de({
+        mono: true,
+        fino: true,
+        gorra: true,
+        descalzo: false,
+        colores: {
+          mono: 0x6E747E,
+          camiseta: 0x6E747E,
+          manga: 0x6E747E,
+          pantalon: 0x6E747E,
+          piernas: 0x6E747E,
+          gorra: RO,
+          guantes: NE,
+          zapato: RO
+        }
+      }),
+      parche: C.LISO
+    },
+    cam: function (g, q, t) {
+      var m = C.mano(t, 0.03, 5);
+      return {
+        p: [1.6 + m[0], 1.25 + m[1], 2.5],
+        m: [0, 1.20, -0.4],
+        fov: 48,
+        libre: true,
+        ap: 0.005,
+        rola: lerp(-4, 2, q)
+      };
+    }
+  });
+  jaula(29.10, 31.42, '25 minutos', [tor({
+    golpes: [[0.7, 'jab'], [1.0, 'cruz']]
+  }), riv({
+    golpes: mas([[1.7, 'jab']]),
+    pega: [[1.0 + 0.31, 0.6]]
+  }), arbitro([-2.1, 0, 0.2], 90)], cam([3.5, 2.0, -1.5], [0, 0.95, 0], [3.4, 1.5, 0.5], [0, 1.0, 0], [58, 55], {
+    r: [3, -1]
+  }), {
+    sombraR: 5
+  });
+
+  /* 5 · ETAPA 1: LA BASCULA */
+  function pesaje(a, b, n, q) {
+    k.plano(a, b, n, 'tarima', Object.assign({
+      sinSitio: true,
+      lugar: LPE,
+      luz: LUZ.pesaje,
+      sombraR: 3.4,
+      desde: 0
+    }, q, {
+      obj: function (ob, u, t, F) {
+        G.pesaje(ob, t);
+        G.basculaP(ob, [0, 0, 0], 0);
+        if (q.obj) q.obj(ob, u, t, F);
+      }
+    }));
+  }
+  function oficial(x, r) {
+    return {
+      modelo: Object.assign({}, ARB, {
+        manoL: 'relajada',
+        manoR: 'relajada'
+      }),
+      pose: function (u) {
+        return C.parado(u + x, {
+          p: [x, 0, -0.5],
+          rumbo: r,
+          ancho: 0.15
+        });
+      }
+    };
+  }
+  function sube(u) {
+    var A = C.actor(C.CAMINA, {
+        v: 1.05,
+        f: 0.92,
+        suelo: function (x, z) {
+          return 0.112 * suave(-0.42, -0.24, z) * (Math.abs(x) < 0.5 ? 1 : 0);
+        },
+        ruta: null
+      }),
+      p = C.locomocion(u, A);
+    return p;
+  }
+  pesaje(31.42, 33.20, 'la bascula', {
+    figs: [],
+    cam: cam([1.25, 0.55, 1.9], [0, 0.75, 0.1], [0.65, 0.75, 2.1], [0, 0.95, 0.1], [46, 44], {
+      r: [-6, 0]
+    })
+  });
+  function enBal(u, ma, e) {
+    var p = C.parado(u, {
+      p: [0, 0.112, -0.04],
+      ancho: 0.15
+    });
+    if (ma) ['L', 'R'].forEach(function (S) {
+      var l = S === 'L' ? 1 : -1;
+      C.lleva(p, S, ma(l), e, {
+        polo: [l, -0.25, 0.1],
+        dedos: norma([-l * 0.45, 0.6, -0.1]),
+        pulgar: [0, 0, -1]
+      });
+    });
+    return p;
+  }
+  pesaje(33.20, 35.30, 'tu primer rival', {
+    figs: [{
+      modelo: de({
+        manoL: 'relajada',
+        manoR: 'relajada'
+      }),
+      cara: FIJO,
+      pose: function (u) {
+        var p = enBal(u);
+        p.cabeza[0] += 18 * suave(0.2, 0.7, u);
+        return p;
+      }
+    }, oficial(1.35, -70), oficial(-1.35, 70)],
+    cam: cam([0.9, 1.35, 3.6], [0, 1.15, 0], [0.45, 1.45, 2.7], [0, 1.32, 0], [48, 45], {
+      r: [-3, 1]
+    })
+  });
+  pesaje(35.30, 38.95, 'el limite', {
+    figs: [{
+      modelo: de({
+        manoL: 'relajada',
+        manoR: 'relajada'
+      }),
+      cara: function (t) {
+        return {
+          boca: 'seria',
+          cejas: -0.4,
+          alza: 0.4,
+          parpado: C.parpado(t, 0.4)
+        };
+      },
+      sudor: 1,
+      pose: function (u) {
+        var p = enBal(u);
+        p.cabeza[0] += 20;
+        return p;
+      }
+    }, oficial(1.35, -70)],
+    cam: cam([-1.0, 1.75, 1.95], [0, 1.28, 0.15], [-0.65, 1.62, 1.65], [0, 1.36, 0.15], [48, 45], {
+      r: [4, 0]
+    })
+  });
+  pesaje(38.95, 40.72, 'dio el peso', {
+    figs: [{
+      modelo: TOR,
+      cara: FEL,
+      pose: function (u) {
+        return enBal(u, function (l) {
+          return [l * 0.30, 2.02 + 0.02 * Math.sin(u * 9), 0.06];
+        }, suave(-0.05, 0.28, u));
+      }
+    }, oficial(1.35, -70), oficial(-1.35, 70)],
+    polvo: function (e, u) {
+      C.papelitos(e, u, [0, 3.4, 0], {
+        n: 60,
+        radio: 2.2,
+        alto: 3.4
+      });
+    },
+    cam: cam([0.3, 0.75, 3.7], [0, 1.35, 0], [0, 0.85, 3.3], [0, 1.42, 0], [52, 50], {
+      r: [3, -1]
+    })
+  });
+
+  /* 6 · ETAPA 2: EL OCTAGONO */
+  (function () {
+    var A = C.actor(C.CAMINA, {
+      v: 1.25,
+      f: 0.95,
+      suelo: function () {
+        return 0;
+      }
+    });
+    jaula(40.72, 43.45, 'entrada', [{
+      modelo: de({
+        manoL: 'puno',
+        manoR: 'puno'
+      }),
+      cara: FIJO,
+      pose: function (u) {
+        var p = C.locomocion(u, A),
+          d = [0, 0, -3.3];
+        p.o = add(p.o, d);
+        ['L', 'R'].forEach(function (S) {
+          p['pie' + S].p = add(p['pie' + S].p, d);
+        });
+        return p;
+      }
+    }], function (q, t, u, F) {
+      var z = F[0].pelvis.o[2],
+        m = C.mano(t, 0.02, 4),
+        e = suave(0, 1, q);
+      return {
+        p: [lerp(1.0, 0.5, e) + m[0], lerp(0.75, 1.15, e) + m[1], z + lerp(3.4, 2.6, e)],
+        m: [0, lerp(1.15, 1.30, e), z],
+        fov: 50,
+        rola: lerp(-4, 1, e),
+        libre: true,
+        ap: 0.005
+      };
+    }, {
+      desde: 1,
+      sombraR: 4
+    });
+  })();
+  jaula(43.45, 45.70, 'cinco asaltos', [tor({
+    p: [0, 0, 0.95]
+  }), riv({
+    p: [0, 0, -0.95]
+  }), {
+    modelo: ARB,
+    pose: function (u) {
+      var p = C.parado(u, {
+        p: [-1.05, 0, 0],
+        rumbo: 90,
+        ancho: 0.17
+      });
+      var e = suave(0.1, 0.5, u) - suave(1.5, 1.72, u);
+      return C.lleva(p, 'R', [-0.42, 1.28, 0.02], e, {
+        polo: [0, -1, -0.5],
+        dedos: [1, 0.05, 0],
+        pulgar: [0, 1, 0]
+      });
+    }
+  }], cam([3.8, 1.45, 0.4], [-0.3, 1.0, 0], [3.5, 1.5, -0.3], [-0.3, 1.05, 0], [60, 57], {
+    r: [-3, 1]
+  }));
+  jaula(45.70, 47.55, 'no da tregua', [tor({
+    golpes: [[0.35, 'jab'], [0.62, 'cruz'], [1.35, 'jab']]
+  }), riv({
+    pega: [[0.66 + 0.31, 0.8]],
+    golpes: mas([[1.02, 'jab']])
+  })], cam([-0.55, 1.62, 1.72], [0.05, 1.35, -0.4], [-0.75, 1.55, 1.55], [0.05, 1.38, -0.4], [50, 48], {
+    r: [4, 0],
+    hits: [0.62, 1.02]
+  }), {
+    polvo: function (e, u) {
+      chispa(e, u, 0.62, [0, 1.46, -0.22]);
+    }
+  });
+  jaula(47.55, 49.42, 'cruce de golpes', [tor({
+    golpes: [[0.75, 'cruz']],
+    pega: [[0.79, 0.4]]
+  }), riv({
+    golpes: mas([[0.72, 'jab']]),
+    pega: [[0.80 + 0.31, 1]]
+  })], cam([2.7, 1.42, 0.1], [0, 1.30, 0], [2.35, 1.45, 0], [0, 1.36, 0], [50, 47], {
+    r: [-3, 3],
+    hits: [0.76]
+  }), {
+    tau: function (t) {
+      var a = t - 47.55;
+      return a < 0.68 ? a : a < 1.18 ? 0.68 + (a - 0.68) * 0.28 : 0.82 + (a - 1.18);
+    },
+    desde: 0,
+    polvo: function (e, u) {
+      chispa(e, u, 0.75, [0, 1.48, -0.18], 46);
+    }
+  });
+
+  /* 7 · ETAPA 3: DE PIE Y AL PISO */
+  jaula(49.42, 52.15, 'cambio de plano', [tor({}), riv({})], giro(3.6, 60, 0.45, 3.3, 118, 0.75, [0, 1.05, 0], [0, 1.10, 0], [52, 50]), {});
+  jaula(52.15, 53.85, 'intercambio', [tor({
+    golpes: [[0.25, 'jab'], [0.95, 'gancho'], [1.30, 'cruz']]
+  }), riv({
+    golpes: mas([[0.60, 'cruz']]),
+    pega: [[1.0 + 0.31, 0.8], [1.34 + 0.31, 1]]
+  })], cam([-2.9, 1.2, -0.4], [0, 1.22, 0], [-2.5, 1.3, 0.4], [0, 1.26, 0], [54, 51], {
+    r: [4, -2],
+    hits: [0.25, 0.6, 0.95, 1.30]
+  }), {
+    polvo: function (e, u) {
+      chispa(e, u, 0.95, [0, 1.46, -0.1]);
+      chispa(e, u, 1.30, [0, 1.46, -0.25], 30);
+    }
+  });
+  // el derribo: el rival entra bajo a las piernas y Tor cae de espaldas
+  function entra(u) {
+    var e = suave(0.25, 0.75, u),
+      z = lerp(-0.95, -0.10, e),
+      s = C.sitio([0, 0, z], 0),
+      p = C.guardia(u, {
+        p: [0, 0, z],
+        rumbo: 0,
+        baja: 0
+      });
+    p.o = [0, lerp(0.86, 0.56, e), z];
+    p.pelvis = [lerp(6, 46, e), lerp(-26, 0, e), 0];
+    p.abdomen = [lerp(7, 14, e), 0, 0];
+    p.torax = [lerp(8, 10, e), 0, 0];
+    p.cuello = [-14 * e, 0, 0];
+    p.cabeza = [-24 * e, lerp(20, 24, e), 0];
+    p.pieL = {
+      p: s.w(0.14, 0.088, lerp(0.26, 0.34, e)),
+      gira: 6,
+      polo: s.d(0.3, 0.2, 1)
+    };
+    p.pieR = {
+      p: s.w(-0.16, 0.11, lerp(-0.27, -0.46, e)),
+      cab: lerp(14, 40, e),
+      gira: -10,
+      polo: s.d(-0.2, 0, 1)
+    };
+    ['L', 'R'].forEach(function (S) {
+      var l = S === 'L' ? 1 : -1;
+      C.lleva(p, S, s.w(l * lerp(0.13, 0.27, e), lerp(1.38, 0.62, e), lerp(0.3, 0.60, e)), 1, {
+        polo: s.d(l, -0.3, -0.1),
+        dedos: s.d(-l * 0.2 * e, lerp(0.7, 0, e), 1),
+        pulgar: s.d(-l * 0.3, 1, 0)
+      });
+    });
+    return p;
+  }
+  function cae(u) {
+    var e = suave(0.62, 1.10, u),
+      p = C.guardia(u, {
+        p: [0, 0, 0.62],
+        rumbo: 180
+      }),
+      q = C.derribado(u, {
+        p: [0, 0, 1.05],
+        rumbo: 0,
+        lucha: 0
+      });
+    return e <= 0 ? p : C.mezclaPose(p, q, e);
+  }
+  jaula(53.85, 55.55, 'el derribo', [{
+    modelo: TOR,
+    cara: ESF,
+    sudor: 1,
+    pose: function (u) {
+      return C.guardia(u, {
+        p: [0, 0, 0.62],
+        rumbo: 180,
+        baja: 0.8 * suave(0.3, 0.7, u),
+        f: 1.4
+      });
+    }
+  }, {
+    modelo: de(Object.assign({}, RIV, {
+      manoL: 'abierta',
+      manoR: 'abierta'
+    })),
+    cara: ESF,
+    sudor: 1,
+    pose: entra
+  }], cam([3.2, 0.8, -0.3], [0, 1.04, 0.1], [2.8, 0.6, 0.35], [0, 0.98, 0.25], [52, 50], {
+    r: [-3, 4]
+  }), {
+    tau: function (t) {
+      return (t - 53.85) * 0.62;
+    }
+  });
+  var DP = [-0.30, 0, 0];
+  function piso(a, b, n, c, o) {
+    o = o || {};
+    jaula(a, b, n, [{
+      modelo: de({
+        manoL: 'agarra',
+        manoR: 'agarra'
+      }),
+      cara: ESF,
+      sudor: 1,
+      pose: function (u) {
+        return C.derribado(u, {
+          p: add(DP, [0, 0.26 * (1 - suave(-0.05, 0.13, o.cae ? u : 1)), 0]),
+          rumbo: 90,
+          lucha: o.cae ? suave(0.4, 0.9, u) : 1
+        });
+      }
+    }, {
+      modelo: de(Object.assign({}, RIV, {
+        manoL: 'agarra',
+        manoR: 'agarra'
+      })),
+      cara: ESF,
+      sudor: 1,
+      pose: function (u) {
+        var g = C.derribado(u, {
+          p: DP,
+          rumbo: 90,
+          lucha: o.cae ? suave(0.4, 0.9, u) : 1
+        })._g;
+        return C.encima(u, {
+          p: [0.06, 0.30 * (o.cae ? 1 - suave(-0.05, 0.16, u) : 0), 0.66],
+          rumbo: 180,
+          agarra: g
+        });
+      }
+    }].concat(o.arb ? [{
+      modelo: ARB,
+      pose: function (u) {
+        return C.hincado(u, {
+          p: [1.65, 0, -0.55],
+          rumbo: -72
+        });
+      }
+    }] : []), c, {
+      desde: 0,
+      polvo: function (e, u) {
+        if (o.cae) for (var i = 0; i < 24; i++) {
+          var an = i / 24 * 6.283,
+            x = u - 0.08;
+          if (x > 0 && x < 0.7) e(Math.cos(an) * (0.6 + 1.4 * x), 0.06 + 0.25 * x, Math.sin(an) * (0.5 + 1.2 * x), 0.16 + 0.3 * x, an, 1, 0, i, 0.86, 0.85, 0.82, 0.20 * (1 - x / 0.7));
+        }
+      }
+    });
+  }
+  piso(55.55, 56.95, 'al piso', cam([1.9, 1.0, -2.5], [0.05, 0.35, 0.1], [1.6, 0.8, -2.3], [0.05, 0.38, 0.1], [48, 46], {
+    r: [5, 0],
+    hits: [0.10]
+  }), {
+    cae: 1
+  });
+  piso(56.95, 59.95, 'la sumision', cam([-1.3, 0.62, -1.9], [0.12, 0.36, 0.05], [-0.7, 0.72, -1.75], [0.16, 0.40, 0.05], [48, 44], {
+    r: [-4, 1],
+    mano: 0.028
+  }), {
+    arb: 1
+  });
+
+  /* 8 · ETAPA 4: LA ESQUINA */
+  var BA = [0, 0, -3.35];
+  function sentado(u, h) {
+    var p = C.sentadoEn(u, {
+        p: [0, 0.50, -3.35],
+        rumbo: 0,
+        recuesta: 3,
+        pies: 0.42,
+        abre: 0.17
+      }),
+      r = Math.sin(u * (h || 6));
+    p.torax[0] += 9 + 3 * r;
+    p.abdomen[0] += 3;
+    p.cabeza[0] -= 6 + 2 * r;
+    ['L', 'R'].forEach(function (S) {
+      var l = S === 'L' ? 1 : -1;
+      p['brazo' + S] = {
+        p: [l * 0.20, 0.735, -3.02],
+        polo: [l, -0.2, -0.6],
+        dedos: norma([-l * 0.25, -0.3, 1]),
+        pulgar: [-l, 0.4, 0]
+      };
+    });
+    return p;
+  }
+  var BOT = null,
+    EJ = norma([-0.80, 0.46, -0.38]);
+  function esquina(a, b, n, c, q) {
+    q = q || {};
+    jaula(a, b, n, [{
+      modelo: de({
+        manoL: q.agua ? 'agarra' : 'relajada',
+        manoR: 'relajada'
+      }),
+      cara: q.cara || CANSA,
+      sudor: 1,
+      pose: q.pose || function (u) {
+        var p = sentado(u, q.agua ? 2.5 : q.h);
+        if (q.agua) {
+          var F = C.esqueleto(p),
+            bo = C.pegado(F, 'cabeza', [0, 1.602, 0.118]);
+          p._b = add(bo, mul(EJ, -0.262));
+          C.lleva(p, 'L', add(p._b, add(mul(EJ, 0.10), [0.012, -0.012, 0.045])), 1, {
+            polo: [1, -0.7, 0.1],
+            dedos: norma([-0.42, -0.30, -0.85]),
+            pulgar: EJ
+          });
+          BOT = p._b;
+        }
+        return p;
+      }
+    }, {
+      modelo: Object.assign({}, ENT, {
+        manoR: 'abierta'
+      }),
+      cara: function (t) {
+        return {
+          boca: 'abierta',
+          abre: 0.15 + 0.35 * Math.abs(Math.sin(t * 9)),
+          cejas: 0.5,
+          parpado: C.parpado(t, 2)
+        };
+      },
+      pose: function (u) {
+        var p = C.hincado(u, {
+            p: [0.95, 0, -2.75],
+            rumbo: -122
+          }),
+          a = Math.sin(u * 5);
+        C.lleva(p, 'R', [0.52, 1.06 + 0.07 * a, -2.84], 1, {
+          polo: [0.3, -1, 0.3],
+          dedos: norma([-0.8, 0.25, -0.5]),
+          pulgar: [0.2, 1, 0.1]
+        });
+        return p;
+      }
+    }].concat(q.solo ? [] : [{
+      modelo: Object.assign({}, ENT, {
+        manoL: 'abierta',
+        manoR: 'abierta',
+        gorra: false
+      }),
+      pose: function (u) {
+        var p = C.parado(u, {
+            p: [-0.86, 0, -3.25],
+            rumbo: 78,
+            ancho: 0.16
+          }),
+          w = Math.sin(u * 8);
+        p.torax[0] += 14;
+        p.cabeza[0] += 10;
+        ['L', 'R'].forEach(function (S) {
+          var l = S === 'L' ? -1 : 1;
+          C.lleva(p, S, [-0.44, 1.40 + 0.09 * w, -3.16 - l * -0.17], 1, {
+            polo: [0, -1, -l * -0.6],
+            dedos: [1, 0.15, 0],
+            pulgar: [0, 1, 0]
+          });
+        });
+        return p;
+      }
+    }]), c, {
+      desde: 0,
+      sombraR: 3,
+      polvo: function (e, u, t, F) {
+        C.sudor(e, u, F[0], 6);
+      },
+      obj: function (ob, u, t, F) {
+        G.banquito(ob, BA);
+        G.balde(ob, [0.62, 0, -3.55]);
+        if (q.agua) G.botella(ob, 'agua', C.Me(BOT, norma(ve.cruz(EJ, [0, 0, 1])), EJ, norma(ve.cruz(norma(ve.cruz(EJ, [0, 0, 1])), EJ))), AZ);
+        if (!q.solo) P.pon(ob, 'toalla', function () {
+          return C.juntar([P.caja(0.30, 0.012, 0.36, BL, 2, [0, 0, 0])]);
+        }, C.Mr([-0.33, 1.42 + 0.09 * Math.sin(u * 8), -3.16], 0, 0, -16 + 22 * Math.sin(u * 8 + 1)), {
+          linea: 0.0013
+        });
+      }
+    });
+  }
+  esquina(59.95, 61.85, 'la esquina', cam([1.9, 1.7, 0.6], [0.05, 0.95, -3.1], [1.5, 1.45, -0.1], [0.05, 0.98, -3.1], [48, 46], {
+    r: [-3, 1]
+  }), {});
+  esquina(61.85, 64.90, '60 segundos', cam([-0.9, 1.25, -0.9], [0.02, 1.02, -3.2], [-0.45, 1.20, -1.35], [0.02, 1.10, -3.2], [48, 43], {
+    r: [4, 0]
+  }), {
+    h: 7
+  });
+  esquina(64.90, 67.05, 'rehidratarte', cam([0.75, 1.32, -1.45], [0.06, 1.13, -3.1], [0.55, 1.30, -1.75], [0.06, 1.16, -3.1], [44, 41], {
+    r: [-4, 0]
+  }), {
+    agua: 1,
+    solo: 1,
+    h: 5,
+    cara: function (t) {
+      return {
+        boca: 'o',
+        abre: 0.25,
+        cejas: 0,
+        parpado: 0.55
+      };
+    }
+  });
+  esquina(67.05, 68.85, 'corregir el plan', cam([-1.05, 1.10, -1.55], [0.42, 0.98, -3.0], [-0.85, 1.12, -1.75], [0.42, 1.0, -3.0], [50, 47], {
+    r: [3, -1]
+  }), {
+    solo: 1,
+    h: 4,
+    cara: FIJO
+  });
+  jaula(68.85, 70.18, 'volver a la pelea', [tor({
+    golpes: [[0.45, 'jab'], [0.75, 'cruz']]
+  }), riv({
+    pega: [[0.79 + 0.31, 1]]
+  })], cam([0.75, 1.35, -1.75], [0.0, 1.36, 0.4], [0.62, 1.40, -1.5], [0, 1.40, 0.4], [48, 46], {
+    r: [-4, 2],
+    hits: [0.45, 0.75]
+  }), {
+    polvo: function (e, u) {
+      chispa(e, u, 0.75, [0, 1.46, -0.2]);
+    }
+  });
+
+  /* 9 · LOS JUECES */
+  jaula(70.18, 73.75, 'nadie gana', [tor(function (u) {
+    return {
+      baja: 0.5,
+      f: 1.1,
+      golpes: [[1.5, 'jab']]
+    };
+  }), riv({
+    baja: 0.5,
+    f: 1.0,
+    golpes: mas([[2.5, 'cruz']]),
+    pega: [[1.56 + 0.31, 0.5]]
+  }, {
+    cara: CANSA
+  })].map(function (f, i) {
+    return i ? f : Object.assign(f, {
+      cara: CANSA
+    });
+  }), giro(4.4, -62, 1.9, 3.6, -100, 1.35, [0, 1.0, 0], [0, 1.08, 0], [48, 46]), {
+    polvo: function (e, u, t, F) {
+      C.sudor(e, u, F[0], 6);
+    }
+  });
+  var TAR = null;
+  k.plano(73.75, 76.60, 'los jueces', 'tarima', {
+    sinSitio: true,
+    lugar: L,
+    luz: luzM(),
+    sombraR: 3.4,
+    desde: 0,
+    figs: [-1, 0, 1].map(function (j) {
+      return {
+        modelo: Object.assign({}, ARB, {
+          pelo: [0x4A3A2C, 0xB9B4AA, 0x1B1B1E][j + 1],
+          manoL: 'relajada',
+          manoR: 'agarra',
+          colores: Object.assign({}, ARB.colores, {
+            camiseta: [0x2B3550, 0x5A3440, 0x2F4648][j + 1],
+            manga: [0x2B3550, 0x5A3440, 0x2F4648][j + 1],
+            guantes: 0xF6F2EC
+          })
+        }),
+        cara: function (t) {
+          return {
+            boca: 'seria',
+            cejas: 0.35,
+            parpado: Math.max(0.35, C.parpado(t, j + 2))
+          };
+        },
+        pose: function (u) {
+          var B = [j * 1.05, PIS, 7.6],
+            p = C.sentadoEn(u + j, {
+              p: [B[0], PIS + 0.46, B[2]],
+              rumbo: 180,
+              recuesta: -5,
+              pies: 0.40,
+              piso: PIS
+            }),
+            w = 0.012 * Math.sin(u * 13 + j * 2);
+          p.cabeza[0] += lerp(4, 22, suave(0.2, 0.7, u));
+          C.lleva(p, 'R', [B[0] + 0.13 + w, PIS + 0.835, B[2] - 0.44 + w * 0.6], 1, {
+            polo: [1, -0.6, 0.4],
+            dedos: norma([-0.35, -0.55, -0.7]),
+            pulgar: norma([-0.7, 0.5, -0.2])
+          });
+          C.lleva(p, 'L', [B[0] - 0.20, PIS + 0.80, B[2] - 0.42], 1, {
+            polo: [-1, -0.6, 0.4],
+            dedos: norma([0.45, -0.1, -0.85]),
+            pulgar: [0.7, 0.3, 0]
+          });
+          return p;
+        }
+      };
+    }),
+    polvo: function (e, u, t) {
+      C.flashes(e, t, 0.7);
+    },
+    obj: function (ob, u, t) {
+      G.octagono(ob, t);
+      TAR = TAR || C.senal('ufTar', [['TARJETA', 0.055, '#14110F', '', 0.22], ['48 · 47', 0.10, '#E03A2F', '', 0.64]], 0.30, 0.21, {
+        fondo: '#F4F1EA',
+        borde: '#14110F',
+        y: 0,
+        postes: false,
+        poste: 0xF4F1EA
+      });
+      P.pon(ob, 'mesaJ', function () {
+        var L = [P.caja(3.5, 0.05, 0.62, 0x15171C, 12, [0, PIS + 0.75, 7.15]), P.caja(3.5, 0.72, 0.04, 0x202430, 2, [0, PIS + 0.37, 6.86])];
+        [-1, 0, 1].forEach(function (j) {
+          L.push(P.caja(0.24, 0.006, 0.17, BL, 0, [j * 1.05 + 0.10, PIS + 0.779, 7.12]), P.cil(0.05, 0.045, 0.13, 0x7FB4D8, 3, [j * 1.05 - 0.36, PIS + 0.84, 7.05], null, 18), P.caja(0.46, 0.05, 0.42, 0x2A2D36, 2, [j * 1.05, PIS + 0.43, 7.6]), P.caja(0.46, 0.50, 0.05, 0x2A2D36, 2, [j * 1.05, PIS + 0.78, 7.86]));
+        });
+        return C.juntar(L);
+      }, C.Mt([0, 0, 0], 0), {
+        linea: 0.0014
+      });
+    },
+    cam: cam([1.75, 0.55, 5.1], [0.1, -0.10, 7.5], [0.95, 0.42, 5.3], [0, -0.08, 7.5], [48, 45], {
+      r: [-3, 1]
+    })
+  });
+  function luzM() {
+    return Object.assign({}, LUZ.arena, {
+      sol: [0.34, 0.72, -0.60],
+      dens: 0.018
+    });
+  }
+  function anuncio(a, b, n, e0, c, q) {
+    q = q || {};
+    jaula(a, b, n, [{
+      modelo: TOR,
+      cara: e0 ? FEL : FIJO,
+      sudor: 1,
+      pose: function (u) {
+        var e = e0 ? 1 : 0,
+          p = C.parado(u, {
+            p: [0.0, 0, 0],
+            ancho: 0.17
+          });
+        C.lleva(p, 'R', mez([-0.36, 0.86, 0.10], [-0.36, 2.02 + 0.02 * Math.sin(u * 7), 0.06], e), 1, {
+          polo: [-1, -0.3, -0.1],
+          dedos: norma([0, lerp(-1, 1, e), 0.15]),
+          pulgar: [0.2, 0, 1]
+        });
+        if (e0) C.lleva(p, 'L', [0.34, 1.96 + 0.05 * Math.sin(u * 9), 0.10], e, {
+          polo: [1, -0.3, 0],
+          dedos: norma([-0.1, 1, 0.1]),
+          pulgar: [-0.2, 0, -1]
+        });
+        return p;
+      }
+    }, {
+      modelo: Object.assign({}, ARB, {
+        manoL: 'agarra',
+        manoR: 'agarra'
+      }),
+      pose: function (u) {
+        var e = e0 ? 1 : 0,
+          p = C.parado(u + 1, {
+            p: [-0.74, 0, -0.06],
+            ancho: 0.17
+          });
+        C.lleva(p, 'L', mez([-0.40, 0.93, 0.10], [-0.395, 1.945 + 0.02 * Math.sin(u * 7), 0.055], e), 1, {
+          polo: [0.6, -0.6, -0.4],
+          dedos: norma([0.7, 0.1, 0.4]),
+          pulgar: [0, e > 0.5 ? 1 : -1, 0.1]
+        });
+        return p;
+      }
+    }, Object.assign({}, F2, {
+      cara: function () {
+        return {
+          boca: 'seria',
+          cejas: -0.5,
+          alza: 0.3,
+          parpado: 0.6
+        };
+      },
+      pose: function (u) {
+        var p = C.parado(u + 2, {
+          p: [-1.55, 0, 0],
+          ancho: 0.17
+        });
+        if (e0) p.cabeza[0] += 16 * suave(0.1, 0.6, u);
+        return p;
+      }
+    })], c, {
+      desde: 0,
+      obj: function (ob, u, t, F) {
+        if (e0) G.cintoOro(ob, 'oro', F[0]);
+      },
+      polvo: function (e, u, t) {
+        if (e0) C.papelitos(e, u, [0, 3.6, 0.3], {
+          n: 130,
+          radio: 3.2,
+          alto: 3.6
+        });
+      }
+    });
+  }
+  anuncio(76.60, 77.95, 'la decision', 0, cam([-0.6, 1.15, 3.7], [-0.72, 1.15, 0], [-0.7, 1.20, 3.4], [-0.72, 1.20, 0], [52, 50], {
+    r: [-2, 0]
+  }));
+  anuncio(77.95, 80.37, 'una locura', 1, cam([0.5, 0.70, 3.4], [-0.15, 1.35, 0], [0.2, 0.80, 2.95], [-0.10, 1.42, 0], [54, 52], {
+    r: [4, -1]
+  }));
+
+  /* 10 · LA PREGUNTA */
+  function pregunta(a, b, n, c, f, g, cej) {
+    jaula(a, b, n, [{
+      modelo: de({
+        manoL: 'abierta',
+        manoR: 'abierta'
+      }),
+      sudor: 1,
+      cara: function (t) {
+        return k.boca(t, cej);
+      },
+      pose: function (u) {
+        var t = a + u,
+          p = C.parado(t, {
+            p: [0, 0, 0.4],
+            rumbo: 4,
+            ancho: 0.15
+          });
+        return C.gesto(p, t, voz(t), g, 4, {
+          gira: -2
+        });
+      }
+    }], cam(c[0], c[1], c[2], c[3], f, {
+      r: c[4],
+      mano: 0.012
+    }), {
+      desde: 0,
+      obj: function (ob, u, t, F) {
+        G.cintoOro(ob, 'oro', F[0]);
+      }
+    });
+  }
+  pregunta(80.37, 83.20, 'te animas', [[-0.55, 1.35, 3.35], [0, 1.36, 0.4], [-0.32, 1.44, 2.75], [0, 1.44, 0.4], [-2, 1]], [48, 45], 'explica', {
+    cejas: 0.15
+  });
+  pregunta(83.20, 84.83, 'te leo', [[0.42, 1.52, 2.4], [0, 1.50, 0.4], [0.30, 1.54, 2.1], [0, 1.52, 0.4], [1, 0]], 43, 'mano', {
+    cejas: 0.05,
+    feliz: true
+  });
+  var PES = [[13.62, 14.52], [14.60, 15.42], [15.50, 16.40], [16.52, 17.36], [17.44, 18.42], [18.50, 19.40], [19.52, 20.38], [20.46, 21.72], [21.80, 22.86]];
+  Z.registrar({
+    nivel: {
+      '*': 0.5,
+      publico: 0.22
+    },
+    titulo: 'Pelear por el título de la UFC (cine 3D)',
+    etapasDe: 4,
+    etapaPre: 'ETAPA ',
+    paso: 'pasto',
+    accion: 2.06,
+    escenas: [{
+      nombre: 'gancho',
+      dur: 5.10,
+      vo: 'Si estás loco y algún día quieres pelear por el título mundial de la UFC, mira este video.'
+    }, {
+      nombre: 'que es',
+      dur: 6.06,
+      vo: 'La UFC es la empresa promotora de artes marciales mixtas, las MMA, más importante del mundo.'
+    }, {
+      nombre: 'los pesos',
+      dur: 11.77,
+      vo: 'Existen varios pesos en la UFC: peso paja, peso mosca, peso gallo, peso pluma, peso ligero, peso wélter, peso mediano, semipesado y peso pesado.'
+    }, {
+      nombre: 'peso ligero',
+      dur: 8.49,
+      vo: 'En este video simularemos que vas a pelear por el peso ligero pesando 70 kilos y desde el corte previo hasta los 25 minutos en el octágono.'
+    }, {
+      nombre: 'etapa 1',
+      dur: 9.30,
+      vo: 'Etapa 1. La báscula. Tu primer rival es el peso. Tienes que marcar el límite de 155 libras para que te valga el título.'
+    }, {
+      nombre: 'etapa 2',
+      dur: 8.70,
+      vo: 'Etapa dos, entrada al octágono. Son cinco asaltos de cinco minutos donde el ritmo no te da tregua desde el primer cruce de golpes.'
+    }, {
+      nombre: 'etapa 3',
+      dur: 10.53,
+      vo: 'Etapa 3. Cambio de plano. Arrancas de pie intercambiando golpes. Y en cuestión de segundos puedes terminar en el piso y te toca defenderte de una posible sumisión.'
+    }, {
+      nombre: 'etapa 4',
+      dur: 10.23,
+      vo: 'Etapa 4. La esquina. Tienes exactamente 60 segundos para bajar pulsaciones, rehidratarte y corregir tu plan antes de volver a darte golpes.'
+    }, {
+      nombre: 'jueces',
+      dur: 7.77,
+      vo: 'Si nadie logra ganar después de 25 minutos de desgaste y de pelea, la decisión final queda en manos de los jueces.'
+    }, {
+      nombre: 'verdad',
+      dur: 2.42,
+      vo: 'La verdad, una verdadera locura.'
+    }, {
+      nombre: 'pregunta',
+      dur: 4.46,
+      vo: 'Y tú, ¿te animas a pelear algún día en la UFC? Te leo en los comentarios.'
+    }],
+    etapas: [[31.47, 33.12, 1, 'LA BÁSCULA', 74], [40.77, 43.37, 2, 'EL OCTÁGONO', 72], [49.47, 52.07, 3, 'CAMBIO DE PLANO', 62], [60.0, 61.77, 4, 'LA ESQUINA', 74]],
+    rotulos: [[0.05, 1.97, '¿ESTÁS *LOCO*?', 1.3], [2.13, 4.32, 'EL *TÍTULO* MUNDIAL', 1.0], [6.08, 7.82, 'LA MÁS *GRANDE*', 1.1], [7.98, 11.08, 'ARTES MARCIALES *MIXTAS*', 0.84], [11.24, 13.47, '*9* PESOS', 1.4]].concat(PES.map(function (q, i) {
+      return [q[0], q[1], KG[i][0] === 'SEMIPESADO' ? '*SEMIPESADO*' : 'PESO *' + KG[i][0] + '*', 1.15];
+    }), [[23.01, 25.92, 'PESO *LIGERO*', 1.2], [27.68, 29.02, 'EL *CORTE*', 1.3], [33.28, 35.22, 'TU PRIMER *RIVAL*', 1.05], [39.03, 40.64, '¡DISTE EL *PESO*!', 1.1], [45.78, 47.47, 'SIN *TREGUA*', 1.25], [47.63, 49.34, 'CRUCE DE *GOLPES*', 1.0], [52.23, 53.77, 'DE *PIE*', 1.35], [53.93, 55.47, 'EL *DERRIBO*', 1.2], [55.63, 56.87, '¡AL *PISO*!', 1.3], [57.03, 59.87, 'DEFIÉNDETE *YA*', 1.1], [64.98, 66.97, 'TOMA *AGUA*', 1.25], [67.13, 68.77, 'NUEVO *PLAN*', 1.25], [68.93, 70.10, '¡A *PELEAR*!', 1.3], [73.83, 76.52, 'LOS *JUECES*', 1.25], [76.68, 77.87, 'LA *DECISIÓN*', 1.15], [78.03, 80.29, 'UNA VERDADERA *LOCURA*', 0.9], [80.45, 83.12, '¿TE *ANIMAS*?', 1.25]]),
+    fichas: PES.map(function (q, i) {
+      return [q[0] + 0.12, q[1], 'HASTA ' + KG[i][1] + ' KG', 'amarillo'];
+    }),
+    contadores: [{
+      de: 50,
+      a: 70,
+      unidad: 'KG',
+      dec: 0,
+      cuando: 26.05,
+      corre: [26.1, 27.05],
+      hasta: 27.52,
+      y: 1240,
+      px: 200
+    }, {
+      de: 0,
+      a: 25,
+      unidad: 'MIN',
+      dec: 0,
+      cuando: 29.18,
+      corre: [29.2, 30.0],
+      hasta: 31.34,
+      y: 1240,
+      px: 200
+    }, {
+      de: 158,
+      a: 155,
+      unidad: 'LB',
+      dec: 0,
+      cuando: 35.4,
+      corre: [35.5, 37.3],
+      hasta: 38.87,
+      y: 1240,
+      px: 210
+    }, {
+      de: 0,
+      a: 5,
+      unidad: 'ASALTOS',
+      dec: 0,
+      cuando: 43.53,
+      corre: [43.55, 43.95],
+      hasta: 45.62,
+      y: 1240,
+      px: 190
+    }, {
+      de: 60,
+      a: 42,
+      unidad: 'S',
+      dec: 0,
+      cuando: 61.93,
+      corre: [63.2, 64.82],
+      hasta: 64.82,
+      y: 1240,
+      px: 220
+    }, {
+      de: 0,
+      a: 25,
+      unidad: 'MIN',
+      dec: 0,
+      cuando: 70.26,
+      corre: [70.3, 71.9],
+      hasta: 73.67,
+      y: 1240,
+      px: 200
+    }],
+    claves: {
+      loco: 'rojo',
+      'título': 'amarillo',
+      ufc: 'amarillo',
+      mma: 'amarillo',
+      mixtas: 'amarillo',
+      mundo: 'amarillo',
+      pesos: 'amarillo',
+      paja: 'amarillo',
+      mosca: 'amarillo',
+      gallo: 'amarillo',
+      pluma: 'amarillo',
+      ligero: 'amarillo',
+      'wélter': 'amarillo',
+      mediano: 'amarillo',
+      semipesado: 'amarillo',
+      pesado: 'amarillo',
+      kilos: 'amarillo',
+      corte: 'rojo',
+      'octágono': 'amarillo',
+      'báscula': 'amarillo',
+      rival: 'rojo',
+      peso: 'amarillo',
+      155: 'amarillo',
+      libras: 'amarillo',
+      cinco: 'amarillo',
+      tregua: 'rojo',
+      golpes: 'rojo',
+      piso: 'rojo',
+      'sumisión': 'rojo',
+      esquina: 'amarillo',
+      60: 'amarillo',
+      segundos: 'amarillo',
+      pulsaciones: 'rojo',
+      rehidratarte: 'verde',
+      plan: 'verde',
+      25: 'amarillo',
+      minutos: 'amarillo',
+      desgaste: 'rojo',
+      'decisión': 'amarillo',
+      jueces: 'amarillo',
+      locura: 'rojo',
+      animas: 'amarillo',
+      comentarios: 'amarillo'
+    },
+    suena: [['publico', 0.0, 0.5], ['whoosh', 0.02, 0.4], ['golpe', 0.42, 0.3], ['golpe', 0.78, 0.4], ['golpe', 1.42, 0.3], ['golpe', 1.72, 0.4], ['whoosh', 2.01, 0.4], ['publico', 2.1, 0.5], ['whoosh', 4.36, 0.34], ['golpe', 5.4, 0.25], ['whoosh', 5.96, 0.36], ['publico', 6.0, 0.5], ['whoosh', 7.86, 0.36], ['golpe', 8.20, 0.4], ['golpe', 8.52, 0.5], ['golpe', 9.20, 0.5], ['golpe', 10.15, 0.6], ['whoosh', 11.12, 0.36], ['whoosh', 13.51, 0.32], ['pop', 13.95, 0.45], ['pop', 14.95, 0.45], ['pop', 15.85, 0.45], ['whoosh', 16.41, 0.3], ['pop', 16.75, 0.45], ['ding', 17.75, 0.35], ['pop', 18.85, 0.45], ['whoosh', 19.41, 0.3], ['pop', 19.75, 0.45], ['pop', 20.5, 0.45], ['golpe', 22.25, 0.5], ['whoosh', 22.89, 0.36]].concat(GO.map(function (g) {
+      return ['golpe', 22.93 + g, 0.5];
+    }), [['whoosh', 25.96, 0.34], ['ding', 27.06, 0.3], ['whoosh', 27.56, 0.34], ['jadeo', 27.7, 0.4], ['whoosh', 29.06, 0.36], ['publico', 29.1, 0.5], ['golpe', 29.8, 0.35], ['golpe', 30.1, 0.4], ['whoosh', 31.38, 0.38], ['whoosh', 33.16, 0.32], ['metal', 33.3, 0.2], ['whoosh', 35.26, 0.32], ['ding', 37.32, 0.4], ['whoosh', 38.91, 0.36], ['bien', 39.0, 0.35], ['publico', 39.0, 0.6], ['whoosh', 40.68, 0.38], ['publico', 40.8, 0.6], ['whoosh', 43.41, 0.34], ['campana', 45.15, 0.35], ['whoosh', 45.66, 0.36], ['golpe', 46.05, 0.4], ['golpe', 46.32, 0.5], ['golpe', 46.72, 0.4], ['golpe', 47.05, 0.4], ['whoosh', 47.51, 0.36], ['golpe', 48.45, 0.8], ['publico', 48.5, 0.6], ['whoosh', 49.38, 0.38], ['publico', 49.6, 0.4], ['whoosh', 52.11, 0.36], ['golpe', 52.40, 0.45], ['golpe', 52.75, 0.45], ['golpe', 53.10, 0.5], ['golpe', 53.45, 0.6], ['whoosh', 53.81, 0.4], ['whoosh', 54.5, 0.35], ['golpe', 55.65, 0.9], ['publico', 55.7, 0.6], ['whoosh', 56.91, 0.32], ['jadeo', 57.2, 0.4], ['jadeo', 58.6, 0.4], ['campana', 59.95, 0.4], ['whoosh', 59.91, 0.36], ['whoosh', 61.81, 0.32], ['jadeo', 62.0, 0.45], ['jadeo', 63.5, 0.4], ['whoosh', 64.86, 0.32], ['agua', 65.3, 0.35], ['whoosh', 67.01, 0.32], ['whoosh', 68.81, 0.38], ['golpe', 69.30, 0.45], ['golpe', 69.60, 0.6], ['whoosh', 70.14, 0.36], ['jadeo', 70.3, 0.4], ['golpe', 71.68, 0.4], ['golpe', 72.68, 0.4], ['campana', 73.4, 0.4], ['whoosh', 73.71, 0.34], ['whoosh', 76.56, 0.32], ['whoosh', 77.91, 0.4], ['bien', 78.0, 0.4], ['publico', 78.0, 0.9], ['whoosh', 80.33, 0.34], ['publico', 80.4, 0.3], ['pop', 83.22, 0.3]])
+  });
+})(window);
