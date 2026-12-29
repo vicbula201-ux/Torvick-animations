@@ -39,7 +39,7 @@
     RO = 0xE03A2F,
     BL = 0xF4F1EA;
   // el segundo en que arranca cada frase (y el final de la ultima)
-  var I = [/*I*/0, 4.28, 8.34, 11.52, 13.9, 17.44, 19.72, 23.73, 28.32, 30.44, 34.77, 39.74, 41.7, 45.03, 49.78, 52.27, 57.23, 62.14, 64.36, 69.95, 76.23, 82.4, 87.94, 90.38 /*F*/];
+  var I = [/*I*/0, 4.15, 8.6, 12.14, 13.69, 15.23, 17.79, 21.99, 26.57, 29.04, 33.07, 38.29, 39.54, 40.79, 45.69, 49.13, 54.37, 59.28, 61.7, 67.2, 73.73, 79.51, 84.53, 87.08 /*F*/];
   function m_(i, f) {
     return lerp(I[i], I[i + 1], f == null ? 0 : f) - (f ? 0 : i ? 0.06 : 0);
   }
@@ -559,23 +559,7 @@
       });
     }
   });
-  T(m_(4), m_(4, 0.46), 'la parte baja', LE.PLANO, {
-    z: 52,
-    v: 6.0,
-    cad: 1.15
-  }, {
-    luz: luz(LZ.CALOR, [0.55, 0.50, 0.40]),
-    sombraR: 6,
-    L: {
-      largo: [-30, 60]
-    },
-    cam: function (S) {
-      return con(S, [3.4, 1.2, 0.6], [-0.3, 1.00, 0.1], [3.1, 1.6, -0.4], [-0.4, 1.0, 0.2], [52, 52], {
-        r: [-3, 2]
-      });
-    }
-  });
-  T(m_(4, 0.46), m_(5), 'temperatura alta', LE.PLANO, {
+  T(m_(4), m_(5), 'temperatura alta', LE.PLANO, {
     z: 84,
     v: 4.6,
     cad: 1.0,
@@ -1613,50 +1597,50 @@
     etapasDe: 6,
     etapaPre: 'ETAPA ',
     paso: 'pasto',
-    accion: /*A*/2.12,
+    accion: /*A*/2.01,
     escenas: [/*E*/{
       nombre: 'gancho',
-      dur: 4.28,
+      dur: 4.15,
       vo: 'Si quieres subir el Alto de Letras por la ruta del Líbano, mira este video.'
     }, {
       nombre: 'que',
-      dur: 7.24,
+      dur: 7.99,
       vo: 'En el video anterior hablamos del ascenso al Alto de Letras por Fresno. Esta vez hablaremos del ascenso por el Líbano, Tolima.'
     }, {
       nombre: 'calor',
-      dur: 5.92,
-      vo: 'Etapa uno. La salida en clima caliente. Arrancas desde la parte baja, con temperatura alta y humedad.'
+      dur: 3.09,
+      vo: 'Etapa uno. La salida en clima caliente.'
     }, {
       nombre: 'repechos',
-      dur: 10.88,
+      dur: 11.35,
       vo: 'Etapa dos. Primer bloque de repechos. Antes de llegar al Líbano, el terreno ya empieza a picar hacia arriba. El calor te dispara la sudoración y te obliga a cuidar los electrolitos desde ya.'
     }, {
       nombre: 'libano',
-      dur: 11.41,
+      dur: 11.72,
       vo: 'Etapa tres. El paso por el Líbano. El paisaje cambia de cultivos cálidos a zonas cafeteras y bosques de niebla. La pendiente aquí no te va a perdonar, así que no quemes tus cuádriceps antes de tiempo.'
     }, {
       nombre: 'mitad',
-      dur: 10.04,
-      vo: 'Etapa cuatro. Mitad del camino. Cuando llevas varias horas subiendo, aparece el desgaste. Espalda tensa, cuello cargado y el estómago menos dispuesto a aceptar comida sólida.'
+      dur: 7.4,
+      vo: 'Etapa cuatro. Mitad del camino. Espalda tensa, cuello cargado y el estómago menos dispuesto a aceptar comida sólida.'
     }, {
       nombre: 'paramo',
-      dur: 12.36,
+      dur: 13.59,
       vo: 'Etapa cinco. Entrada al frío y al páramo. En el último tercio la temperatura cae con fuerza y el viento empieza a pegar de frente. Tu cuerpo lucha contra la gravedad y contra el enfriamiento de tus manos y de tus pies.'
     }, {
       nombre: 'hipoxia',
-      dur: 14.1,
+      dur: 14.45,
       vo: 'Etapa seis. La hipoxia de la altura. Te vas acercando a los tres mil seiscientos setenta y nueve metros, y el aire se siente más delgado. Cada aceleración cuesta el doble, y respirar con ritmo controlado es igual de importante que apretar los pedales.'
     }, {
       nombre: 'cima',
-      dur: 11.71,
+      dur: 10.8,
       vo: 'Y por último, llegar al Alto de Letras, donde te puedes tomar la famosa foto alzando tu bicicleta en el cartel. Haber llegado hasta acá es haber sobrevivido a tres climas distintos en un mismo esfuerzo continuo.'
     }, {
       nombre: 'verdad',
-      dur: 2.44,
+      dur: 2.55,
       vo: 'La verdad, esto es una verdadera locura.'
     } /*G*/],
     etapas: [et(3, 1, 'CLIMA CALIENTE', 70), et(5, 2, 'LOS REPECHOS', 70), et(8, 3, 'EL LÍBANO', 76), et(11, 4, 'MITAD DEL CAMINO', 62), et(14, 5, 'FRÍO Y PÁRAMO', 70), et(17, 6, 'LA HIPOXIA', 76)],
-    rotulos: [R(0, m_(0, 0.36), 'ALTO DE *LETRAS*', 1.15), R(m_(0, 0.36), m_(0, 0.70), 'RUTA DEL *LÍBANO*', 1.05), R(m_(1, 0.52), m_(2), 'POR *FRESNO*', 1.2), R(m_(2), m_(2, 0.5), 'ESTA VEZ...', 1.2), R(m_(2, 0.5), m_(3), 'LÍBANO, *TOLIMA*', 1.05), R(m_(4), m_(4, 0.46), 'PARTE *BAJA*', 1.15), R(m_(4, 0.46), m_(5), 'CALOR Y *HUMEDAD*', 1.0), R(m_(6), m_(6, 0.55), 'YA *PICA*', 1.3), R(m_(6, 0.55), m_(7), '*HACIA ARRIBA*', 1.1), R(m_(7), m_(7, 0.42), 'MÁS *SUDOR*', 1.2), R(m_(7, 0.42), m_(8), '*ELECTROLITOS*', 1.1), R(m_(9), m_(9, 0.5), 'ZONA *CAFETERA*', 1.05), R(m_(9, 0.5), m_(10), 'BOSQUE DE *NIEBLA*', 0.95), R(m_(10), m_(10, 0.46), 'NO *PERDONA*', 1.2), R(m_(10, 0.46), m_(11), 'CUIDA TUS *PIERNAS*', 0.95), R(m_(12), m_(13), 'EL *DESGASTE*', 1.15), R(m_(13), m_(13, 0.27), '*ESPALDA* TENSA', 1.05), R(m_(13, 0.27), m_(13, 0.5), '*CUELLO* CARGADO', 1.0), R(m_(13, 0.5), m_(14), 'NO ENTRA LA *COMIDA*', 0.9), R(m_(15), m_(15, 0.52), 'CAE LA *TEMPERATURA*', 0.88), R(m_(15, 0.52), m_(16), 'VIENTO DE *FRENTE*', 1.0), R(m_(16), m_(16, 0.42), 'CONTRA LA *GRAVEDAD*', 0.88), R(m_(16, 0.42), m_(16, 0.76), '*MANOS* HELADAS', 1.05), R(m_(16, 0.76), m_(17), 'Y *PIES* HELADOS', 1.05), R(m_(18, 0.62), m_(19), 'AIRE *DELGADO*', 1.1), R(m_(19), m_(19, 0.36), 'CUESTA EL *DOBLE*', 1.0), R(m_(19, 0.36), m_(19, 0.74), '*RESPIRA* CON RITMO', 0.92), R(m_(19, 0.74), m_(20), '¡*PEDALEA*!', 1.3), R(m_(20), m_(20, 0.30), '¡*LLEGASTE*!', 1.3), R(m_(20, 0.30), m_(20, 0.64), 'LA FAMOSA *FOTO*', 1.05), R(m_(21), m_(21, 0.62), '*3 CLIMAS*, 1 SUBIDA', 0.9), R(m_(22), I[23], '¿POR *CUÁL* SUBIRÍAS?', 0.88)],
+    rotulos: [R(0, m_(0, 0.36), 'ALTO DE *LETRAS*', 1.15), R(m_(0, 0.36), m_(0, 0.70), 'RUTA DEL *LÍBANO*', 1.05), R(m_(1, 0.52), m_(2), 'POR *FRESNO*', 1.2), R(m_(2), m_(2, 0.5), 'ESTA VEZ...', 1.2), R(m_(2, 0.5), m_(3), 'LÍBANO, *TOLIMA*', 1.05), R(m_(4), m_(5), 'CALOR Y *HUMEDAD*', 1.0), R(m_(6), m_(6, 0.55), 'YA *PICA*', 1.3), R(m_(6, 0.55), m_(7), '*HACIA ARRIBA*', 1.1), R(m_(7), m_(7, 0.42), 'MÁS *SUDOR*', 1.2), R(m_(7, 0.42), m_(8), '*ELECTROLITOS*', 1.1), R(m_(9), m_(9, 0.5), 'ZONA *CAFETERA*', 1.05), R(m_(9, 0.5), m_(10), 'BOSQUE DE *NIEBLA*', 0.95), R(m_(10), m_(10, 0.46), 'NO *PERDONA*', 1.2), R(m_(10, 0.46), m_(11), 'CUIDA TUS *PIERNAS*', 0.95), R(m_(12), m_(13), 'EL *DESGASTE*', 1.15), R(m_(13), m_(13, 0.27), '*ESPALDA* TENSA', 1.05), R(m_(13, 0.27), m_(13, 0.5), '*CUELLO* CARGADO', 1.0), R(m_(13, 0.5), m_(14), 'NO ENTRA LA *COMIDA*', 0.9), R(m_(15), m_(15, 0.52), 'CAE LA *TEMPERATURA*', 0.88), R(m_(15, 0.52), m_(16), 'VIENTO DE *FRENTE*', 1.0), R(m_(16), m_(16, 0.42), 'CONTRA LA *GRAVEDAD*', 0.88), R(m_(16, 0.42), m_(16, 0.76), '*MANOS* HELADAS', 1.05), R(m_(16, 0.76), m_(17), 'Y *PIES* HELADOS', 1.05), R(m_(18, 0.62), m_(19), 'AIRE *DELGADO*', 1.1), R(m_(19), m_(19, 0.36), 'CUESTA EL *DOBLE*', 1.0), R(m_(19, 0.36), m_(19, 0.74), '*RESPIRA* CON RITMO', 0.92), R(m_(19, 0.74), m_(20), '¡*PEDALEA*!', 1.3), R(m_(20), m_(20, 0.30), '¡*LLEGASTE*!', 1.3), R(m_(20, 0.30), m_(20, 0.64), 'LA FAMOSA *FOTO*', 1.05), R(m_(21), m_(21, 0.62), '*3 CLIMAS*, 1 SUBIDA', 0.9), R(m_(22), I[23], '¿POR *CUÁL* SUBIRÍAS?', 0.88)],
     contadores: [{
       de: 0,
       a: 3679,
@@ -1715,6 +1699,6 @@
       esfuerzo: 'rojo',
       locura: 'rojo'
     },
-    suena: [['whoosh', 0.02, 0.36], ['rueda', 0.1, 0.45], ['viento', 0.2, 0.25], WH(0, 0.36), ['jadeo', m_(0, 0.45), 0.3], WH(0, 0.7), WH(1), WH(1, 0.52), ['pop', m_(1, 0.6), 0.3], WH(2), ['pop', m_(2, 0.15), 0.3], WH(2, 0.5), ['pop', m_(2, 0.5) + 0.75, 0.45], ['pop', m_(2, 0.5) + 1.55, 0.5], WH(3), ['rueda', W(3, 0.2), 0.5], WH(4), WH(4, 0.46), ['jadeo', m_(4, 0.6), 0.3], WH(5), ['rueda', W(5, 0.2), 0.45], WH(6), ['jadeo', m_(6, 0.2), 0.35], WH(6, 0.55), ['jadeo', m_(6, 0.7), 0.35], WH(7), ['jadeo', m_(7, 0.15), 0.35], WH(7, 0.42), ['agua', m_(7, 0.62), 0.3], WH(8), ['campana', W(8, 0.6), 0.25], ['publico', W(8, 0.2), 0.5], WH(9), ['rueda', W(9, 0.2), 0.45], WH(9, 0.5), ['viento', m_(9, 0.55), 0.3], WH(10), ['jadeo', m_(10, 0.15), 0.4], WH(10, 0.46), ['rueda', m_(10, 0.5), 0.45], WH(11), ['viento', W(11, 0.1), 0.3], WH(12), ['jadeo', m_(12, 0.2), 0.4], WH(13), ['crunch', m_(13, 0.08), 0.18], WH(13, 0.27), WH(13, 0.5), ['error', m_(13, 0.62), 0.25], WH(14), ['viento', W(14, 0.1), 0.45], WH(15), ['ding', m_(15, 0.2), 0.2], WH(15, 0.52), ['viento', m_(15, 0.55), 0.6], WH(16), ['jadeo', m_(16, 0.1), 0.4], WH(16, 0.42), ['viento', m_(16, 0.45), 0.4], WH(16, 0.76), WH(17), ['viento', W(17, 0.1), 0.35], WH(18), ['rueda', W(18, 0.2), 0.4], ['ding', m_(18, 0.5), 0.35], WH(18, 0.62), ['jadeo', m_(18, 0.68), 0.45], WH(19), ['jadeo', m_(19, 0.1), 0.45], WH(19, 0.36), WH(19, 0.74), ['rueda', m_(19, 0.76), 0.5], WH(20), ['publico', W(20, 0.1), 0.9], WH(20, 0.3), WH(20, 0.64), ['click', m_(20, 0.64) + 0.95, 0.6], WH(21), ['pop', m_(21, 0.16), 0.45], ['pop', m_(21, 0.34), 0.45], ['pop', m_(21, 0.52), 0.5], WH(21, 0.62), ['publico', m_(21, 0.66), 0.7], WH(22)]
+    suena: [['whoosh', 0.02, 0.36], ['rueda', 0.1, 0.45], ['viento', 0.2, 0.25], WH(0, 0.36), ['jadeo', m_(0, 0.45), 0.3], WH(0, 0.7), WH(1), WH(1, 0.52), ['pop', m_(1, 0.6), 0.3], WH(2), ['pop', m_(2, 0.15), 0.3], WH(2, 0.5), ['pop', m_(2, 0.5) + 0.75, 0.45], ['pop', m_(2, 0.5) + 1.55, 0.5], WH(3), ['rueda', W(3, 0.2), 0.5], WH(4), ['jadeo', m_(4, 0.4), 0.3], WH(5), ['rueda', W(5, 0.2), 0.45], WH(6), ['jadeo', m_(6, 0.2), 0.35], WH(6, 0.55), ['jadeo', m_(6, 0.7), 0.35], WH(7), ['jadeo', m_(7, 0.15), 0.35], WH(7, 0.42), ['agua', m_(7, 0.62), 0.3], WH(8), ['campana', W(8, 0.6), 0.25], ['publico', W(8, 0.2), 0.5], WH(9), ['rueda', W(9, 0.2), 0.45], WH(9, 0.5), ['viento', m_(9, 0.55), 0.3], WH(10), ['jadeo', m_(10, 0.15), 0.4], WH(10, 0.46), ['rueda', m_(10, 0.5), 0.45], WH(11), ['viento', W(11, 0.1), 0.3], WH(12), ['jadeo', m_(12, 0.2), 0.4], WH(13), ['crunch', m_(13, 0.08), 0.18], WH(13, 0.27), WH(13, 0.5), ['error', m_(13, 0.62), 0.25], WH(14), ['viento', W(14, 0.1), 0.45], WH(15), ['ding', m_(15, 0.2), 0.2], WH(15, 0.52), ['viento', m_(15, 0.55), 0.6], WH(16), ['jadeo', m_(16, 0.1), 0.4], WH(16, 0.42), ['viento', m_(16, 0.45), 0.4], WH(16, 0.76), WH(17), ['viento', W(17, 0.1), 0.35], WH(18), ['rueda', W(18, 0.2), 0.4], ['ding', m_(18, 0.5), 0.35], WH(18, 0.62), ['jadeo', m_(18, 0.68), 0.45], WH(19), ['jadeo', m_(19, 0.1), 0.45], WH(19, 0.36), WH(19, 0.74), ['rueda', m_(19, 0.76), 0.5], WH(20), ['publico', W(20, 0.1), 0.9], WH(20, 0.3), WH(20, 0.64), ['click', m_(20, 0.64) + 0.95, 0.6], WH(21), ['pop', m_(21, 0.16), 0.45], ['pop', m_(21, 0.34), 0.45], ['pop', m_(21, 0.52), 0.5], WH(21, 0.62), ['publico', m_(21, 0.66), 0.7], WH(22)]
   });
 })(window);
