@@ -381,6 +381,9 @@
   toma(5.76, 8.30, 'el estadio', {
     c: [20, 50],
     lug: {
+      alto: function () {
+        return -0.45;
+      },
       largo: [-70, 70],
       ancho: [-62, 62],
       paso: 2.4
@@ -1206,6 +1209,9 @@
     c: [PI.CX, 57.8],
     luz: LUZ.estadioOro,
     lug: {
+      alto: function () {
+        return -0.45;
+      },
       largo: [-90, 90],
       ancho: [-60, 60],
       paso: 2.4
