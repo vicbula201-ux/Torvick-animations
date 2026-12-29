@@ -165,6 +165,7 @@ function fmtT(s) {
     for (let c = 0; c < cuantos; c++) {
       const nom = path.join(dirTrozos, String(c).padStart(4, '0')), debe = Math.min(n, (c + 1) * TROZO) - c * TROZO;
       const hay = +execFileSync('ffprobe', ['-v', 'error', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', nom + '.mp4']).toString().trim();
+      if (hay < debe && c === cuantos - 1) { fs.rmSync(nom + '.mp4'); continue; }   // el sonido corta los ultimos cuadros al unir: el tramo final se graba otra vez
       if (hay !== debe) throw new Error('el tramo ' + c + ' salio de ' + hay + ' cuadros y debe tener ' + debe + ': grabar el video entero');
       if (rehacer.some(r => r[0] * fps < (c + 1) * TROZO && r[1] * fps > c * TROZO)) fs.rmSync(nom + '.mp4');
       else fs.writeFileSync(nom + '.cues.json', c === 0 ? previos : '[]');

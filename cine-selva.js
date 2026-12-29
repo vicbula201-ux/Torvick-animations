@@ -767,14 +767,17 @@
             i;
           for (i = 0; i < 120; i++) {
             var s = azar(i * 1.7) < 0.5 ? -1 : 1;
-            L.push([s * (1.5 + 13 * Math.pow(azar(i * 2.3), 1.2)), lerp(-13, 24, azar(i * 3.1)), 0.5 + 1.7 * azar(i * 5.7), i]);
+            var fx = s * (1.5 + 13 * Math.pow(azar(i * 2.3), 1.2)),
+              fz = lerp(-13, 24, azar(i * 3.1));
+            if (fx > 1.4 && fx < 5.0 && fz > -0.5 && fz < 11) continue;
+            L.push([fx, fz, 0.5 + 1.7 * azar(i * 5.7), i]);
           }
           return C.frailejones(L, A.paramo, {
             hojas: 34
           });
         }, ID, {
-          linea: 0.0010
-        });
+          linea: 0
+        }); // sin contorno: en hojas de una cara sale negro; el hueco es por donde pasa la camara
         pon(ob, 'paM', function () {
           return C.matas(5200, 9, -10, 10, -14, 24, A.paramo, {
             h: [0.12, 0.38],
