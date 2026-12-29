@@ -1143,7 +1143,8 @@
     });
   }
   // el cartel de la cima: tabla grande sobre dos troncos y un muro de piedra
-  var CS = null;
+  var CS = null,
+    LEMA = '3.680 M';
   function cartelCima() {
     if (CS) return CS;
     var m = new C.Malla(),
@@ -1184,7 +1185,7 @@
       c.fillText('ALTO DE LETRAS', w / 2, 240, w * 0.92);
       c.fillStyle = '#FFC800';
       c.font = '150px "Archivo Black", Arial Black, Arial';
-      c.fillText('3.680 M', w / 2 - 440, 470);
+      c.fillText(LEMA, w / 2 - 440, 470);
       c.fillStyle = '#FFFFFF';
       c.font = '700 92px "Barlow Semi Condensed", Arial';
       c.fillText('SOBRE EL NIVEL DEL MAR', w / 2 + 400, 474, 900);
@@ -1216,7 +1217,12 @@
   function yC(x, z) {
     return CIMAV.ALTO(x, z);
   }
-  function cima(ob, u) {
+  function cima(ob, u, lema) {
+    lema = lema || '3.680 M';
+    if (lema !== LEMA) {
+      LEMA = lema;
+      CS = null;
+    }
     var V = CIMAV,
       A = V.ALTO;
     pintura(ob, V);
@@ -3762,6 +3768,12 @@
     DURO: DURO,
     CIMAV: CIMAV,
     cima: cima,
+    pueblo: pueblo,
+    PC: PC,
+    yC: yC,
+    gente: gente,
+    neblina: neblina,
+    fumarola: fumarola,
     luces: {
       ALBA: ALBA,
       CALOR: CALOR,

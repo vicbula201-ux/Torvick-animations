@@ -175,11 +175,11 @@
   function pueblito(id, a, b) { return C.senal(id, [[a, 0.40, '#FFFFFF', '', b ? 0.36 : 0.5]].concat(b ? [[b, 0.22, '#FFC800', '700 ', 0.74]] : []), 2.5, 1.0, { fondo: VERDE, y: 1.9 }); }
   function pendiente() { return C.senal('pen', [], 0.95, 0.95, { fondo: '#FFC800', borde: '#14110F', y: 1.75, postes: 1, pinta: function (c, W, H) { c.fillStyle = '#14110F'; c.beginPath(); c.moveTo(150, 800); c.lineTo(880, 800); c.lineTo(880, 330); c.closePath(); c.fill(); c.lineWidth = 34; c.strokeStyle = '#14110F'; [[330, 560], [560, 415]].forEach(function (p) { c.beginPath(); c.arc(p[0], p[1], 78, 0, 7); c.stroke(); }); c.lineWidth = 26; c.beginPath(); c.moveTo(330, 560); c.lineTo(400, 400); c.lineTo(560, 415); c.moveTo(400, 400); c.lineTo(520, 300); c.stroke(); } }); }
   // el cartel de la cima: tabla grande sobre dos troncos y un muro de piedra
-  var CS = null; function cartelCima() {
+  var CS = null, LEMA = '3.680 M'; function cartelCima() {
     if (CS) return CS; var m = new C.Malla(), W = 5.6, H = 1.75, y = 1.62; [-1, 1].forEach(function (s) { m.tubo([[s * 2.35, -0.4, -0.12], [s * 2.35, 2, -0.12], [s * 2.35, 3.75, -0.12]], 0.13, C.colorL(0x6E4A2C), 0, 10); }); m.viga([-W / 2 - 0.09, y + H / 2, -0.03], [W / 2 + 0.09, y + H / 2, -0.03], 0.05, H / 2 + 0.09, C.colorL(0x5A3A22), 0);
     for (var i = 0; i < 26; i++) { var a = i % 13, f = Math.floor(i / 13); C.bulto(m, [-3 + a * 0.5 + 0.25 * f, 0.22 + 0.34 * f, -0.05 + 0.10 * (azar(i) - 0.5)], 0.29 + 0.05 * azar(i * 3), i * 2.3, C.colorL([0x8E887C, 0x7A7468, 0xA29A8A][i % 3]), 0, { d: 2, ru: 0.4, ey: 0.75 }); }
     var g = m.geo(), T = global.THREE, L = C.juntar([{ geo: new T.BoxGeometry(W, H, 0.03), color: 0xFFFFFF, tipo: 8, p: [0, y + H / 2, 0.045] }]);
-    var tx = C.cartel(2048, 640, function (c, w, h) { c.fillStyle = '#0E7A4B'; c.fillRect(0, 0, w, h); c.strokeStyle = '#FFFFFF'; c.lineWidth = 16; c.strokeRect(26, 26, w - 52, h - 52); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#FFFFFF'; c.font = '232px "Archivo Black", Arial Black, Arial'; c.fillText('ALTO DE LETRAS', w / 2, 240, w * 0.92); c.fillStyle = '#FFC800'; c.font = '150px "Archivo Black", Arial Black, Arial'; c.fillText('3.680 M', w / 2 - 440, 470); c.fillStyle = '#FFFFFF'; c.font = '700 92px "Barlow Semi Condensed", Arial'; c.fillText('SOBRE EL NIVEL DEL MAR', w / 2 + 400, 474, 900); });
+    var tx = C.cartel(2048, 640, function (c, w, h) { c.fillStyle = '#0E7A4B'; c.fillRect(0, 0, w, h); c.strokeStyle = '#FFFFFF'; c.lineWidth = 16; c.strokeRect(26, 26, w - 52, h - 52); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#FFFFFF'; c.font = '232px "Archivo Black", Arial Black, Arial'; c.fillText('ALTO DE LETRAS', w / 2, 240, w * 0.92); c.fillStyle = '#FFC800'; c.font = '150px "Archivo Black", Arial Black, Arial'; c.fillText(LEMA, w / 2 - 440, 470); c.fillStyle = '#FFFFFF'; c.font = '700 92px "Barlow Semi Condensed", Arial'; c.fillText('SOBRE EL NIVEL DEL MAR', w / 2 + 400, 474, 900); });
     return (CS = { palos: g, tabla: L, cartel: tx, cartelA: [-W / 2, y, W, H] });
   }
 
@@ -187,7 +187,7 @@
   var CIMAV = via('ci', { pen: 0.03, cur: [[3, 40, 0]], sube: 0.10, alto: 5, cae: 0.12, hondo: 14, berma: 11, rug: 0.8, ondas: 7, tierra: 0x86794A, tierra2: 0xB09A60, asfalto: 0x4A4C50 });
   var PC = [CIMAV.R(40) - 8.2, 40];   // donde esta el cartel (del lado del filo; mira a -z y a la ruta)
   function yC(x, z) { return CIMAV.ALTO(x, z); }
-  function cima(ob, u) {
+  function cima(ob, u, lema) { lema = lema || '3.680 M'; if (lema !== LEMA) { LEMA = lema; CS = null; }
     var V = CIMAV, A = V.ALTO; pintura(ob, V); sierra(ob, 'ci', [0x7E8E96, 0x9AA6A8], 260, 60); var S = cartelCima(), M = C.Mt([PC[0], A(PC[0], PC[1]) - 0.05, PC[1]], 180, 1); ob.push({ id: 'cspalos', geo: S.palos, M: M, linea: 0.0014 }); ob.push({ id: 'cstabla', geo: S.tabla, M: M, cartel: S.cartel, cartelA: S.cartelA, linea: 0.0014 });
     ob.push({ id: 'ruiz', geo: una('ruiz', NEVADO), M: C.Mt([-260, -60, 760], 0, 1), linea: 0, sombra: false }); pone(ob, 'ci-nubes', function () { return C.nubes({ y: -34, n: 150, x: [-760, -60], z: [40, 760], r: [22, 66], sem: 5, tonos: [0xFFEBD2, 0xC9C6D8] }); }, { linea: 0, sombra: false });
     C.flamea(ob, 'col', u, { p: [PC[0] + 3.75, A(PC[0] + 3.75, 40.4), 40.4], alto: 5.6, w: 2.0, h: 1.34, dir: [0.80, -0.60], fuerza: 0.9 }); C.flamea(ob, 'tol', u + 3, { p: [PC[0] - 3.75, A(PC[0] - 3.75, 40.4), 40.4], alto: 5.0, w: 1.7, h: 1.14, franjas: [[0.333, 0xF4F1EA], [0.667, 0x2F8A4E], [1.01, 0xF4F1EA]], dir: [0.80, -0.60], fuerza: 0.9 });
@@ -427,7 +427,7 @@
       .concat([3.0, 18.0, 28.3, 29.6, 51.1, 51.95, 52.8, 65.8, 68.2, 69.0, 72.95, 73.9].map(function (t, i) { return ['jadeo', t, i > 3 ? 0.9 : 0.6]; }))
       .concat([[1.1, 0.5], [16.7, 0.3], [25.7, 0.4], [46.2, 0.7], [48.6, 0.5], [54.0, 0.6], [56.5, 0.5], [59.2, 0.6], [62.6, 0.8], [63.9, 1.1], [65.2, 0.7], [69.9, 0.7], [71.2, 0.6], [77.4, 0.5], [79.5, 0.5], [85.4, 0.4]].map(function (q) { return ['viento', q[0], q[1]]; })).filter(function (q) { return q[2] > 0; }) });
 
-  C.LETRAS = { PLANO: PLANO, CAFE: CAFE, BOSQUE: BOSQUE, FILO: FILO, PARAMO: PARAMO, DURO: DURO, CIMAV: CIMAV, cima: cima, luces: { ALBA: ALBA, CALOR: CALOR, DIA: DIA, NUBE: NUBE, FRIO: FRIO, CIMA: CIMA } };   // para la ruta del Libano
+  C.LETRAS = { PLANO: PLANO, CAFE: CAFE, BOSQUE: BOSQUE, FILO: FILO, PARAMO: PARAMO, DURO: DURO, CIMAV: CIMAV, cima: cima, pueblo: pueblo, PC: PC, yC: yC, gente: gente, neblina: neblina, fumarola: fumarola, luces: { ALBA: ALBA, CALOR: CALOR, DIA: DIA, NUBE: NUBE, FRIO: FRIO, CIMA: CIMA } };   // para la ruta del Libano
   function ESCENAS() { return [
     { nombre: 'gancho', dur: 5.66, vo: 'Si estás loco y algún día quieres subir el Alto de Letras en bicicleta, mira este video.' },
     { nombre: 'que-es', dur: 4.17, vo: 'El Alto de Letras es un puerto de montaña situado en Caldas, Colombia.' },
