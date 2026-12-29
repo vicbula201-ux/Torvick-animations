@@ -488,8 +488,15 @@
           y: 2.1,
           r: 0.07
         });
-        var y = -12 + C.altoNazare(-22, 34);
-        C.ponSenal(ob, 'ev', SE, [80.2, y - 0.1, 34.5], 20);
+        var y = -12 + C.altoNazare(-15.6, 34.5);
+        C.ponSenal(ob, 'ev', SE, [89.4, y - 0.1, 34.5], 14);
+        pon(ob, 'ev-pie', function () {
+          return C.juntar([-2.05, 2.05].map(function (x) {
+            return P.caja(0.62, 0.34, 0.62, 0xB8B4AA, 0, [x, 0.02, 0]);
+          }));
+        }, C.Mt([89.4, y, 34.5], 14), {
+          linea: 0.0012
+        });
         [0, 1, 2].forEach(function (i) {
           var z = 27 - i * 11,
             x = 105 - 20 + i * 2.2;
@@ -504,7 +511,7 @@
           });
         });
       },
-      cam: cam4([88.5, 26.6, 56], [70, 24.4, -6], [86.0, 27.4, 52.5], [67, 25.2, -10], [48, 44], {
+      cam: cam4([93.1, 26.6, 57], [80.6, 24.4, -6], [92.0, 27.2, 54.5], [81.6, 25.0, -10], [48, 46], {
         mano: 0.05
       })
     });
@@ -573,6 +580,10 @@
       };
     }
   }, {
+    modelo: de({
+      fino: true,
+      manoR: 'borde'
+    }),
     cara: function (t) {
       return t < 13.3 ? SERIO(t) : BIEN(t);
     },
@@ -581,10 +592,12 @@
         e = 1 - suave(1.65, 2.3, u);
       p.torax[1] += 12 * e;
       p.cabeza[1] += 52 * e;
-      C.lleva(p, 'R', [1.5 - 0.42, 1.24, -2.4 + 0.13], 1, {
-        polo: [-1, -0.7, 0],
-        dedos: norma([-0.55, 0.75, 0.15]),
-        pulgar: norma([0.3, 0.4, 0.9])
+      C.toma3(p, 'R', 'borde', {
+        en: [1.5 - 0.400, 1.13, -2.4 + 0.135],
+        eje: norma([-1, 0.10, 0.05]),
+        cara: [0.05, 0, 1]
+      }, 1, {
+        polo: [-0.5, -1, -0.5]
       });
       return p;
     },
@@ -2200,24 +2213,15 @@
         };
       }
     }, {
+      modelo: de({
+        fino: true,
+        manoR: 'senala'
+      }),
       cara: FEL,
       pose: function (u) {
-        var p = deTecho(u, [1.5, 0, -3.6], 6),
-          F = C.esqueleto(p),
-          e = suave(0.25, 0.75, u);
-        p.torax[0] -= 5 * e;
-        F = C.esqueleto(p);
-        DOS.forEach(function (n) {
-          var l = n[1],
-            a = C.pegado(F, 'torax', [l * 0.30, 0.98, 0.20]),
-            b = C.pegado(F, 'cabeza', [l * 0.135, 1.845, 0.02]);
-          C.lleva(p, n[0], mez(a, b, e), 1, {
-            polo: [l, lerp(-0.8, 0.25, e), -0.1],
-            dedos: norma([-l * lerp(0.1, 0.75, e), 0.75, lerp(0.8, -0.1, e)]),
-            pulgar: norma([-l * 0.3, 0.3, -1])
-          });
+        return C.loco(deTecho(u, [1.32, 0, -3.6], 6), u, suave(0.25, 0.70, u), {
+          lejos: 0.375
         });
-        return p;
       },
       polvo: function (e, u) {
         for (var i = 0; i < 620; i++) {
@@ -2233,7 +2237,7 @@
           e(x + (azar(s + 2) - 0.5) * 5 * te, y, -13.5 - 2 * azar(s + 3) + (0.5 + 2.2 * azar(s + 4)) * te, br ? 0.7 + 1.9 * te * azar(s + 5) : 0.03 + 0.05 * azar(s + 5), i, 1, br ? 0 : 1, i * 1.3, 0.96, 0.985, 1, (br ? 0.62 : 0.95) * (1 - te / vi));
         }
       },
-      cam: cam4([1.7, 1.35, 0.9], [0.8, 1.75, -5], [1.35, 1.45, -0.5], [1.0, 1.72, -5], [50, 48], {
+      cam: cam4([1.7, 1.35, 0.9], [0.8, 1.75, -5], [1.30, 1.50, -1.35], [1.10, 1.66, -5], [50, 46], {
         mano: 0.05,
         r: [-2, 2]
       })

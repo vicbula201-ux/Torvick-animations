@@ -70,8 +70,8 @@
   // colgado del arnes, con las manos en los mandos
   function colgado(t, o) {
     o = Object.assign({ p: [0, 0, 0], rumbo: 0, mece: 1, fase: 0, frena: 0, rola: 0 }, o || {}); var s0 = C.sitio(o.p, o.rumbo), w = o.mece * 4 * Math.sin(t * 1.9 + o.fase), q = { o: o.p, rumbo: o.rumbo, pelvis: [-9, 0, o.rola + w * 0.4], abdomen: [5, 0, 0], torax: [5, 0, 0], cuello: [2, 0, 0], cabeza: [5, 0, 0], hombroL: 14, hombroR: 14 };
-    DOS.forEach(function (n) { var l = n[1], y = lerp(0.93, 0.36, o.frena); q['pie' + n[0]] = { p: s0.w(l * 0.125, -0.735 + 0.03 * l * Math.sin(t * 1.4 + o.fase), 0.20 + 0.05 * Math.sin(t * 2.1 + l + o.fase)), cab: 20, polo: s0.d(l * 0.2, 0.3, 1) }; C.lleva(q, n[0], s0.w(l * lerp(0.235, 0.30, o.frena), y, lerp(0.07, 0.14, o.frena)), 1, { polo: s0.d(l, -0.6, -0.1), dedos: s0.d(-l * 0.35, lerp(0.7, -0.1, o.frena), 0.7), pulgar: s0.d(-l * 0.6, 0.2, -0.5) }); });
-    return q;
+    DOS.forEach(function (n) { var l = n[1]; q['pie' + n[0]] = { p: s0.w(l * 0.125, -0.735 + 0.03 * l * Math.sin(t * 1.4 + o.fase), 0.20 + 0.05 * Math.sin(t * 2.1 + l + o.fase)), cab: 20, polo: s0.d(l * 0.2, 0.3, 1) }; });
+    C.mandos(q, s0.w, s0.d, o); return q;
   }
 
   /* ---------------- el avion de salto: ala alta, dos motores, puerta grande a la izquierda (+x) ---------------- */

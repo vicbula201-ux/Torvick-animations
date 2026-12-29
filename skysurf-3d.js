@@ -780,7 +780,7 @@
           e = suave(0, 1, q);
         return {
           p: add(add(o, [lerp(-1.9, -2.3, e), lerp(-0.55, 0.05, e), lerp(1.1, 2.3, e)]), C.mano(t, 0.04, 2)),
-          m: add(o, [0, lerp(-0.50, 0.12, e), 0]),
+          m: add(o, [0, lerp(-0.42, 0.42, e), 0]),
           fov: 54,
           rola: lerp(8, -3, e),
           ap: 0.004
@@ -1059,7 +1059,7 @@
         var e = suave(0.35, 1, q);
         return {
           p: add([lerp(1.15, 0.65, q), lerp(-0.42, 0.25, e), lerp(1.75, 2.85, e)], C.mano(t, 0.02, 3)),
-          m: [lerp(0.05, 0, e), lerp(-0.78, 0.02, e), 0.02],
+          m: [lerp(0.05, 0, e), lerp(-0.78, 0.20, e), 0.02],
           fov: lerp(29, 50, e),
           rola: lerp(-9, 3, q),
           libre: true,
@@ -1089,10 +1089,13 @@
           rola: 6 * Math.sin(u * 2)
         }),
         x = suave(0.55, 0.95, u);
-      return C.lleva(p, 'R', add(p.o, [-0.30, 0.42 + 0.015 * Math.sin(u * 14), 0.80]), x, {
-        polo: [-1, -0.5, 0.1],
-        dedos: norma([0.75, 0.62, -0.15]),
-        pulgar: [0, 0.4, 0.9]
+      var F = C.esqueleto(p),
+        y = C.pegado(F, 'cabeza', [-0.105, 1.935, 0.075 + 0.006 * Math.sin(u * 9)]),
+        d = norma([0.80, 0.42, 0.42]);
+      return C.lleva(p, 'R', sub(y, mul(d, 0.158)), x, {
+        polo: [-1, -0.35, 0.1],
+        dedos: d,
+        pulgar: norma([-0.45, 0.88, 0])
       });
     },
     polvo: aire({
@@ -1660,6 +1663,16 @@
      ============================================================ */
   var A1 = [AM, NE, 0x2B6FC4],
     A2 = [0xE07A2B, NE, 0xF4F1EA];
+  function MANG(m) {
+    return Object.assign({}, m, {
+      manoL: 'mango',
+      manoR: 'mango'
+    });
+  }
+  function vela(ob, id, F, M, c, t, o) {
+    G.ala(ob, id, M, c, t, o);
+    C.manijas(ob, id + 'mj', F, M);
+  }
   function bajo(u, o) {
     o = Object.assign({
       p: [0, 0, 0],
@@ -1669,7 +1682,7 @@
       gira: 90
     }, o || {});
     var y = lerp(0.90, 0.40, o.frena);
-    return C.enTabla(u, {
+    var q = C.enTabla(u, {
       p: o.p,
       gira: o.gira,
       echa: 5 * Math.sin(u * 1.8 + o.f),
@@ -1681,6 +1694,9 @@
       viento: 0.5,
       f: o.f,
       manos: [[lerp(0.24, 0.31, o.frena), y, 0.08], [-lerp(0.24, 0.31, o.frena), y, 0.08]]
+    });
+    return C.mandos(q, q.loc, q.dir, {
+      frena: o.frena
     });
   }
   (function () {
@@ -1699,7 +1715,10 @@
             gc: -10 * (1 - s),
             manos: [[lerp(0.70, 0.24, s), lerp(0.46, 0.90, s), 0.10], [lerp(lerp(-0.70, -0.24, s), -0.34, jala), lerp(lerp(0.46, 0.90, s), 0.06, jala), lerp(0.10, 0.27, jala)]]
           });
-        return a;
+        return C.mandos(a, a.loc, a.dir, {
+          kL: suave(J + 0.30, J + 0.95, u),
+          kR: suave(J + 0.38, J + 1.05, u)
+        });
       });
     toma(54.61, 57.42, 'abre el paracaidas', 'cielo', {
       ci: {
@@ -1707,7 +1726,7 @@
         v: 40,
         sem: 1
       },
-      modelo: TOR,
+      modelo: MANG(TOR),
       pose: R.pose,
       cara: function (t) {
         return t < 56.1 ? CONC(t) : FEL(t);
@@ -1721,6 +1740,7 @@
           G.ala(ob, 'ala0', M, A1, t, {
             k: 0.05 + 0.95 * a + 0.06 * Math.sin(u * 20) * (1 - a)
           });
+          if (u > J + 0.95) C.manijas(ob, 'mj', F[0], M);
         }
       },
       polvo: function (e, u) {
@@ -1761,11 +1781,11 @@
         sem: 3
       },
       figs: [{
-        modelo: TOR,
+        modelo: MANG(TOR),
         pose: R2.pose,
         cara: FEL
       }, {
-        modelo: CAM,
+        modelo: MANG(CAM),
         lejos: true,
         cara: BIEN,
         pose: function (u) {
@@ -1779,8 +1799,8 @@
       sombraR: 5,
       obj: function (ob, u, t, F) {
         R2.tabla(ob, u);
-        G.ala(ob, 'ala0', C.Mr(C.pegado(F[0], 'torax', [0, 1.38, -0.05]), -4, 8, 4 * Math.sin(u * 0.9)), A1, u);
-        G.ala(ob, 'ala1', C.Mr(C.pegado(F[1], 'torax', [0, 1.38, -0.05]), -4, -10, 4 * Math.sin(u * 0.8 + 2)), A2, u + 3);
+        vela(ob, 'ala0', F[0], C.Mr(C.pegado(F[0], 'torax', [0, 1.38, -0.05]), -4, 8, 4 * Math.sin(u * 0.9)), A1, u);
+        vela(ob, 'ala1', F[1], C.Mr(C.pegado(F[1], 'torax', [0, 1.38, -0.05]), -4, -10, 4 * Math.sin(u * 0.8 + 2)), A2, u + 3);
       },
       cam: function (q, t, u, F) {
         var o = F[0].pelvis.o,
@@ -1813,11 +1833,11 @@
       });
     toma(60.92, 63.70, 'en tierra', 'pista', {
       figs: [{
-        modelo: TOR,
+        modelo: MANG(TOR),
         pose: R3.pose,
         cara: FEL
       }, {
-        modelo: CAM,
+        modelo: MANG(CAM),
         lejos: true,
         cara: BIEN,
         pose: function (u) {
@@ -1836,10 +1856,10 @@
       obj: function (ob, u, t, F) {
         R3.tabla(ob, u);
         var c = suave(L + 0.25, L + 1.5, u);
-        G.ala(ob, 'ala0', C.Mr(C.pegado(F[0], 'torax', [0, 1.38, -0.05]), -4 - 42 * c, 0, 3 * Math.sin(u * 2)), A1, u, {
+        vela(ob, 'ala0', F[0], C.Mr(C.pegado(F[0], 'torax', [0, 1.38, -0.05]), -4 - 42 * c, 0, 3 * Math.sin(u * 2)), A1, u, {
           k: 1 - 0.35 * c
         });
-        G.ala(ob, 'ala1', C.Mr(C.pegado(F[1], 'torax', [0, 1.38, -0.05]), -4, -14, 4 * Math.sin(u + 2)), A2, u + 3);
+        vela(ob, 'ala1', F[1], C.Mr(C.pegado(F[1], 'torax', [0, 1.38, -0.05]), -4, -14, 4 * Math.sin(u + 2)), A2, u + 3);
       },
       polvo: function (e, u, t, F) {
         if (u > L) for (var i = 0; i < 40; i++) {
@@ -1906,7 +1926,10 @@
     visera: false,
     gorra: true,
     manoL: 'relajada',
-    manoR: 'relajada'
+    manoR: 'relajada',
+    colores: Object.assign({}, TOR.colores, {
+      guantes: null
+    })
   });
   toma(63.70, 66.42, 'asi se competia', 'pista', {
     modelo: CARA,
@@ -2155,7 +2178,9 @@
   })();
   // Tor frente a las piramides
   toma(77.00, 79.36, 'una completa locura', 'duna', {
-    modelo: CARA,
+    modelo: Object.assign({}, CARA, {
+      manoR: 'senala'
+    }),
     cara: function (t) {
       return k.boca(t, {
         cejas: -0.1,
@@ -2168,9 +2193,10 @@
         su = function (x, z) {
           return S.duna.lugar.alto(x, z);
         };
-      return conTabla(T, {
-        suelo: su
-      });
+      return C.loco(conTabla(T, {
+        suelo: su,
+        w: 1 - suave(77.35, 77.7, T)
+      }), T, suave(77.45, 77.85, T));
     },
     obj: function (ob) {
       tablaParada(ob, [0.60, 0.75, 0.10], -16);
@@ -2201,15 +2227,20 @@
   function pregunta(a, b, n, q) {
     toma(a, b, n, 'losa', {
       figs: [{
-        modelo: CARA,
+        modelo: Object.assign({}, CARA, {
+          manoR: 'senala'
+        }),
         cara: function (t) {
           return k.boca(t, q.cara ? q.cara(t) : null);
         },
         pose: function (u) {
           var T = a + u;
-          return conTabla(T, {
-            w: suave(q.g[0], q.g[0] + 0.3, T) * (1 - suave(q.g[1], q.g[1] + 0.3, T))
-          });
+          var p = conTabla(T, {
+              w: 0
+            }),
+            v = voz(T);
+          p.torax = add(p.torax, [2 * v, 8, 0]);
+          return C.miraA(C.senalaCamara(p, suave(q.g[0], q.g[0] + 0.35, T) * (1 - suave(q.g[1], q.g[1] + 0.3, T)), add(q.ojo, [0, 0.03 * v, 0]), {}), q.ojo);
         }
       }, {
         modelo: Object.assign({}, CAM, {
@@ -2226,7 +2257,8 @@
     });
   }
   pregunta(79.36, 82.42, 'y tu', {
-    g: [79.6, 82.2],
+    ojo: [0.45, 1.49, 2.1],
+    g: [79.36, 82.6],
     cara: function () {
       return {
         cejas: 0.15
@@ -2235,7 +2267,8 @@
     cam: [[0.60, 1.46, 2.50], [0.12, 1.30, 0], [0.34, 1.50, 1.85], [0.08, 1.42, 0], 45]
   });
   pregunta(82.42, 83.76, 'te leo', {
-    g: [82.4, 83.5],
+    ojo: [-0.16, 1.55, 1.45],
+    g: [82.0, 82.75],
     cam: [[-0.22, 1.54, 1.60], [0.02, 1.51, 0], [-0.10, 1.55, 1.30], [0.0, 1.54, 0], 42]
   });
 

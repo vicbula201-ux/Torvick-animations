@@ -113,8 +113,8 @@
       mochila: false,
       dorsal: false,
       polainas: false,
-      manoL: 'relajada',
-      manoR: 'senala',
+      manoL: 'senala',
+      manoR: 'relajada',
       colores: {
         camiseta: 0x1F4E9E,
         ribete: 0xF4F1EA,
@@ -666,9 +666,10 @@
   /* ============================================================
      2 · LA CERTIFICACION Y SUS TRES FASES
      ============================================================ */
+  var CARNE = 0.002; // del pellizco al centro de la tarjeta
   toma(4.71, 7.55, 'la certificacion', 'bote', {
     modelo: de(SECO, {
-      manoR: 'agarra'
+      manoR: 'hoja'
     }),
     cara: function (t) {
       return k.boca(t, {
@@ -685,17 +686,18 @@
           suelo: CERO
         }),
         x = suave(0.05, 0.55, u);
-      C.lleva(p, 'R', [lerp(-0.26, -0.30, x), lerp(1.05, 1.30, x) + 0.012 * Math.sin(u * 2.2), lerp(-0.25, -0.13, x)], 1, {
-        polo: [-1, -0.8, 0],
-        dedos: norma([0.42, 0.86, 0.28]),
-        pulgar: norma([0.88, -0.42, 0.22])
+      C.toma3(p, 'R', 'hoja', {
+        en: [lerp(-0.26, -0.31, x), lerp(1.20, 1.40, x) + 0.010 * Math.sin(u * 2.2), lerp(-0.30, -0.27, x)],
+        eje: norma([0.14, 1, -0.04]),
+        cara: norma([0.10, 0.06, 1])
+      }, 1, {
+        polo: [-0.45, -1, -0.2]
       });
       p.cabeza[1] += 5 * Math.sin(u * 1.6);
       return p;
     },
     obj: function (ob, u, t, F) {
-      var h = F[0].manoR;
-      G.carne(ob, 'carne', C.Mr(add(h.o, [0.045, 0.075, 0.060]), -4 + 3 * Math.sin(u * 2), 6 * Math.sin(u * 1.5), -4));
+      G.carne(ob, 'carne', C.matrizEn(C.enMano(F[0], 'R', 'hoja'), [0.045, CARNE, 0.0012], 0, 0, 10));
     },
     cam: cam4([0.32, 1.46, 1.75], [-0.05, 1.44, -0.5], [-0.12, 1.50, 1.20], [-0.08, 1.48, -0.5], 46)
   });
@@ -709,7 +711,8 @@
         var p = C.parado(u, {
           p: [0, 0.02, -0.4],
           rumbo: 6,
-          ancho: 0.16,
+          ancho: 0.17,
+          abre: 14,
           suelo: function () {
             return 0.02;
           }
@@ -786,19 +789,33 @@
     });
     return p;
   }
+  // de pie a la izquierda del dibujo: el brazo izquierdo estirado hacia el globo de 10 m, y la cabeza va del tablero al alumno
   function profe(T, x) {
     var p = C.parado(T, {
-      p: [-0.55, 0, -2.95],
-      rumbo: 24,
-      ancho: 0.15,
-      suelo: CERO
+        p: [-1.42, 0, -3.10],
+        rumbo: 40,
+        ancho: 0.15,
+        suelo: CERO
+      }),
+      w = 0.5 + 0.5 * Math.sin(T * 1.3),
+      F,
+      h,
+      d;
+    p.torax[1] += 6;
+    p.cabeza[1] += lerp(-8, 26, w);
+    F = C.esqueleto(p);
+    h = F.brazoL.o;
+    d = norma(sub([lerp(-0.86, 0.05, x), 1.70 + 0.03 * Math.sin(T * 2.4), -3.50], h));
+    C.lleva(p, 'L', add(h, mul(d, 0.47)), 1, {
+      polo: [0.2, -1, 0.35],
+      dedos: d,
+      pulgar: norma([-0.2, 0.9, 0.5])
     });
-    C.lleva(p, 'R', [lerp(-0.80, -0.62, x), lerp(1.0, 1.60, x) + 0.03 * Math.sin(T * 2.4), lerp(-2.7, -3.42, x)], 1, {
-      polo: [-0.7, -0.9, 0.3],
-      dedos: norma([0.35, 0.35, -0.85]),
-      pulgar: [0.2, 0.9, 0.3]
+    C.lleva(p, 'R', add(p.o, [-0.16, 0.16, 0.36]), 1, {
+      polo: [-1, -0.5, -0.4],
+      dedos: norma([0.45, 0.25, 0.85]),
+      pulgar: [0.3, 0.9, 0]
     });
-    p.cabeza[1] += 14 * Math.sin(T * 1.1);
     return p;
   }
   toma(11.02, 14.12, 'la teoria', 'aula', {
@@ -825,7 +842,7 @@
         };
       },
       pose: function (u) {
-        return profe(u, 1);
+        return profe(u, suave(1.0, 1.9, u));
       }
     }],
     cam: cam4([2.85, 2.05, 2.35], [0.32, 1.26, -2.2], [2.10, 1.66, 1.55], [0.12, 1.36, -2.3], 57)
@@ -833,8 +850,8 @@
   toma(14.12, 15.64, 'el equipo', 'aula', {
     figs: [{
       modelo: de(PROFE, {
-        manoL: 'senala',
-        manoR: 'relajada'
+        manoL: 'relajada',
+        manoR: 'senala'
       }),
       cara: BIEN,
       pose: function (u) {
@@ -848,10 +865,12 @@
         p.torax[0] += 10;
         p.cabeza[0] += 14;
         p.cabeza[1] -= 16;
-        C.lleva(p, 'R', [-1.62 - 0.02 * u, 1.36 + 0.02 * Math.sin(u * 5), -2.02], x, {
-          polo: [-0.9, -0.6, 0],
-          dedos: norma([-0.55, -0.35, 0.65]),
-          pulgar: [0.3, 0.8, 0.5]
+        var h = C.esqueleto(p).brazoR.o,
+          d = norma(sub([-1.93, 1.18 + 0.02 * Math.sin(u * 5), -1.80], h));
+        C.lleva(p, 'R', add(h, mul(d, 0.40)), x, {
+          polo: [-0.9, -0.7, -0.3],
+          dedos: d,
+          pulgar: norma([0.3, 0.9, 0.2])
         });
         return p;
       }
@@ -1727,7 +1746,7 @@
       sombraR: 5,
       modelo: de(TB, {
         fino: true,
-        manoR: 'pulgar'
+        manoR: 'senala'
       }),
       cara: function (t) {
         return t < 56.6 ? OH(t) : BIEN(t);
@@ -1744,10 +1763,9 @@
         });
         p.o[1] += 0.03 * Math.sin(u * 1.5);
         p.cabeza[1] += 26 * suave(0.1, 0.5, u) * (1 - suave(1.0, 1.4, u));
-        return senia(p, null, suave(1.25, 1.6, u), 'R', {
-          h: [-0.27, 1.38, 0.40],
-          dedos: [1, 0.06, 0.10],
-          pulgar: [-0.05, 1, 0.1]
+        return C.loco(p, u, suave(0.95, 1.4, u), {
+          lejos: 0.350,
+          alto: 0.085
         });
       },
       obj: function (ob, u) {

@@ -384,19 +384,14 @@
         hombroR: 14
       };
     DOS.forEach(function (n) {
-      var l = n[1],
-        y = lerp(0.93, 0.36, o.frena);
+      var l = n[1];
       q['pie' + n[0]] = {
         p: s0.w(l * 0.125, -0.735 + 0.03 * l * Math.sin(t * 1.4 + o.fase), 0.20 + 0.05 * Math.sin(t * 2.1 + l + o.fase)),
         cab: 20,
         polo: s0.d(l * 0.2, 0.3, 1)
       };
-      C.lleva(q, n[0], s0.w(l * lerp(0.235, 0.30, o.frena), y, lerp(0.07, 0.14, o.frena)), 1, {
-        polo: s0.d(l, -0.6, -0.1),
-        dedos: s0.d(-l * 0.35, lerp(0.7, -0.1, o.frena), 0.7),
-        pulgar: s0.d(-l * 0.6, 0.2, -0.5)
-      });
     });
+    C.mandos(q, s0.w, s0.d, o);
     return q;
   }
 

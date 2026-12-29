@@ -134,8 +134,14 @@
           r = 2.1;
         return [r * Math.sin(a * C.G2R), r * Math.cos(a * C.G2R), a + 180];
       })
-    }
+    },
+    abierto: {
+      p: [[1.0, 1.7, 214, 0.75], [1.8, -1.0, 292, -0.95], [-1.1, -1.7, 412, 1.55], [-1.7, 0.9, 478, -0.25]]
+    } // recien saltaron: cada uno por su lado
   };
+  function suelta(n) {
+    return n === 'lejos' || n === 'abierto';
+  }
   function giroCerca(a, b, e) {
     var d = ((b - a) % 360 + 540) % 360 - 180;
     return a + d * e;
@@ -160,8 +166,8 @@
         bul = Math.sin(Math.PI * e) * (i ? 1 : 0),
         fb = FIG[B[0]],
         fa = FIG[A[0]],
-        kB = B[0] === 'lejos' ? 0 : suave(B[1] - 0.22, B[1] + 0.10, u) * (B[2] < 900 ? 1 - suave(B[2], B[2] + 0.18, u) : 1),
-        kA = i && A[0] !== 'lejos' ? 1 - suave(A[2], A[2] + 0.20, u) : 0;
+        kB = suelta(B[0]) ? 0 : suave(B[1] - 0.22, B[1] + 0.10, u) * (B[2] < 900 ? 1 - suave(B[2], B[2] + 0.18, u) : 1),
+        kA = i && !suelta(A[0]) ? 1 - suave(A[2], A[2] + 0.20, u) : 0;
       var g = (o.a0 + o.gira * u) * C.G2R,
         cg = Math.cos(g),
         sg = Math.sin(g),
@@ -173,12 +179,12 @@
             r = giroCerca(a[2], b[2], e),
             y = 0.10 * bul * (n % 2 ? 1 : -1);
           return C.caja(u, {
-            p: add(o.c, [cg * x + sg * z, y, -sg * x + cg * z]),
+            p: add(o.c, [cg * x + sg * z, y + lerp(a[3] || 0, b[3] || 0, e), -sg * x + cg * z]),
             rumbo: r + g / C.G2R,
             fase: n * 1.3,
             viento: (kA + kB > 0.4 ? 0.42 : 0.8) * o.viento,
-            rola: (n % 2 ? 1 : -1) * 13 * bul * (B[0] === 'lejos' ? 0 : 1),
-            cab: B[0] === 'lejos' || A[0] === 'lejos' ? -7 * bul : 0,
+            rola: (n % 2 ? 1 : -1) * 13 * bul * (suelta(B[0]) ? 0 : 1),
+            cab: suelta(B[0]) || suelta(A[0]) ? -7 * bul : 0,
             mira: -30
           });
         });
@@ -201,8 +207,8 @@
           C.agarraA(b, 'R', add(M, add(mul(d, -0.055), [0, -0.028, 0])), w);
         });
       };
-      agarra(A[0], i ? kA : 0);
-      agarra(B[0], kB);
+      if (!suelta(A[0])) agarra(A[0], i ? kA : 0);
+      if (!suelta(B[0])) agarra(B[0], kB);
       U0 = u;
       return ult = q;
     }
@@ -512,8 +518,8 @@
   })();
   // y atras los tres amigos
   (function () {
-    var E = equipo([['lejos', -9, 2.98], ['estrella', 3.62, 999]], {
-      gira: 16,
+    var E = equipo([['abierto', -9, 2.2], ['lejos', 4.5, 999]], {
+      gira: 12,
       a0: 8
     });
     toma(2.86, 3.90, 'tres amigos', 'cielo', {
@@ -529,8 +535,8 @@
       }),
       cam: orbita({
         a: [10, 32],
-        d: [5.6, 4.6],
-        y: [3.3, 2.2],
+        d: [7.4, 6.4],
+        y: [3.4, 2.6],
         fov: [60, 54],
         rola: [-8, 3]
       })
@@ -902,7 +908,8 @@
         d: [1.5, 1.25],
         y: [2.2, 1.85],
         c: [0.55, 0.30, -0.28],
-        fov: 46
+        m: [0.22, 0.1, 0.12],
+        fov: 52
       })
     }));
     var D = carritos(0, [['dona', -9, 0.10], ['acordeon', 1.02, 99]], 0);
@@ -1074,29 +1081,54 @@
   });
   // los cuatro en bloque
   (function () {
-    var E = equipo([['estrella', -9, 999]], {
-      gira: 0,
-      a0: 0,
-      viento: 0.9
-    });
-    function sale(p, u, n) {
-      var w = Math.max(0, u - 0.16),
-        s = suave(0.10, 0.62, u),
-        c = [PX + 1.25 + 2.1 * w, 0.25 + 0.35 * w - 3.9 * w * w * 0.8, PZ - 0.2 - 3.0 * w * w],
-        b = C.inclina(p, [0, 0, 0], [0.25, 0, 1], lerp(-74, -16, suave(0.2, 1.5, u)), c);
-      return s >= 1 ? b : C.mezclaPose(cuatro(u + 1.8, n, 1 - suave(0, 0.12, u)), b, s);
+    // salen uno detras del otro, casi pegados, y cada uno cae por su lado: la figura se arma despues, ya en el aire
+    var SA = [0.10, 0.40, 0.72, 1.02],
+      DX = [[2.5, 0.2], [2.3, 1.5], [1.9, -1.1], [1.7, 0.6]];
+    function salta(u, n) {
+      var J = SA[n],
+        w = u - J,
+        a = cuatro(Math.min(u, J) + 1.8, n < 2 ? n : n, suave(J - 0.34, J - 0.05, u)),
+        ade = n < 2 ? 0 : suave(J - 0.52, J - 0.04, u);
+      if (ade) {
+        a.o = add(a.o, [0.52 * ade, 0, 0]);
+        ['pieL', 'pieR', 'brazoL', 'brazoR'].forEach(function (m) {
+          if (a[m] && a[m].p) a[m] = Object.assign({}, a[m], {
+            p: add(a[m].p, [0.52 * ade, 0, 0])
+          });
+        });
+      }
+      if (w <= 0) return a;
+      var e = suave(0, 0.75, w),
+        p0 = add(a.o, [0.35, 0.10, 0]);
+      var b = C.caja(u, {
+        p: add(p0, [DX[n][0] * w - 0.35 * w * w, 0.95 * w - 3.7 * w * w, DX[n][1] * w - 2.2 * w * w]),
+        rumbo: 90 + [8, -14, 16, -6][n] * w,
+        cab: lerp(26, -20, e),
+        rola: [10, -16, 14, -8][n] * Math.sin(Math.min(1, w) * Math.PI),
+        fase: n * 1.3,
+        viento: 1.1,
+        abre: 0.6
+      });
+      return C.mezclaPose(a, b, suave(0, 0.42, w));
     }
-    toma(29.85, 31.75, 'en bloque', 'cielo', {
+    toma(29.85, 31.75, 'saltan los cuatro', 'cielo', {
       luz: LUZ.alturaPuerta,
       ci: {
         v: 0
       },
       sombraR: 5,
-      figs: E.figs({
-        pasa: sale
+      figs: [0, 1, 2, 3].map(function (n) {
+        return {
+          modelo: EQ[n],
+          lejos: n > 0,
+          cara: n ? CONC : FEL,
+          pose: function (u) {
+            return salta(u, n);
+          }
+        };
       }),
       obj: function (ob, u, t) {
-        G.avionSalto(ob, 'av', mAv([0, 0.35 * u * u, 1.2 * u * u]), t);
+        G.avionSalto(ob, 'av', mAv(), t);
       },
       polvo: function (e, u) {
         C.vientoDe(e, u, [PX + 1.6, 0, PZ - 0.6], {
@@ -1110,25 +1142,23 @@
         });
       },
       cam: function (q, t, u, F) {
-        var c = [0, 0, 0];
-        F.forEach(function (f) {
-          c = add(c, mul(f.pelvis.o, 0.25));
-        });
-        var s = suave(0.1, 1.2, u);
+        var c = mez(F[0].pelvis.o, F[1].pelvis.o, 0.45),
+          s = suave(0.35, 1.7, u);
         return {
-          p: add([lerp(5.6, 7.0, s), lerp(0.6, 0.2, s), PZ + lerp(-3.4, -5.4, s)], C.mano(t, 0.04, 2)),
-          m: mez([PX + 0.3, 0.25, PZ], c, s),
-          fov: lerp(50, 56, s),
-          rola: lerp(-4, 8, s),
+          p: add([lerp(5.4, 8.4, s), lerp(0.5, 0.9, s), PZ + lerp(-1.6, -3.2, s)], C.mano(t, 0.04, 2)),
+          m: mez([PX + 0.2, 0.15, PZ], c, s * 0.62),
+          fov: lerp(50, 62, s),
+          rola: lerp(-4, 7, s),
           libre: true,
           ap: 0.002
         };
       }
     });
   })();
+  // ya en el aire, cada uno por su lado: se buscan con la mirada y empiezan a acercarse
   (function () {
-    var E = equipo([['estrella', -9, 999]], {
-      gira: 12,
+    var E = equipo([['abierto', -9, 0.35], ['lejos', 3.3, 999]], {
+      gira: 9,
       a0: 30
     });
     toma(31.75, 34.61, 'arranca la cuenta', 'cielo', {
@@ -1145,12 +1175,12 @@
         v: 40
       }),
       cam: orbita({
-        a: [118, 156],
-        d: [4.4, 4.9],
-        y: [-1.5, -0.5],
-        fov: 58,
+        a: [118, 160],
+        d: [7.2, 6.4],
+        y: [-1.9, 0.2],
+        fov: 56,
         rola: [10, -4],
-        m: [0, 0.25, 0]
+        m: [0, 0.2, 0]
       })
     });
   })();
@@ -1159,7 +1189,7 @@
      5 · ETAPA 3: LA PRIMERA FIGURA
      ============================================================ */
   (function () {
-    var E = equipo([['lejos', -9, 1.7], ['estrella', 5.2, 999]], {
+    var E = equipo([['lejos', -9, 0.5], ['estrella', 5.1, 999]], {
       gira: 5,
       a0: -10
     });
@@ -1174,8 +1204,8 @@
       }),
       cam: orbita({
         a: [174, 202],
-        d: [6.0, 5.0],
-        y: [1.3, 2.1],
+        d: [6.6, 5.4],
+        y: [3.0, 3.6],
         fov: 52,
         rola: [-5, 3]
       })
@@ -1199,9 +1229,18 @@
       })
     });
   })();
+  var GAR = [0, 1, 2, 3].map(function (n) {
+    return {
+      modelo: Object.assign({}, EQ[n], {
+        fino: true,
+        manoL: 'agarra',
+        manoR: 'agarra'
+      })
+    };
+  });
   // las manos: el agarre del brazo y el de la pierna, de cerca
   (function () {
-    var E = equipo([['lejos', -9, -0.62], ['estrella', 0.42, 999]], {
+    var E = equipo([['lejos', -9, -1.5], ['estrella', 0.55, 999]], {
       gira: 0,
       a0: 0,
       viento: 0.7
@@ -1211,13 +1250,16 @@
         t0: 34.6,
         v: 24
       },
-      figs: E.figs(),
+      figs: E.figs({
+        mas: GAR
+      }),
       polvo: aire({
         n: 40,
         radio: 3
       }),
       cam: orbita({
-        c: [0.0, 0.02, 0.92],
+        c: [0.0, 0.17, 0.92],
+        m: [0, 0.15, 0],
         a: [18, 34],
         d: [1.62, 1.35],
         y: [0.85, 0.62],
@@ -1236,13 +1278,16 @@
         t0: 34.6,
         v: 24
       },
-      figs: E2.figs(),
+      figs: E2.figs({
+        mas: GAR
+      }),
       polvo: aire({
         n: 40,
         radio: 3
       }),
       cam: orbita({
-        c: [0.60, 0.10, -0.32],
+        c: [0.60, 0.26, -0.32],
+        m: [-0.32, 0, -0.26],
         a: [64, 46],
         d: [1.55, 1.25],
         y: [2.1, 1.7],
@@ -1533,8 +1578,8 @@
         L.push(P.caja(0.07, 0.72, 0.75, 0x3A3F48, 3, [x, 0.36, 0]));
       });
       [-1.05, 0, 1.05].forEach(function (x, i) {
-        L.push(P.caja(0.24, 0.006, 0.32, 0xFBF8F1, 0, [x + 0.05, 0.770, 0.12], [0, -6 + 5 * i, 0]));
-        for (var j = 0; j < 7; j++) L.push(P.caja(0.17, 0.002, 0.005, 0x8E9196, 0, [x + 0.05, 0.7745, 0.02 + j * 0.035], [0, -6 + 5 * i, 0]));
+        L.push(P.caja(0.22, 0.006, 0.30, 0xFBF8F1, 0, [x + 0.07, 0.768, 0.25]));
+        for (var j = 0; j < 4; j++) L.push(P.caja(0.13 + 0.03 * (j % 2), 0.002, 0.004, 0x8E9196, 0, [x + 0.055, 0.7715, 0.14 + j * 0.022]));
       });
       return C.juntar(L);
     }, C.Mt([0, 0, -0.35], 0), {
@@ -1543,7 +1588,7 @@
     [-1.05, 0, 1.05].forEach(function (x, i) {
       pon(ob, 'ju-silla' + i, function () {
         return C.juntar([P.blando([0, 0.44, 0], [0.23, 0.035, 0.22], 0.03, 0x2B2E35, 2), P.blando([0, 0.80, 0.24], [0.21, 0.22, 0.03], 0.03, 0x2B2E35, 2), P.cil(0.025, 0.025, 0.42, 0x8E959E, 3, [0, 0.22, 0], null, 12), P.cil(0.24, 0.26, 0.03, 0x3A3F48, 3, [0, 0.03, 0], null, 24)]);
-      }, C.Mt([x, 0, 0.62], 0), {
+      }, C.Mt([x, 0, 0.44], 0), {
         g: 'ju-silla',
         linea: 0.0012
       });
@@ -1555,8 +1600,9 @@
       pelo: c[1],
       largos: true,
       auris: true,
-      manoL: 'relajada',
-      manoR: 'agarra',
+      fino: true,
+      manoL: 'abierta',
+      manoR: 'lapiz',
       mochila: false,
       dorsal: false,
       polainas: false,
@@ -1572,39 +1618,52 @@
       cara: SER,
       pose: function (u) {
         var x = (i - 1) * 1.05,
+          es = (o || {}).escribe && i === 1,
           p = C.sentadoEn(u + i, {
-            p: [x, 0.475, 0.62],
+            p: [x, 0.475, 0.44],
             rumbo: 180,
-            recuesta: -4,
+            recuesta: es ? -13 : -8,
             pies: 0.40,
             piso: 0
-          });
-        p.cabeza[1] += 6 * Math.sin(u * 0.9 + i * 2) + (i - 1) * 8;
-        p.cabeza[0] -= 4;
-        C.lleva(p, 'L', [x - 0.20, 0.80, 0.10], 1, {
+          }),
+          mir = es ? 1 - 0.8 * suave(1.25, 1.5, u - 3.63) * (1 - suave(1.85, 2.0, u - 3.63)) : 0.25 + 0.75 * suave(0.55, 0.8, Math.sin(u * 0.8 + i * 2.2));
+        p.cabeza[1] += 5 * Math.sin(u * 0.9 + i * 2) * (1 - mir) + (i - 1) * 8 * (1 - mir);
+        p.cabeza[0] += lerp(-4, 20, mir);
+        p.cuello[0] += 10 * mir;
+        C.lleva(p, 'L', [x - 0.13, 0.795, 0.04], 1, {
           polo: [-0.9, -0.3, 0.6],
-          dedos: norma([0.4, -0.05, -1]),
+          dedos: norma([0.45, -0.10, -1]),
           pulgar: [1, 0.3, 0]
         });
-        var es = (o || {}).escribe && i === 1 ? 1 : 0.25;
-        C.lleva(p, 'R', [x + 0.10 + 0.012 * es * Math.sin(u * 13), 0.825 + 0.008 * es * Math.sin(u * 21), 0.02 + 0.05 * es * Math.sin(u * 3.1)], 1, {
-          polo: [0.9, -0.3, 0.6],
-          dedos: norma([-0.35, -0.55, -0.8]),
-          pulgar: [-1, 0.3, 0.1]
+        return C.escribe(p, 'R', {
+          p: [x + 0.005, 0.7705, -0.115],
+          X: [1, 0, 0],
+          Z: [0, 0, 1],
+          N: U
+        }, u + i * 0.7, {
+          renglon: 0.10,
+          vel: es ? 1.15 : 0.9,
+          filas: 4,
+          polo: [0.9, -0.5, 0.35]
         });
-        return p;
       }
     };
   }
   function lapiz(ob, F) {
     F.forEach(function (f, i) {
-      var h = f.manoR;
-      pon(ob, 'lap' + i, function () {
-        return C.juntar([P.cil(0.0045, 0.0045, 0.13, AM, 12, [0, 0, 0], null, 10), P.cil(0.0045, 0.0008, 0.018, 0x17130F, 0, [0, -0.074, 0], null, 10)]);
-      }, C.Mr(add(h.o, add(mul(h.Y, -0.085), [0, 0.01, 0])), 24, 0, 24), {
-        g: 'lapiz',
-        linea: 0.0009
-      });
+      C.lapiz(ob, 'lap' + i, f, 'R');
+    });
+  }
+  function tinta(ob, u) {
+    C.tinta(ob, 'ti', {
+      p: [0.005, 0.7705, -0.115],
+      X: [1, 0, 0],
+      Z: [0, 0, 1],
+      N: U
+    }, u + 0.7, {
+      renglon: 0.10,
+      vel: 1.15,
+      filas: 4
     });
   }
   toma(67.92, 71.55, 'los jueces', 'jueces', {
@@ -1635,6 +1694,7 @@
     obj: function (ob, u, t, F) {
       mesa(ob);
       lapiz(ob, F);
+      tinta(ob, u);
       G.pantallaSalto(ob, 'pan', C.Mt([0, 1.86, -3.05], 0), enPantalla(u), PAN);
     },
     luces: function () {
@@ -1704,7 +1764,11 @@
       sombraR: 4,
       figs: L.map(function (q, i) {
         return {
-          modelo: EQ[i],
+          modelo: Object.assign({}, EQ[i], {
+            fino: !i,
+            manoL: 'mango',
+            manoR: i ? 'mango' : 'senala'
+          }),
           lejos: i > 0,
           cara: i ? BIEN : function (t) {
             return Object.assign(FEL(t), k.boca(t, {
@@ -1713,26 +1777,32 @@
             }));
           },
           pose: function (u) {
-            return C.colgado(u, {
+            return C.loco(C.colgado(u, {
               p: [q[0] + 0.25 * Math.sin(u * 0.8 + i), q[1] - 0.35 * u, q[2] + 1.6 * u],
               rumbo: 6 * Math.sin(u * 0.7 + i),
               fase: i,
-              frena: 0.25 * suave(1.8, 2.6, u) * (i ? 0 : 1)
+              frena: 0.10 * Math.sin(u + i) * (i ? 1 : 0)
+            }), u, i ? 0 : suave(1.0, 1.5, u), {
+              lejos: 0.375
             });
           }
         };
       }),
       obj: function (ob, u, t, F) {
         F.forEach(function (f, i) {
-          G.ala(ob, 'ala' + i, C.Mr(C.pegado(f, 'torax', [0, 1.38, -0.05]), -4, 6 * Math.sin(u * 0.7 + i), 4 * Math.sin(u * 0.8 + i)), cs[i], u + i);
+          var M = C.Mr(C.pegado(f, 'torax', [0, 1.38, -0.05]), -4, 6 * Math.sin(u * 0.7 + i), 4 * Math.sin(u * 0.8 + i));
+          G.ala(ob, 'ala' + i, M, cs[i], u + i);
+          C.manijas(ob, 'mj' + i, f, M, {
+            suelta: i ? null : 'R'
+          });
         });
       },
       cam: function (q, t, u, F) {
         var o = F[0].pelvis.o,
-          e = suave(0, 1, q);
+          e = 1 - suave(0.05, 0.66, q);
         return {
-          p: add(add(o, [lerp(1.5, 3.4, e), lerp(0.35, -0.5, e), lerp(2.6, 9.6, e)]), C.mano(t, 0.03, 5)),
-          m: add(o, [lerp(0, 0.3, e), lerp(0.55, 2.5, e), 0]),
+          p: add(add(o, [lerp(-0.55, 3.4, e), lerp(0.42, -0.5, e), lerp(2.0, 9.6, e)]), C.mano(t, 0.03, 5)),
+          m: add(o, [lerp(-0.02, 0.3, e), lerp(0.62, 2.5, e), 0]),
           fov: lerp(50, 60, e),
           rola: lerp(-3, 3, e),
           libre: true,
@@ -1967,7 +2037,7 @@
       vo: 'Y tú, ¿a qué amigos te llevarías para tirarte en paracaídas? Te leo en los comentarios.'
     }],
     etapas: [[13.72, 16.42, 1, 'SORTEO Y ENSAYO'], [24.28, 28.0, 2, 'SALTO Y CRONÓMETRO', 50], [34.66, 37.4, 3, 'PRIMERA FIGURA'], [46.98, 49.95, 4, 'ROTACIÓN Y CICLO'], [58.88, 61.75, 5, 'EL QUINTO', 56]],
-    rotulos: [[0.05, 1.75, '¿ESTÁS *LOCO*?', 1.35], [2.0, 2.84, '¡A *SALTAR*!', 1.4], [2.92, 3.86, '*3 AMIGOS*', 1.45], [5.2, 7.5, 'PARACAIDISMO EN *FORMACIÓN*', 0.98], [9.95, 12.2, 'MÁS *FIGURAS*', 1.3], [12.36, 13.62, '*CAÍDA LIBRE*', 1.3], [16.6, 19.45, 'LAS *FIGURAS*', 1.25], [19.65, 21.4, 'ENSAYO EN *TIERRA*', 1.1], [21.5, 22.8, '*AGARRES*', 1.4], [22.9, 24.15, '*RUTAS* Y TIEMPOS', 1.15], [28.15, 29.75, 'SE ABRE LA *PUERTA*', 1.05], [29.95, 31.7, '¡EN *BLOQUE*!', 1.35], [37.55, 40.15, 'A SU *LUGAR*', 1.25], [40.3, 41.3, 'DE LOS *BRAZOS*', 1.15], [41.4, 42.4, 'O LAS *PIERNAS*', 1.15], [45.55, 46.88, '*+1 PUNTO*', 1.5], [50.1, 52.55, 'SE *SUELTAN*', 1.3], [53.0, 54.4, '*2.ª* FIGURA', 1.35], [54.5, 55.38, '*3.ª* FIGURA', 1.35], [57.0, 58.78, 'OTRA VEZ LA *1.ª*', 1.15], [61.9, 63.9, 'SALTA CON *ELLOS*', 1.1], [68.1, 71.5, 'LOS *JUECES*', 1.25], [71.6, 73.55, '¿FIGURA *VÁLIDA*?', 1.1], [73.68, 74.98, '*PUNTAJE FINAL*', 1.15], [76.3, 78.5, 'UNA *LOCURA*', 1.3], [79.1, 81.8, '¿A *QUIÉN* LLEVARÍAS?', 1.0], [82.05, 83.7, 'TE LEO *ABAJO*', 1.2]],
+    rotulos: [[0.05, 1.75, '¿ESTÁS *LOCO*?', 1.35], [2.0, 2.84, '¡A *SALTAR*!', 1.4], [2.92, 3.86, '*3 AMIGOS*', 1.45], [5.2, 7.5, 'PARACAIDISMO EN *FORMACIÓN*', 0.98], [9.95, 12.2, 'MÁS *FIGURAS*', 1.3], [12.36, 13.62, '*CAÍDA LIBRE*', 1.3], [16.6, 19.45, 'LAS *FIGURAS*', 1.25], [19.65, 21.4, 'ENSAYO EN *TIERRA*', 1.1], [21.5, 22.8, '*AGARRES*', 1.4], [22.9, 24.15, '*RUTAS* Y TIEMPOS', 1.15], [28.15, 29.75, 'SE ABRE LA *PUERTA*', 1.05], [29.95, 31.7, '¡SALTAN LOS *4*!', 1.35], [37.55, 40.15, 'A SU *LUGAR*', 1.25], [40.3, 41.3, 'DE LOS *BRAZOS*', 1.15], [41.4, 42.4, 'O LAS *PIERNAS*', 1.15], [45.55, 46.88, '*+1 PUNTO*', 1.5], [50.1, 52.55, 'SE *SUELTAN*', 1.3], [53.0, 54.4, '*2.ª* FIGURA', 1.35], [54.5, 55.38, '*3.ª* FIGURA', 1.35], [57.0, 58.78, 'OTRA VEZ LA *1.ª*', 1.15], [61.9, 63.9, 'SALTA CON *ELLOS*', 1.1], [68.1, 71.5, 'LOS *JUECES*', 1.25], [71.6, 73.55, '¿FIGURA *VÁLIDA*?', 1.1], [73.68, 74.98, '*PUNTAJE FINAL*', 1.15], [76.3, 78.5, 'UNA *LOCURA*', 1.3], [79.1, 81.8, '¿A *QUIÉN* LLEVARÍAS?', 1.0], [82.05, 83.7, 'TE LEO *ABAJO*', 1.2]],
     contadores: [{
       de: 0,
       a: 35,
