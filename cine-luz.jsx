@@ -497,12 +497,15 @@
     if (!R.L) return dentro(R.c[0], R.c[1], R.c[2], R.r); if (dentro(R.c[0], R.c[1], R.c[2], R.r) == null) return null;
     var gs = geo.groups, n = 0, u = null, cerca = 1e9; for (var k = 0; k < R.L.length; k++) { var q = R.L[k], d = dentro(q[0], q[1], q[2], q[3]); if (d == null) { u = null; continue; } if (d < cerca) cerca = d; if (u) u.count += q[5]; else { u = gs[n] || (gs[n] = { start: 0, count: 0, materialIndex: 0 }); u.start = q[4]; u.count = q[5]; n++; } } gs.length = n; return n ? cerca : null;
   }
+  // dos cosas con la misma malla (dos tiburones) no pueden compartir la lista de racimos: al que se recorta ultimo le quedaria la del
+  // otro, y se veria cortado. Cada una lleva una gemela: los mismos datos, su propia lista
+  function gemela(p, quien, geo) { var q = p.gem || (p.gem = {}), g = q[quien]; if (g && g._de === geo) return g; g = new G.T.BufferGeometry(); for (var k in geo.attributes) g.setAttribute(k, geo.attributes[k]); g.setIndex(geo.index); g._de = geo; return (q[quien] = g); }
   // una vez puestos los objetos y los actores, para la camara (quien: 'm') o para la sombra ('s')
   function encuadre(quien, cam, orto) {
     var MP = new G.T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); G._plDe = null;
     var uno = function (p, M, R0) {
       var ma = p[quien]; if (quien === 's' ? !p.vS : !p.vM) return; var R = R0 || racimos(p.geo), d = 0; if (R) {
-        if (R.L) { var ge = quien === 's' ? R.som : p.geo; if (ma.geometry !== ge) ma.geometry = ge; if (quien === 'm' && p.l.geometry !== ge) p.l.geometry = ge; }
+        if (R.L) { var ge = quien === 's' ? R.som : p.geo; if (!R.due) R.due = p; if (R.due !== p) ge = gemela(p, quien, ge); if (ma.geometry !== ge) ma.geometry = ge; if (quien === 'm' && p.l.geometry !== ge) p.l.geometry = ge; }
         [quien].concat(quien === 'm' ? ['l'] : []).forEach(function (q) { var x = p[q], mt = p.mat[q]; x.material = R.L ? mt.L : mt.uno; });
         d = recorta(p, M, ma, ma.geometry, R, MP, orto);
       }

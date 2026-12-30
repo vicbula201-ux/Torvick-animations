@@ -1540,6 +1540,18 @@
     gs.length = n;
     return n ? cerca : null;
   }
+  // dos cosas con la misma malla (dos tiburones) no pueden compartir la lista de racimos: al que se recorta ultimo le quedaria la del
+  // otro, y se veria cortado. Cada una lleva una gemela: los mismos datos, su propia lista
+  function gemela(p, quien, geo) {
+    var q = p.gem || (p.gem = {}),
+      g = q[quien];
+    if (g && g._de === geo) return g;
+    g = new G.T.BufferGeometry();
+    for (var k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
+    g.setIndex(geo.index);
+    g._de = geo;
+    return q[quien] = g;
+  }
   // una vez puestos los objetos y los actores, para la camara (quien: 'm') o para la sombra ('s')
   function encuadre(quien, cam, orto) {
     var MP = new G.T.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
@@ -1552,6 +1564,8 @@
       if (R) {
         if (R.L) {
           var ge = quien === 's' ? R.som : p.geo;
+          if (!R.due) R.due = p;
+          if (R.due !== p) ge = gemela(p, quien, ge);
           if (ma.geometry !== ge) ma.geometry = ge;
           if (quien === 'm' && p.l.geometry !== ge) p.l.geometry = ge;
         }
