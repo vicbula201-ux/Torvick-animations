@@ -626,7 +626,7 @@
       sombra: false
     });
     if (o.gente) {
-      pon(ob, id + 'g', function () {
+      pon(ob, id + 'g' + (o.sin ? 'sin' : ''), function () {
         var L = [],
           i,
           s;
@@ -634,7 +634,8 @@
           s = i * 2.3 + o.sem;
           var z = lerp(-4, 70, Math.pow(azar(s), 1.2)),
             an = 6 + 24 * Math.pow(clamp((z + 46) / 150, 0, 1), 0.55) + 2.5 * Math.sin(z * 0.16) + 1.5 * Math.sin(z * 0.41);
-          L.push([-an + 1.1 + 5.5 * Math.pow(azar(s + 1), 1.6), z, -90 + 40 * (azar(s + 2) - 0.5), i]);
+          var gx = -an + 1.1 + 5.5 * Math.pow(azar(s + 1), 1.6);
+          if (!o.sin || !o.sin(gx, z)) L.push([gx, z, -90 + 40 * (azar(s + 2) - 0.5), i]);
         }
         return C.publico(L, C.altoNazare, {
           sem: 5
@@ -672,6 +673,64 @@
     }, o.M, {
       linea: 0.0011,
       sombra: false
+    });
+  };
+
+  // el pueblo arriba del acantilado: casas blancas con teja naranja a los dos lados de la calle que baja al fuerte (mismas coordenadas que el morro)
+  G.puebloNazare = function (ob, M) {
+    pon(ob, 'nz-pueblo', function () {
+      var Q = [],
+        m = new C.Malla(),
+        TE = [0xC9602F, 0xD4703A, 0xB9532A],
+        BO = [0x2B6FC4, 0xFFC800, 0x9AA0A6],
+        i,
+        l,
+        f;
+      for (i = 0; i < 26; i++) {
+        var zc = 4 + i * 3.2,
+          ya = C.altoNazare(0, zc - 1.7) + 0.07,
+          yb = C.altoNazare(0, zc + 1.7) + 0.07;
+        C.cara4(m, [-2.6, yb, zc + 1.7], [2.6, yb, zc + 1.7], [2.6, ya, zc - 1.7], [-2.6, ya, zc - 1.7], col(0x9C968B), 0, U);
+      }
+      for (f = 0; f < 6; f++) [-1, 1].forEach(function (s) {
+        for (l = 0; l < (f < 2 ? 1 : 2); l++) {
+          var k = f * 7.3 + l * 3.1 + s,
+            z = 26 + f * 9.4 + 1.2 * azar(k),
+            x = s * (7.4 + l * 8.6 + 0.8 * azar(k + 1)),
+            w = 5.6 + 1.2 * azar(k + 2),
+            d = 6.2 + 1.2 * azar(k + 3),
+            h = azar(k + 4) > 0.55 ? 5.4 : 3.6,
+            y = C.altoNazare(x, z) - 0.6,
+            t = y + h,
+            a = 0.35,
+            z0 = z - d / 2 - a,
+            z1 = z + d / 2 + a,
+            x0 = x - w / 2 - a,
+            x1 = x + w / 2 + a,
+            ri = t + 1.7,
+            c = col(TE[(f + l + (s > 0 ? 1 : 0)) % 3]),
+            b = BO[(f * 2 + l + (s > 0 ? 1 : 0)) % 3],
+            c0 = x - s * w / 2;
+          Q.push(caja(w, h, d, 0xF6F3EC, 0, [x, y + h / 2, z]), caja(w + 0.06, 1.1, d + 0.06, b, 0, [x, y + 0.75, z]), caja(0.5, 1.5, 0.5, 0xF6F3EC, 0, [x + w * 0.22, ri - 0.1, z + d * 0.2]));
+          C.cara4(m, [x0, t, z0], [x0, t, z1], [x, ri, z1 - 2.2], [x, ri, z0 + 2.2], c, 0, norma([-1.7, w / 2, 0]));
+          C.cara4(m, [x1, t, z1], [x1, t, z0], [x, ri, z0 + 2.2], [x, ri, z1 - 2.2], c, 0, norma([1.7, w / 2, 0]));
+          C.cara4(m, [x0, t, z1], [x1, t, z1], [x, ri, z1 - 2.2], [x, ri, z1 - 2.2], c, 0, norma([0, 2.2, 1.7]));
+          C.cara4(m, [x1, t, z0], [x0, t, z0], [x, ri, z0 + 2.2], [x, ri, z0 + 2.2], c, 0, norma([0, 2.2, -1.7]));
+          for (i = 0; i < (h > 5 ? 2 : 1); i++) [-1, 1].forEach(function (q) {
+            Q.push(caja(0.10, 1.1, 0.9, 0x3E4C5A, 0, [c0, y + 2.4 + i * 1.9, z + q * d * 0.27]), caja(0.95, 1.1, 0.10, 0x3E4C5A, 0, [x + q * w * 0.24, y + 2.4 + i * 1.9, z + d / 2]));
+          });
+          Q.push(caja(0.12, 2.1, 1.0, 0x6A4326, 0, [c0, y + 1.65, z]));
+        }
+      });
+      Q.push({
+        geo: m.geo(),
+        propio: true,
+        color: 0,
+        tipo: 0
+      });
+      return C.juntar(Q);
+    }, M, {
+      linea: 0.0011
     });
   };
 

@@ -372,18 +372,22 @@
       })
     });
   })();
+  // la ola sola: de frente y desde abajo, sin tierra detras; rompe como avalancha (rompe ancho y labio corto, asi no queda una aleta)
   (function () {
     var g = ola({
-        H: 25,
-        xb: 9,
-        v: 11,
-        c: 9
+        H: 31,
+        xb: 1,
+        v: 9,
+        c: 10,
+        rompe: 1.25,
+        labio: 0.3,
+        hombro: 110
       }),
       S = surf(3.35, g, function (u) {
         return {
-          x: 0,
-          s: 9.5,
-          cae: 0.4,
+          x: -5 - 0.6 * u,
+          s: lerp(13, 17, suave(0, 1.6, u)),
+          cae: 0.5,
           echa: 8,
           agacha: 0.55,
           manos: man(0, 0)
@@ -395,19 +399,22 @@
       ras: S.ras(1),
       sombraR: 5,
       ro: {
-        n: 210
+        n: 420,
+        desde: -0.95,
+        hasta: 1.1,
+        tam: 1.15
       },
       obj: function (ob, u) {
         S.tabla(ob, u);
-        morro(ob, 86, 0, -26);
       },
       polvo: function (e, u) {
         S.agua(e, u, {
           n: 120
         });
       },
-      cam: cam4([-23, 12, 27], [2, 10, 5], [-46, 19, 46], [6, 9.5, 2], [44, 50], {
-        r: [3, -1]
+      cam: cam4([-9, 3.0, 58], [1, 13, 4], [-12, 4.2, 76], [2, 15, 2], [45, 49], {
+        mano: 0.05,
+        r: [2, -1]
       })
     });
   })();
@@ -436,7 +443,7 @@
     });
     mar(4.91, 8.42, 'praia do norte', g, {
       figs: [],
-      sombraR: 26,
+      sombraR: 34,
       ro: {
         n: 200,
         tam: 0.8,
@@ -445,13 +452,18 @@
       },
       obj: function (ob, u) {
         morro(ob, 105, -12, 6);
+        G.puebloNazare(ob, C.Mt([105, -12, 6], 0));
       },
-      cam: cam4([106, 30.5, 72], [95, 28.5, -40], [99, 32.5, 60], [87, 27.5, -48], [32, 36], {
+      cam: cam4([106, 45, 122], [98, 29, -40], [103, 39, 92], [94, 29, -48], [30, 34], {
         mano: 0.05
       })
     });
   })();
-  // la gente en el borde y el cartel del evento
+  // la gente en el borde y el cartel del evento; LIBRE: nadie delante, debajo ni detras del cartel, visto desde la camara (en coordenadas del morro)
+  function LIBRE(x, z) {
+    var q = (51 - z) / 22.5;
+    return q < 0.35 || Math.abs(x - (-12 - 3.6 * q)) < 3.5 * q;
+  }
   (function () {
     var g = ola({
         H: 40,
@@ -481,7 +493,20 @@
         hasta: 0.6
       },
       obj: function (ob, u, t) {
-        morro(ob, 105, -12, 6);
+        morro(ob, 105, -12, 6, 0, {
+          sin: LIBRE
+        });
+        pon(ob, 'gder', function () {
+          var L = [],
+            i;
+          for (i = 0; i < 16; i++) {
+            var z = lerp(20, -6, (i + 0.5 * azar(i)) / 16);
+            L.push([-11.5 + 3.2 * azar(i * 2.7 + 1), z, -100 + 50 * (azar(i * 3.3) - 0.5), i]);
+          }
+          return C.publico(L, C.altoNazare, {
+            sem: 3
+          });
+        }, C.Mt([105, -12, 6], 0), L0);
         SE = SE || C.senal('nzEv', [['NAZARÉ', 0.36, '#14110F', '', 0.32], ['BIG WAVE CHALLENGE', 0.24, '#14110F', '', 0.70]], 5.4, 2.0, {
           fondo: '#FFC800',
           borde: '#14110F',
@@ -496,19 +521,6 @@
           }));
         }, C.Mt([89.4, y, 34.5], 14), {
           linea: 0.0012
-        });
-        [0, 1, 2].forEach(function (i) {
-          var z = 27 - i * 11,
-            x = 105 - 20 + i * 2.2;
-          C.flamea(ob, 'fz' + i, t, {
-            p: [x, -12 + C.altoNazare(x - 105, z - 6), z],
-            alto: 5.2,
-            w: 2.4,
-            h: 1.5,
-            franjas: [[2, [AM, 0x16A06A, RO][i]]],
-            dir: [-0.5, 0.86],
-            r: 0.05
-          });
         });
       },
       cam: cam4([93.1, 26.6, 57], [80.6, 24.4, -6], [92.0, 27.2, 54.5], [81.6, 25.0, -10], [48, 46], {
