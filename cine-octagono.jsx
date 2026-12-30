@@ -129,15 +129,17 @@
     if (E.alza > 0) p.pieL = { p: mez(p.pieL.p, w(0.20, 0.50, 0.24), E.alza), cab: 30 * E.alza, gira: 24, polo: d(0.45, 0.5, 1) };
     // las manos: la que no pega vuelve al menton
     var cd = -0.05 * ca, L = w(0.125 + 0.025 * v2, 1.395 + 0.018 * v1 - baj + cd, 0.335 + 0.03 * v2), R = w(-0.112 + 0.02 * v1, 1.415 + 0.014 * v2 - baj + cd, 0.235 + 0.02 * v1), oL = d(0.62, -0.8, 0.5), oR = d(-0.66, -0.8, 0.5), dL = d(-0.10, 0.70, 0.72), dR = d(0.10, 0.80, 0.60), uL = d(-0.35, 0.25, -0.9), uR = d(0.35, 0.25, -0.9), e;
-    e = Math.max(E.cruz, E.upper); L = mez(L, w(0.10, 1.475 - baj, 0.235), 0.85 * e); e = Math.max(E.jab, E.gancho, E.cuerpo); R = mez(R, w(-0.095, 1.48 - baj, 0.215), 0.85 * e);
-    e = Math.max(cu, 0.55 * Math.min(1, rec)); if (e) { L = mez(L, w(0.098, 1.50 - baj - 0.03 * rec, 0.225), e); R = mez(R, w(-0.098, 1.50 - baj - 0.03 * rec, 0.225), e); }
-    if (es) { var de = sub(w(0.07 * es, -0.03 * Math.abs(es), 0), w(0, 0, 0)); L = add(L, de); R = add(R, de); }   // d() da direcciones de largo 1: un corrimiento va con w
+    // la guardia va con la cabeza: si el cansancio o un golpe lo inclinan, las manos siguen delante del menton
+    var hc = sub(C.esqueleto(p).cabeza.o, w(0, 0, 0)), hx = ve.dot(hc, d(1, 0, 0)), hz = ve.dot(hc, d(0, 0, 1)), sh = sub(w(0.9 * (hx + 0.06), hc[1] - 1.46 + baj, hz - 0.10), w(0, 0, 0)), g = function (x, y, z) { return add(w(x, y - baj, z), sh); }; L = add(L, sh); R = add(R, sh);
+    e = Math.max(E.cruz, E.upper); L = mez(L, g(0.10, 1.475, 0.235), 0.85 * e); e = Math.max(E.jab, E.gancho, E.cuerpo); R = mez(R, g(-0.095, 1.48, 0.215), 0.85 * e);
+    e = Math.max(cu, 0.55 * Math.min(1, rec)); if (e) { L = mez(L, g(0.098, 1.50, 0.225), e); R = mez(R, g(-0.098, 1.50, 0.225), e); }
+    // (d() da direcciones de largo 1: un corrimiento se mide con w, no con d)
     e = E.jab; if (e) { L = curvo(L, w(0.09, 1.44, 0.52), w(0.015, 1.485, 0.80), e); dL = norma(mez(dL, d(0, 0.02, 1), e)); uL = norma(mez(uL, d(-0.9, -0.3, 0), e)); }
     e = E.gancho; if (e) { L = curvo(L, w(0.40, 1.42, 0.44), w(-0.07, 1.475, 0.56), e); oL = norma(mez(oL, d(1, -0.05, 0.1), e)); dL = norma(mez(dL, d(-1, 0.02, 0.28), e)); uL = norma(mez(uL, d(-0.1, 0.9, -0.2), e)); }
     e = E.cuerpo; if (e) { L = curvo(L, w(0.42, 1.02, 0.36), w(-0.03, 1.10, 0.60), e); oL = norma(mez(oL, d(1, -0.35, 0), e)); dL = norma(mez(dL, d(-0.8, 0.1, 0.6), e)); uL = norma(mez(uL, d(-0.1, 0.9, -0.2), e)); }
     e = E.cruz; if (e) { R = curvo(R, w(-0.10, 1.45, 0.48), w(-0.01, 1.485, 0.86), e); dR = norma(mez(dR, d(0, 0.02, 1), e)); uR = norma(mez(uR, d(0.9, -0.3, 0), e)); }
     e = E.upper; if (e) { R = curvo(R, w(-0.20, 1.02, 0.34), w(-0.01, 1.44, 0.58), e); oR = norma(mez(oR, d(-0.35, -1, 0.1), e)); dR = norma(mez(dR, d(0.05, 0.92, 0.35), e)); uR = norma(mez(uR, d(0.5, 0.2, -0.8), e)); }
-    if (K) { R = curvo(R, w(-0.12, 1.04, 0.34), w(-0.36, 1.02, 0.02), K); oR = norma(mez(oR, d(-0.9, -0.3, -0.5), K)); dR = norma(mez(dR, d(-0.3, -0.7, 0.4), K)); uR = norma(curvo(uR, d(0.2, 1, 0.2), d(0.6, 0.1, 0.6), K)); L = mez(L, w(0.10, 1.49, 0.26), K); }
+    if (K) { R = curvo(R, w(-0.12, 1.04, 0.34), w(-0.36, 1.02, 0.02), K); oR = norma(mez(oR, d(-0.9, -0.3, -0.5), K)); dR = norma(mez(dR, d(-0.3, -0.7, 0.4), K)); uR = norma(curvo(uR, d(0.2, 1, 0.2), d(0.6, 0.1, 0.6), K)); L = mez(L, g(0.10, 1.49, 0.24), K); }
     // una mano pegada al hombro da vuelta el codo: nunca a menos de 20 cm
     var F = C.esqueleto(p), fz = d(0, 0.15, 1); [['L', L], ['R', R]].forEach(function (q) { var v = sub(q[1], F['brazo' + q[0]].o), a = ve.dot(v, fz), pe = ve.largo(sub(v, mul(fz, a))) / 0.24, ne = pe < 1 ? 0.21 * Math.sqrt(1 - pe * pe) : 0, f = pe < 1 ? add(q[1], mul(fz, (Math.log(1 + Math.exp((ne - a) * 32)) / 32) * (1 - suave(0.8, 1, pe)))) : q[1]; if (q[0] === 'L') L = f; else R = f; });
     C.lleva(p, 'L', L, 1, { polo: oL, dedos: dL, pulgar: uL }); C.lleva(p, 'R', R, 1, { polo: oR, dedos: dR, pulgar: uR }); return p;

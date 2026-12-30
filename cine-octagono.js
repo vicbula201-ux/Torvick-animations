@@ -861,20 +861,26 @@
       uL = d(-0.35, 0.25, -0.9),
       uR = d(0.35, 0.25, -0.9),
       e;
+    // la guardia va con la cabeza: si el cansancio o un golpe lo inclinan, las manos siguen delante del menton
+    var hc = sub(C.esqueleto(p).cabeza.o, w(0, 0, 0)),
+      hx = ve.dot(hc, d(1, 0, 0)),
+      hz = ve.dot(hc, d(0, 0, 1)),
+      sh = sub(w(0.9 * (hx + 0.06), hc[1] - 1.46 + baj, hz - 0.10), w(0, 0, 0)),
+      g = function (x, y, z) {
+        return add(w(x, y - baj, z), sh);
+      };
+    L = add(L, sh);
+    R = add(R, sh);
     e = Math.max(E.cruz, E.upper);
-    L = mez(L, w(0.10, 1.475 - baj, 0.235), 0.85 * e);
+    L = mez(L, g(0.10, 1.475, 0.235), 0.85 * e);
     e = Math.max(E.jab, E.gancho, E.cuerpo);
-    R = mez(R, w(-0.095, 1.48 - baj, 0.215), 0.85 * e);
+    R = mez(R, g(-0.095, 1.48, 0.215), 0.85 * e);
     e = Math.max(cu, 0.55 * Math.min(1, rec));
     if (e) {
-      L = mez(L, w(0.098, 1.50 - baj - 0.03 * rec, 0.225), e);
-      R = mez(R, w(-0.098, 1.50 - baj - 0.03 * rec, 0.225), e);
+      L = mez(L, g(0.098, 1.50, 0.225), e);
+      R = mez(R, g(-0.098, 1.50, 0.225), e);
     }
-    if (es) {
-      var de = sub(w(0.07 * es, -0.03 * Math.abs(es), 0), w(0, 0, 0));
-      L = add(L, de);
-      R = add(R, de);
-    } // d() da direcciones de largo 1: un corrimiento va con w
+    // (d() da direcciones de largo 1: un corrimiento se mide con w, no con d)
     e = E.jab;
     if (e) {
       L = curvo(L, w(0.09, 1.44, 0.52), w(0.015, 1.485, 0.80), e);
@@ -913,7 +919,7 @@
       oR = norma(mez(oR, d(-0.9, -0.3, -0.5), K));
       dR = norma(mez(dR, d(-0.3, -0.7, 0.4), K));
       uR = norma(curvo(uR, d(0.2, 1, 0.2), d(0.6, 0.1, 0.6), K));
-      L = mez(L, w(0.10, 1.49, 0.26), K);
+      L = mez(L, g(0.10, 1.49, 0.24), K);
     }
     // una mano pegada al hombro da vuelta el codo: nunca a menos de 20 cm
     var F = C.esqueleto(p),

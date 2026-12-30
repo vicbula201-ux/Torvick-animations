@@ -149,6 +149,8 @@ red-bull-400.jsx, ultraman.jsx, formula-1.jsx
                                  tres reels cine a partir de videos de ChatGPT del autor (diciembre de 2026)
 cine-aire, cine-agua, cine-ola, cine-arena, cine-via, cine-octagono, cine-templo, cine-selva, cine-estadio, cine-apalaches (.jsx)
                                   los mundos de deporte: cual usa cada video, en docs/3d.md ("Los mundos de deporte")
+cine-agarre.jsx                  las manos que agarran (lapiz, hoja, cigarro, mechero, mango, borde), escribir, el gesto de loco, señalar a la camara
+cine-andes.jsx                   llantas de verdad, nevados y la carretera en zetas
 paracaidismo, skysurf, buceo, nazare, sandboard, badwater, ticlio, ufc, shaolin, lanceros, goggins, decatlon, barkley, letras-libano (-3d.jsx)
                                   un video cada uno; letras-libano-3d usa la voz clonada de Victor (prueba)
 herramientas/nombres.js           avisa si dos modulos cine definen el mismo nombre en C o G
