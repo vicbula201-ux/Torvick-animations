@@ -592,7 +592,7 @@
       mano: 0.022
     })
   });
-  toma(62.20, 64.99, 'completa locura', {
+  toma(62.20, 63.55, 'la verdad', {
     luz: LUZ.temploTarde,
     sombraR: 7,
     figs: [{
@@ -607,7 +607,33 @@
         });
       }
     }].concat(coro(F5, cad([[0, 'caballo'], [0.6, 'palmas', 0.7]]))),
-    cam: giro(4.4, 26, 1.0, 8.4, 40, 4.6, [0, 0.9, -0.8], [0, 1.2, -2.4], [52, 54])
+    cam: giro(4.6, 24, 1.1, 6.6, 34, 3.0, [0, 0.9, -0.8], [0, 1.05, -1.6], [52, 54])
+  });
+  // sin levantarse del caballo, le da vueltas al dedo al lado de la sien: estas loco (pedido de Victor, para todos los videos)
+  toma(63.55, 64.99, 'completa locura', {
+    luz: LUZ.temploTarde,
+    modelo: de({
+      manoR: 'senala'
+    }),
+    sudor: 1,
+    cara: function (t) {
+      return {
+        boca: 'dientes',
+        cejas: 0.1,
+        alza: 0.45,
+        parpado: C.parpado(t, 0.4)
+      };
+    },
+    pose: function (u) {
+      return C.loco(C.cadena(u, [[0, 'caballo']], {
+        p: [0, 0, 0],
+        rumbo: 0,
+        tiembla: 0.8
+      }), u, suave(-0.15, 0.32, u), {});
+    },
+    cam: cam([-0.55, 1.02, 2.75], [0, 0.98, 0], [-0.35, 1.08, 2.35], [0, 1.04, 0], [48, 45], {
+      r: [-2, 1]
+    })
   });
 
   /* 8 · LA PREGUNTA */

@@ -2198,7 +2198,7 @@
       },
       modelo: de({
         manoR: 'agarra',
-        manoL: 'puno'
+        manoL: 'senala'
       }),
       sudor: 1,
       cara: FEL,
@@ -2222,7 +2222,9 @@
           pulgar: s.d(-0.2, 0.2, -1)
         });
         p.cabeza[1] -= 7;
-        return p;
+        return C.loco(p, u, suave(0.35, 0.85, u), {
+          S: 'L'
+        });
       },
       obj: function (ob, u, t, F) {
         meta(ob, t);
