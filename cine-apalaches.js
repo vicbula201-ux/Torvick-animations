@@ -295,12 +295,12 @@
     TIN = null;
   function tinta80() {
     if (TIN) return TIN;
-    var n = 48,
-      m = 70,
+    var n = 84,
+      m = 122,
       c = global.document.createElement('canvas'),
       g;
-    c.width = n * 4;
-    c.height = m * 4;
+    c.width = 192;
+    c.height = 280;
     g = c.getContext('2d');
     g.fillStyle = '#F6F0E0';
     g.fillRect(0, 0, c.width, c.height);
@@ -309,7 +309,11 @@
     g.fillStyle = '#17181B';
     g.font = '92px "Archivo Black", Arial';
     g.textAlign = 'center';
-    g.fillText('80', c.width / 2, c.height * 0.90);
+    g.save();
+    g.translate(c.width / 2, c.height * 0.80);
+    g.rotate(Math.PI);
+    g.fillText('80', 0, 33);
+    g.restore();
     var d = g.getImageData(0, 0, c.width, c.height).data;
     TIN = {
       n: n,
