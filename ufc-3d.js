@@ -3,7 +3,7 @@
    PELEAR POR EL TITULO DE LA UFC (diciembre de 2026) — id: ufc-3d
    Del corte de peso a la decision, con la voz de Victor. Escenario y golpes en cine-octagono.jsx. Sin logos: se nombra, no se copia.
    Datos: limites de peso en libras (115 a 265) pasados a kilos; pelea por titulo a 155 lb exactas, 5 asaltos de 5 minutos y 1 de
-   descanso (Reglas Unificadas de MMA). El peso paja es solo de mujeres en la UFC. Los golpes se ven, sin sangre.
+   descanso (Reglas Unificadas de MMA). El peso paja es solo de mujeres en la UFC. Los golpes se ven: moretones y muy poca sangre (pedido de Victor).
    ============================================================ */
 (function (global) {
   'use strict';
@@ -271,22 +271,28 @@
       if (m > 0.02) {
         c.golpes = [{
           x: -0.040,
-          y: 1.652,
+          y: 1.664,
+          r: 0.040,
+          k: 0.95 * m,
+          tono: '74,30,84'
+        }, {
+          x: -0.052,
+          y: 1.650,
           r: 0.030,
-          k: 0.62 * m,
-          tono: '112,54,104'
+          k: 0.55 * m,
+          tono: '120,34,70'
         }, {
-          x: 0.060,
-          y: 1.628,
-          r: 0.028,
-          k: 0.50 * m,
-          tono: '196,64,56'
+          x: 0.062,
+          y: 1.630,
+          r: 0.034,
+          k: 0.85 * m,
+          tono: '172,38,40'
         }, {
-          x: 0.020,
-          y: 1.722,
-          r: 0.022,
-          k: 0.35 * m,
-          tono: '178,70,70'
+          x: 0.014,
+          y: 1.738,
+          r: 0.026,
+          k: 0.65 * m,
+          tono: '140,44,62'
         }];
         if (m > 0.55) c.corte = [{
           x: 0.040,
@@ -306,16 +312,16 @@
       if (m > 0.02) {
         c.golpes = [{
           x: 0.040,
-          y: 1.664,
-          r: 0.036,
-          k: 0.75 * m,
-          tono: '92,42,98'
+          y: 1.668,
+          r: 0.044,
+          k: 0.95 * m,
+          tono: '64,26,78'
         }, {
-          x: -0.058,
-          y: 1.634,
-          r: 0.030,
-          k: 0.55 * m,
-          tono: '198,62,54'
+          x: -0.060,
+          y: 1.632,
+          r: 0.036,
+          k: 0.88 * m,
+          tono: '170,36,40'
         }];
         if (m > 0.35) c.corte = [{
           x: -0.052,
@@ -1140,6 +1146,43 @@
   }
   var BOT = null,
     EJ = norma([-0.80, 0.46, -0.38]);
+  // la toalla del ayudante: tela de verdad, agarrada por dos esquinas, que sube, cae y ondea para dar aire
+  var TOA = null,
+    TX = -0.70,
+    TZ = -3.16;
+  function toaY(u) {
+    return 1.43 + 0.075 * Math.sin(u * 8);
+  }
+  function toalla(ob, u) {
+    var nu = 14,
+      nv = 9,
+      W = 0.42,
+      L = 0.46,
+      pts = new Float32Array(nu * nv * 3),
+      x,
+      y,
+      i,
+      j;
+    TOA = TOA || C.tela(nu, nv, BL, 2, 0.009);
+    for (j = 0; j < nv; j++) {
+      x = TX - 0.022;
+      y = toaY(u) + 0.006;
+      var v = j / (nv - 1) - 0.5;
+      for (i = 0; i < nu; i++) {
+        var s = i / (nu - 1);
+        pts.set([x, y - 0.018 * s * Math.cos(v * 9 + u * 3), TZ + v * W * (1 + 0.04 * s)], (j * nu + i) * 3);
+        var an = -0.55 - 0.45 * s + (0.18 + 0.85 * s) * Math.sin(u * 8 + 1.35 - 1.9 * s);
+        x += Math.cos(an) * L / (nu - 1);
+        y += Math.sin(an) * L / (nu - 1);
+      }
+    }
+    ob.push({
+      id: 'toalla',
+      tela: TOA,
+      pts: pts,
+      linea: 0.0013
+    });
+  }
   function esquina(a, b, n, c, q) {
     q = q || {};
     jaula(a, b, n, [{
@@ -1191,25 +1234,26 @@
       }
     }].concat(q.solo ? [] : [{
       modelo: Object.assign({}, ENT, {
-        manoL: 'abierta',
-        manoR: 'abierta',
+        manoL: 'hoja',
+        manoR: 'hoja',
         gorra: false
       }),
       pose: function (u) {
         var p = C.parado(u, {
-            p: [-0.86, 0, -3.25],
-            rumbo: 78,
-            ancho: 0.16
-          }),
-          w = Math.sin(u * 8);
-        p.torax[0] += 14;
+          p: [-1.14, 0, -3.18],
+          rumbo: 88,
+          ancho: 0.16
+        });
+        p.torax[0] += 10;
         p.cabeza[0] += 10;
         ['L', 'R'].forEach(function (S) {
           var l = S === 'L' ? -1 : 1;
-          C.lleva(p, S, [-0.44, 1.40 + 0.09 * w, -3.16 - l * -0.17], 1, {
-            polo: [0, -1, -l * -0.6],
-            dedos: [1, 0.15, 0],
-            pulgar: [0, 1, 0]
+          C.toma3(p, S, 'hoja', {
+            en: [TX, toaY(u), TZ + l * 0.165],
+            eje: norma([0.90, -0.30, -l * 0.25]),
+            cara: [0.30, 0.95, 0]
+          }, 1, {
+            polo: [-0.2, -1, l * 0.6]
           });
         });
         return p;
@@ -1224,11 +1268,7 @@
         G.banquito(ob, BA);
         G.balde(ob, [0.62, 0, -3.55]);
         if (q.agua) G.botella(ob, 'agua', C.Me(BOT, norma(ve.cruz(EJ, [0, 0, 1])), EJ, norma(ve.cruz(norma(ve.cruz(EJ, [0, 0, 1])), EJ))), AZ);
-        if (!q.solo) P.pon(ob, 'toalla', function () {
-          return C.juntar([P.caja(0.30, 0.012, 0.36, BL, 2, [0, 0, 0])]);
-        }, C.Mr([-0.33, 1.42 + 0.09 * Math.sin(u * 8), -3.16], 0, 0, -16 + 22 * Math.sin(u * 8 + 1)), {
-          linea: 0.0013
-        });
+        if (!q.solo) toalla(ob, u);
       }
     });
   }
