@@ -9,6 +9,7 @@
      G.libro(ob, id, M, 'portada')         1 m de alto, la portada mira a +z
      G.hoja(ob, id, M, 'hoja1')
      G.balanza(ob, id, p, ry, k)           k: -1 baja el plato de -x .. 1 baja el de +x -> { L, R } el centro de cada plato
+     G.banano(ob, id, M)                   a medio pelar, para el agarre 'mango' (C.enMano)
      G.cama(ob, id, p, ry)                 el colchon a y 0.45, la cabecera a -z
      G.alcoba(ob)  C.SITIO.alcoba  LUZ.alcoba
    ============================================================ */
@@ -18,6 +19,13 @@
   var caja = P.caja, cil = P.cil, bola = P.bola, torno = P.torno, blando = P.blando, pon = P.pon, add = ve.add;
   var AM = 0xFFC800, RO = 0xD9362B, NE = 0x26272B, TI = 0x14110F, BL = 0xF4F1EA, AC = 0xB9BEC4, VE = 0x14905F, MA = 0x8A5C3A;
   function T3() { return global.THREE; }
+
+  // el banano a medio pelar: abajo la cascara, arriba la pulpa y cuatro tiras abiertas
+  G.banano = function (ob, id, M) { pon(ob, id, function () { var m = new C.Malla(), cu = function (y) { return -1.6 * (y - 0.01) * (y - 0.01); }, pt = function (y) { return [0, y, cu(y)]; }, L = [], i, k, A = C.colorL(0xFFD23A), Pu = C.colorL(0xFFF6D8), Ti = C.colorL(0x6A4A22), DE = C.colorL(0xFFF0B8);
+    for (i = 0; i <= 10; i++) L.push(pt(-0.082 + 0.130 * i / 10)); m.tubo(L, function (u) { return 0.0060 + 0.0122 * Math.pow(Math.sin(Math.PI * clamp(0.10 + 0.52 * u, 0, 1)), 0.7); }, A, 0, 10);
+    m.tubo([pt(-0.100), pt(-0.090), pt(-0.081)], 0.0052, Ti, 0, 8); L = []; for (i = 0; i <= 10; i++) L.push(pt(0.040 + 0.078 * i / 10)); m.tubo(L, function (u) { return 0.0155 * Math.sqrt(Math.max(0.02, 1 - Math.pow(u, 3.2))); }, Pu, 0, 12);
+    for (k = 0; k < 4; k++) { var an = 0.785 + k * 1.5708, d = [Math.cos(an), 0, Math.sin(an)], la = [-d[2], 0, d[0]], ant = null; for (i = 0; i <= 8; i++) { var u = i / 8, r = 0.0165 + 0.050 * Math.sin(u * 1.45), y = 0.046 + 0.012 * Math.sin(u * 2.6) - 0.045 * u * u, w = 0.0125 * (1 - 0.75 * u * u), c = add([0, y, cu(0.046)], [d[0] * r, 0, d[2] * r]), N = ve.norma(add([0, 1, 0], [d[0] * u * 0.9, 0, d[2] * u * 0.9])), q = [-1, 1].map(function (s) { var p = add(c, [la[0] * w * s, 0, la[2] * w * s]); return [m.v(p, N, DE, 0), m.v(add(p, [-N[0] * 0.0016, -N[1] * 0.0016, -N[2] * 0.0016]), [-N[0], -N[1], -N[2]], A, 0)]; }); if (ant) { m.cuad(ant[1][0], q[1][0], q[0][0], ant[0][0]); m.cuad(ant[0][1], q[0][1], q[1][1], ant[1][1]); m.cuad(ant[0][0], q[0][0], q[0][1], ant[0][1]); m.cuad(ant[1][1], q[1][1], q[1][0], ant[1][0]); } ant = q; } }
+    return m.geo(); }, M, { linea: 0.0008 }); };
 
   /* ---------------- las imagenes: se decodifican al cargar la pagina y la textura se crea al primer uso ---------------- */
   var _im = {}, _tx = {};

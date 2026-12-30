@@ -823,7 +823,7 @@
       polo: d(-0.45, 0.2, 1)
     };
     // las patadas: rodilla arriba, cadera que abre y la tibia que llega
-    [['low', [-0.42, 0.46, 0.16], [0.10, 0.52, 0.80], 58, [-0.8, 0.5, 0.6]], ['patada', [-0.52, 0.78, 0.16], [0.10, 1.04, 0.80], 62, [-0.75, 0.75, 0.5]], ['alta', [-0.58, 1.02, 0.06], [0.12, 1.47, 0.66], 64, [-0.7, 0.9, 0.35]]].forEach(function (q) {
+    [['low', [-0.42, 0.46, 0.16], [0.10, 0.52, 0.80], 58, [-0.8, 0.5, 0.6]], ['patada', [-0.52, 0.78, 0.16], [0.10, 1.04, 0.80], 62, [-0.75, 0.75, 0.5]], ['alta', [-0.58, 1.02, 0.06], [0.12, 1.47, 0.66], 64, [-0.9, 0.12, 0.9]]].forEach(function (q) {
       var e = E[q[0]];
       if (e > 0) p.pieR = {
         p: curvo(pR, add(w(q[1][0], q[1][1], q[1][2]), [0, 0.10, 0]), w(q[2][0], q[2][1], q[2][2]), e),
@@ -845,7 +845,7 @@
       polo: d(0.15, 1, 0.4)
     };
     if (E.alza > 0) p.pieL = {
-      p: mez(pL, w(0.20, 0.50, 0.24), E.alza),
+      p: mez(p.pieL.p, w(0.20, 0.50, 0.24), E.alza),
       cab: 30 * E.alza,
       gira: 24,
       polo: d(0.45, 0.5, 1)
@@ -854,12 +854,12 @@
     var cd = -0.05 * ca,
       L = w(0.125 + 0.025 * v2, 1.395 + 0.018 * v1 - baj + cd, 0.335 + 0.03 * v2),
       R = w(-0.112 + 0.02 * v1, 1.415 + 0.014 * v2 - baj + cd, 0.235 + 0.02 * v1),
-      oL = d(0.55, -1, 0.05),
-      oR = d(-0.6, -1, 0),
+      oL = d(0.62, -0.8, 0.5),
+      oR = d(-0.66, -0.8, 0.5),
       dL = d(-0.10, 0.70, 0.72),
       dR = d(0.10, 0.80, 0.60),
-      uL = d(-0.8, 0.3, -0.4),
-      uR = d(0.8, 0.3, -0.4),
+      uL = d(-0.35, 0.25, -0.9),
+      uR = d(0.35, 0.25, -0.9),
       e;
     e = Math.max(E.cruz, E.upper);
     L = mez(L, w(0.10, 1.475 - baj, 0.235), 0.85 * e);
@@ -871,9 +871,10 @@
       R = mez(R, w(-0.098, 1.50 - baj - 0.03 * rec, 0.225), e);
     }
     if (es) {
-      L = add(L, d(0.07 * es, -0.03, 0));
-      R = add(R, d(0.07 * es, -0.03, 0));
-    }
+      var de = sub(w(0.07 * es, -0.03 * Math.abs(es), 0), w(0, 0, 0));
+      L = add(L, de);
+      R = add(R, de);
+    } // d() da direcciones de largo 1: un corrimiento va con w
     e = E.jab;
     if (e) {
       L = curvo(L, w(0.09, 1.44, 0.52), w(0.015, 1.485, 0.80), e);
@@ -908,12 +909,23 @@
       uR = norma(mez(uR, d(0.5, 0.2, -0.8), e));
     }
     if (K) {
-      R = curvo(R, w(-0.30, 1.30, 0.10), w(-0.34, 1.06, -0.04), K);
+      R = curvo(R, w(-0.12, 1.04, 0.34), w(-0.36, 1.02, 0.02), K);
       oR = norma(mez(oR, d(-0.9, -0.3, -0.5), K));
       dR = norma(mez(dR, d(-0.3, -0.7, 0.4), K));
-      uR = norma(mez(uR, d(0.6, 0.1, 0.6), K));
+      uR = norma(curvo(uR, d(0.2, 1, 0.2), d(0.6, 0.1, 0.6), K));
       L = mez(L, w(0.10, 1.49, 0.26), K);
     }
+    // una mano pegada al hombro da vuelta el codo: nunca a menos de 20 cm
+    var F = C.esqueleto(p),
+      fz = d(0, 0.15, 1);
+    [['L', L], ['R', R]].forEach(function (q) {
+      var v = sub(q[1], F['brazo' + q[0]].o),
+        a = ve.dot(v, fz),
+        pe = ve.largo(sub(v, mul(fz, a))) / 0.24,
+        ne = pe < 1 ? 0.21 * Math.sqrt(1 - pe * pe) : 0,
+        f = pe < 1 ? add(q[1], mul(fz, Math.log(1 + Math.exp((ne - a) * 32)) / 32 * (1 - suave(0.8, 1, pe)))) : q[1];
+      if (q[0] === 'L') L = f;else R = f;
+    });
     C.lleva(p, 'L', L, 1, {
       polo: oL,
       dedos: dL,

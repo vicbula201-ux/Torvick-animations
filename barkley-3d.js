@@ -1065,7 +1065,7 @@
       linea: 0.0012
     });
   }
-  var BL = [0.02, 0.372, 0.58];
+  var BL = [0.02, 0.374, 0.545];
   // encuentra el libro: aparta la piedra de encima y lo abre
   toma(31.85, 34.36, 'libros escondidos', 'claro', {
     modelo: de({
@@ -1122,7 +1122,7 @@
   function manoPag(u) {
     var a = AZ(u),
       r = RZ(u),
-      c = [new global.THREE.Vector3(-0.107, 0.026, 0.070).applyMatrix4(MBL).toArray(), [-0.060, 0.500, 0.625], [-0.130, 0.560, 0.545], [-0.215, 0.660, 0.560]],
+      c = [new global.THREE.Vector3(-0.107, 0.0305, 0.040).applyMatrix4(MBL).toArray(), [-0.060, 0.500, 0.625], [-0.130, 0.560, 0.545], [-0.215, 0.660, 0.560]],
       E = [[1, 0.02, 0.10], [0.72, -0.66, 0.16], [0.80, -0.52, 0.22], [0.86, -0.42, 0.10]],
       N = [[0, 1, 0.05], [0.62, 0.74, 0.10], [0.45, 0.72, 0.50], [0.30, 0.42, 0.86]],
       q = function (L) {
@@ -1145,12 +1145,17 @@
     cara: ESF,
     pose: function (u) {
       var p = agacha(u + 2),
-        r = RZ(u);
+        r = RZ(u),
+        ag = 1 - 0.55 * suave(0.2, 1, r);
+      p.pelvis[0] += 10 * ag;
+      p.abdomen[0] += 13 * ag;
+      p.torax[0] += 11 * ag;
+      p.cabeza[0] -= 8 * ag;
       p.torax[1] -= 5 * r;
       p.cabeza[1] -= 8 * r;
-      C.lleva(p, 'L', [0.175, 0.432, 0.520], 1, {
+      C.lleva(p, 'L', [0.150, 0.436, 0.470], 1, {
         polo: [1, -0.3, -0.5],
-        dedos: norma([-0.50, -0.10, 0.85]),
+        dedos: norma([-0.42, -0.07, 0.90]),
         pulgar: norma([-0.82, 0.12, -0.45])
       });
       C.toma3(p, 'R', 'hoja', manoPag(u), 1, {
@@ -1193,7 +1198,7 @@
         e = suave(0.0, 0.42, u);
       C.toma3(p, 'R', 'hoja', {
         en: add(mez([-0.27, 1.06, 1.94], [-0.255, 1.315, 1.985], e), [0, 0.006 * Math.sin(u * 3), 0]),
-        eje: [0.10 + 0.05 * Math.sin(u * 2.4), 1, 0.02],
+        eje: [0.75 + 0.04 * Math.sin(u * 2.4), 0.66, 0.02],
         cara: [0.04, 0, -1]
       }, 1, {
         polo: [-1, -0.9, -0.2]
@@ -1207,7 +1212,9 @@
         Y = [e[4], e[5], e[6]],
         Zz = [-e[8], -e[9], -e[10]],
         o = [e[12], e[13], e[14]];
-      G.paginaB(ob, 'pg', C.Me(add(o, add(mul(Y, 0.066), mul(X, 0.034))), X, Y, Zz));
+      var Xp = add(mul(Y, 0.75), mul(X, 0.66)),
+        Yp = add(mul(Y, 0.66), mul(X, -0.75));
+      G.paginaB(ob, 'pg', C.Me(add(o, add(mul(Xp, 0.045), mul(Yp, 0.071))), Xp, Yp, Zz));
     },
     cam: cam([0.35, 1.30, 3.95], [-0.02, 1.38, 1.7], [0.10, 1.34, 3.55], [-0.06, 1.42, 1.7], [42, 39], {
       r: [2, 0],
@@ -1226,7 +1233,11 @@
     cara: SER,
     pose: function (u) {
       var p = agacha(u);
-      C.lleva(p, 'L', [0.29, 0.43, 0.56], 1, {
+      p.pelvis[0] += 10;
+      p.abdomen[0] += 13;
+      p.torax[0] += 11;
+      p.cabeza[0] -= 8;
+      C.lleva(p, 'L', [0.235, 0.440, 0.50], 1, {
         polo: [1, -0.2, -0.5],
         dedos: norma([-0.55, -0.15, 0.8]),
         pulgar: norma([-0.7, 0.6, 0.2])

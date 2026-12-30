@@ -980,7 +980,7 @@
   orilla(m_(13, 0.50), m_(14), 'comida solida', {
     modelo: de({
       manoL: 'abierta',
-      manoR: 'agarra'
+      manoR: 'mango'
     }),
     cara: function (t) {
       return {
@@ -1008,19 +1008,16 @@
         pulgar: B.Y
       });
       var s = C.sitio(PO, 184);
-      return C.lleva(p, 'R', mez(s.w(-0.17, 1.33, 0.36), s.w(-0.36, 1.20, 0.44), e), 1, {
-        polo: s.d(-0.8, -0.9, -0.1),
-        dedos: s.d(0.55, 0.35, 0.75),
-        pulgar: s.d(0.3, 0.9, -0.3)
+      return C.toma3(p, 'R', 'mango', {
+        en: mez(s.w(-0.13, 1.35, 0.36), s.w(-0.30, 1.22, 0.42), e),
+        eje: mez(s.d(0.20, 1, -0.05), s.d(-0.25, 1, 0.10), e),
+        cara: s.d(0.35, 0, 1)
+      }, 1, {
+        polo: s.d(-0.8, -0.9, -0.1)
       });
     },
     obj: function (ob, u, t, F) {
-      var h = C.enPuno(F[0], 'R');
-      pon(ob, 'sand', function () {
-        return C.juntar([P.blando([0, 0.022, 0], [0.075, 0.017, 0.042], 0.016, 0xD9A05A, 0), P.blando([0, -0.022, 0], [0.075, 0.015, 0.042], 0.014, 0xE3B26E, 0), P.caja(0.146, 0.012, 0.082, 0xE86A6A, 0, [0, 0.003, 0]), P.caja(0.150, 0.008, 0.086, 0xFFD23A, 0, [0, -0.007, 0])]);
-      }, C.Me(add(h.o, mul(h.eje, 0.065)), F[0].manoR.X, h.eje, norma(cruz(F[0].manoR.X, h.eje))), {
-        linea: 0.0010
-      });
+      G.banano(ob, 'ban', C.enMano(F[0], 'R', 'mango'));
     },
     cam: cam4(add(PO, [0.30, 1.32, -2.45]), add(PO, [-0.03, 1.28, 0]), add(PO, [0.15, 1.38, -2.1]), add(PO, [-0.03, 1.33, 0]), [45, 42], {
       r: [3, -1]
@@ -1540,8 +1537,8 @@
     modelo: de({
       largos: true,
       colores: FC,
-      manoL: 'abierta',
-      manoR: 'abierta'
+      manoL: 'relajada',
+      manoR: 'senala'
     }),
     cara: function (t) {
       return k.boca(t, {
@@ -1551,14 +1548,12 @@
     },
     pose: function (u) {
       var t = m_(22) + u;
-      return C.gesto(C.parado(t, {
+      return C.loco(C.parado(t, {
         p: PA,
         rumbo: 184,
         ancho: 0.15,
         suelo: YC
-      }), t, voz(t), 'explica', 184, {
-        gira: 2
-      });
+      }), u, suave(0.35, 0.8, u), {});
     },
     obj: function (ob) {
       C.ponBici(ob, 'mia', {

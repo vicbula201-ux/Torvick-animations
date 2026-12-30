@@ -349,9 +349,9 @@
     for (j = 0; j <= m; j++) for (i = 0; i <= n; i++) {
       var s = i / n,
         q = j / m,
-        b = v.set(-s * 0.126, fz(s) + 0.0012, (0.5 - q) * 0.184).applyMatrix4(MB).toArray(),
+        b = v.set(-s * 0.126, fz(s) + 0.0036, (0.5 - q) * 0.184).applyMatrix4(MB).toArray(),
         ds = (1 - s) * W - 0.022,
-        dq = (0.12 - q) * H,
+        dq = (0.28 - q) * H,
         r2 = ds * ds + dq * dq,
         h = v.set(dq, ds, -1.5 * r2 + (s < 0.02 ? 0 : 0)).applyMatrix4(MH).toArray();
       var kA = alza * suave(0.05, 1, s * 1.12) * (1 - 0.72 * suave(0.05, 1, q)),
