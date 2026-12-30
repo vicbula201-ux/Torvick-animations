@@ -80,23 +80,23 @@ cambia el dominio, se cambia `sitio` y se vuelve a exportar el PDF (su link a la
 
 ## TorvickSports: el apartado y su página (`tienda/torvicksports.html`)
 
-Pedido del autor (30 de diciembre de 2026): Entrena con Tor es "la panadería" y **TorvickSports**, la comunidad de
-WhatsApp donde se aprende a hacer el pan. En la tienda es secundaria: el protagonista sigue siendo Tor.
+Pedido del autor (30 de diciembre de 2026): **TorvickSports** es la comunidad de WhatsApp donde
+se aprende a hacer lo que se ve en Entrena con Tor. En público se explica con **la obra y el taller** (dibujo `.duo`); la
+"panadería" es solo para hablar entre nosotros: al autor le sonó raro escrita. En la tienda es secundaria: el protagonista sigue siendo Tor.
 
 - **El nombre** se escribe TorvickSports (con K y junto) en todas partes.
 - **El apartado** es `#torvicksports` en `index.html` (`.taller`), después de "quién está detrás" y antes de la
   garantía. Es el único bloque con otra identidad: azul petróleo `#063B4F`, naranja `#FF8A00` y crema `#FFFCF6`. Tor
   también invita desde su saludo ("Hacer animaciones", `comunidad()` en el script) y hay un link en el pie.
 - **La página** `torvicksports.html` se comparte como `https://www.entrenacontor.com/torvicksports` con su
-  `?utm_source=...&utm_campaign=...` (el origen queda en el formulario). Siempre se comparte la página, no el link de WhatsApp.
-- **El formulario** se llama `comunidad-torvicksports` y lo guarda Netlify (Forms). Al terminar sale el botón de
-  WhatsApp si `ENLACES.comunidad.whatsapp` tiene el link (ya lo tiene); vacío, dice que la invitación llega al correo.
-- **Publicado el 30 de diciembre de 2026.** Netlify filtra el spam (Akismet) y `submission_count` solo cuenta las respuestas
-  verificadas: la inscripción de prueba con datos falsos quedó registrada, pero no sumó. Las pruebas se hacen con datos
-  reales, y cada tanto se mira también la pestaña de spam del formulario. A quien caiga ahí igual le sale el botón de WhatsApp.
-- Los datos que pide están en `privacidad.html`: si cambia un campo, se cambia ahí también.
+  `?utm_source=...&utm_campaign=...`. Siempre se comparte la página, no el link de WhatsApp.
+- **Sin formulario** (pedido del autor: menos pasos). Tienda -> `torvicksports.html` -> todos los `[data-comunidad]` abren
+  el grupo (`ENLACES.comunidad.whatsapp`, y el mismo link escrito en el HTML como respaldo). Nombre, ciudad y a qué se
+  dedica se cuentan en el grupo, con el mensaje para copiar. El formulario viejo quedó en Netlify con una prueba.
+- **Tor en tres etapas** (`etapas.js` + `etapas.css`, en las dos páginas: `<div class="etapas" data-etapas>`): se desliza de
+  boceto a modelo 3D y a animación, y en la última corre. Las tiras `img/ts/ciclo-*.webp` son 14 cuadros de 408x648 (7x2).
 - **Imágenes:** `img/ts/` (Tor en boceto, malla y final, los logos en SVG y `compartir.jpg`); los logos completos, en
-  `identidad/torvicksports/`. Con `[hidden]` hace falta `display: none !important`, porque el formulario es `grid`.
+  `identidad/torvicksports/`.
 
 ## La portada (`tienda/index.html`), desde el 25 de diciembre de 2026
 

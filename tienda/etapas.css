@@ -1,0 +1,27 @@
+/* Lo que comparten la tienda y torvicksports.html: Tor en tres etapas (etapas.js) y el dibujo "la obra y el taller" (.duo) */
+.etapas { position: relative; margin: 0 -16px; padding-bottom: 26px; user-select: none; -webkit-user-select: none; }
+.etapas .piso { position: absolute; left: -100vw; right: -100vw; bottom: 0; height: 246px; background: #FF8A00; border-top: 5px solid #14110F; }
+.etapas .escena { position: relative; display: block; width: 100%; height: clamp(370px, 104vw, 500px); touch-action: pan-y; cursor: grab; }
+.etapas .escena:active { cursor: grabbing; }
+.etapas .mando { position: relative; width: min(440px, calc(100% - 32px)); margin: 6px auto 0; background: #FFFCF6; color: #14110F; border: 3px solid #14110F; border-radius: 18px; box-shadow: 5px 5px 0 #14110F; padding: 12px 14px 12px; }
+.etapas .guia { margin: 0 0 2px; text-align: center; font-weight: 600; font-size: 16px; }
+.etapas .mando input { -webkit-appearance: none; appearance: none; display: block; width: 66.67%; height: 34px; margin: 0 auto; background: linear-gradient(#14110F, #14110F) center / 100% 6px no-repeat; cursor: grab; touch-action: pan-y; }
+.etapas .mando input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; border-radius: 50%; background: #FF8A00; border: 3px solid #14110F; }
+.etapas .mando input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: #FF8A00; border: 3px solid #14110F; }
+.etapas .pasos-t { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.etapas .pasos-t button { font: 700 16px/1.1 'Barlow Semi Condensed', sans-serif; color: #14110F; background: none; border: 2px solid transparent; border-radius: 10px; padding: 10px 2px; cursor: pointer; }
+.etapas .pasos-t button[aria-pressed="true"] { background: #FFD400; border-color: #14110F; }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; position: relative; margin: 20px 0 24px; max-width: 620px; }
+.duo figure { margin: 0; border: 3px solid #14110F; border-radius: 16px; overflow: hidden; background: #FFFCF6; color: #14110F; display: flex; flex-direction: column; box-shadow: 4px 4px 0 #14110F; }
+.duo svg { display: block; width: 100%; height: auto; border-bottom: 3px solid #14110F; }
+.duo figcaption { padding: 11px 12px 13px; font-weight: 600; font-size: 17px; line-height: 1.25; }
+.duo figcaption b { display: block; font: 400 clamp(18px, 4.6vw, 23px)/1.1 'Archivo Black', sans-serif; margin-bottom: 5px; }
+.duo .va { position: absolute; left: 50%; top: 31%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: #FFD400; border: 3px solid #14110F; display: grid; place-items: center; z-index: 1; }
+.duo .va svg { width: 24px; border: 0; }
+
+@media (min-width: 960px) {
+  .etapas { margin: 0; }
+  .etapas .piso { height: 278px; left: -14px; border-left: 5px solid #14110F; border-top-left-radius: 30px; }
+  .etapas .escena { height: 520px; }
+}

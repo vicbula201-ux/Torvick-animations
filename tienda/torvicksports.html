@@ -22,9 +22,8 @@
 <!--
   TORVICKSPORTS (tienda/torvicksports.html -> entrenacontor.com/torvicksports)
   La pagina de la comunidad: el link para la biografia, las historias y los videos. Tiene su propia identidad
-  (azul petroleo y naranja) con el mismo trazo de Tor. El formulario "comunidad-torvicksports" lo guarda Netlify
-  (Forms). El link de WhatsApp va en enlaces.js (comunidad.whatsapp): mientras este vacio, quien se inscribe
-  queda en la lista y la pagina le dice que la invitacion le llega al correo; con el link, sale el boton para entrar.
+  (azul petroleo y naranja) con el mismo trazo de Tor. No hay formulario (pedido del autor: menos pasos): todos los
+  botones [data-comunidad] abren el grupo de WhatsApp. El link va en enlaces.js (comunidad.whatsapp).
 -->
 <style>
   :root { --ink: #14110F; --azul: #063B4F; --azul2: #0A4C64; --nar: #FF8A00; --crema: #FFFCF6; --yel: #FFD400; --borde: 3px solid var(--ink); }
@@ -67,17 +66,6 @@
   .hero .bajada { font-size: 21px; max-width: 32em; }
   .hero .boton { margin-top: 24px; }
   .hero .nota { margin-top: 14px; font-size: 16px; color: #BFD6DE; }
-  .etapas { position: relative; height: clamp(370px, 100vw, 520px); margin: 0 -16px; }
-  .etapas .pista { position: absolute; left: -10%; bottom: -2px; width: 120%; height: 46%; }
-  .etapas .pc { display: none; }
-  .etapas figure { position: absolute; margin: 0; }
-  .etapas figure img { height: 100%; width: auto; max-width: none; }
-  .etapas figcaption { position: absolute; left: 50%; top: -34px; transform: translateX(-46%); background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 20px 4px 9px; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%); }
-  .etapas figcaption i { font-style: normal; color: var(--yel); }
-  .e1 { left: 2%; bottom: 25%; height: 42%; }
-  .e2 { left: 23%; bottom: 17%; height: 56%; }
-  .e3 { left: 50%; bottom: 7%; height: 83%; animation: corre 2.6s ease-in-out infinite; }
-  @keyframes corre { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
 
   .titulo { max-width: 760px; margin-bottom: 30px; }
   .titulo p { margin-top: 12px; font-size: 20px; }
@@ -101,29 +89,12 @@
   .reglas li::before { content: ''; width: 16px; height: 16px; margin-top: 6px; background: var(--nar); border: 2.5px solid var(--ink); border-radius: 5px; transform: rotate(45deg) scale(0.85); }
   .unete .ojo { margin-top: 22px; border: 2px dashed #7FB6C8; border-radius: 14px; padding: 12px 14px; font-size: 18px; }
   .caja { background: var(--crema); color: var(--ink); border: var(--borde); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 22px 18px; }
-  form { display: grid; gap: 13px; }
-  .campo { display: grid; gap: 5px; font-weight: 700; font-size: 17px; }
-  .campo input, .campo select { font: inherit; font-weight: 500; font-size: 19px; padding: 13px 14px; border: var(--borde); border-radius: 12px; background: #fff; color: var(--ink); width: 100%; min-height: 54px; }
-  .campo select { appearance: none; padding-right: 42px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2314110F' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 18px no-repeat; }
-  .elige { border: 0; padding: 0; margin: 0; }
-  .elige legend { font-weight: 700; font-size: 17px; padding: 0; margin-bottom: 8px; }
-  .elige .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
-  .elige label { cursor: pointer; position: relative; }
-  .elige input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-  .elige span { display: inline-block; font-weight: 700; font-size: 17px; border: var(--borde); border-radius: 999px; padding: 8px 15px; background: #fff; }
-  .elige input:checked + span { background: var(--nar); box-shadow: 3px 3px 0 var(--ink); }
-  .elige input:focus-visible + span { outline: 4px solid var(--azul2); outline-offset: 3px; }
-  .permiso { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 16px; cursor: pointer; }
-  .permiso input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--azul); }
-  .trampa { position: absolute; left: -5000px; }
-  .mensaje:empty { display: none; }
-  .mensaje { font-weight: 700; padding: 12px 14px; border: var(--borde); border-radius: 12px; background: #FFF4BF; }
-  .aviso { font-size: 15px; color: #5a534b; }
-  .listo:focus { outline: none; }
-  .listo h3 { font-size: 30px; }
-  .listo p { margin-top: 12px; }
-  .listo ol { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 7px; }
-  .listo .boton { margin-top: 18px; }
+  .caja h3 { font-size: 27px; }
+  .caja p { margin-top: 10px; }
+  .caja .boton { margin-top: 18px; }
+  .plantilla { margin: 16px 0 0; background: #DDF3EA; border: var(--borde); border-radius: 14px 14px 14px 3px; padding: 14px 16px; font-weight: 600; }
+  .copiar { font: 700 17px 'Barlow Semi Condensed', sans-serif; color: var(--ink); background: #fff; border: var(--borde); border-radius: 999px; padding: 9px 18px; margin-top: 12px; cursor: pointer; }
+  .duo { max-width: 760px; margin: 0; }
 
   .quien .envoltura { display: grid; gap: 24px; align-items: center; }
   .quien .foto { width: 190px; aspect-ratio: 1; border-radius: 50%; border: var(--borde); box-shadow: 6px 6px 0 var(--nar), 6px 6px 0 3px var(--ink); overflow: hidden; margin: 0 auto; }
@@ -153,12 +124,9 @@
     .hero { padding-top: 30px; }
     .hero .envoltura { grid-template-columns: 1fr 1.02fr; align-items: center; }
     .hero-texto { padding: 26px 0 46px; }
-    .etapas { height: 590px; margin: 0; align-self: end; }
-    .etapas .cel { display: none; }
-    .etapas .pc { display: block; left: -45%; width: 190%; height: 54%; }
-    .e1 { bottom: 21%; }
+    .hero .etapas { align-self: end; }
+    .obra .envoltura { display: grid; grid-template-columns: 1fr 1.1fr; gap: 44px; align-items: center; }
     .hero-texto { position: relative; z-index: 1; }
-    .etapas figcaption { font-size: 17px; top: -40px; }
     .cuatro { grid-template-columns: repeat(4, 1fr); }
     .grupos ul { grid-template-columns: repeat(3, 1fr); }
     .grupos li { grid-template-columns: 1fr; align-content: start; padding: 20px; }
@@ -167,13 +135,14 @@
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
 </style>
+<link rel="stylesheet" href="etapas.css">
 </head>
 <body data-pagina="torvicksports">
 
 <header class="cabecera">
   <div class="envoltura">
     <a class="marca" href="#inicio"><img src="img/ts/ts-azul.svg" alt=""><span class="nombre">Torvick<b>Sports</b></span></a>
-    <a class="boton" href="#unete">Únete gratis</a>
+    <a class="boton" data-comunidad href="https://chat.whatsapp.com/FfdkJ7AkxI0FmHEnf2Jjco">Únete gratis</a>
   </div>
 </header>
 
@@ -184,15 +153,29 @@
         <span class="rotulo">Comunidad gratis en WhatsApp</span>
         <h1>Aprende. Conecta. <span class="marca-t">Crece</span> en el deporte.</h1>
         <p class="bajada">Para profesionales, estudiantes y apasionados del deporte que quieren aprender a crear contenido, construir su marca personal y conocer gente de la industria.</p>
-        <a class="boton" href="#unete">Únete gratis a TorvickSports</a>
+        <a class="boton" data-comunidad href="https://chat.whatsapp.com/FfdkJ7AkxI0FmHEnf2Jjco">Únete gratis a TorvickSports</a>
         <p class="nota">Creada por Torvick, quien hace los videos de Entrena con Tor.</p>
       </div>
-      <div class="etapas" role="img" aria-label="Tor en tres etapas: el boceto, el modelo 3D y la animación terminada">
-        <svg class="pista cel" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 190C300 130 640 80 1020 20V320H-20Z" fill="#FF8A00" stroke="#14110F" stroke-width="7"/><g fill="none" stroke="#FFFCF6" stroke-width="4"><path d="M-20 232C300 176 640 128 1020 72"/><path d="M-20 282C300 232 640 188 1020 138"/></g></svg>
-        <svg class="pista pc" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M90 322C230 204 500 130 1020 18V322Z" fill="#FF8A00" stroke="#14110F" stroke-width="7" vector-effect="non-scaling-stroke"/><g fill="none" stroke="#FFFCF6" stroke-width="4"><path d="M200 322C330 240 600 176 1020 84"/><path d="M360 322C500 262 720 218 1020 158"/></g></svg>
-        <figure class="e1"><img src="img/ts/tor-boceto.webp" width="318" height="620" alt=""><figcaption><i>1</i> Boceto</figcaption></figure>
-        <figure class="e2"><img src="img/ts/tor-malla.webp" width="390" height="760" alt=""><figcaption><i>2</i> Modelo 3D</figcaption></figure>
-        <figure class="e3"><img src="img/ts/tor-final.webp" width="503" height="980" alt=""><figcaption><i>3</i> Animación</figcaption></figure>
+      <div class="etapas" data-etapas></div>
+    </div>
+  </section>
+
+  <section class="claro obra" style="padding-bottom:0">
+    <div class="envoltura">
+      <div class="titulo">
+        <h2>Tor es la obra. Este es el taller.</h2>
+        <p>En Entrena con Tor ves el resultado. Aquí ves cómo se hace, desde el primer boceto, y aprendes a crear algo con tu propio estilo.</p>
+      </div>
+      <div class="duo">
+        <figure>
+          <svg viewBox="0 0 400 440" aria-hidden="true"><rect width="400" height="440" fill="#FFFCF6"/><path d="M0 382H400V440H0Z" fill="#C9C3B8" stroke="#14110F" stroke-width="7"/><path d="M200 -8V22M92 66L200 20L308 66" fill="none" stroke="#14110F" stroke-width="6" stroke-linejoin="round"/><rect x="72" y="62" width="256" height="276" fill="#FF8A00" stroke="#14110F" stroke-width="9"/><rect x="96" y="86" width="208" height="228" fill="#8FD3E8" stroke="#14110F" stroke-width="7"/><image href="img/ts/tor-final.webp" x="145" y="93" width="110" height="214"/></svg>
+          <figcaption><b>La obra</b>Entrena con Tor: aquí la ves.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 400 440" aria-hidden="true"><rect width="400" height="440" fill="#0A4C64"/><path d="M0 382H400V440H0Z" fill="#FF8A00" stroke="#14110F" stroke-width="7"/><path d="M128 330L84 424M272 330L316 424M200 20V60" stroke="#14110F" stroke-width="24" stroke-linecap="round"/><path d="M128 330L84 424M272 330L316 424M200 20V60" stroke="#C9C3B8" stroke-width="11" stroke-linecap="round"/><rect x="82" y="56" width="236" height="272" fill="#063B4F" stroke="#14110F" stroke-width="9"/><image href="img/ts/tor-boceto.webp" x="137" y="66" width="126" height="246"/><rect x="66" y="324" width="268" height="24" rx="6" fill="#C9C3B8" stroke="#14110F" stroke-width="7"/><g transform="translate(250 176) rotate(-38)" stroke="#14110F" stroke-width="7" stroke-linejoin="round"><path d="M0 0L34 -15V15Z" fill="#FFFCF6"/><path d="M34 -15H132V15H34Z" fill="#FFD400"/><path d="M132 -15H152Q160 0 152 15H132Z" fill="#E03A2F"/></g></svg>
+          <figcaption><b>El taller</b>TorvickSports: aquí aprendes a hacer la tuya.</figcaption>
+        </figure>
+        <span class="va" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#14110F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12H19M13 5L20 12L13 19"/></svg></span>
       </div>
     </div>
   </section>
@@ -228,14 +211,12 @@
     </div>
   </section>
 
-  <!-- Netlify lee este formulario al publicar: si cambia el nombre de un campo, hay que volver a publicar.
-       Las respuestas quedan en Netlify > entrenacontor > Forms > comunidad-torvicksports -->
   <section class="unete" id="unete">
     <div class="envoltura">
       <div class="titulo">
         <span class="rotulo">Únete gratis</span>
-        <h2 style="margin-top:14px">Cuéntame quién eres y entra</h2>
-        <p>Es menos de un minuto. Con tus respuestas sé qué temas preparar primero.</p>
+        <h2 style="margin-top:14px">Entra y preséntate</h2>
+        <p>Sin formularios. Tocas el botón y se abre la comunidad en WhatsApp.</p>
         <ul class="reglas" aria-label="Las reglas de la comunidad">
           <li><span><b>Respeto</b> para todas las personas y todas las disciplinas.</span></li>
           <li><span><b>Sin spam</b> ni publicidad sin permiso.</span></li>
@@ -243,58 +224,14 @@
           <li><span><b>Privacidad:</b> no compartas datos ni mensajes de otras personas.</span></li>
           <li><span><b>Aporta:</b> pregunta, comparte lo que sabes y ayuda.</span></li>
         </ul>
-        <p class="ojo">Es un grupo de WhatsApp: al entrar, otras personas de la comunidad pueden ver tu número y tu foto de perfil.</p>
+        <p class="ojo">Es un grupo de WhatsApp: al entrar, otras personas de la comunidad pueden ver tu número y tu foto de perfil. Es para mayores de 18 años.</p>
       </div>
       <div class="caja claro">
-        <form id="formulario" name="comunidad-torvicksports" method="POST" action="/torvicksports?listo=1#unete" data-netlify="true" netlify-honeypot="bot-field" novalidate>
-          <input type="hidden" name="form-name" value="comunidad-torvicksports">
-          <input type="hidden" name="subject" data-remove-prefix value="TorvickSports: nueva persona en la comunidad">
-          <input type="hidden" name="origen" id="origen" value="torvicksports">
-          <input type="hidden" name="aprender" id="aprender" value="">
-          <p class="trampa" aria-hidden="true"><label>No llenes esto <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-          <label class="campo">Nombre<input type="text" name="nombre" autocomplete="name" required maxlength="80"></label>
-          <label class="campo">País y ciudad<input type="text" name="lugar" autocomplete="off" placeholder="Colombia, Barranquilla" required maxlength="80"></label>
-          <label class="campo">Correo<input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
-          <label class="campo">¿A qué te dedicas?
-            <select name="area" required>
-              <option value="">Elige una opción</option>
-              <option>Entrenamiento o preparación física</option>
-              <option>Estudio deporte o educación física</option>
-              <option>Fisioterapia, nutrición o salud</option>
-              <option>Atleta o deportista</option>
-              <option>Contenido, foto, video o diseño</option>
-              <option>Club, evento o marca deportiva</option>
-              <option>Me apasiona el deporte</option>
-              <option>Otra</option>
-            </select></label>
-          <fieldset class="elige">
-            <legend>¿Qué quieres aprender o encontrar?</legend>
-            <div class="opciones">
-              <label><input type="checkbox" name="animacion" value="si" data-que="Animación"><span>Animación</span></label>
-              <label><input type="checkbox" name="ia" value="si" data-que="Herramientas de IA"><span>Herramientas de IA</span></label>
-              <label><input type="checkbox" name="contenido" value="si" data-que="Contenido y redes"><span>Contenido y redes</span></label>
-              <label><input type="checkbox" name="marca" value="si" data-que="Marca personal"><span>Marca personal</span></label>
-              <label><input type="checkbox" name="contactos" value="si" data-que="Contactos y trabajo"><span>Contactos y trabajo</span></label>
-            </div>
-          </fieldset>
-          <label class="permiso"><input type="checkbox" name="acepta" value="si" required><span>Tengo 18 años o más y autorizo a TorvickSports a guardar estos datos para invitarme a la comunidad y mandarme sus novedades por correo. Me puedo dar de baja cuando quiera.</span></label>
-          <button class="boton ancho" type="submit">Quiero entrar</button>
-          <p class="mensaje" id="mensaje" role="alert"></p>
-          <p class="aviso">Lee cómo cuido tus datos en la <a href="privacidad.html">política de privacidad</a>.</p>
-        </form>
-        <div class="listo" id="listo" tabindex="-1" hidden>
-          <h3 id="listo-titulo">¡Ya casi estás dentro!</h3>
-          <div id="con-link">
-            <p>Toca el botón para entrar a la comunidad de WhatsApp. Si te sale una solicitud, la apruebo yo.</p>
-            <a class="boton ancho" id="entrar" href="#" target="_blank" rel="noopener">Entrar a la comunidad</a>
-            <p style="margin-top:20px"><b>Tu primer mensaje en Networking Deportivo:</b></p>
-            <ol><li>Tu nombre, ciudad y país.</li><li>A qué te dedicas y en qué estás trabajando.</li><li>Qué buscas y qué puedes aportar.</li></ol>
-          </div>
-          <div id="sin-link">
-            <p>Te mando la invitación al grupo de WhatsApp a tu correo.</p>
-            <p>Si no te llega, escríbeme a <a data-red="instagram" href="#">@entrenacontor en Instagram</a>.</p>
-          </div>
-        </div>
+        <h3>Tu primer mensaje</h3>
+        <p>Cópialo, complétalo y mándalo en Networking Deportivo.</p>
+        <p class="plantilla" id="plantilla">¡Hola! Soy [tu nombre], de [ciudad y país]. Me dedico a [lo que haces]. Quiero aprender [lo que buscas] y puedo ayudar con [lo que sabes].</p>
+        <button class="copiar" type="button" id="copiar">Copiar mensaje</button>
+        <a class="boton ancho" data-comunidad href="https://chat.whatsapp.com/FfdkJ7AkxI0FmHEnf2Jjco">Entrar al grupo de WhatsApp</a>
       </div>
     </div>
   </section>
@@ -304,7 +241,7 @@
       <div class="foto"><img src="img/torvick.jpg" alt="Torvick" loading="lazy"></div>
       <div>
         <h2>Soy Torvick</h2>
-        <p style="margin-top:14px">Creé a Tor para explicar el deporte de una forma simple y visual. Entrena con Tor es la panadería, donde está el pan recién hecho. <b class="nombre" style="font-weight:400">Torvick<b>Sports</b></b> es donde aprendes a hacer el tuyo.</p>
+        <p style="margin-top:14px">Creé a Tor para explicar el deporte de una forma simple y visual. Ahora también quiero mostrarte cómo lo hago, y para eso abrí <b class="nombre" style="font-weight:400">Torvick<b>Sports</b></b>.</p>
         <p>Los videos de HYROX, Ultraman y Red Bull 400 pasaron de 90 mil vistas cada uno en Instagram, y quienes los ven vienen de disciplinas muy distintas. Esta comunidad es para que se conozcan.</p>
         <p class="cifra">Cifras de diciembre de 2026.</p>
       </div>
@@ -321,7 +258,7 @@
         <details><summary>¿Quién ve mi número?</summary><p>En los grupos en los que participas, las demás personas pueden ver tu número, como en cualquier grupo de WhatsApp. Puedes salirte cuando quieras.</p></details>
         <details><summary>¿Qué tiene que ver con Entrena con Tor?</summary><p>Tor es el personaje de los videos y las guías de entrenamiento. TorvickSports es la comunidad donde muestro cómo se hace y donde se conoce la gente del deporte.</p></details>
       </div>
-      <p style="margin-top:30px"><a class="boton" href="#unete">Únete gratis</a></p>
+      <p style="margin-top:30px"><a class="boton" data-comunidad href="https://chat.whatsapp.com/FfdkJ7AkxI0FmHEnf2Jjco">Únete gratis</a></p>
     </div>
   </section>
 </main>
@@ -341,35 +278,20 @@
 
 <script src="enlaces.js"></script>
 <script src="tienda.js"></script>
+<script src="etapas.js"></script>
 <script>
   (function () {
-    var $ = function (s) { return document.querySelector(s); }, form = $('#formulario'), msj = $('#mensaje'), enviar = form.querySelector('button[type="submit"]');
-    var grupo = (ENLACES.comunidad || {}).whatsapp || '', q = new URLSearchParams(location.search);
-    // de donde llego: la red del link (utm), y si paso antes por la tienda
-    var antes = ''; try { var r = new URL(document.referrer); if (r.host === location.host && !/torvicksports/.test(r.pathname)) antes = ' (desde la tienda)'; } catch (e) {}
-    function listo() {
-      form.hidden = true; $('#listo').hidden = false; $('#con-link').hidden = !grupo; $('#sin-link').hidden = !!grupo; if (!grupo) $('#listo-titulo').textContent = '¡Quedaste en la lista!'; if (grupo) $('#entrar').href = grupo;
-      $('#listo').focus({ preventScroll: true }); $('#unete .caja').scrollIntoView({ block: 'center' });
-    }
-    $('#entrar').addEventListener('click', function () { TIENDA.evento('EntraComunidad', {}); });
-    if (q.get('listo') === '1') listo();
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      function falta(campo, texto) { msj.textContent = texto; if (campo) campo.focus(); }
-      var temas = [].filter.call(form.querySelectorAll('[data-que]'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-que'); });
-      if (!form.nombre.value.trim()) return falta(form.nombre, 'Escribe tu nombre.');
-      if (!form.lugar.value.trim()) return falta(form.lugar, 'Escribe tu país y ciudad.');
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.value.trim())) return falta(form.email, 'Escribe un correo válido.');
-      if (!form.area.value) return falta(form.area, 'Elige a qué te dedicas.');
-      if (!temas.length) return falta(form.animacion, 'Elige al menos un tema.');
-      if (!form.acepta.checked) return falta(form.acepta, 'Marca la casilla para autorizarme a guardar tus datos.');
-      msj.textContent = ''; $('#aprender').value = temas.join(', '); $('#origen').value = TIENDA.canal() + antes;
-      var cuerpo = []; new FormData(form).forEach(function (v, k) { cuerpo.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); });
-      enviar.disabled = true;
-      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: cuerpo.join('&') })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); TIENDA.evento('Lead', { content_name: 'torvicksports' }); listo(); })
-        .catch(function () { msj.innerHTML = 'No se pudo enviar. Intenta de nuevo en un momento, o escríbeme a <a href="' + ENLACES.redes.instagram + '" target="_blank" rel="noopener">@entrenacontor</a>.'; })
-        .then(function () { enviar.disabled = false; });
+    // todos los botones abren el grupo; el link se cambia en enlaces.js (comunidad.whatsapp)
+    var grupo = (ENLACES.comunidad || {}).whatsapp;
+    [].forEach.call(document.querySelectorAll('[data-comunidad]'), function (a) {
+      if (grupo) a.href = grupo;
+      a.addEventListener('click', function () { TIENDA.evento('Lead', { content_name: 'torvicksports' }); });
+    });
+    var c = document.getElementById('copiar'), m = document.getElementById('plantilla');
+    c.addEventListener('click', function () {
+      function bien() { c.textContent = '¡Copiado!'; setTimeout(function () { c.textContent = 'Copiar mensaje'; }, 2200); }
+      function marca() { var s = getSelection(), r = document.createRange(); r.selectNodeContents(m); s.removeAllRanges(); s.addRange(r); try { if (document.execCommand('copy')) bien(); } catch (e) {} }
+      if (navigator.clipboard) navigator.clipboard.writeText(m.textContent).then(bien, marca); else marca();
     });
   })();
 </script>
