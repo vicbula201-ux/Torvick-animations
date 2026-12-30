@@ -31,28 +31,30 @@
   };
 
   /* ---------------- los nevados ---------------- */
-  function filo(x, z, s, n) { var v = 0, a = 1, f = 1, t = 0; for (var q = 0; q < n; q++) { var k = 1 - Math.abs(2 * C.fbm(x * f + s + q * 7, z * f + s * 1.3, 1) - 1); v += a * k * k; t += a; a *= 0.5; f *= 2.07; } return v / t; }
+  function filo(x, z, s, n) { var v = 0, a = 1, f = 1, t = 0; for (var q = 0; q < n; q++) { var w = 2 * C.fbm(x * f + s + q * 7, z * f + s * 1.3, 1) - 1, k = 1.05 - Math.sqrt(w * w + 0.0025); v += a * k * k; t += a; a *= 0.5; f *= 2.07; } return v / t; }
   C.nevadosFinos = function (o) {
-    o = Object.assign({ r0: 250, r1: 980, base: -20, sem: 12, n: 900, k: 96, nieve: 0.70, alto: 60, desde: -180, hasta: 180, roca: [0x4A423E, 0x85786C], picos: [] }, o || {});
+    o = Object.assign({ r0: 250, r1: 980, base: -20, sem: 12, n: 900, k: 210, pasa: 4, nieve: 0.70, alto: 60, desde: -180, hasta: 180, roca: [0x4A423E, 0x85786C], picos: [] }, o || {});
     var PK = o.picos.map(function (q) { var a = q[0] * G2R; return { x: Math.sin(a) * q[1], z: Math.cos(a) * q[1], h: q[2], w: q[3], s: q[0] * 1.7 }; }), N = o.n, k = o.k, i, j, al = [], Q = [], m = new C.Malla();
     function H(x, z, u) {
       var h = o.alto * filo(x / 260, z / 260, o.sem, 3), wx = 26 * (C.fbm(x / 90, z / 90 + 4, 2) - 0.5), wz = 26 * (C.fbm(x / 90 + 9, z / 90, 2) - 0.5);
       PK.forEach(function (p) {
         var dx = x + wx - p.x, dz = z + wz - p.z, R = Math.sqrt(dx * dx + dz * dz) + 0.01, d = R / p.w; if (d > 1.25) return; var c = dx / R, s = dz / R;
         // los espolones bajan de la cumbre: el ruido se mide en el angulo y se abre con la distancia
-        var es = filo(c * 0.95 + p.s, s * 0.95 + d * 0.55, 3, 2), v = p.h * Math.pow(Math.max(0, 1 - d), 1.12) * (0.80 + 0.20 * es) + p.h * 0.27 * (es - 0.48) * suave(0.02, 0.30, d) * suave(1.15, 0.5, d) + p.h * 0.075 * (filo(x / 105, z / 105, p.s, 2) - 0.45) * suave(0, 0.1, d) * suave(1.2, 0.7, d);
+        var es = filo(c * 0.95 + p.s, s * 0.95 + d * 0.55, 3, 2), v = p.h * Math.pow(Math.max(0, 1 - d), 1.12) * (0.80 + 0.20 * es) + p.h * 0.34 * (es - 0.48) * suave(0.02, 0.30, d) * suave(1.15, 0.5, d) + p.h * 0.17 * (filo(x / 120, z / 120, p.s, 3) - 0.45) * suave(0, 0.1, d) * suave(1.2, 0.7, d);
         h = Math.max(h, v);
       });
       return o.base + h * suave(0, 0.16, u) - 30 * suave(0.10, 0, u);
     }
     for (j = 0; j <= k; j++) for (i = 0; i <= N; i++) { var a = lerp(o.desde, o.hasta, i / N) * G2R, u = j / k, r = lerp(o.r0, o.r1, Math.pow(u, 1.1)), x = Math.sin(a) * r, z = Math.cos(a) * r; Q.push([x, H(x, z, u), z]); }
-    var at = function (i, j) { if (o.hasta - o.desde >= 360) i = (i + N) % N; return Q[clamp(j, 0, k) * (N + 1) + clamp(i, 0, N)]; }, ro = col(o.roca[0]), rc = col(o.roca[1]), bl = col(0xF6F9FE), az = col(0xBFD2EE), pa = col(0x8C7B52);
+    // un filo mas angosto que la malla sale en dientes de peine contra el cielo: se suaviza la altura, no la silueta entera
+    for (var ps = 0; ps < o.pasa; ps++) { var W = N + 1, h1 = Q.map(function (q) { return q[1]; }), h2 = h1.slice(), cie = o.hasta - o.desde >= 360; for (j = 0; j <= k; j++) for (i = 0; i <= N; i++) { var a1 = i ? i - 1 : (cie ? N - 1 : 0), b1 = i < N ? i + 1 : (cie ? 1 : N); h2[j * W + i] = (h1[j * W + a1] + 2 * h1[j * W + i] + h1[j * W + b1]) / 4; } for (j = 1; j < k; j++) for (i = 0; i <= N; i++) Q[j * W + i][1] = (h2[(j - 1) * W + i] + 2 * h2[j * W + i] + h2[(j + 1) * W + i]) / 4; }
+    var at = function (i, j) { if (o.hasta - o.desde >= 360) i = (i + N) % N; return Q[clamp(j, 0, k) * (N + 1) + clamp(i, 0, N)]; }, ro = col(o.roca[0]), rc = col(o.roca[1]), bl = col(0xDDE5EF), az = col(0x8FA8CC), pa = col(0x8C7B52);
     for (j = 0; j <= k; j++) for (i = 0; i <= N; i++) {
       var p = at(i, j), nn = norma(cruz(sub(at(i, j + 1), at(i, j - 1)), sub(at(i + 1, j), at(i - 1, j)))); if (nn[1] < 0) nn = mul(nn, -1);
       var hu = (at(i + 2, j)[1] + at(i - 2, j)[1] + at(i, j + 1)[1] + at(i, j - 1)[1]) / 4 - p[1], f = C.fbm(p[0] / 26, p[2] / 26, 3), hh = (p[1] - o.base) / 260;
       // la nieve se queda en lo tendido, en los canales y arriba; la roca asoma en lo parado
-      var e = suave(0.42, 0.60, nn[1] * 0.80 + (f - 0.5) * 0.36 + 0.24 * clamp(hu / 6, -1, 1) + 0.34 * suave(0.12, 0.85, hh) + (o.nieve - 0.70)), pie = suave(0.20, 0.06, hh + (f - 0.5) * 0.12);
-      var es2 = clamp(0.5 + 1.7 * (C.fbm(p[1] / 9 + p[0] / 90, p[2] / 90, 2) - 0.5), 0, 1), c2 = mx(mx(mx(ro, rc, es2), pa, pie), mx(az, bl, clamp(0.62 + 0.5 * (nn[1] - 0.4) - 0.10 * clamp(hu / 5, 0, 1), 0, 1)), e * (1 - pie)); m.v(p, nn, c2, 0, clamp(1 - 0.06 * Math.max(0, hu), 0.55, 1));
+      var e = suave(0.42, 0.60, nn[1] * 0.80 + (f - 0.5) * 0.52 + 0.30 * clamp(hu / 3, -1, 1) + 0.26 * suave(0.12, 0.85, hh) - 0.02 + (o.nieve - 0.70)), pie = suave(0.20, 0.06, hh + (f - 0.5) * 0.12);
+      var es2 = clamp(0.5 + 1.7 * (C.fbm(p[1] / 9 + p[0] / 90, p[2] / 90, 2) - 0.5), 0, 1), c2 = mx(mx(mx(ro, rc, es2), pa, pie), mx(az, bl, clamp(0.62 + 0.5 * (nn[1] - 0.4) - 0.45 * clamp(hu / 3, 0, 1), 0, 1)), e * (1 - pie)); m.v(p, nn, c2, 0, clamp(1 - 0.06 * Math.max(0, hu), 0.55, 1));
     }
     for (j = 0; j < k; j++) for (i = 0; i < N; i++) { var q = j * (N + 1) + i; m.cuad(q, q + N + 1, q + N + 2, q + 1); }
     return m.geo();
