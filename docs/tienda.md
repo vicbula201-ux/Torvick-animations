@@ -78,6 +78,23 @@ deploy-site del conector de Netlify (el comando que da corre con `NODE_USE_ENV_P
 Las vistas previas que no son producción piden iniciar sesión en Netlify; la producción es pública. Si
 cambia el dominio, se cambia `sitio` y se vuelve a exportar el PDF (su link a la rutina sale de ahí).
 
+## TorvickSports: el apartado y su página (`tienda/torvicksports.html`)
+
+Pedido del autor (30 de diciembre de 2026): Entrena con Tor es "la panadería" y **TorvickSports**, la comunidad de
+WhatsApp donde se aprende a hacer el pan. En la tienda es secundaria: el protagonista sigue siendo Tor.
+
+- **El nombre** se escribe TorvickSports (con K y junto) en todas partes.
+- **El apartado** es `#torvicksports` en `index.html` (`.taller`), después de "quién está detrás" y antes de la
+  garantía. Es el único bloque con otra identidad: azul petróleo `#063B4F`, naranja `#FF8A00` y crema `#FFFCF6`. Tor
+  también invita desde su saludo ("Hacer animaciones", `comunidad()` en el script) y hay un link en el pie.
+- **La página** `torvicksports.html` se comparte como `https://www.entrenacontor.com/torvicksports` con su
+  `?utm_source=...&utm_campaign=...` (el origen queda en el formulario). Siempre se comparte la página, no el link de WhatsApp.
+- **El formulario** se llama `comunidad-torvicksports` y lo guarda Netlify (Forms). Al terminar sale el botón de
+  WhatsApp si `ENLACES.comunidad.whatsapp` tiene el link; vacío, dice que la invitación llega al correo.
+- Los datos que pide están en `privacidad.html`: si cambia un campo, se cambia ahí también.
+- **Imágenes:** `img/ts/` (Tor en boceto, malla y final, los logos en SVG y `compartir.jpg`); los logos completos, en
+  `identidad/torvicksports/`. Con `[hidden]` hace falta `display: none !important`, porque el formulario es `grid`.
+
 ## La portada (`tienda/index.html`), desde el 25 de diciembre de 2026
 
 Pedido del autor: "que no sea todo exclusivamente hacia los 7 errores, pero que obviamente todavía va a

@@ -174,9 +174,10 @@ identidad.jsx/.html  foto de perfil y portadas de destacadas (PNG en identidad/)
 tor-hoja.jsx/.html   hoja de modelo de Tor 3D (frente, press inclinado 3/4, perfil con bíceps)
                      en 1920x1080, por acabado; node herramientas/tor-hoja.js -> identidad/
                      (?quien=emmanuel o --quien emmanuel --salida <carpeta>: la del doctor)
+identidad/torvicksports/  los logos de TorvickSports y de sus grupos de WhatsApp (SVG)
 tienda/           la tienda de Entrena con Tor (HTML estático): index.html (la tienda),
                   7-errores.html (la página de los anuncios, con el contador del lanzamiento), gracias-7-errores.html
-                  (después de pagar); links de pago, precios, lanzamiento, redes y píxeles en enlaces.js
+                  (después de pagar), torvicksports.html (la comunidad, con su formulario); links de pago, precios, lanzamiento, redes y píxeles en enlaces.js
 ebooks/           los e-books en A4 (HTML -> PDF): ebook.css, 7-errores.html (la guía de 24
                   hojas, con su edición regalo), img/ (láminas de los reels); la rutina va
                   en ebooks/privado/ (fuera de git)

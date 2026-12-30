@@ -26,6 +26,11 @@
      acompañamiento de gracias-7-errores.html. Se manda por POST con los campos nombre,
      email, interes y acepta (el permiso para escribirle). La lista de espera de la
      tienda NO usa esto: la guarda Netlify (Forms > lista-de-espera).
+   - comunidad.whatsapp: el link de invitación a la comunidad de TorvickSports (en
+     WhatsApp: la comunidad > Invitar > Copiar enlace). Vacío = quien se inscribe en
+     torvicksports.html queda en la lista y se le manda la invitación al correo; con
+     el link, al terminar el formulario sale el botón para entrar. Este archivo es
+     público: deja activada la aprobación de personas nuevas en la comunidad.
    - referidos.reclamar: dónde te escriben para pedir el cupón.
    - medicion: los identificadores para medir los anuncios. Vacíos = no se carga
      nada. metaPixel (el número del píxel de Meta), tiktokPixel (el código del
@@ -60,6 +65,7 @@ var ENLACES = {
   compradores: { cupon: '', reclamar: 'https://www.instagram.com/entrenacontor/' },
   legal: { terminos: 'terminos.html', privacidad: 'privacidad.html', reembolsos: 'reembolsos.html' },
   formulario: '',
+  comunidad: { whatsapp: '' },
   referidos: { descuento: 25, reclamar: 'https://www.instagram.com/entrenacontor/' },
   medicion: { metaPixel: '', tiktokPixel: '', cloudflare: '' }
 };

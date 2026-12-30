@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TorvickSports · Aprende. Conecta. Crece en el deporte.</title>
+<meta name="description" content="La comunidad gratis de quienes viven del deporte y para el deporte: aprende a crear contenido y animaciones con IA, construye tu marca personal y conecta con otros profesionales.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.entrenacontor.com/torvicksports">
+<meta property="og:title" content="TorvickSports · Aprende. Conecta. Crece en el deporte.">
+<meta property="og:description" content="Animación, IA y contenido, con gente que vive del deporte y para el deporte. Únete gratis.">
+<meta property="og:image" content="https://www.entrenacontor.com/img/ts/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://www.entrenacontor.com/torvicksports">
+<meta name="theme-color" content="#063B4F">
+<link rel="icon" href="img/ts/ts-azul.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<!--
+  TORVICKSPORTS (tienda/torvicksports.html -> entrenacontor.com/torvicksports)
+  La pagina de la comunidad: el link para la biografia, las historias y los videos. Tiene su propia identidad
+  (azul petroleo y naranja) con el mismo trazo de Tor. El formulario "comunidad-torvicksports" lo guarda Netlify
+  (Forms). El link de WhatsApp va en enlaces.js (comunidad.whatsapp): mientras este vacio, quien se inscribe
+  queda en la lista y la pagina le dice que la invitacion le llega al correo; con el link, sale el boton para entrar.
+-->
+<style>
+  :root { --ink: #14110F; --azul: #063B4F; --azul2: #0A4C64; --nar: #FF8A00; --crema: #FFFCF6; --yel: #FFD400; --borde: 3px solid var(--ink); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--crema); color: var(--ink); font-family: 'Barlow Semi Condensed', system-ui, sans-serif; font-weight: 500; font-size: 19px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  .envoltura { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  section { padding: 60px 0; position: relative; }
+  h1, h2, h3 { font-family: 'Archivo Black', sans-serif; font-weight: 400; letter-spacing: -0.01em; line-height: 1.05; margin: 0; }
+  h1 { font-size: clamp(40px, 9vw, 70px); }
+  h2 { font-size: clamp(31px, 6vw, 48px); }
+  h3 { font-size: 23px; }
+  p { margin: 0; }
+  .nombre { font-family: 'Archivo Black', sans-serif; letter-spacing: -0.01em; display: inline-block; transform: skewX(-8deg); white-space: nowrap; }
+  .nombre b { font-weight: 400; color: var(--nar); }
+  .claro .nombre b { color: #C25E00; }
+  .rotulo { display: inline-block; background: var(--ink); color: #fff; text-transform: uppercase; font-weight: 700; font-size: clamp(16px, 2.4vw, 20px); letter-spacing: 0.07em; line-height: 1.2; padding: 8px 34px 8px 16px; clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%); }
+  .marca-t { background: var(--yel); color: var(--ink); padding: 0 0.14em; margin-left: -0.06em; display: inline-block; transform: skewX(-5deg); }
+  .boton { display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 10px; background: var(--nar); color: var(--ink); text-decoration: none; font-family: 'Archivo Black', sans-serif; font-size: 18px; line-height: 1.15; padding: 16px 24px; border: var(--borde); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; }
+  .boton:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink); }
+  .boton:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .boton[disabled] { opacity: 0.6; cursor: wait; }
+  .boton.ancho { width: 100%; }
+  :focus-visible { outline: 4px solid var(--yel); outline-offset: 3px; }
+  .claro :focus-visible { outline-color: var(--azul2); }
+
+  .cabecera { position: sticky; top: 0; z-index: 40; background: var(--azul); color: var(--crema); border-bottom: var(--borde); }
+  .cabecera .envoltura { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 10px; }
+  .marca { display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 20px; }
+  .marca img { width: 46px; height: 46px; }
+  .cabecera .boton { padding: 9px 14px; font-size: 14px; border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); white-space: nowrap; }
+  @media (max-width: 400px) { .marca { font-size: 17px; } .marca img { width: 40px; height: 40px; } }
+
+  .hero { background: var(--azul); color: var(--crema); padding: 38px 0 0; overflow: hidden; border-bottom: var(--borde); }
+  .hero .envoltura { display: grid; gap: 26px; }
+  .hero h1 { margin: 18px 0 16px; }
+  .hero .bajada { font-size: 21px; max-width: 32em; }
+  .hero .boton { margin-top: 24px; }
+  .hero .nota { margin-top: 14px; font-size: 16px; color: #BFD6DE; }
+  .etapas { position: relative; height: clamp(370px, 100vw, 520px); margin: 0 -16px; }
+  .etapas .pista { position: absolute; left: -10%; bottom: -2px; width: 120%; height: 46%; }
+  .etapas .pc { display: none; }
+  .etapas figure { position: absolute; margin: 0; }
+  .etapas figure img { height: 100%; width: auto; max-width: none; }
+  .etapas figcaption { position: absolute; left: 50%; top: -34px; transform: translateX(-46%); background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; padding: 4px 20px 4px 9px; white-space: nowrap; clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%); }
+  .etapas figcaption i { font-style: normal; color: var(--yel); }
+  .e1 { left: 2%; bottom: 25%; height: 42%; }
+  .e2 { left: 23%; bottom: 17%; height: 56%; }
+  .e3 { left: 50%; bottom: 7%; height: 83%; animation: corre 2.6s ease-in-out infinite; }
+  @keyframes corre { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+
+  .titulo { max-width: 760px; margin-bottom: 30px; }
+  .titulo p { margin-top: 12px; font-size: 20px; }
+  .cuatro { display: grid; gap: 14px; }
+  .cuatro article { background: #fff; border: var(--borde); border-radius: 18px; box-shadow: 5px 5px 0 var(--ink); padding: 20px; }
+  .cuatro h3::before { content: ''; display: block; width: 44px; height: 9px; background: var(--nar); border: 2.5px solid var(--ink); border-radius: 6px; margin-bottom: 12px; }
+  .cuatro p { margin-top: 8px; }
+  .grupos { background: #fff; border-top: var(--borde); border-bottom: var(--borde); }
+  .grupos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+  .grupos li { display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: start; border: var(--borde); border-radius: 18px; padding: 14px; background: var(--crema); }
+  .grupos li img { width: 92px; height: 92px; border-radius: 50%; border: var(--borde); }
+  .grupos .tipo { display: inline-block; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; background: var(--azul); color: var(--crema); border-radius: 999px; padding: 2px 11px; margin-top: 6px; }
+  .grupos .tipo.auto { background: var(--nar); color: var(--ink); }
+  .grupos li p { margin-top: 6px; }
+
+  .unete { background: var(--azul); color: var(--crema); border-bottom: var(--borde); }
+  .unete .envoltura { display: grid; gap: 28px; align-items: start; }
+  .unete .titulo { margin-bottom: 0; }
+  .reglas { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 9px; }
+  .reglas li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+  .reglas li::before { content: ''; width: 16px; height: 16px; margin-top: 6px; background: var(--nar); border: 2.5px solid var(--ink); border-radius: 5px; transform: rotate(45deg) scale(0.85); }
+  .unete .ojo { margin-top: 22px; border: 2px dashed #7FB6C8; border-radius: 14px; padding: 12px 14px; font-size: 18px; }
+  .caja { background: var(--crema); color: var(--ink); border: var(--borde); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 22px 18px; }
+  form { display: grid; gap: 13px; }
+  .campo { display: grid; gap: 5px; font-weight: 700; font-size: 17px; }
+  .campo input, .campo select { font: inherit; font-weight: 500; font-size: 19px; padding: 13px 14px; border: var(--borde); border-radius: 12px; background: #fff; color: var(--ink); width: 100%; min-height: 54px; }
+  .campo select { appearance: none; padding-right: 42px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2314110F' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7l6 6 6-6'/%3E%3C/svg%3E") right 14px center / 18px no-repeat; }
+  .elige { border: 0; padding: 0; margin: 0; }
+  .elige legend { font-weight: 700; font-size: 17px; padding: 0; margin-bottom: 8px; }
+  .elige .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .elige label { cursor: pointer; position: relative; }
+  .elige input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .elige span { display: inline-block; font-weight: 700; font-size: 17px; border: var(--borde); border-radius: 999px; padding: 8px 15px; background: #fff; }
+  .elige input:checked + span { background: var(--nar); box-shadow: 3px 3px 0 var(--ink); }
+  .elige input:focus-visible + span { outline: 4px solid var(--azul2); outline-offset: 3px; }
+  .permiso { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 16px; cursor: pointer; }
+  .permiso input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--azul); }
+  .trampa { position: absolute; left: -5000px; }
+  .mensaje:empty { display: none; }
+  .mensaje { font-weight: 700; padding: 12px 14px; border: var(--borde); border-radius: 12px; background: #FFF4BF; }
+  .aviso { font-size: 15px; color: #5a534b; }
+  .listo:focus { outline: none; }
+  .listo h3 { font-size: 30px; }
+  .listo p { margin-top: 12px; }
+  .listo ol { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 7px; }
+  .listo .boton { margin-top: 18px; }
+
+  .quien .envoltura { display: grid; gap: 24px; align-items: center; }
+  .quien .foto { width: 190px; aspect-ratio: 1; border-radius: 50%; border: var(--borde); box-shadow: 6px 6px 0 var(--nar), 6px 6px 0 3px var(--ink); overflow: hidden; margin: 0 auto; }
+  .quien p + p { margin-top: 12px; }
+  .quien .cifra { font-size: 15px; color: #5a534b; }
+  .faq { max-width: 820px; display: grid; gap: 12px; }
+  .faq details { border: var(--borde); border-radius: 14px; background: #fff; padding: 0 18px; }
+  .faq details[open] { box-shadow: 4px 4px 0 var(--ink); }
+  .faq summary { cursor: pointer; list-style: none; font-weight: 700; font-size: 20px; padding: 15px 30px 15px 0; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-family: 'Archivo Black', sans-serif; font-size: 25px; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { padding: 0 0 16px; }
+  .preguntas { padding-top: 0; }
+  .pie { background: var(--ink); color: #fff; padding: 32px 0 100px; font-size: 16px; }
+  .pie .envoltura { display: grid; gap: 14px; }
+  .pie a { color: #C9C3B8; } .pie .filas { display: flex; flex-wrap: wrap; gap: 8px 18px; color: #C9C3B8; }
+  .volver { display: inline-flex; align-items: center; gap: 10px; color: #fff !important; font-weight: 700; }
+  .volver img { width: 38px; border-radius: 50%; border: 2px solid #fff; background: #fff; }
+
+  @media (min-width: 700px) {
+    .cuatro { grid-template-columns: 1fr 1fr; }
+    .quien .envoltura { grid-template-columns: 220px 1fr; }
+    .caja { padding: 28px; }
+  }
+  @media (min-width: 960px) {
+    .hero { padding-top: 30px; }
+    .hero .envoltura { grid-template-columns: 1fr 1.02fr; align-items: center; }
+    .hero-texto { padding: 26px 0 46px; }
+    .etapas { height: 590px; margin: 0; align-self: end; }
+    .etapas .cel { display: none; }
+    .etapas .pc { display: block; left: -45%; width: 190%; height: 54%; }
+    .e1 { bottom: 21%; }
+    .hero-texto { position: relative; z-index: 1; }
+    .etapas figcaption { font-size: 17px; top: -40px; }
+    .cuatro { grid-template-columns: repeat(4, 1fr); }
+    .grupos ul { grid-template-columns: repeat(3, 1fr); }
+    .grupos li { grid-template-columns: 1fr; align-content: start; padding: 20px; }
+    .grupos li img { width: 120px; height: 120px; }
+    .unete .envoltura { grid-template-columns: 1fr 1.08fr; gap: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body data-pagina="torvicksports">
+
+<header class="cabecera">
+  <div class="envoltura">
+    <a class="marca" href="#inicio"><img src="img/ts/ts-azul.svg" alt=""><span class="nombre">Torvick<b>Sports</b></span></a>
+    <a class="boton" href="#unete">Únete gratis</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="envoltura">
+      <div class="hero-texto">
+        <span class="rotulo">Comunidad gratis en WhatsApp</span>
+        <h1>Aprende. Conecta. <span class="marca-t">Crece</span> en el deporte.</h1>
+        <p class="bajada">Para profesionales, estudiantes y apasionados del deporte que quieren aprender a crear contenido, construir su marca personal y conocer gente de la industria.</p>
+        <a class="boton" href="#unete">Únete gratis a TorvickSports</a>
+        <p class="nota">Creada por Torvick, quien hace los videos de Entrena con Tor.</p>
+      </div>
+      <div class="etapas" role="img" aria-label="Tor en tres etapas: el boceto, el modelo 3D y la animación terminada">
+        <svg class="pista cel" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 190C300 130 640 80 1020 20V320H-20Z" fill="#FF8A00" stroke="#14110F" stroke-width="7"/><g fill="none" stroke="#FFFCF6" stroke-width="4"><path d="M-20 232C300 176 640 128 1020 72"/><path d="M-20 282C300 232 640 188 1020 138"/></g></svg>
+        <svg class="pista pc" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M90 322C230 204 500 130 1020 18V322Z" fill="#FF8A00" stroke="#14110F" stroke-width="7" vector-effect="non-scaling-stroke"/><g fill="none" stroke="#FFFCF6" stroke-width="4"><path d="M200 322C330 240 600 176 1020 84"/><path d="M360 322C500 262 720 218 1020 158"/></g></svg>
+        <figure class="e1"><img src="img/ts/tor-boceto.webp" width="318" height="620" alt=""><figcaption><i>1</i> Boceto</figcaption></figure>
+        <figure class="e2"><img src="img/ts/tor-malla.webp" width="390" height="760" alt=""><figcaption><i>2</i> Modelo 3D</figcaption></figure>
+        <figure class="e3"><img src="img/ts/tor-final.webp" width="503" height="980" alt=""><figcaption><i>3</i> Animación</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="claro">
+    <div class="envoltura">
+      <div class="titulo">
+        <span class="rotulo">Qué vas a encontrar</span>
+        <h2 style="margin-top:14px">¿Quieres aprender a crear tus propias animaciones?</h2>
+        <p>Descubre cómo le doy vida a Tor, crea contenido con tu propio estilo y conecta con gente que vive del deporte.</p>
+      </div>
+      <div class="cuatro">
+        <article><h3>Herramientas de&nbsp;IA</h3><p>Cuáles uso, para qué sirve cada una y cómo aplicarlas a tu trabajo en el deporte.</p></article>
+        <article><h3>Contenido y animación</h3><p>Personajes 2D y 3D, guiones, edición y videos que expliquen lo que sabes.</p></article>
+        <article><h3>Marca personal</h3><p>Cómo mostrar tu trabajo, crecer en redes y convertir lo que sabes en un proyecto.</p></article>
+        <article><h3>Networking</h3><p>Colegas de otros países y disciplinas, colaboraciones y oportunidades para compartir.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="grupos claro">
+    <div class="envoltura">
+      <div class="titulo">
+        <span class="rotulo">Cómo funciona</span>
+        <h2 style="margin-top:14px">Una comunidad, tres grupos</h2>
+        <p>Entras a la comunidad de WhatsApp y eliges dónde participar.</p>
+      </div>
+      <ul>
+        <li><img src="img/ts/ts-avisos.svg" alt="" loading="lazy"><div><h3>Avisos</h3><span class="tipo auto">Entras de una vez</span><p>Novedades, sesiones en vivo y recursos. Solo publico yo, así que no te llena el celular.</p></div></li>
+        <li><img src="img/ts/ts-networking.svg" alt="" loading="lazy"><div><h3>Networking Deportivo</h3><span class="tipo">Opcional</span><p>Preséntate, cuenta en qué trabajas y encuentra con quién colaborar.</p></div></li>
+        <li><img src="img/ts/ts-contenido.svg" alt="" loading="lazy"><div><h3>Creación de contenido e&nbsp;IA</h3><span class="tipo">Opcional</span><p>Animación 2D y 3D, herramientas de IA, edición y crecimiento en redes, aplicados al deporte.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Netlify lee este formulario al publicar: si cambia el nombre de un campo, hay que volver a publicar.
+       Las respuestas quedan en Netlify > entrenacontor > Forms > comunidad-torvicksports -->
+  <section class="unete" id="unete">
+    <div class="envoltura">
+      <div class="titulo">
+        <span class="rotulo">Únete gratis</span>
+        <h2 style="margin-top:14px">Cuéntame quién eres y entra</h2>
+        <p>Es menos de un minuto. Con tus respuestas sé qué temas preparar primero.</p>
+        <ul class="reglas" aria-label="Las reglas de la comunidad">
+          <li><span><b>Respeto</b> para todas las personas y todas las disciplinas.</span></li>
+          <li><span><b>Sin spam</b> ni publicidad sin permiso.</span></li>
+          <li><span><b>Temas de la casa:</b> deporte, contenido, tecnología y trabajo.</span></li>
+          <li><span><b>Privacidad:</b> no compartas datos ni mensajes de otras personas.</span></li>
+          <li><span><b>Aporta:</b> pregunta, comparte lo que sabes y ayuda.</span></li>
+        </ul>
+        <p class="ojo">Es un grupo de WhatsApp: al entrar, otras personas de la comunidad pueden ver tu número y tu foto de perfil.</p>
+      </div>
+      <div class="caja claro">
+        <form id="formulario" name="comunidad-torvicksports" method="POST" action="/torvicksports?listo=1#unete" data-netlify="true" netlify-honeypot="bot-field" novalidate>
+          <input type="hidden" name="form-name" value="comunidad-torvicksports">
+          <input type="hidden" name="subject" data-remove-prefix value="TorvickSports: nueva persona en la comunidad">
+          <input type="hidden" name="origen" id="origen" value="torvicksports">
+          <input type="hidden" name="aprender" id="aprender" value="">
+          <p class="trampa" aria-hidden="true"><label>No llenes esto <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+          <label class="campo">Nombre<input type="text" name="nombre" autocomplete="name" required maxlength="80"></label>
+          <label class="campo">País y ciudad<input type="text" name="lugar" autocomplete="off" placeholder="Colombia, Barranquilla" required maxlength="80"></label>
+          <label class="campo">Correo<input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="120"></label>
+          <label class="campo">¿A qué te dedicas?
+            <select name="area" required>
+              <option value="">Elige una opción</option>
+              <option>Entrenamiento o preparación física</option>
+              <option>Estudio deporte o educación física</option>
+              <option>Fisioterapia, nutrición o salud</option>
+              <option>Atleta o deportista</option>
+              <option>Contenido, foto, video o diseño</option>
+              <option>Club, evento o marca deportiva</option>
+              <option>Me apasiona el deporte</option>
+              <option>Otra</option>
+            </select></label>
+          <fieldset class="elige">
+            <legend>¿Qué quieres aprender o encontrar?</legend>
+            <div class="opciones">
+              <label><input type="checkbox" name="animacion" value="si" data-que="Animación"><span>Animación</span></label>
+              <label><input type="checkbox" name="ia" value="si" data-que="Herramientas de IA"><span>Herramientas de IA</span></label>
+              <label><input type="checkbox" name="contenido" value="si" data-que="Contenido y redes"><span>Contenido y redes</span></label>
+              <label><input type="checkbox" name="marca" value="si" data-que="Marca personal"><span>Marca personal</span></label>
+              <label><input type="checkbox" name="contactos" value="si" data-que="Contactos y trabajo"><span>Contactos y trabajo</span></label>
+            </div>
+          </fieldset>
+          <label class="permiso"><input type="checkbox" name="acepta" value="si" required><span>Tengo 18 años o más y autorizo a TorvickSports a guardar estos datos para invitarme a la comunidad y mandarme sus novedades por correo. Me puedo dar de baja cuando quiera.</span></label>
+          <button class="boton ancho" type="submit">Quiero entrar</button>
+          <p class="mensaje" id="mensaje" role="alert"></p>
+          <p class="aviso">Lee cómo cuido tus datos en la <a href="privacidad.html">política de privacidad</a>.</p>
+        </form>
+        <div class="listo" id="listo" tabindex="-1" hidden>
+          <h3 id="listo-titulo">¡Ya casi estás dentro!</h3>
+          <div id="con-link">
+            <p>Toca el botón para entrar a la comunidad de WhatsApp. Si te sale una solicitud, la apruebo yo.</p>
+            <a class="boton ancho" id="entrar" href="#" target="_blank" rel="noopener">Entrar a la comunidad</a>
+            <p style="margin-top:20px"><b>Tu primer mensaje en Networking Deportivo:</b></p>
+            <ol><li>Tu nombre, ciudad y país.</li><li>A qué te dedicas y en qué estás trabajando.</li><li>Qué buscas y qué puedes aportar.</li></ol>
+          </div>
+          <div id="sin-link">
+            <p>Te mando la invitación al grupo de WhatsApp a tu correo.</p>
+            <p>Si no te llega, escríbeme a <a data-red="instagram" href="#">@entrenacontor en Instagram</a>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quien claro">
+    <div class="envoltura">
+      <div class="foto"><img src="img/torvick.jpg" alt="Torvick" loading="lazy"></div>
+      <div>
+        <h2>Soy Torvick</h2>
+        <p style="margin-top:14px">Creé a Tor para explicar el deporte de una forma simple y visual. Entrena con Tor es la panadería, donde está el pan recién hecho. <b class="nombre" style="font-weight:400">Torvick<b>Sports</b></b> es donde aprendes a hacer el tuyo.</p>
+        <p>Los videos de HYROX, Ultraman y Red Bull 400 pasaron de 90 mil vistas cada uno en Instagram, y quienes los ven vienen de disciplinas muy distintas. Esta comunidad es para que se conozcan.</p>
+        <p class="cifra">Cifras de diciembre de 2026.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="preguntas claro">
+    <div class="envoltura">
+      <h2 style="margin-bottom:22px">Preguntas</h2>
+      <div class="faq">
+        <details><summary>¿De verdad es gratis?</summary><p>Sí, entrar a la comunidad no cuesta nada. Más adelante puede haber talleres o cursos pagos, y tomarlos será opcional.</p></details>
+        <details><summary>¿Tengo que saber animar o usar IA?</summary><p>No. Puedes empezar desde cero, y también puedes entrar solo por el networking.</p></details>
+        <details><summary>¿Es solo para quienes trabajan en el deporte?</summary><p>No. También es para estudiantes y para quienes aman el deporte y quieren hacer algo con eso.</p></details>
+        <details><summary>¿Quién ve mi número?</summary><p>En los grupos en los que participas, las demás personas pueden ver tu número, como en cualquier grupo de WhatsApp. Puedes salirte cuando quieras.</p></details>
+        <details><summary>¿Qué tiene que ver con Entrena con Tor?</summary><p>Tor es el personaje de los videos y las guías de entrenamiento. TorvickSports es la comunidad donde muestro cómo se hace y donde se conoce la gente del deporte.</p></details>
+      </div>
+      <p style="margin-top:30px"><a class="boton" href="#unete">Únete gratis</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <a class="volver" href="index.html"><img src="img/tor-perfil.png" alt="">Conoce Entrena con Tor</a>
+    <div class="filas">
+      <a href="https://www.instagram.com/eltorvick/" target="_blank" rel="noopener">@eltorvick</a>
+      <a data-red="instagram" href="#">@entrenacontor</a>
+      <a data-red="youtube" href="#">YouTube</a>
+      <a data-legal="privacidad" href="#">Privacidad</a>
+    </div>
+    <p style="color:#C9C3B8">© <span data-anio>2026</span> TorvickSports · Torvick. No estamos afiliados a WhatsApp ni a las carreras y marcas que se mencionan.</p>
+  </div>
+</footer>
+
+<script src="enlaces.js"></script>
+<script src="tienda.js"></script>
+<script>
+  (function () {
+    var $ = function (s) { return document.querySelector(s); }, form = $('#formulario'), msj = $('#mensaje'), enviar = form.querySelector('button[type="submit"]');
+    var grupo = (ENLACES.comunidad || {}).whatsapp || '', q = new URLSearchParams(location.search);
+    // de donde llego: la red del link (utm), y si paso antes por la tienda
+    var antes = ''; try { var r = new URL(document.referrer); if (r.host === location.host && !/torvicksports/.test(r.pathname)) antes = ' (desde la tienda)'; } catch (e) {}
+    function listo() {
+      form.hidden = true; $('#listo').hidden = false; $('#con-link').hidden = !grupo; $('#sin-link').hidden = !!grupo; if (!grupo) $('#listo-titulo').textContent = '¡Quedaste en la lista!'; if (grupo) $('#entrar').href = grupo;
+      $('#listo').focus({ preventScroll: true }); $('#unete .caja').scrollIntoView({ block: 'center' });
+    }
+    $('#entrar').addEventListener('click', function () { TIENDA.evento('EntraComunidad', {}); });
+    if (q.get('listo') === '1') listo();
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      function falta(campo, texto) { msj.textContent = texto; if (campo) campo.focus(); }
+      var temas = [].filter.call(form.querySelectorAll('[data-que]'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-que'); });
+      if (!form.nombre.value.trim()) return falta(form.nombre, 'Escribe tu nombre.');
+      if (!form.lugar.value.trim()) return falta(form.lugar, 'Escribe tu país y ciudad.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.value.trim())) return falta(form.email, 'Escribe un correo válido.');
+      if (!form.area.value) return falta(form.area, 'Elige a qué te dedicas.');
+      if (!temas.length) return falta(form.animacion, 'Elige al menos un tema.');
+      if (!form.acepta.checked) return falta(form.acepta, 'Marca la casilla para autorizarme a guardar tus datos.');
+      msj.textContent = ''; $('#aprender').value = temas.join(', '); $('#origen').value = TIENDA.canal() + antes;
+      var cuerpo = []; new FormData(form).forEach(function (v, k) { cuerpo.push(encodeURIComponent(k) + '=' + encodeURIComponent(v)); });
+      enviar.disabled = true;
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: cuerpo.join('&') })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); TIENDA.evento('Lead', { content_name: 'torvicksports' }); listo(); })
+        .catch(function () { msj.innerHTML = 'No se pudo enviar. Intenta de nuevo en un momento, o escríbeme a <a href="' + ENLACES.redes.instagram + '" target="_blank" rel="noopener">@entrenacontor</a>.'; })
+        .then(function () { enviar.disabled = false; });
+    });
+  })();
+</script>
+</body>
+</html>
