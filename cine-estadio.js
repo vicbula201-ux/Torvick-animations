@@ -654,8 +654,8 @@
     to: [0, 0, 0],
     cu: [0, 0, 0],
     ca: [0, 0, 0],
-    L: [0.09, -0.867, 0, 0],
-    R: [-0.09, -0.867, 0, 0],
+    L: [0.09, -0.867, 0, 0, 0],
+    R: [-0.09, -0.867, 0, 0, 0],
     bL: [10, 12, 30, 0],
     bR: [10, 12, 30, 0],
     h: [0, 0]
@@ -859,50 +859,116 @@
   };
 
   /* ---------------- las vallas: cada dos ciclos, una valla (9,14 m) ---------------- */
+  // la pierna de ataque (R) sube con la rodilla y se estira hacia adelante; la de paso (L) sale abierta de lado, con la rodilla doblada, y vuelve por delante del pecho.
+  // Entre valla y valla van los tres pasos de siempre (sin patinar): el vuelo dura FV del ciclo y el resto es carrera. A.valla = la z de la primera valla
+  var FV = 0.32,
+    KV = [[0, {
+      o: [0, 1.08, 0],
+      pe: [12, 0, 0],
+      ab: [6, 0, 0],
+      to: [8, 0, 0],
+      ca: [-18, 0, 0],
+      L: [0.08, -0.84, -0.44, 62],
+      R: [-0.10, -0.40, 0.34, 4],
+      bL: [70, 24, 62, 0],
+      bR: [-34, 26, 84, 0]
+    }], [0.28, {
+      o: [0, 1.30, 0],
+      pe: [24, 0, 0],
+      ab: [16, -3, 0],
+      to: [16, -4, 0],
+      cu: [-14, 0, 0],
+      ca: [-26, 0, 0],
+      L: [0.16, -0.70, -0.62, 66, 0.3],
+      R: [-0.10, -0.06, 0.70, -12],
+      bL: [104, 14, 20, 0],
+      bR: [-34, 34, 88, 0]
+    }], [0.52, {
+      o: [0, 1.39, 0],
+      pe: [28, 0, 0],
+      ab: [20, -4, 0],
+      to: [20, -5, 0],
+      cu: [-16, 0, 0],
+      ca: [-32, 0, 0],
+      L: [0.42, -0.30, -0.50, 34, 0.9],
+      R: [-0.10, -0.16, 0.82, -10],
+      bL: [92, 24, 24, 0],
+      bR: [-24, 42, 88, 0]
+    }], [0.74, {
+      o: [0, 1.30, 0],
+      pe: [20, 0, 0],
+      ab: [12, 2, 0],
+      to: [12, 4, 0],
+      cu: [-10, 0, 0],
+      ca: [-22, 0, 0],
+      L: [0.46, -0.16, -0.16, 18, 1.1],
+      R: [-0.10, -0.62, 0.62, 2],
+      bL: [34, 56, 52, 0],
+      bR: [6, 34, 90, 0]
+    }], [1, {
+      o: [0, 1.09, 0],
+      pe: [10, 0, 0],
+      ab: [5, 3, 0],
+      to: [6, 5, 0],
+      ca: [-14, 0, 0],
+      L: [0.22, -0.34, 0.24, 8, 0.5],
+      R: [-0.09, -0.97, 0.10, 26],
+      bL: [-24, 34, 84, 0],
+      bR: [44, 20, 90, 0]
+    }]];
   C.pasaValla = function (T, A) {
-    var p = C.locomocion(T, A),
-      c = A.f * T + (A.fase || 0),
-      f = c - 2 * Math.floor(c / 2),
-      b = function (a, s, e, z) {
-        return suave(a, s, f) * (1 - suave(e, z, f));
+    var v = A.v,
+      P = 9.14 / v,
+      z = A.z + v * T,
+      w = (z - (A.valla == null ? A.z + 2.4 : A.valla)) / 9.14 + 0.60 * FV,
+      n = Math.floor(w),
+      t0 = T - (w - n) * P,
+      tv = FV * P,
+      d = T - t0,
+      f = 1.70 / (P - tv),
+      baja = t0 + tv;
+    var B = Object.assign({}, A, {
+        f: f
+      }),
+      carrera = function (t, land) {
+        return C.locomocion(t, Object.assign(B, {
+          fase: 0.5 - f * land
+        }));
       },
-      h = b(0.10, 0.36, 0.40, 0.66),
-      wR = b(0.12, 0.30, 0.40, 0.54),
-      wL = b(0.24, 0.42, 0.54, 0.76),
-      g = (p.rumbo || 0) * G2R,
-      w = function (x, y, z) {
-        return add(p.o, [Math.cos(g) * x + Math.sin(g) * z, y, -Math.sin(g) * x + Math.cos(g) * z]);
+      corre = function (p, dz) {
+        if (!dz) return p;
+        var q = Object.assign({}, p, {
+          o: add(p.o, [0, 0, dz])
+        });
+        ['L', 'R'].forEach(function (S) {
+          q['pie' + S] = Object.assign({}, p['pie' + S], {
+            p: add(p['pie' + S].p, [0, 0, dz])
+          });
+        });
+        return q;
       };
-    p.o = add(p.o, [0, 0.36 * h, 0]);
-    p.pieR = Object.assign({}, p.pieR, {
-      p: mez(p.pieR.p, w(-0.10, 0.02, 0.80), wR),
-      cab: lerp(p.pieR.cab, -8, wR),
-      punta: p.pieR.punta * (1 - wR),
-      polo: [-0.12, 1.2 * wR, 1 - 0.7 * wR]
-    });
-    p.pieL = Object.assign({}, p.pieL, {
-      p: mez(p.pieL.p, w(0.44, -0.12, -0.16 + 0.35 * suave(0.42, 0.6, f)), wL),
-      cab: lerp(p.pieL.cab, 40, wL),
-      ladea: 42 * wL,
-      polo: [lerp(0.12, 1.5, wL), 0.2 * wL, 1]
-    });
-    p.pelvis = [p.pelvis[0] + 14 * h, p.pelvis[1], p.pelvis[2] - 6 * wL];
-    p.abdomen = [p.abdomen[0] + 14 * h, p.abdomen[1], p.abdomen[2]];
-    p.torax = [p.torax[0] + 16 * h, p.torax[1], p.torax[2]];
-    p.cabeza = [p.cabeza[0] - 34 * h, p.cabeza[1], p.cabeza[2]];
-    var m = function (a, q, k) {
-      return Object.assign({}, a, {
-        flex: lerp(a.flex, q[0], k),
-        abre: lerp(a.abre, q[1], k),
-        codo: lerp(a.codo, q[2], k)
-      });
-    };
-    p.brazoL = m(m(p.brazoL, [84, 30, 40], wR), [10, 74, 46], b(0.22, 0.38, 0.62, 0.86));
-    p.brazoR = m(p.brazoR, [-14, 46, 70], b(0.02, 0.24, 0.46, 0.70));
-    ['L', 'R'].forEach(function (n) {
-      p['brazo' + n].adentro = lerp(p['brazo' + n].adentro, 0.1, wR);
-    });
-    return p;
+    if (d >= tv) {
+      var r = carrera(T, baja),
+        x = (d - tv) / (P - tv);
+      r.o = add(r.o, [0, 0.03 * (1 - suave(0, 0.12, x)) + 0.07 * suave(0.88, 1, x), 0]);
+      return r;
+    }
+    var u = d / tv,
+      K = C.clave(u, KV),
+      q = C.cuerpoEn(C.sitioA([A.x, 0, z], 0), K, {}),
+      ab = suave(0.24, 0.52, u) * (1 - suave(0.80, 1, u));
+    q.pieL.ladea = 34 * ab;
+    q.pieL.gira = 6 + 46 * ab;
+    if (u < 0.30) {
+      var a = carrera(t0, baja - P);
+      a.o = add(a.o, [0, 0.07, 0]);
+      q = C.mezclaPose(corre(a, v * d), q, suave(0, 0.30, u));
+    } else if (u > 0.72) {
+      var b = carrera(baja, baja);
+      b.o = add(b.o, [0, 0.03, 0]);
+      q = C.mezclaPose(q, corre(b, v * (T - baja)), suave(0.72, 1, u));
+    }
+    return q;
   };
   C.vallaEn = function (n, A) {
     return (A.z || 0) + A.v / A.f * (2 * n + 0.36 - (A.fase || 0)) + 0.18;
@@ -1267,76 +1333,84 @@
 
   /* ---------------- los lanzamientos ---------------- */
   // la bala: u; suelta en 1,20 s. La mano la lleva pegada al cuello y despues la empuja
-  var BA = [[0, {
-    o: [0, 0.74, -0.42],
-    g: [178, 0, 0],
-    pe: [34, 0, 0],
-    ab: [16, 0, 0],
-    to: [12, 0, 0],
-    ca: [-10, 0, 0],
-    L: [0.12, -0.62, -0.42, 30],
-    R: [-0.10, -0.655, 0.06, 0],
-    bL: [70, 18, 30, 0]
-  }], [0.45, {
-    o: [0, 0.66, -0.40],
-    g: [180, 0, 0],
-    pe: [42, 0, 0],
-    ab: [18, 0, 0],
-    to: [12, 0, 0],
-    ca: [-10, 0, 0],
-    L: [0.10, -0.50, -0.18, 34],
-    R: [-0.10, -0.575, 0.06, 0],
-    bL: [60, 14, 34, 0]
-  }], [0.78, {
-    o: [0, 0.76, -0.08],
-    g: [130, 0, 0],
-    pe: [18, 0, 0],
-    ab: [8, -14, 0],
-    to: [6, -16, 0],
-    ca: [0, 0, 0],
-    L: [0.42, -0.67, 0.10, 0],
-    R: [-0.24, -0.67, -0.10, 14],
-    bL: [86, 30, 24, 0]
-  }], [1.04, {
-    o: [0, 0.90, 0.20],
-    g: [44, 0, 0],
-    pe: [-4, 0, 0],
-    ab: [-6, -10, 0],
-    to: [-8, -10, 0],
-    ca: [-12, 0, 0],
-    L: [0.24, -0.81, 0.30, 0],
-    R: [-0.20, -0.78, -0.40, 46],
-    bL: [84, 62, 30, 0]
-  }], [1.20, {
-    o: [0, 1.02, 0.42],
-    g: [-8, 0, 0],
-    pe: [2, 0, 0],
-    ab: [0, -10, 0],
-    to: [0, -16, 0],
-    ca: [-16, 14, 0],
-    L: [0.16, -0.88, 0.14, 24],
-    R: [-0.16, -0.86, -0.36, 60],
-    bL: [20, 40, 80, 0],
-    h: [0, 12]
-  }], [1.55, {
-    o: [0.02, 0.90, 0.52],
-    g: [-40, 0, 0],
-    pe: [18, 0, 0],
-    ab: [6, -10, 0],
-    to: [4, -10, 0],
-    ca: [-14, 30, 0],
-    L: [0.10, -0.62, -0.62, 50],
-    R: [-0.08, -0.81, 0.08, 0],
-    bL: [-40, 44, 40, 0]
-  }], [2.6, {
-    o: [0.02, 0.93, 0.44],
-    g: [-30, 0, 0],
-    pe: [8, 0, 0],
-    ca: [-6, 26, 0],
-    L: [0.14, -0.82, -0.30, 20],
-    R: [-0.10, -0.842, 0.06, 0],
-    bL: [-10, 30, 40, 0]
-  }]];
+  // diestro, de espaldas: se agacha, se desliza hacia el tope, queda de lado con el hombro izquierdo adelante y gira por la izquierda (la cadera va antes que el pecho)
+  var BA = function () {
+    var pie = function (o, g, x, y, z) {
+        var a = g * G2R,
+          dx = x - o[0],
+          dz = z - o[2];
+        return [Math.cos(a) * dx - Math.sin(a) * dz, y + 0.09 - o[1], Math.sin(a) * dx + Math.cos(a) * dz];
+      },
+      K = function (o, g, L, R, m) {
+        return Object.assign({
+          o: o,
+          g: [g, 0, 0],
+          L: pie(o, g, L[0], L[1], L[2]).concat(L[3]),
+          R: pie(o, g, R[0], R[1], R[2]).concat(R[3])
+        }, m);
+      };
+    return [[0, K([0, 0.80, -0.70], -180, [-0.12, 0.05, -0.36, 34], [0.08, 0, -0.78, 0], {
+      pe: [30, 0, 0],
+      ab: [14, 0, 0],
+      to: [10, 0, 0],
+      ca: [-12, 0, 0],
+      bL: [64, 14, 26, 0]
+    })], [0.42, K([0, 0.66, -0.66], -180, [-0.08, 0.07, -0.56, 40], [0.08, 0, -0.78, 0], {
+      pe: [44, 0, 0],
+      ab: [18, 0, 0],
+      to: [12, 0, 0],
+      ca: [-14, 0, 0],
+      bL: [54, 12, 34, 0]
+    })], [0.62, K([0, 0.74, -0.36], -172, [0.02, 0.16, 0.22, 30], [0.07, 0.01, -0.62, 24], {
+      pe: [36, 0, 0],
+      ab: [14, 0, 0],
+      to: [10, -4, 0],
+      ca: [-10, 0, 0],
+      bL: [70, 18, 26, 0]
+    })], [0.80, K([0, 0.76, -0.02], -122, [0.10, 0, 0.62, 0], [0.02, 0, -0.24, 16], {
+      pe: [18, 0, -8],
+      ab: [8, -18, 0],
+      to: [6, -22, 0],
+      ca: [0, -14, 0],
+      bL: [78, 40, 24, 0]
+    })], [0.96, K([0, 0.84, 0.14], -74, [0.10, 0, 0.62, 0], [0.02, 0, -0.20, 34], {
+      pe: [2, 0, -6],
+      ab: [-2, -20, 0],
+      to: [-4, -26, 0],
+      ca: [-6, 0, 0],
+      bL: [78, 70, 20, 0]
+    })], [1.10, K([0.01, 0.95, 0.30], -22, [0.10, 0, 0.62, 0], [0.0, 0, -0.14, 52], {
+      pe: [-6, 0, 0],
+      ab: [-6, -8, 0],
+      to: [-8, -10, 0],
+      ca: [-10, 6, 0],
+      bL: [50, 66, 50, 0],
+      h: [0, 6]
+    })], [1.20, K([0.02, 1.01, 0.42], 8, [0.10, 0, 0.62, 14], [0.0, 0.02, -0.04, 62], {
+      pe: [4, 0, 0],
+      ab: [0, 8, 0],
+      to: [0, 12, 0],
+      ca: [-14, -10, 0],
+      bL: [6, 40, 92, 0],
+      h: [0, 14]
+    })], [1.50, K([0.02, 0.88, 0.50], 46, [0.22, 0.16, 0.06, 50], [0.02, 0, 0.62, 0], {
+      pe: [20, 0, 0],
+      ab: [8, 8, 0],
+      to: [6, 10, 0],
+      ca: [-18, -34, 0],
+      bL: [-40, 44, 44, 0]
+    })], [1.90, K([0.02, 0.90, 0.46], 40, [0.26, 0.05, -0.02, 34], [0.02, 0, 0.62, 0], {
+      pe: [14, 0, 0],
+      ab: [4, 0, 0],
+      to: [2, 0, 0],
+      ca: [-12, -32, 0],
+      bL: [-10, 40, 40, 0]
+    })], [2.6, K([0.04, 0.945, 0.46], 24, [0.24, 0, 0.30, 6], [-0.04, 0, 0.58, 0], {
+      pe: [5, 0, 0],
+      ca: [-6, -20, 0],
+      bL: [6, 22, 34, 0]
+    })]];
+  }();
   C.lanzaBala = function (u, S) {
     var q = C.cuerpoEn(S, C.clave(u, BA), {
         piso: 0

@@ -135,8 +135,8 @@
         var c = dx / R,
           s = dz / R;
         // los espolones bajan de la cumbre: el ruido se mide en el angulo y se abre con la distancia
-        var es = filo(c * 1.15 + p.s, s * 1.15 + d * 0.55, 3, 3),
-          v = p.h * Math.pow(Math.max(0, 1 - d), 1.12) * (0.80 + 0.20 * es) + p.h * 0.46 * (es - 0.48) * suave(0.02, 0.30, d) * suave(1.15, 0.5, d) + p.h * 0.10 * (filo(x / 46, z / 46, p.s, 3) - 0.45) * suave(0, 0.1, d) * suave(1.2, 0.7, d);
+        var es = filo(c * 0.95 + p.s, s * 0.95 + d * 0.55, 3, 2),
+          v = p.h * Math.pow(Math.max(0, 1 - d), 1.12) * (0.80 + 0.20 * es) + p.h * 0.27 * (es - 0.48) * suave(0.02, 0.30, d) * suave(1.15, 0.5, d) + p.h * 0.075 * (filo(x / 105, z / 105, p.s, 2) - 0.45) * suave(0, 0.1, d) * suave(1.2, 0.7, d);
         h = Math.max(h, v);
       });
       return o.base + h * suave(0, 0.16, u) - 30 * suave(0.10, 0, u);
@@ -271,7 +271,10 @@
     var ps = (2 * W + Math.PI * o.r) * o.pen / (o.paso + 2 * o.r),
       ZM = z;
     function ladera(x, zz) {
-      var y = ps * clamp(zz - o.paso / 2, -14, 900) + Math.max(0, Math.abs(x) - W - 14) * 0.10 * Math.sin(zz / 31 + x / 40);
+      var zq = zz - o.paso / 2,
+        ce = ZM + 16,
+        so = zq - ce,
+        y = ps * (zq < -14 ? -14 : so > 0 ? ce + 22 * (1 - Math.exp(-so / 22)) - 0.16 * so : zq) + Math.max(0, Math.abs(x) - W - 14) * 0.10 * Math.sin(zz / 31 + x / 40);
       return y + 5.5 * (C.fbm(x * 0.022 + 4, zz * 0.022, 4) - 0.45) + o.rug * (C.fbm(x * 0.16, zz * 0.16 + 5, 4) - 0.45) * 1.6;
     }
     function ALTO(x, zz) {

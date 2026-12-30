@@ -182,7 +182,7 @@
       c: [q.p[0], q.p[2]],
       modelo: de({
         manoL: 'relajada',
-        manoR: 'abierta'
+        manoR: q.loco ? 'senala' : 'abierta'
       }),
       sudor: 0.6,
       cara: function (t) {
@@ -200,6 +200,7 @@
               return q.p[1];
             }
           });
+        if (q.loco) return C.loco(p, u, q.loco[1] ? suave(q.loco[0], q.loco[0] + 0.4, u) * (1 - suave(q.loco[1], q.loco[1] + 0.5, u)) : suave(q.loco[0], q.loco[0] + 0.4, u), {});
         return C.gesto(p, t, voz(t), q.g || 'explica', q.rumbo || 0, {
           gira: -2
         });
@@ -311,7 +312,8 @@
       brazo: 50,
       x: CA(c),
       z: z,
-      fase: fa || 0
+      fase: fa || 0,
+      valla: 4.57 * 0.36 + 0.75
     }, m || {}));
     return {
       A: A,
@@ -683,7 +685,7 @@
     cam: function (q, t, u, F) {
       var e = suave(0, 1, q);
       return {
-        p: add([EV[0] + lerp(3.7, 3.0, e), lerp(0.75, 1.15, e), EV[1] + lerp(0.9, 3.2, e)], C.mano(t, 0.014, 3)),
+        p: add([EV[0] - lerp(3.5, 2.6, e), lerp(0.80, 1.15, e), EV[1] + lerp(0.7, 3.2, e)], C.mano(t, 0.014, 3)),
         m: [EV[0], lerp(0.98, 1.22, e), lerp(F[0].pelvis.o[2], EV[1] + 0.2, 0.35)],
         fov: lerp(50, 46, e),
         rola: lerp(4, 0, e),
@@ -1427,6 +1429,7 @@
   habla(70.32, 73.36, 'tan loco', {
     p: [CA(3), 0, 96],
     rumbo: 6,
+    loco: [0.15, 2.2],
     cam: cam([CA(3) + 0.75, 1.36, 99.0], [CA(3), 1.36, 96], [CA(3) + 0.42, 1.47, 98.3], [CA(3), 1.45, 96], [47, 43], {
       r: [-2, 1]
     })

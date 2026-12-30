@@ -260,51 +260,232 @@
     }, o);
   }
 
+  // las marcas de la pelea: crecen desde el primer cruce (moretones, una cortada en la ceja y poca sangre)
+  function dano(t) {
+    return suave(46.2, 53.5, t) * (t < 100 ? 1 : 0);
+  }
+  function carT(f) {
+    return function (t) {
+      var m = dano(t),
+        c = Object.assign({}, f(t));
+      if (m > 0.02) {
+        c.golpes = [{
+          x: -0.040,
+          y: 1.652,
+          r: 0.030,
+          k: 0.62 * m,
+          tono: '112,54,104'
+        }, {
+          x: 0.060,
+          y: 1.628,
+          r: 0.028,
+          k: 0.50 * m,
+          tono: '196,64,56'
+        }, {
+          x: 0.020,
+          y: 1.722,
+          r: 0.022,
+          k: 0.35 * m,
+          tono: '178,70,70'
+        }];
+        if (m > 0.55) c.corte = [{
+          x: 0.040,
+          y: 1.714,
+          l: 0.020,
+          a: -0.25,
+          baja: 0.030 * suave(0.55, 1, m)
+        }];
+      }
+      return c;
+    };
+  }
+  function carR(f) {
+    return function (t) {
+      var m = dano(t),
+        c = Object.assign({}, f(t));
+      if (m > 0.02) {
+        c.golpes = [{
+          x: 0.040,
+          y: 1.664,
+          r: 0.036,
+          k: 0.75 * m,
+          tono: '92,42,98'
+        }, {
+          x: -0.058,
+          y: 1.634,
+          r: 0.030,
+          k: 0.55 * m,
+          tono: '198,62,54'
+        }];
+        if (m > 0.35) c.corte = [{
+          x: -0.052,
+          y: 1.660,
+          l: 0.022,
+          a: 0.35,
+          baja: 0.040 * suave(0.35, 1, m)
+        }].concat(m > 0.6 ? [{
+          x: 0.007,
+          y: 1.633,
+          l: 0.006,
+          a: 0,
+          baja: 0.017
+        }] : []);
+      }
+      return c;
+    };
+  }
+  // un cruce de verdad: L: [[segundo, quien (0 Tor, 1 rival), tipo, cuanto llega]]; la camara tiembla, vuela el sudor y suena en cada uno
+  var SG = [];
+  function cruce(a, b, n, L, c, q) {
+    q = q || {};
+    var K = C.cruce(L),
+      en = K.gira(q.gira),
+      hits = K.hits.map(function (h) {
+        return h[0];
+      }),
+      aT = q.aT || function (u) {
+        return a + u;
+      };
+    K.hits.forEach(function (h) {
+      SG.push(['golpe', +aT(h[0]).toFixed(2), +(0.22 + 0.36 * h[2]).toFixed(2)]);
+    });
+    var f = [{
+      modelo: TOR,
+      cara: carT(q.cT || ESF),
+      sudor: 1,
+      pose: function (u) {
+        return C.pelea(u, Object.assign({
+          en: en[0],
+          cansa: q.cansa,
+          fase: 0
+        }, K.a));
+      }
+    }, {
+      modelo: RIV,
+      cara: carR(q.cR || ESF),
+      sudor: 1,
+      pose: function (u) {
+        return C.pelea(u, Object.assign({
+          en: en[1],
+          cansa: q.cansa,
+          fase: 0.37
+        }, K.b));
+      }
+    }].concat(q.otros || []);
+    jaula(a, b, n, f, c(hits), Object.assign({
+      desde: 0
+    }, q, {
+      polvo: function (e, u, t, F) {
+        K.hits.forEach(function (h) {
+          var x = u - h[0];
+          if (h[2] < 0.4 || h[3] === 'low' || x < 0 || x > 0.45) return;
+          var V = F[h[1]],
+            w = h[3] === 'cuerpo' || h[3] === 'patada' ? C.pegado(V, 'torax', [0, 1.18, 0.1]) : C.pegado(V, 'cabeza', [0, 1.64, 0.08]);
+          chispa(e, u, h[0], w, Math.round(14 + 20 * h[2]));
+          if (dano(t) > 0.4 && h[3] !== 'cuerpo' && h[3] !== 'patada') for (var i = 0; i < 5; i++) {
+            var an = azar(i * 5 + h[0]) * 6.283,
+              v = 0.7 + 1.0 * azar(i * 3 + h[0]);
+            e(w[0] + Math.cos(an) * v * x, w[1] + 0.5 * x - 2.6 * x * x + 0.1 * azar(i) * x, w[2] + Math.sin(an) * v * x, 0.006, an, 1.6, 1, i, 0.62, 0.06, 0.05, 0.9 * (1 - x / 0.45));
+          }
+        });
+        if (q.polvo) q.polvo(e, u, t, F);
+      }
+    }));
+  }
+  // la camara de un cruce, medida desde el eje de la pelea (gira con ellos): ang en grados desde Tor, r, y
+  function gc(a0, r0, y0, m0, a1, r1, y1, m1, f, o) {
+    o = o || {};
+    return function (hits) {
+      return function (q, t, u) {
+        var e = suave(-0.06, 1.06, q),
+          x = 0,
+          h = C.mano(t, o.mano == null ? 0.024 : o.mano, a0);
+        hits.forEach(function (w) {
+          var z = u - w;
+          if (z >= 0 && z < 0.4) x += Math.exp(-z * 11) * Math.sin(z * 58);
+        });
+        x = clamp(x, -1.2, 1.2);
+        var p = add(pol(lerp(r0, r1, e), lerp(a0, a1, e), lerp(y0, y1, e)), add(h, [0.035 * x, 0.045 * x, 0])),
+          m = [0, lerp(m0, m1, e) + 0.03 * x, 0];
+        return {
+          p: p,
+          m: m,
+          fov: lerp(f[0], f[1], e) - 1.6 * Math.abs(x),
+          rola: lerp((o.r || [0, 0])[0], (o.r || [0, 0])[1], e) + 1.2 * x,
+          libre: true,
+          ap: 0.004,
+          foco: ve.largo(sub(p, m))
+        };
+      };
+    };
+  }
+
   /* 1 · EL GANCHO */
-  jaula(0, 2.05, 'estas loco', [{
+  (function () {
+    var G0 = [[0.36, 'jab'], [0.58, 'cruz'], [0.92, 'gancho'], [1.50, 'alta']];
+    G0.forEach(function (g) {
+      SG.push(['golpe', g[0], 0.32]);
+    });
+    jaula(0, 2.05, 'estas loco', [{
+      modelo: TOR,
+      cara: ESF,
+      sudor: 1,
+      pose: function (u) {
+        return C.pelea(u, {
+          p: [0, 0, 0],
+          rumbo: 0,
+          golpes: G0,
+          mueve: function (T) {
+            return [0.10 * Math.sin(T * 1.6), 0.10 * suave(0.1, 0.6, T)];
+          }
+        });
+      }
+    }], cam([1.05, 1.10, 2.7], [0, 1.22, 0.1], [0.40, 1.30, 2.45], [0, 1.30, 0.1], [50, 50], {
+      r: [-6, 4],
+      hits: G0.map(function (g) {
+        return g[0];
+      })
+    }), {
+      desde: 0
+    });
+  })();
+  cruce(2.05, 4.40, 'el titulo mundial', [[0.45, 1, 'jab', 0], [0.80, 0, 'low', 1], [1.25, 0, 'cruz', 1], [1.50, 1, 'patada', 0], [1.98, 0, 'gancho', 0.9]], function () {
+    return giro(9.6, 38, 4.2, 6.4, 82, 2.2, [0, 0.9, 0], [0, 1.0, 0], [50, 44]);
+  }, {
+    sombraR: 5,
+    otros: [arbitro([-1.7, 0, 0.3], 100)]
+  });
+  jaula(4.40, 6.00, 'mira este video', [{
     modelo: TOR,
     cara: ESF,
     sudor: 1,
     pose: function (u) {
-      return C.guardia(u, {
-        p: [0, 0, 0],
-        rumbo: 0,
-        golpes: [[0.42, 'jab'], [0.78, 'cruz'], [1.42, 'jab'], [1.72, 'gancho']]
+      return C.pelea(u, {
+        p: [0, 0, 0.62],
+        rumbo: 180,
+        golpes: [[0.62, 'jab'], [1.02, 'cruz']],
+        esquiva: [[1.42, -1]]
       });
     }
-  }], cam([0.95, 1.22, 2.6], [0, 1.28, 0.1], [0.45, 1.40, 2.0], [0, 1.38, 0.1], [48, 46], {
-    r: [-6, 3],
-    hits: [0.42, 0.78, 1.42, 1.72]
+  }], cam([-0.62, 1.42, -1.25], [0.02, 1.44, 0.5], [-0.42, 1.46, -0.95], [0.02, 1.45, 0.5], [48, 46], {
+    r: [3, -1],
+    hits: [0.62, 1.02]
   }), {
     desde: 0
   });
-  jaula(2.05, 4.40, 'el titulo mundial', [tor({}), riv({}), arbitro([1.6, 0, 0.1], -90)], giro(9.6, 38, 4.2, 7.4, 78, 2.7, [0, 0.9, 0], [0, 1.0, 0], [50, 46]), {
-    sombraR: 5
-  });
-  jaula(4.40, 6.00, 'mira este video', [tor({
-    golpes: [[1.0, 'jab']]
-  })], cam([-0.62, 1.42, -1.15], [0.02, 1.44, 0.45], [-0.40, 1.46, -0.78], [0.02, 1.47, 0.45], [46, 43], {
-    r: [3, -1]
-  }));
+  SG.push(['golpe', 5.02, 0.25], ['golpe', 5.42, 0.35]);
   /* 2 · QUE ES */
-  jaula(6.00, 7.90, 'la empresa', [tor({}), riv({}), arbitro([1.6, 0, 0.1], -90)], giro(15.5, -30, 7.6, 12.0, -4, 5.4, [0, 0.4, 0], [0, 0.6, 0], [56, 52]), {
-    sombraR: 6
+  cruce(6.00, 7.90, 'la empresa', [[0.40, 0, 'jab', 1], [0.62, 0, 'cruz', 0], [1.05, 1, 'gancho', 0.8], [1.45, 0, 'patada', 1]], function () {
+    return giro(13.5, -34, 7.2, 9.5, 8, 5.6, [0, 0.4, 0], [0, 0.5, 0], [54, 48]);
+  }, {
+    sombraR: 6,
+    otros: [arbitro([1.7, 0, 0.1], -90)]
   });
-  jaula(7.90, 11.16, 'artes marciales mixtas', [tor({
-    golpes: [[0.30, 'jab'], [0.62, 'cruz'], [1.30, 'gancho'], [2.25, 'patada']]
-  }), riv(function (u) {
-    return {
-      pega: [[0.62 + 0.31, 0.6], [2.25 + 0.31, 0.5]],
-      cubre: 1
-    };
-  })], cam([3.1, 1.15, 0.5], [0, 1.08, 0], [2.7, 0.95, 0.9], [0, 1.12, 0], [50, 48], {
-    r: [-4, 2],
-    hits: [0.30, 0.62, 1.30, 2.25]
+  cruce(7.90, 11.16, 'artes marciales mixtas', [[0.32, 0, 'jab', 1], [0.55, 0, 'cruz', 1], [0.88, 1, 'low', 1], [1.20, 0, 'gancho', 0.9], [1.52, 1, 'cruz', 0], [1.78, 0, 'cuerpo', 1], [2.10, 1, 'jab', 0.8], [2.55, 0, 'alta', 1], [2.95, 0, 'jab', 0.6]], gc(98, 3.0, 1.10, 1.10, 128, 2.75, 0.95, 1.14, [52, 50], {
+    r: [-4, 3]
   }), {
-    polvo: function (e, u) {
-      chispa(e, u, 0.62, [0, 1.46, -0.20]);
-      chispa(e, u, 1.30, [0, 1.44, -0.05]);
-      chispa(e, u, 2.25, [0, 1.05, -0.35], 30);
+    gira: {
+      w: 14
     }
   });
 
@@ -542,15 +723,15 @@
       };
     }
   });
-  jaula(29.10, 31.42, '25 minutos', [tor({
-    golpes: [[0.7, 'jab'], [1.0, 'cruz']]
-  }), riv({
-    golpes: mas([[1.7, 'jab']]),
-    pega: [[1.0 + 0.31, 0.6]]
-  }), arbitro([-2.1, 0, 0.2], 90)], cam([3.5, 2.0, -1.5], [0, 0.95, 0], [3.4, 1.5, 0.5], [0, 1.0, 0], [58, 55], {
+  cruce(29.10, 31.42, '25 minutos', [[0.40, 1, 'jab', 0], [0.66, 0, 'cruz', 1], [0.95, 0, 'low', 1], [1.38, 1, 'patada', 0], [1.72, 0, 'upper', 1], [1.98, 0, 'gancho', 0.8]], gc(118, 3.9, 2.0, 0.92, 92, 3.5, 1.5, 0.98, [56, 54], {
     r: [3, -1]
   }), {
-    sombraR: 5
+    sombraR: 5,
+    gira: {
+      a: 20,
+      w: -12
+    },
+    otros: [arbitro([-2.0, 0, -0.4], 80)]
   });
 
   /* 5 · ETAPA 1: LA BASCULA */
@@ -744,53 +925,47 @@
   }], cam([3.8, 1.45, 0.4], [-0.3, 1.0, 0], [3.5, 1.5, -0.3], [-0.3, 1.05, 0], [60, 57], {
     r: [-3, 1]
   }));
-  jaula(45.70, 47.55, 'no da tregua', [tor({
-    golpes: [[0.35, 'jab'], [0.62, 'cruz'], [1.35, 'jab']]
-  }), riv({
-    pega: [[0.66 + 0.31, 0.8]],
-    golpes: mas([[1.02, 'jab']])
-  })], cam([-0.55, 1.62, 1.72], [0.05, 1.35, -0.4], [-0.75, 1.55, 1.55], [0.05, 1.38, -0.4], [50, 48], {
-    r: [4, 0],
-    hits: [0.62, 1.02]
+  cruce(45.70, 47.55, 'no da tregua', [[0.22, 0, 'jab', 1], [0.42, 0, 'cruz', 1], [0.70, 1, 'gancho', 0], [0.94, 0, 'cuerpo', 1], [1.18, 0, 'upper', 1], [1.42, 1, 'low', 1], [1.68, 0, 'cruz', 1]], gc(38, 2.3, 1.58, 1.34, 66, 2.25, 1.45, 1.32, [52, 50], {
+    r: [5, -2],
+    mano: 0.035
   }), {
-    polvo: function (e, u) {
-      chispa(e, u, 0.62, [0, 1.46, -0.22]);
+    gira: {
+      w: 18
     }
   });
-  jaula(47.55, 49.42, 'cruce de golpes', [tor({
-    golpes: [[0.75, 'cruz']],
-    pega: [[0.79, 0.4]]
-  }), riv({
-    golpes: mas([[0.72, 'jab']]),
-    pega: [[0.80 + 0.31, 1]]
-  })], cam([2.7, 1.42, 0.1], [0, 1.30, 0], [2.35, 1.45, 0], [0, 1.36, 0], [50, 47], {
-    r: [-3, 3],
-    hits: [0.76]
-  }), {
-    tau: function (t) {
+  (function () {
+    var tau = function (t) {
       var a = t - 47.55;
-      return a < 0.68 ? a : a < 1.18 ? 0.68 + (a - 0.68) * 0.28 : 0.82 + (a - 1.18);
-    },
-    desde: 0,
-    polvo: function (e, u) {
-      chispa(e, u, 0.75, [0, 1.48, -0.18], 46);
-    }
-  });
+      return a < 0.62 ? a : a < 1.27 ? 0.62 + (a - 0.62) * 0.26 : 0.789 + (a - 1.27);
+    };
+    cruce(47.55, 49.42, 'cruce de golpes', [[0.30, 1, 'jab', 0], [0.74, 0, 'cruz', 1], [0.745, 1, 'gancho', 1], [1.16, 0, 'patada', 1]], gc(82, 2.55, 1.42, 1.34, 100, 2.45, 1.40, 1.30, [48, 47], {
+      r: [-4, 3]
+    }), {
+      gira: {
+        w: 6,
+        cerca: 0.47
+      },
+      tau: tau,
+      aT: function (u) {
+        return 47.55 + (u < 0.62 ? u : u < 0.789 ? 0.62 + (u - 0.62) / 0.26 : 1.27 + u - 0.789);
+      }
+    });
+  })();
 
   /* 7 · ETAPA 3: DE PIE Y AL PISO */
-  jaula(49.42, 52.15, 'cambio de plano', [tor({}), riv({})], giro(3.6, 60, 0.45, 3.3, 118, 0.75, [0, 1.05, 0], [0, 1.10, 0], [52, 50]), {});
-  jaula(52.15, 53.85, 'intercambio', [tor({
-    golpes: [[0.25, 'jab'], [0.95, 'gancho'], [1.30, 'cruz']]
-  }), riv({
-    golpes: mas([[0.60, 'cruz']]),
-    pega: [[1.0 + 0.31, 0.8], [1.34 + 0.31, 1]]
-  })], cam([-2.9, 1.2, -0.4], [0, 1.22, 0], [-2.5, 1.3, 0.4], [0, 1.26, 0], [54, 51], {
-    r: [4, -2],
-    hits: [0.25, 0.6, 0.95, 1.30]
+  cruce(49.42, 52.15, 'cambio de plano', [[0.42, 1, 'low', 0], [0.85, 0, 'frontal', 1], [1.40, 1, 'jab', 1], [1.62, 1, 'cruz', 0], [1.92, 0, 'low', 1], [2.32, 0, 'gancho', 1]], gc(52, 3.7, 0.40, 1.02, 122, 3.2, 0.62, 1.08, [54, 52], {
+    r: [-4, 2]
   }), {
-    polvo: function (e, u) {
-      chispa(e, u, 0.95, [0, 1.46, -0.1]);
-      chispa(e, u, 1.30, [0, 1.46, -0.25], 30);
+    gira: {
+      w: 22
+    }
+  });
+  cruce(52.15, 53.85, 'intercambio', [[0.20, 0, 'jab', 1], [0.42, 1, 'cruz', 1], [0.66, 0, 'gancho', 1], [0.90, 1, 'cuerpo', 1], [1.12, 0, 'cruz', 1], [1.48, 0, 'rodilla', 1]], gc(-92, 2.6, 1.25, 1.24, -66, 2.4, 1.32, 1.22, [54, 52], {
+    r: [5, -3],
+    mano: 0.035
+  }), {
+    gira: {
+      w: -16
     }
   });
   // el derribo: el rival entra bajo a las piernas y Tor cae de espaldas
@@ -878,7 +1053,7 @@
         manoL: 'agarra',
         manoR: 'agarra'
       }),
-      cara: ESF,
+      cara: carT(ESF),
       sudor: 1,
       pose: function (u) {
         return C.derribado(u, {
@@ -972,7 +1147,7 @@
         manoL: q.agua ? 'agarra' : 'relajada',
         manoR: 'relajada'
       }),
-      cara: q.cara || CANSA,
+      cara: carT(q.cara || CANSA),
       sudor: 1,
       pose: q.pose || function (u) {
         var p = sentado(u, q.agua ? 2.5 : q.h);
@@ -1087,119 +1262,130 @@
     h: 4,
     cara: FIJO
   });
-  jaula(68.85, 70.18, 'volver a la pelea', [tor({
-    golpes: [[0.45, 'jab'], [0.75, 'cruz']]
-  }), riv({
-    pega: [[0.79 + 0.31, 1]]
-  })], cam([0.75, 1.35, -1.75], [0.0, 1.36, 0.4], [0.62, 1.40, -1.5], [0, 1.40, 0.4], [48, 46], {
-    r: [-4, 2],
-    hits: [0.45, 0.75]
+  cruce(68.85, 70.18, 'volver a la pelea', [[0.26, 0, 'jab', 1], [0.46, 0, 'cruz', 1], [0.72, 1, 'gancho', 0], [1.02, 0, 'alta', 1]], gc(70, 2.7, 1.20, 1.22, 92, 2.6, 1.25, 1.22, [52, 50], {
+    r: [-5, 2]
   }), {
-    polvo: function (e, u) {
-      chispa(e, u, 0.75, [0, 1.46, -0.2]);
+    gira: {
+      w: 14
     }
   });
 
   /* 9 · LOS JUECES */
-  jaula(70.18, 73.75, 'nadie gana', [tor(function (u) {
-    return {
-      baja: 0.5,
-      f: 1.1,
-      golpes: [[1.5, 'jab']]
-    };
-  }), riv({
-    baja: 0.5,
-    f: 1.0,
-    golpes: mas([[2.5, 'cruz']]),
-    pega: [[1.56 + 0.31, 0.5]]
-  }, {
-    cara: CANSA
-  })].map(function (f, i) {
-    return i ? f : Object.assign(f, {
-      cara: CANSA
-    });
-  }), giro(4.4, -62, 1.9, 3.6, -100, 1.35, [0, 1.0, 0], [0, 1.08, 0], [48, 46]), {
+  cruce(70.18, 73.75, 'nadie gana', [[0.55, 1, 'jab', 0.7], [1.05, 0, 'cruz', 1], [1.62, 1, 'low', 1], [2.12, 0, 'jab', 1], [2.42, 1, 'cruz', 1], [2.95, 0, 'gancho', 1]], gc(64, 3.9, 1.85, 0.98, 108, 3.1, 1.30, 1.10, [48, 45], {
+    r: [0, 0]
+  }), {
+    cansa: 1,
+    cT: CANSA,
+    cR: CANSA,
+    gira: {
+      w: 10
+    },
     polvo: function (e, u, t, F) {
       C.sudor(e, u, F[0], 6);
     }
   });
-  var TAR = null;
-  k.plano(73.75, 76.60, 'los jueces', 'tarima', {
-    sinSitio: true,
-    lugar: L,
-    luz: luzM(),
-    sombraR: 3.4,
-    desde: 0,
-    figs: [-1, 0, 1].map(function (j) {
+  // los jueces escriben de verdad: la punta del lapiz corre por el renglon y va dejando la tinta
+  var YH = PIS + 0.784,
+    CAJ = [0x2B3550, 0x5A3440, 0x2F4648],
+    hojaJ = function (j) {
       return {
-        modelo: Object.assign({}, ARB, {
-          pelo: [0x4A3A2C, 0xB9B4AA, 0x1B1B1E][j + 1],
-          manoL: 'relajada',
-          manoR: 'agarra',
-          colores: Object.assign({}, ARB.colores, {
-            camiseta: [0x2B3550, 0x5A3440, 0x2F4648][j + 1],
-            manga: [0x2B3550, 0x5A3440, 0x2F4648][j + 1],
-            guantes: 0xF6F2EC
-          })
-        }),
-        cara: function (t) {
-          return {
-            boca: 'seria',
-            cejas: 0.35,
-            parpado: Math.max(0.35, C.parpado(t, j + 2))
-          };
-        },
-        pose: function (u) {
-          var B = [j * 1.05, PIS, 7.6],
-            p = C.sentadoEn(u + j, {
-              p: [B[0], PIS + 0.46, B[2]],
-              rumbo: 180,
-              recuesta: -5,
-              pies: 0.40,
-              piso: PIS
-            }),
-            w = 0.012 * Math.sin(u * 13 + j * 2);
-          p.cabeza[0] += lerp(4, 22, suave(0.2, 0.7, u));
-          C.lleva(p, 'R', [B[0] + 0.13 + w, PIS + 0.835, B[2] - 0.44 + w * 0.6], 1, {
-            polo: [1, -0.6, 0.4],
-            dedos: norma([-0.35, -0.55, -0.7]),
-            pulgar: norma([-0.7, 0.5, -0.2])
-          });
-          C.lleva(p, 'L', [B[0] - 0.20, PIS + 0.80, B[2] - 0.42], 1, {
-            polo: [-1, -0.6, 0.4],
-            dedos: norma([0.45, -0.1, -0.85]),
-            pulgar: [0.7, 0.3, 0]
-          });
-          return p;
-        }
+        p: [j * 1.05 + 0.005, YH, 7.045],
+        X: [1, 0, 0],
+        Z: [0, 0, 1],
+        N: [0, 1, 0]
       };
-    }),
-    polvo: function (e, u, t) {
-      C.flashes(e, t, 0.7);
     },
-    obj: function (ob, u, t) {
-      G.octagono(ob, t);
-      TAR = TAR || C.senal('ufTar', [['TARJETA', 0.055, '#14110F', '', 0.22], ['48 · 47', 0.10, '#E03A2F', '', 0.64]], 0.30, 0.21, {
-        fondo: '#F4F1EA',
-        borde: '#14110F',
-        y: 0,
-        postes: false,
-        poste: 0xF4F1EA
-      });
-      P.pon(ob, 'mesaJ', function () {
-        var L = [P.caja(3.5, 0.05, 0.62, 0x15171C, 12, [0, PIS + 0.75, 7.15]), P.caja(3.5, 0.72, 0.04, 0x202430, 2, [0, PIS + 0.37, 6.86])];
-        [-1, 0, 1].forEach(function (j) {
-          L.push(P.caja(0.24, 0.006, 0.17, BL, 0, [j * 1.05 + 0.10, PIS + 0.779, 7.12]), P.cil(0.05, 0.045, 0.13, 0x7FB4D8, 3, [j * 1.05 - 0.36, PIS + 0.84, 7.05], null, 18), P.caja(0.46, 0.05, 0.42, 0x2A2D36, 2, [j * 1.05, PIS + 0.43, 7.6]), P.caja(0.46, 0.50, 0.05, 0x2A2D36, 2, [j * 1.05, PIS + 0.78, 7.86]));
+    OJ = {
+      renglon: 0.10,
+      vel: 1.10,
+      filas: 5
+    };
+  function juezP(j) {
+    return {
+      modelo: Object.assign({}, ARB, {
+        fino: true,
+        pelo: [0x4A3A2C, 0xB9B4AA, 0x1B1B1E][j + 1],
+        manoL: 'relajada',
+        manoR: 'lapiz',
+        colores: Object.assign({}, ARB.colores, {
+          camiseta: CAJ[j + 1],
+          manga: CAJ[j + 1],
+          ribete: CAJ[j + 1],
+          guantes: 0xF6F2EC
+        })
+      }),
+      cara: function (t) {
+        return {
+          boca: 'seria',
+          cejas: 0.35,
+          parpado: Math.max(0.35, C.parpado(t, j + 2))
+        };
+      },
+      pose: function (u) {
+        var x = j * 1.05,
+          p = C.sentadoEn(u + j, {
+            p: [x, PIS + 0.475, 7.6],
+            rumbo: 180,
+            recuesta: -13,
+            pies: 0.40,
+            piso: PIS
+          }),
+          m = 1 - 0.75 * suave(0.45, 0.65, Math.sin(u * 1.5 + j * 2.4 - 1.2));
+        p.cabeza[0] += lerp(-4, 20, m);
+        p.cuello[0] += 10 * m;
+        C.lleva(p, 'L', [x - 0.13, PIS + 0.808, 7.20], 1, {
+          polo: [-0.9, -0.3, 0.6],
+          dedos: norma([0.45, -0.10, -1]),
+          pulgar: [1, 0.3, 0]
         });
-        return C.juntar(L);
-      }, C.Mt([0, 0, 0], 0), {
-        linea: 0.0014
-      });
-    },
-    cam: cam([1.75, 0.55, 5.1], [0.1, -0.10, 7.5], [0.95, 0.42, 5.3], [0, -0.08, 7.5], [48, 45], {
-      r: [-3, 1]
-    })
-  });
+        return C.escribe(p, 'R', hojaJ(j), u + (j + 1) * 0.7, Object.assign({
+          polo: [0.9, -0.5, 0.35]
+        }, OJ));
+      }
+    };
+  }
+  function juecesP(a, b, n, d, c) {
+    k.plano(a, b, n, 'tarima', {
+      sinSitio: true,
+      lugar: L,
+      luz: luzM(),
+      sombraR: 3.4,
+      desde: d,
+      figs: [-1, 0, 1].map(juezP),
+      polvo: function (e, u, t) {
+        C.flashes(e, t, 0.7);
+      },
+      obj: function (ob, u, t, F) {
+        G.octagono(ob, t);
+        P.pon(ob, 'mesaJ', function () {
+          var L = [P.caja(3.5, 0.05, 0.72, 0x15171C, 12, [0, PIS + 0.75, 7.08]), P.caja(3.5, 0.72, 0.04, 0x202430, 2, [0, PIS + 0.37, 6.74])];
+          [-1, 0, 1].forEach(function (j) {
+            var x = j * 1.05;
+            L.push(P.caja(0.23, 0.006, 0.30, BL, 0, [x + 0.055, PIS + 0.779, 7.03]), P.caja(0.19, 0.0012, 0.030, 0xE03A2F, 0, [x + 0.055, PIS + 0.7825, 6.905]), P.caja(0.19, 0.0012, 0.003, 0x8E9196, 0, [x + 0.055, PIS + 0.7825, 6.94]), P.cil(0.05, 0.045, 0.13, 0x7FB4D8, 3, [x - 0.36, PIS + 0.84, 7.02], null, 18), P.caja(0.46, 0.05, 0.42, 0x2A2D36, 2, [x, PIS + 0.43, 7.6]), P.caja(0.46, 0.50, 0.05, 0x2A2D36, 2, [x, PIS + 0.78, 7.86]));
+            [0, 1, 2, 3, 4].forEach(function (h) {
+              L.push(P.caja(0.19, 0.0010, 0.0012, 0xB9C4D4, 0, [x + 0.055, PIS + 0.7825, 7.049 + h * 0.012]));
+            });
+          });
+          return C.juntar(L);
+        }, C.Mt([0, 0, 0], 0), {
+          linea: 0.0012
+        });
+        F.forEach(function (f, i) {
+          C.lapiz(ob, 'lapJ' + i, f, 'R');
+          C.tinta(ob, 'tiJ' + i, hojaJ(i - 1), u + i * 0.7, OJ);
+        });
+      },
+      cam: c
+    });
+  }
+  juecesP(73.75, 75.15, 'los jueces', 0, cam([1.95, 0.45, 4.9], [0.1, 0.02, 7.5], [1.35, 0.35, 5.2], [0.05, 0.02, 7.5], [48, 46], {
+    r: [-3, 1]
+  }));
+  juecesP(75.15, 76.60, 'la tarjeta', 1.4, cam([-0.52, 0.18, 6.35], [0.03, -0.12, 7.12], [-0.34, 0.12, 6.50], [0.03, -0.16, 7.10], [44, 41], {
+    r: [3, 0],
+    mano: 0.006,
+    ap: 0.003
+  }));
   function luzM() {
     return Object.assign({}, LUZ.arena, {
       sol: [0.34, 0.72, -0.60],
@@ -1209,8 +1395,10 @@
   function anuncio(a, b, n, e0, c, q) {
     q = q || {};
     jaula(a, b, n, [{
-      modelo: TOR,
-      cara: e0 ? FEL : FIJO,
+      modelo: e0 ? de({
+        manoL: 'senala'
+      }) : TOR,
+      cara: carT(e0 ? FEL : FIJO),
       sudor: 1,
       pose: function (u) {
         var e = e0 ? 1 : 0,
@@ -1223,11 +1411,17 @@
           dedos: norma([0, lerp(-1, 1, e), 0.15]),
           pulgar: [0.2, 0, 1]
         });
-        if (e0) C.lleva(p, 'L', [0.34, 1.96 + 0.05 * Math.sin(u * 9), 0.10], e, {
-          polo: [1, -0.3, 0],
-          dedos: norma([-0.1, 1, 0.1]),
-          pulgar: [-0.2, 0, -1]
-        });
+        if (e0) {
+          var kl = suave(0.35, 0.80, u);
+          if (kl < 1) C.lleva(p, 'L', [0.34, 1.90 + 0.04 * Math.sin(u * 9), 0.10], 1 - kl, {
+            polo: [1, -0.3, 0],
+            dedos: norma([-0.1, 1, 0.1]),
+            pulgar: [-0.2, 0, -1]
+          });
+          if (kl > 0) C.loco(p, u, kl, {
+            S: 'L'
+          });
+        }
         return p;
       }
     }, {
@@ -1249,14 +1443,14 @@
         return p;
       }
     }, Object.assign({}, F2, {
-      cara: function () {
+      cara: carR(function () {
         return {
           boca: 'seria',
           cejas: -0.5,
           alza: 0.3,
           parpado: 0.6
         };
-      },
+      }),
       pose: function (u) {
         var p = C.parado(u + 2, {
           p: [-1.55, 0, 0],
@@ -1282,7 +1476,7 @@
   anuncio(76.60, 77.95, 'la decision', 0, cam([-0.6, 1.15, 3.7], [-0.72, 1.15, 0], [-0.7, 1.20, 3.4], [-0.72, 1.20, 0], [52, 50], {
     r: [-2, 0]
   }));
-  anuncio(77.95, 80.37, 'una locura', 1, cam([0.5, 0.70, 3.4], [-0.15, 1.35, 0], [0.2, 0.80, 2.95], [-0.10, 1.42, 0], [54, 52], {
+  anuncio(77.95, 80.37, 'una locura', 1, cam([0.5, 0.95, 3.2], [-0.12, 1.38, 0], [0.25, 1.35, 2.35], [0.0, 1.52, 0], [54, 50], {
     r: [4, -1]
   }));
 
@@ -1294,9 +1488,9 @@
         manoR: 'abierta'
       }),
       sudor: 1,
-      cara: function (t) {
+      cara: carT(function (t) {
         return k.boca(t, cej);
-      },
+      }),
       pose: function (u) {
         var t = a + u,
           p = C.parado(t, {
@@ -1494,8 +1688,10 @@
       animas: 'amarillo',
       comentarios: 'amarillo'
     },
-    suena: [['publico', 0.0, 0.5], ['whoosh', 0.02, 0.4], ['golpe', 0.42, 0.3], ['golpe', 0.78, 0.4], ['golpe', 1.42, 0.3], ['golpe', 1.72, 0.4], ['whoosh', 2.01, 0.4], ['publico', 2.1, 0.5], ['whoosh', 4.36, 0.34], ['golpe', 5.4, 0.25], ['whoosh', 5.96, 0.36], ['publico', 6.0, 0.5], ['whoosh', 7.86, 0.36], ['golpe', 8.20, 0.4], ['golpe', 8.52, 0.5], ['golpe', 9.20, 0.5], ['golpe', 10.15, 0.6], ['whoosh', 11.12, 0.36], ['whoosh', 13.51, 0.32], ['pop', 13.95, 0.45], ['pop', 14.95, 0.45], ['pop', 15.85, 0.45], ['whoosh', 16.41, 0.3], ['pop', 16.75, 0.45], ['ding', 17.75, 0.35], ['pop', 18.85, 0.45], ['whoosh', 19.41, 0.3], ['pop', 19.75, 0.45], ['pop', 20.5, 0.45], ['golpe', 22.25, 0.5], ['whoosh', 22.89, 0.36]].concat(GO.map(function (g) {
+    suena: [['publico', 0.0, 0.5], ['whoosh', 0.02, 0.4], ['whoosh', 2.01, 0.4], ['publico', 2.1, 0.5], ['whoosh', 4.36, 0.34], ['whoosh', 5.96, 0.36], ['publico', 6.0, 0.5], ['whoosh', 7.86, 0.36], ['whoosh', 11.12, 0.36], ['whoosh', 13.51, 0.32], ['pop', 13.95, 0.45], ['pop', 14.95, 0.45], ['pop', 15.85, 0.45], ['whoosh', 16.41, 0.3], ['pop', 16.75, 0.45], ['ding', 17.75, 0.35], ['pop', 18.85, 0.45], ['whoosh', 19.41, 0.3], ['pop', 19.75, 0.45], ['pop', 20.5, 0.45], ['golpe', 22.25, 0.5], ['whoosh', 22.89, 0.36]].concat(GO.map(function (g) {
       return ['golpe', 22.93 + g, 0.5];
-    }), [['whoosh', 25.96, 0.34], ['ding', 27.06, 0.3], ['whoosh', 27.56, 0.34], ['jadeo', 27.7, 0.4], ['whoosh', 29.06, 0.36], ['publico', 29.1, 0.5], ['golpe', 29.8, 0.35], ['golpe', 30.1, 0.4], ['whoosh', 31.38, 0.38], ['whoosh', 33.16, 0.32], ['metal', 33.3, 0.2], ['whoosh', 35.26, 0.32], ['ding', 37.32, 0.4], ['whoosh', 38.91, 0.36], ['bien', 39.0, 0.35], ['publico', 39.0, 0.6], ['whoosh', 40.68, 0.38], ['publico', 40.8, 0.6], ['whoosh', 43.41, 0.34], ['campana', 45.15, 0.35], ['whoosh', 45.66, 0.36], ['golpe', 46.05, 0.4], ['golpe', 46.32, 0.5], ['golpe', 46.72, 0.4], ['golpe', 47.05, 0.4], ['whoosh', 47.51, 0.36], ['golpe', 48.45, 0.8], ['publico', 48.5, 0.6], ['whoosh', 49.38, 0.38], ['publico', 49.6, 0.4], ['whoosh', 52.11, 0.36], ['golpe', 52.40, 0.45], ['golpe', 52.75, 0.45], ['golpe', 53.10, 0.5], ['golpe', 53.45, 0.6], ['whoosh', 53.81, 0.4], ['whoosh', 54.5, 0.35], ['golpe', 55.65, 0.9], ['publico', 55.7, 0.6], ['whoosh', 56.91, 0.32], ['jadeo', 57.2, 0.4], ['jadeo', 58.6, 0.4], ['campana', 59.95, 0.4], ['whoosh', 59.91, 0.36], ['whoosh', 61.81, 0.32], ['jadeo', 62.0, 0.45], ['jadeo', 63.5, 0.4], ['whoosh', 64.86, 0.32], ['agua', 65.3, 0.35], ['whoosh', 67.01, 0.32], ['whoosh', 68.81, 0.38], ['golpe', 69.30, 0.45], ['golpe', 69.60, 0.6], ['whoosh', 70.14, 0.36], ['jadeo', 70.3, 0.4], ['golpe', 71.68, 0.4], ['golpe', 72.68, 0.4], ['campana', 73.4, 0.4], ['whoosh', 73.71, 0.34], ['whoosh', 76.56, 0.32], ['whoosh', 77.91, 0.4], ['bien', 78.0, 0.4], ['publico', 78.0, 0.9], ['whoosh', 80.33, 0.34], ['publico', 80.4, 0.3], ['pop', 83.22, 0.3]])
+    }), [['whoosh', 25.96, 0.34], ['ding', 27.06, 0.3], ['whoosh', 27.56, 0.34], ['jadeo', 27.7, 0.4], ['whoosh', 29.06, 0.36], ['publico', 29.1, 0.5], ['whoosh', 31.38, 0.38], ['whoosh', 33.16, 0.32], ['metal', 33.3, 0.2], ['whoosh', 35.26, 0.32], ['ding', 37.32, 0.4], ['whoosh', 38.91, 0.36], ['bien', 39.0, 0.35], ['publico', 39.0, 0.6], ['whoosh', 40.68, 0.38], ['publico', 40.8, 0.6], ['whoosh', 43.41, 0.34], ['campana', 45.15, 0.35], ['whoosh', 45.66, 0.36], ['whoosh', 47.51, 0.36], ['publico', 48.5, 0.6], ['whoosh', 49.38, 0.38], ['publico', 49.6, 0.4], ['whoosh', 52.11, 0.36], ['whoosh', 53.81, 0.4], ['whoosh', 54.5, 0.35], ['golpe', 55.65, 0.9], ['publico', 55.7, 0.6], ['whoosh', 56.91, 0.32], ['jadeo', 57.2, 0.4], ['jadeo', 58.6, 0.4], ['campana', 59.95, 0.4], ['whoosh', 59.91, 0.36], ['whoosh', 61.81, 0.32], ['jadeo', 62.0, 0.45], ['jadeo', 63.5, 0.4], ['whoosh', 64.86, 0.32], ['agua', 65.3, 0.35], ['whoosh', 67.01, 0.32], ['whoosh', 68.81, 0.38], ['whoosh', 70.14, 0.36], ['jadeo', 70.3, 0.4], ['campana', 73.4, 0.4], ['whoosh', 73.71, 0.34], ['whoosh', 76.56, 0.32], ['whoosh', 77.91, 0.4], ['bien', 78.0, 0.4], ['publico', 78.0, 0.9], ['whoosh', 80.33, 0.34], ['publico', 80.4, 0.3], ['pop', 83.22, 0.3]]).concat(SG).sort(function (a, b) {
+      return a[1] - b[1];
+    })
   });
 })(window);

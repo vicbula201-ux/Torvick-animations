@@ -709,16 +709,21 @@
       gz = o.gira || function () {
         return 0;
       },
-      y0 = o.p[1] || 0,
+      y0 = o.p ? o.p[1] || 0 : 0,
       fa = o.fase || 0,
       ca = o.cansa || 0,
-      S0 = C.sitio([o.p[0], 0, o.p[2]], o.rumbo);
+      S0 = o.en ? null : C.sitio([o.p[0], 0, o.p[2]], o.rumbo);
     function base(T) {
+      if (o.en) {
+        var g = o.en(T);
+        return C.sitio([g[0], 0, g[1]], g[2]);
+      }
       var m = mv(T),
         q = S0.w(m[0], 0, m[1]);
       return C.sitio([q[0], 0, q[2]], o.rumbo + gz(T));
     }
     var s = base(t),
+      RU = o.en ? o.en(t)[2] : o.rumbo + gz(t),
       d = s.d,
       w = function (x, y, z) {
         return add(s.w(x, y, z), [0, y0, 0]);
@@ -772,7 +777,7 @@
       hy = 0.868 - 0.04 * ca + 0.016 * b * (1 - pat) - baj - 0.05 * Math.abs(es) - 0.035 * rec - 0.02 * cu + 0.055 * K + 0.03 * E.frontal + 0.03 * E.rodilla;
     var p = {
       o: w(0.022 * v2 + 0.085 * es + 0.02 * rl, hy, ade + 0.018 * v1 - 0.085 * rec - 0.04 * E.alta - 0.05 * E.frontal),
-      rumbo: o.rumbo + gz(t),
+      rumbo: RU,
       pelvis: [6 - 12 * E.patada - 16 * E.alta - 14 * E.rodilla - 14 * E.frontal, -26 + hip + 3 * v2 + 5 * rl, 0.40 * lad],
       abdomen: [7 + 5 * ca - 7 * rec - 8 * E.frontal + 5 * Math.abs(es), tro * 0.45 + 2 * v1, 0.3 * lad - 9 * es],
       torax: [8 + 5 * ca + 2 * b - 9 * rec - 6 * E.alta + 6 * cu, tro * 0.55 + 6 * rl, 0.3 * lad - 9 * es],
@@ -962,6 +967,30 @@
         r.hits.push([x[0], x[1] ? 0 : 1, 0.25, ti]);
       } else z.esquiva.push([x[0], ti === 'gancho' ? 1 : i % 2 ? 1 : -1]);
     });
+    // entran para pegar y salen: la distancia a la mitad, y el giro de los dos en torno al centro
+    r.gira = function (o) {
+      o = Object.assign({
+        c: [0, 0],
+        a: 0,
+        w: 16,
+        cerca: 0.505,
+        lejos: 0.62
+      }, o || {});
+      var en = function (quien) {
+        return function (T) {
+          var k = 0,
+            i;
+          for (i = 0; i < L.length; i++) {
+            var x = T - L[i][0];
+            k = Math.max(k, suave(-0.42, -0.10, x) * (1 - suave(0.16, 0.60, x)));
+          }
+          var g = (o.a + o.w * T + 5 * Math.sin(T * 1.7)) * G2R + (quien ? Math.PI : 0),
+            h = lerp(o.lejos, o.cerca, k) + 0.02 * Math.sin(T * 2.9 + quien * 2);
+          return [o.c[0] + Math.sin(g) * h, o.c[1] + Math.cos(g) * h, g / G2R + 180];
+        };
+      };
+      return [en(0), en(1)];
+    };
     return r;
   };
   // hincado en una pierna, mirando a rumbo

@@ -60,7 +60,7 @@
       }, PR.resta(elip([0, 1.545, 0.014], [0.092, 0.062, 0.096], 'cuello', 0.012))]);
     }
     function piel() {
-      return [PR.cono([0, 1.43, -0.012], [0, 1.545, 0.006], 0.098, 0.084, 'cuello', 0.05), elip([0, 1.545, 0.034], [0.070, 0.030, 0.056], 'cabeza', 0.05)].concat(dos([cono(b(0.17, 0, 0), b(0.28, 0, 0), 0.072, 0.063, 'brazoL', 0.03), elip(b(0.287, 0, -0.002), [0.060, 0.070, 0.058], 'codoL', 0.045, H.EJB), cono(b(0.30, 0, 0), b(0.50, 0, 0), 0.060, 0.036, 'anteL', 0.04)]));
+      return [].concat(dos([cono(b(0.17, 0, 0), b(0.28, 0, 0), 0.072, 0.063, 'brazoL', 0.03), elip(b(0.287, 0, -0.002), [0.060, 0.070, 0.058], 'codoL', 0.045, H.EJB), cono(b(0.30, 0, 0), b(0.50, 0, 0), 0.060, 0.036, 'anteL', 0.04)]));
     }
     function pant() {
       return [elip([0, 0.925, 0.0], [0.212, 0.110, 0.158], 'pelvis', 0.05)].concat(dos([elip([0.085, 0.90, -0.040], [0.118, 0.110, 0.108], 'caderaL', 0.05), cono([0.108, 0.86, 0], [0.098, 0.53, 0.004], 0.132, 0.094, 'musloL', 0.04), PR.esfera([0.097, 0.503, 0.004], 0.090, 'rodillaL', 0.035), cono([0.096, 0.47, 0.002], [0.093, 0.13, -0.012], 0.085, 0.062, 'piernaL', 0.035)]), [corte([0, 0.985, 0], U), corte([0, 0.098, 0], [0, -1, 0])]);
@@ -488,16 +488,24 @@
     },
     obj: function (ob, u, t, F) {
       rociador(ob, F);
-      for (var i = 0; i < 7; i++) {
-        var x0 = lerp(-1.1, 1.1, azar(i * 3.1)),
-          v = (azar(i * 7) < 0.5 ? -1 : 1) * (0.5 + 0.5 * azar(i * 5)),
-          x = x0 + v * u,
-          z = 1.02 + 0.30 * azar(i * 9) + 0.03 * Math.sin(u * 9 + i);
-        if (Math.abs(x) < 1.3) pon(ob, 'bi' + i, function () {
+      for (var i = 0; i < 8; i++) {
+        var cae = i % 2 === 0 ? 0.75 + 0.32 * i / 2 : 9,
+          w2 = Math.min(u, cae),
+          x0 = lerp(-0.62, 0.62, azar(i * 3.1 + 2)),
+          s2 = azar(i * 7) < 0.5 ? -1 : 1,
+          v = s2 * (0.10 + 0.11 * azar(i * 5)),
+          x = x0 + v * w2 + 0.012 * Math.sin(w2 * 6 + i),
+          z = 1.02 + 0.30 * azar(i * 9) + 0.02 * Math.sin(w2 * 4 + i),
+          vu = suave(cae, cae + 0.22, u),
+          alto = 0.07 * Math.sin(Math.PI * vu),
+          pat = u < cae + 0.9 ? Math.sin(u * 34 + i) * 14 * (u < cae ? 1 : 0.7) : 0;
+        pon(ob, 'bi' + i, function () {
           return C.juntar([P.blando([0, 0.016, 0], [0.034, 0.013, 0.019], 0.012, 0x5A2E1C, 12), P.bola(0.013, 0x3A1C12, 12, [0.036, 0.015, 0])].concat([-1, 0, 1].reduce(function (L, j) {
             return L.concat([P.caja(0.004, 0.004, 0.062, 0x2A1610, 0, [j * 0.018, 0.008, 0])]);
-          }, [])));
-        }, C.Mt([x, G.ISLA || 0.95, z], v > 0 ? 0 : 180), {
+          }, []), [-1, 1].map(function (j) {
+            return P.caja(0.040, 0.0022, 0.0022, 0x2A1610, 0, [0.062, 0.020, j * 0.010], [0, j * -14, 12]);
+          })));
+        }, C.Mr([x, (G.ISLA || 0.95) + alto + 0.032 * vu, z], 180 * vu, (v > 0 ? 0 : 180) + 10 * Math.sin(w2 * 3 + i) + pat * 0.25, 0), {
           g: 'bicho',
           linea: 0.0007
         });
@@ -1385,25 +1393,28 @@
       r: [-3, 1]
     })
   });
-  // las manos destrozadas: palmas arriba, vendadas y con las ampollas marcadas
-  function curita(ob, F, l) {
+  // las manos destrozadas: palmas arriba, con callos en la base de los dedos y la piel pelada (enrojecida, sin sangre)
+  function callos(ob, F, l) {
     var M = F['mano' + l],
-      s = l === 'L' ? 1 : -1;
-    pon(ob, 'cu' + l, function () {
-      var v = new C.Malla(),
-        i;
-      for (i = 0; i < 3; i++) v.tubo(Array.apply(null, Array(25)).map(function (_, j) {
-        var a = j / 24 * 6.2832;
-        return [Math.cos(a) * 0.0335, 0.012 - i * 0.021 + 0.005 * Math.sin(a), Math.sin(a) * 0.0385];
-      }), 0.0125, C.tonoL(BL, 0.88 + 0.09 * (i % 2)), 2, 8);
-      return v.geo();
+      s = l === 'L' ? 1 : -1,
+      q = function (y, n, z) {
+        return [-s * n, -y, z];
+      };
+    pon(ob, 'ca' + l, function () {
+      var v = [],
+        zs = [0.0285, 0.0098, -0.0088, -0.0262];
+      zs.forEach(function (z, i) {
+        v.push(P.blando(q(0.0855, 0.0128, z), [0.0032, 0.0082, 0.0074], 0.0030, 0xF0D9A8, 1, 0.012), P.blando(q(0.0850, 0.0139, z), [0.0030, 0.0054, 0.0048], 0.0028, i === 1 || i === 2 ? 0xD9524A : 0xE88C78, 1, 0.012));
+      });
+      v.push(P.blando(q(0.052, 0.0136, 0.004), [0.0026, 0.0130, 0.0085], 0.0024, 0xE79A88, 1, 0.012), P.blando(q(0.050, 0.0146, 0.003), [0.0024, 0.0075, 0.0046], 0.0022, 0xD45A50, 1, 0.012), P.blando(q(0.060, 0.0136, -0.022), [0.0026, 0.0070, 0.0060], 0.0024, 0xE79A88, 1, 0.012));
+      return C.juntar(v);
     }, C.Me(M.o, M.X, M.Y, M.Z), {
-      g: 'curita',
-      linea: 0.0007
+      linea: 0
     });
   }
   gym(66.04, 69.54, 'manos destrozadas', {
     modelo: de({
+      fino: true,
       manoL: 'abierta',
       manoR: 'abierta'
     }),
@@ -1432,17 +1443,17 @@
       p.torax[0] += 5;
       DOS.forEach(function (n) {
         var s = n[1];
-        C.lleva(p, n[0], [s * 0.125 + tb, 1.255 + tb * 0.7, 0.33], 1, {
-          polo: [s * 0.7, -1, -0.1],
-          dedos: norma([-s * 0.10, 0.62, 0.55]),
-          pulgar: norma([s, 0.12, 0.10])
+        C.lleva(p, n[0], [s * 0.120 + tb, 1.230 + tb * 0.7, 0.31], 1, {
+          polo: [s * 0.8, -1, -0.1],
+          dedos: norma([s * 0.10, 0.95, 0.06]),
+          pulgar: norma([-s, 0.10, 0.22])
         });
       });
       return p;
     },
     obj: function (ob, u, t, F) {
-      curita(ob, F[0], 'L');
-      curita(ob, F[0], 'R');
+      callos(ob, F[0], 'L');
+      callos(ob, F[0], 'R');
     },
     luces: function () {
       return [{
@@ -1457,9 +1468,18 @@
         k: 2.0
       }];
     },
-    cam: cam([0.45, 1.75, 2.05], [0, 1.47, 0.18], [0.12, 1.68, 1.75], [0, 1.47, 0.2], [44, 42], {
-      r: [4, 0]
-    })
+    cam: function (q, t, u) {
+      var e = suave(1.35, 2.5, u),
+        m = C.mano(t, 0.008, 6);
+      return {
+        p: add([lerp(-0.10 + 0.05 * u, 0.08, e), lerp(1.38, 1.50, e), lerp(1.12, 1.95, e)], m),
+        m: [0, lerp(1.312, 1.44, e), lerp(0.34, 0.2, e)],
+        fov: lerp(37, 43, e),
+        libre: true,
+        ap: 0.004,
+        rola: lerp(5, 0, e)
+      };
+    }
   });
   gym(69.54, 73.27, 'cuatro mil', {
     modelo: DM,
@@ -1568,7 +1588,20 @@
     }
   });
   habla(81.75, 85.80, 'estas tan loco', {
-    g: 'explica',
+    modelo: de({
+      manoL: 'relajada',
+      manoR: 'senala'
+    }),
+    pose: function (u) {
+      return C.loco(C.parado(81.75 + u, {
+        p: [0, 0, 0],
+        rumbo: 4,
+        ancho: 0.15,
+        suelo: function () {
+          return 0;
+        }
+      }), u, suave(0.35, 0.85, u), {});
+    },
     cej: {
       cejas: 0.35
     },

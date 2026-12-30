@@ -1517,7 +1517,7 @@
       }, extra || {}));
     };
     var desnudo = o.torso === 'nada',
-      TT = o.camo ? 2.3 : 2,
+      TT = o.camo === 'pixel' ? 2.42 : o.camo ? 2.3 : 2,
       cuerpo;
     if (desnudo) cuerpo = tronco({
       abs: true

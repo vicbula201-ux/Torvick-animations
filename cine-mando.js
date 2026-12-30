@@ -156,6 +156,28 @@
   function aurisP() {
     return dos([elip([0.112, 1.676, -0.012], [0.034, 0.056, 0.047], 'cabeza', 0.004), cajaR([0.130, 1.740, -0.012], [0.006, 0.030, 0.009], 0.003, 'cabeza', 0.004)]).concat([cono([0.128, 1.655, 0.022], [0.088, 1.612, 0.092], 0.0038, 0.0036, 'cabeza', 0.002), elip([0.066, 1.606, 0.104], [0.012, 0.008, 0.008], 'cabeza', 0.002)]);
   }
+  // la boina: el aro ajustado en la frente y la copa caida hacia la derecha; el parche va sobre el ojo izquierdo
+  function boinaP() {
+    var a = 13 * Math.PI / 180,
+      E = {
+        X: [Math.cos(a), Math.sin(a), 0],
+        Y: [-Math.sin(a), Math.cos(a), 0],
+        Z: [0, 0, 1]
+      };
+    return cas(function (x, y, z) {
+      return Math.max(elip0([0, 1.742, -0.012], [0.112, 0.060, 0.127], x, y, z), 1.734 + 0.10 * Math.max(0, -z - 0.03) * -0.3 - y);
+    }).concat([elip([-0.014, 1.790, -0.016], [0.136, 0.036, 0.138], 'cabeza', 0.030, E), elip([-0.112, 1.752, -0.010], [0.036, 0.030, 0.088], 'cabeza', 0.030, E)]);
+  }
+  function escudoBP(g) {
+    return [cajaR([0.050, 1.782, 0.116], [0.020 + g, 0.025 + g, 0.0065 - g * 0.4], 0.005, 'cabeza', 0.002, {
+      X: [0.93, 0, -0.36],
+      Y: [0.06, 0.985, 0.155],
+      Z: [0.355, -0.17, 0.92]
+    })];
+  }
+  function parcheMP() {
+    return [Object.assign({}, elip(H.enBrazo(0.112, 0.060, 0.004), [0.012, 0.034, 0.028], 'brazoL', 0.002, H.EJB))];
+  }
   function barbijoP() {
     return dos([cono([0.118, 1.745, 0.046], [0.098, 1.60, 0.030], 0.0050, 0.0050, 'cabeza', 0.002), cono([0.112, 1.735, -0.075], [0.098, 1.60, 0.030], 0.0042, 0.0042, 'cabeza', 0.002), cono([0.098, 1.60, 0.030], [0.0, 1.533, 0.060], 0.0052, 0.0052, 'cabeza', 0.002)]);
   }
@@ -300,6 +322,22 @@
         });
       }
     }
+    if (o.boina) {
+      p(boinaP(), o.boina === true ? TI : o.boina, 2, 0.0046, {
+        sufijo: 'boi'
+      });
+      p(escudoBP(0.0035), 0xFFC800, 0, 0.0030, {
+        sufijo: 'boie'
+      });
+      if (!o.lejos) p(escudoBP(-0.001).map(function (q) {
+        return Object.assign({}, q);
+      }), 0x9A2A22, 0, 0.0030, {
+        sufijo: 'boir'
+      });
+    }
+    if (o.parcheM && !o.lejos) p(parcheMP(), 0x8FA05C, 2, 0.0034, {
+      sufijo: 'parm'
+    });
     if (o.visor) {
       var ab = o.visor === 'abajo';
       p(visorP(ab), NE, 0, 0.0036, {
@@ -470,19 +508,19 @@
     }, o || {});
     var S = C.sitio(o.p, o.rumbo),
       k = o.k,
-      sh = lerp(-0.575, -0.255, k),
-      z = lerp(-0.03, -0.185, k),
+      sh = lerp(-0.575, -0.080, k),
+      z = lerp(-0.03, -0.205, Math.sin(k * 1.5708)),
       v = 0.03 * Math.sin(t * 2.1);
     var q = {
       o: S.w(0, sh - 0.47, z),
       rumbo: o.rumbo,
       pelvis: [lerp(2, -9, k), 0, 0],
       abdomen: [lerp(-1, -4, k), 0, 0],
-      torax: [lerp(-3, -8, k), 0, 0],
-      cuello: [-3 * k, 0, 0],
-      cabeza: [lerp(-4, -9, k), 0, 0],
-      hombroL: lerp(26, 6, k),
-      hombroR: lerp(26, 6, k)
+      torax: [lerp(-3, -11, k), 0, 0],
+      cuello: [-2 * k, 0, 0],
+      cabeza: [lerp(-4, -7, k), 0, 0],
+      hombroL: lerp(26, 2, k),
+      hombroR: lerp(26, 2, k)
     };
     DOS.forEach(function (n) {
       var s = n[1];

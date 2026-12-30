@@ -638,7 +638,7 @@
     var c = Object.assign({ camiseta: COL.amarillo, short: COL.negro, gorra: COL.rojo, mochila: 0x34302F, tapa: 0x4A4442, bolsillo: 0x4A4442, rollo: COL.rojo, polaina: COL.rojo, zapato: COL.tinta, ribete: 0xE0A800, media: COL.blanco }, o.colores || {});
     var F = o.lejos ? 2.6 : o.fino ? 1 : 1.62, L = []; if (o.det > F) F = o.det;   // det: lo grueso que puede ser segun su tamaño en pantalla (cine-luz.jsx)
     var pon = function (prims, color, tipo, res, extra) { L.push(Object.assign({ prims: prims, color: color, tipo: tipo, res: (res || 0.008) * (F > 1 && F < 2 && res < 0.0043 && tipo !== 1 ? 1.2 : F) }, extra || {})); };
-    var desnudo = o.torso === 'nada', TT = o.camo ? 2.3 : 2, cuerpo;
+    var desnudo = o.torso === 'nada', TT = o.camo === 'pixel' ? 2.42 : o.camo ? 2.3 : 2, cuerpo;
     if (desnudo) cuerpo = tronco({ abs: true }).concat(cuelloP(), brazos(), piernas());
     else cuerpo = cuelloP(true).concat(brazos(true), o.largos ? [] : piernas());
     cuerpo.push({ corta: true, f: function (x, y, z) { return Math.min(y - 0.735, 0.975 - y, 0.26 - Math.abs(x)); } });

@@ -615,79 +615,104 @@
       r: [-3, 1]
     })
   });
-  // el cigarrillo, en primer plano: se prende y es la salida
-  var CI = [0.02, 1.215, 1.42];
+  // el cigarrillo, en primer plano: se prende y es la salida; como en la vida real: la derecha pellizca el cigarrillo por el filtro y la izquierda acerca el encendedor con el pulgar arriba; la llama toca la punta y se retira
+  function prende(u) {
+    var p = C.parado(u, {
+        p: [0, 0, 0.92],
+        rumbo: 0,
+        ancho: 0.16,
+        suelo: AL.campo
+      }),
+      ll = suave(0.05, 0.42, u) * (1 - suave(1.22, 1.62, u)),
+      gi = suave(1.30, 1.85, u),
+      t = 0.0015 * Math.sin(u * 7);
+    p.cabeza[0] += 12;
+    C.toma3(p, 'R', 'pinza', {
+      en: [-0.034 - 0.010 * gi, 1.232 + 0.030 * gi + t, 1.372 + 0.01 * gi],
+      eje: [1, 0.10 + 0.22 * gi, 0.06],
+      cara: [0, 0.30, -1]
+    }, 1, {
+      polo: [-1, -0.8, -0.2]
+    });
+    C.toma3(p, 'L', 'mechero', {
+      en: mez([0.105, 1.085, 1.380], [0.036, 1.163, 1.374], ll),
+      eje: [lerp(0.20, -0.10, ll), 1, 0],
+      cara: [0.2, 0, 1]
+    }, 1, {
+      polo: [1, -0.8, -0.2]
+    });
+    return p;
+  }
   toma(16.98, 19.02, 'el cigarrillo', 'campo', {
     luz: LUZ.apAlba,
     sombraR: 1.2,
     hojas: false,
     modelo: Object.assign({}, JEFE, {
-      manoL: 'relajada',
-      manoR: 'pulgar'
+      manoL: 'mechero',
+      manoR: 'pinza',
+      fino: true
     }),
-    cara: SER,
-    pose: function (u) {
-      var p = C.parado(u, {
-          p: [0, 0, 0.92],
-          rumbo: 0,
-          ancho: 0.16,
-          suelo: AL.campo
-        }),
-        s = C.sitio(p.o, 0);
-      C.lleva(p, 'L', [0.118, 1.176, 1.365], 1, {
-        polo: [1, -1, -0.2],
-        dedos: norma([-0.75, 0.55, 0.45]),
-        pulgar: norma([-0.1, 0.55, -0.9])
-      });
-      var e = 1 - suave(1.35, 1.75, u);
-      C.lleva(p, 'R', mez([-0.30, 1.0, 1.25], [-0.110, 1.100, 1.375], e), 1, {
-        polo: [-1, -1, -0.2],
-        dedos: norma([0.45, 0.25, 0.85]),
-        pulgar: norma([0.25, 0.95, 0.0])
-      });
-      return p;
+    cara: function (t) {
+      return {
+        boca: 'seria',
+        cejas: 0.3,
+        mira: [0, -0.8],
+        parpado: 0.25
+      };
     },
+    pose: prende,
     obj: function (ob, u, t, F) {
-      G.cigarro(ob, 'ci', C.Mr([0.085, 1.232, 1.405], 0, 180, 0).multiply(C.Mr([0, 0, 0], 0, 0, 14)).multiply(C.Mt([0, 0, 0], 0, 0.125)), 0.96 - 0.05 * suave(0.6, 2, u));
-      var h = F[0].manoR,
-        c = add(sub(h.o, mul(h.Y, 0.060)), mul(h.X, 0.0));
+      pon(ob, 'cig', function () {
+        return C.juntar([P.cil(0.0044, 0.0044, 0.056, 0xFBF8F1, 0, [0, 0.031, 0], null, 20), P.cil(0.0046, 0.0046, 0.026, 0xD98A3A, 0, [0, -0.010, 0], null, 20), P.cil(0.00465, 0.00465, 0.0016, 0xC9A23A, 3, [0, 0.0035, 0], null, 20)]);
+      }, C.enMano(F[0], 'R', 'pinza'), {
+        linea: 0.0006
+      });
+      var g = suave(0.62, 0.85, u);
+      pon(ob, 'bra' + (g > 0.5 ? 1 : 0), function () {
+        return C.juntar([P.cil(0.0040, 0.0044, 0.005, g > 0.5 ? 0xFF5A18 : 0xD8C8A8, g > 0.5 ? 7 : 0, [0, 0.0612, 0], null, 20)]);
+      }, C.enMano(F[0], 'R', 'pinza'), {
+        linea: 0
+      });
       pon(ob, 'enc', function () {
-        return C.juntar([P.caja(0.024, 0.055, 0.013, 0xE03A2F, 12, [0, 0, 0]), P.caja(0.022, 0.016, 0.012, 0xC8CCD2, 3, [0, 0.035, 0])]);
-      }, C.Mt(add(c, [0.03, 0.075, 0.01]), 0), {
-        linea: 0.0009
+        return C.juntar([P.blando([0, -0.012, 0], [0.0115, 0.031, 0.0066], 0.004, 0xE03A2F, 12), P.caja(0.022, 0.013, 0.0125, 0xC9CED4, 3, [0, 0.0255, 0]), P.cil(0.0045, 0.0045, 0.009, 0x6A6F76, 3, [-0.005, 0.034, 0], [90, 0, 0], 16)]);
+      }, C.enMano(F[0], 'L', 'mechero'), {
+        linea: 0.0007
       });
     },
     polvo: function (e, u, t, F) {
-      var h = F[0].manoR,
-        c = add(sub(h.o, mul(h.Y, 0.060)), [0.03, 0.122, 0.01]),
+      var pt = function (S, a, y) {
+          var v = new global.THREE.Vector3(0, y, 0).applyMatrix4(C.enMano(F[0], S, a));
+          return [v.x, v.y, v.z];
+        },
+        c = pt('L', 'mechero', 0.034),
         i,
-        on = suave(0.12, 0.25, u) * (1 - suave(1.25, 1.4, u));
-      if (on > 0) for (i = 0; i < 16; i++) {
-        var f = i / 16;
-        e(c[0] + 0.0025 * Math.sin(t * 21 + i), c[1] + 0.036 * f, c[2], 0.011 * (1 - 0.8 * f) * on, 0, 1.5, 3, i, lerp(0.45, 1, f), lerp(0.5, 0.55, f), lerp(1, 0.12, f), 0.9);
+        on = suave(0.30, 0.40, u) * (1 - suave(1.15, 1.28, u)),
+        q = pt('R', 'pinza', 0.0635),
+        g = suave(0.62, 0.85, u);
+      if (on > 0) for (i = 0; i < 18; i++) {
+        var f = i / 18;
+        e(c[0] + 0.0014 * Math.sin(t * 21 + i) * f, c[1] + 0.034 * f, c[2], 0.0062 * (1 - 0.82 * f) * (0.6 + 1.2 * Math.min(f * 3, 1)) * on, 0, 1.5, 3, i, lerp(0.45, 1, f), lerp(0.5, 0.55, f), lerp(1, 0.12, f), 0.9);
       }
-      var q = [-0.032, 1.262, 1.405],
-        g = suave(0.45, 0.7, u);
-      for (i = 0; i < 5; i++) e(q[0], q[1], q[2], 0.010 * g, 0, 1, 3, i, 1, 0.42, 0.10, 0.9 * g);
-      if (u > 0.6) for (i = 0; i < 34; i++) {
-        var w = i / 34,
+      for (i = 0; i < 4; i++) e(q[0], q[1], q[2], 0.0062 * g * (0.85 + 0.15 * Math.sin(t * 9)), 0, 1, 3, i, 1, 0.42, 0.10, 0.85 * g);
+      if (u > 0.62) for (i = 0; i < 40; i++) {
+        var w = i / 40,
           s = (t * 0.55 + w) % 1;
-        if (s * 1.8 > u - 0.6) continue;
-        e(q[0] + 0.02 * Math.sin(s * 9 + t * 2) * s * 1.6 - 0.05 * s, q[1] + 0.01 + 0.36 * s, q[2] - 0.02 * s, 0.007 + 0.030 * s, i, 1, 0, i, 0.92, 0.92, 0.94, 0.34 * (1 - s));
+        if (s * 1.8 > u - 0.62) continue;
+        e(q[0] + 0.018 * Math.sin(s * 9 + t * 2) * s * 1.6, q[1] + 0.006 + 0.32 * s, q[2] - 0.02 * s, 0.0035 + 0.022 * s, i, 1, 0, i, 0.92, 0.92, 0.94, 0.30 * (1 - s));
       }
     },
     luces: function (F, to, u) {
       return [{
-        p: [-0.05, 1.27, 1.55],
-        alcance: 0.9,
+        p: [0.03, 1.24, 1.52],
+        alcance: 0.7,
         color: 0xFFA850,
-        k: 0.9 * suave(0.12, 0.3, u) * (1 - 0.7 * suave(1.25, 1.4, u))
+        k: 0.8 * suave(0.30, 0.42, u) * (1 - 0.75 * suave(1.15, 1.3, u))
       }];
     },
-    cam: cam([-0.14, 1.36, 2.20], [0.0, 1.255, 1.40], [-0.08, 1.33, 2.08], [0.0, 1.265, 1.40], [36, 34], {
+    cam: cam([-0.10, 1.33, 2.12], [0.0, 1.215, 1.37], [-0.03, 1.31, 1.98], [0.002, 1.240, 1.37], [35, 33], {
       mano: 0.003,
       r: [-3, 0],
-      ap: 0.010
+      ap: 0.008
     })
   });
   // si pestañeas: los demas salen y Tor apenas abre los ojos
@@ -1086,51 +1111,64 @@
       r: [4, 0]
     })
   });
-  // arranca la pagina
-  function pag(u) {
-    return suave(0.55, 1.05, u);
+  // arranca la pagina: la izquierda aprieta el libro abierto, la derecha pellizca la punta de arriba, la dobla y la rasga del lomo hacia abajo
+  var MBL = C.Mt(add(BL, [0, 0.005, 0]), 6, 1.15),
+    AZ = function (u) {
+      return suave(0.22, 0.62, u);
+    },
+    RZ = function (u) {
+      return suave(0.66, 1.16, u);
+    };
+  function manoPag(u) {
+    var a = AZ(u),
+      r = RZ(u),
+      c = [new global.THREE.Vector3(-0.107, 0.026, 0.070).applyMatrix4(MBL).toArray(), [-0.060, 0.500, 0.625], [-0.130, 0.560, 0.545], [-0.215, 0.660, 0.560]],
+      E = [[1, 0.02, 0.10], [0.72, -0.66, 0.16], [0.80, -0.52, 0.22], [0.86, -0.42, 0.10]],
+      N = [[0, 1, 0.05], [0.62, 0.74, 0.10], [0.45, 0.72, 0.50], [0.30, 0.42, 0.86]],
+      q = function (L) {
+        return mez(mez(mez(L[0], L[1], a), L[2], suave(0, 0.75, r)), L[3], suave(0.55, 1, r));
+      };
+    return {
+      en: add(q(c), [0, 0.003 * Math.sin(u * 5) * suave(1.2, 1.5, u), 0]),
+      eje: q(E),
+      cara: q(N)
+    };
   }
   toma(34.36, 36.46, 'arrancar la pagina', 'claro', {
     sombraR: 1.5,
     hojas: false,
     modelo: de({
       manoL: 'abierta',
-      manoR: 'agarra'
+      manoR: 'hoja',
+      fino: true
     }),
     cara: ESF,
     pose: function (u) {
       var p = agacha(u + 2),
-        e = pag(u);
-      C.lleva(p, 'L', [0.185, 0.418, 0.520], 1, {
+        r = RZ(u);
+      p.torax[1] -= 5 * r;
+      p.cabeza[1] -= 8 * r;
+      C.lleva(p, 'L', [0.175, 0.432, 0.520], 1, {
         polo: [1, -0.3, -0.5],
-        dedos: norma([-0.55, -0.20, 0.75]),
-        pulgar: norma([-0.7, 0.6, 0.1])
+        dedos: norma([-0.50, -0.10, 0.85]),
+        pulgar: norma([-0.82, 0.12, -0.45])
       });
-      C.lleva(p, 'R', mez([-0.135, 0.455, 0.545], [-0.235, 0.66, 0.60], e), 1, {
-        polo: [-1, -0.2, -0.5],
-        dedos: norma([0.75, -0.25 + 0.3 * e, 0.45]),
-        pulgar: norma([0.25, 0.9, 0.15])
+      C.toma3(p, 'R', 'hoja', manoPag(u), 1, {
+        polo: [-1, -0.35, -0.5]
       });
       return p;
     },
     obj: function (ob, u, t, F) {
       roca(ob);
-      G.libroBosque(ob, 'lb', C.Mt(add(BL, [0, 0.005, 0]), 6, 1.15));
-      var h = F[0].manoR,
-        e = pag(u),
-        c = add(sub(h.o, mul(h.Y, 0.092)), mul(h.X, 0)),
-        n = mez([-0.10, 1, 0.12], [0.10, 0.35, 0.95], e),
-        z = norma(n),
-        x = norma(sub([1, 0, 0], mul(z, z[0]))),
-        y = cruz(z, x);
-      G.paginaB(ob, 'pg', C.Me(add(c, add(mul(x, 0.052), mul(y, -0.03 - 0.03 * e))), x, y, z));
+      G.libroBosque(ob, 'lb', MBL);
+      G.arrancaHoja(ob, 'pgA', MBL, C.enMano(F[0], 'R', 'hoja'), AZ(u), RZ(u));
     },
     polvo: function (e, u) {
-      var te = u - 0.62,
+      var te = u - 0.72,
         i;
-      if (te > 0 && te < 0.8) for (i = 0; i < 16; i++) e(-0.02 + 0.10 * (azar(i) - 0.5) + 0.3 * (azar(i * 3) - 0.5) * te, 0.42 + 0.7 * azar(i * 5) * te - 1.6 * te * te, 0.56 + 0.2 * te, 0.006, i + te * 9, 1.4, 2, i, 0.95, 0.92, 0.84, 1 - te / 0.8);
+      if (te > 0 && te < 0.8) for (i = 0; i < 14; i++) e(0.02 + 0.03 * (azar(i) - 0.5) + 0.25 * (azar(i * 3) - 0.6) * te, 0.42 + 0.7 * azar(i * 5) * te - 1.6 * te * te, 0.66 - 0.16 * azar(i * 7), 0.004, i + te * 9, 1.4, 2, i, 0.95, 0.92, 0.84, 1 - te / 0.8);
     },
-    cam: cam([0.42, 1.12, 1.62], [-0.05, 0.52, 0.52], [0.18, 1.02, 1.62], [-0.10, 0.60, 0.53], [42, 42], {
+    cam: cam([0.30, 1.10, 1.52], [-0.03, 0.47, 0.56], [0.06, 1.06, 1.50], [-0.07, 0.55, 0.55], [42, 41], {
       mano: 0.006,
       r: [-4, 1],
       ap: 0.007
@@ -1141,7 +1179,7 @@
     sombraR: 2,
     modelo: de({
       manoL: 'puno',
-      manoR: 'agarra'
+      manoR: 'hoja'
     }),
     sudor: 0.6,
     cara: FEL,
@@ -1153,20 +1191,23 @@
           suelo: AL.campo
         }),
         e = suave(0.0, 0.42, u);
-      C.lleva(p, 'R', mez([-0.30, 1.05, 1.90], [-0.300, 1.300, 1.930], e), 1, {
-        polo: [-1, -0.9, -0.2],
-        dedos: norma([0.45, 0.75, 0.25]),
-        pulgar: norma([0.85, -0.25, 0.35])
+      C.toma3(p, 'R', 'hoja', {
+        en: add(mez([-0.27, 1.06, 1.94], [-0.255, 1.315, 1.985], e), [0, 0.006 * Math.sin(u * 3), 0]),
+        eje: [0.10 + 0.05 * Math.sin(u * 2.4), 1, 0.02],
+        cara: [0.04, 0, -1]
+      }, 1, {
+        polo: [-1, -0.9, -0.2]
       });
       return p;
     },
     obj: function (ob, u, t, F) {
-      var h = F[0].manoR,
-        c = sub(h.o, mul(h.Y, 0.095)),
-        a = 0.10 * Math.sin(u * 3),
-        z = norma([a, 0.05, 1]),
-        x = norma([1, 0, -a]);
-      G.paginaB(ob, 'pg', C.Me(add(c, [0.045, 0.075, 0.015]), x, cruz(z, x), z));
+      var M = C.enMano(F[0], 'R', 'hoja'),
+        e = M.elements,
+        X = [-e[0], -e[1], -e[2]],
+        Y = [e[4], e[5], e[6]],
+        Zz = [-e[8], -e[9], -e[10]],
+        o = [e[12], e[13], e[14]];
+      G.paginaB(ob, 'pg', C.Me(add(o, add(mul(Y, 0.066), mul(X, 0.034))), X, Y, Zz));
     },
     cam: cam([0.35, 1.30, 3.95], [-0.02, 1.38, 1.7], [0.10, 1.34, 3.55], [-0.06, 1.42, 1.7], [42, 39], {
       r: [2, 0],
@@ -1503,10 +1544,22 @@
     })
   });
   habla(59.55, 61.34, 'verdadera locura', {
-    g: 'mano',
+    modelo: de({
+      manoL: 'relajada',
+      manoR: 'senala'
+    }),
     cej: {
       cejas: 0.1,
       alza: 0.3
+    },
+    pose: function (u) {
+      var p = C.parado(59.55 + u, {
+        p: [0, 0, 1.6],
+        rumbo: 4,
+        ancho: 0.15,
+        suelo: AL.campo
+      });
+      return C.loco(p, u, suave(0.10, 0.50, u), {});
     },
     cam: cam([-0.45, 1.50, 3.75], [0, 1.48, 1.6], [-0.30, 1.55, 3.35], [0, 1.52, 1.6], [42, 40], {
       r: [2, 0]

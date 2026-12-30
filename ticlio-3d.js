@@ -411,13 +411,14 @@
   }
   // el serpentin: la carretera en zetas por la ladera, vista desde el aire (via propia de cine-andes.jsx)
   var SER = C.serpentin('tiZ', {
-    vueltas: 7,
-    W: 40,
-    r: 8,
-    paso: 7,
-    pen: 0.085,
-    tierra: 0x9C8C58,
-    tierra2: 0xB5A170,
+    vueltas: 10,
+    W: 21,
+    r: 7,
+    paso: 4.5,
+    pen: 0.088,
+    rug: 1.9,
+    tierra: 0x7A6B4C,
+    tierra2: 0x94835F,
     asfalto: 0x46494D
   });
   function vSer(ob) {
@@ -433,7 +434,7 @@
     SER.pintura(ob);
     SER.barandas(ob);
     SER.pon(ob, 'roc', function () {
-      return C.piedras(C.regar(230, 5, -74, 74, -30, SER.Z1 + 30, 0.2, 2.6, SER.libre(1.6)), SER.ALTO, {
+      return C.piedras(C.regar(520, 5, -74, 74, -40, SER.Z1 + 34, 0.2, 2.4, SER.libre(1.5)), SER.ALTO, {
         tonos: [0x8A7E70, 0x9C9082, 0x6E645A]
       });
     }, {
@@ -679,25 +680,25 @@
     }
   });
   TS(2.30, 4.60, '4800 metros', {
-    s: SER.tramo(7) + 34,
+    s: SER.tramo(7) + 12,
     v: 7,
     cad: 1.1
   }, {
     luz: luz(PUNA, [-0.62, 0.42, -0.40]),
     mas: function (ob, u) {
-      camionS(ob, 'cs', SER.tramo(9) + 30 - 9 * u, u);
+      camionS(ob, 'cs', SER.tramo(11) + 34 - 8 * u, u);
     },
     cam: function (S) {
       return function (q, t, u) {
-        var e = suave(-0.12, 1.05, q),
+        var e = suave(-0.10, 1.0, q),
           c = S.o(u);
         return {
-          p: add([lerp(c[0] - 5, -30, e), lerp(c[1] + 3.2, c[1] + 40, e), lerp(c[2] - 10, -34, e)], C.mano(t, 0.06, 3)),
-          m: [lerp(c[0], 2, e), lerp(c[1] + 2.2, c[1] + 13, e), lerp(c[2] + 4, 86, e)],
-          fov: lerp(56, 60, e),
+          p: add([lerp(c[0] - 4, -15, e), lerp(c[1] + 2.6, 62, e), lerp(c[2] - 9, -42, e)], C.mano(t, 0.06, 3)),
+          m: [lerp(c[0], 0, e), lerp(c[1] + 1.8, 38, e), lerp(c[2] + 3, 84, e)],
+          fov: lerp(54, 62, e),
           libre: true,
           ap: 0.001,
-          rola: lerp(-6, 2, e)
+          rola: lerp(-7, 2, e)
         };
       };
     }
@@ -997,7 +998,7 @@
     }
   });
   TS(27.20, 30.12, 'subida constante', {
-    s: SER.tramo(5) + 12,
+    s: SER.tramo(9) + 12,
     v: 6,
     cad: 1.05
   }, {
@@ -1007,16 +1008,16 @@
     }),
     cara: SERIO,
     mas: function (ob, u) {
-      camionS(ob, 'cs', SER.tramo(3) + 58 - 8 * u, u);
+      camionS(ob, 'cs', SER.tramo(13) + 36 - 8 * u, u);
     },
     cam: function (S) {
       return function (q, t, u) {
         var e = suave(-0.1, 1.05, q),
           c = S.o(u);
         return {
-          p: add(c, add([lerp(2, 13, e), lerp(11, 52, e), lerp(9, 4, e)], C.mano(t, 0.06, 3))),
-          m: add(c, [lerp(0, 0, e), 0, lerp(-1, -9, e)]),
-          fov: lerp(46, 54, e),
+          p: [lerp(c[0] + 3, 9, e), lerp(c[1] + 7, c[1] + 82, e), lerp(c[2] - 8, c[2] - 30, e)],
+          m: [lerp(c[0], 0, e), c[1] + lerp(0.5, 4, e), lerp(c[2] + 1, c[2] + 9, e)],
+          fov: lerp(48, 56, e),
           libre: true,
           ap: 0.001,
           rola: lerp(-14, 10, e)
@@ -1111,8 +1112,8 @@
       cara: function (t) {
         var L = lat(t);
         return {
-          boca: 'abierta',
-          abre: 0.52 + 0.30 * L,
+          boca: t > 39.2 ? 'dientes' : 'o',
+          abre: 0.42 + 0.34 * L,
           cejas: -0.95,
           alza: 0.9 + 0.5 * L,
           ojos: 1.16 + 0.12 * L,

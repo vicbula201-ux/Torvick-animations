@@ -33,6 +33,10 @@
   function visorP(ab) { var L = []; if (ab) { dos([cono([0.032, 1.688, 0.118], [0.032, 1.688, 0.190], 0.0225, 0.0205, 'cabeza', 0.004), cono([0.032, 1.688, 0.186], [0.032, 1.688, 0.204], 0.0245, 0.0245, 'cabeza', 0.003)]).forEach(function (q) { L.push(q); }); L.push(cajaR([0, 1.712, 0.150], [0.034, 0.010, 0.022], 0.005, 'cabeza', 0.004), cajaR([0, 1.758, 0.142], [0.011, 0.048, 0.007], 0.004, 'cabeza', 0.003)); } else { dos([cono([0.032, 1.868, 0.092], [0.032, 1.912, 0.150], 0.0225, 0.0205, 'cabeza', 0.004), cono([0.032, 1.909, 0.146], [0.032, 1.920, 0.160], 0.0245, 0.0245, 'cabeza', 0.003)]).forEach(function (q) { L.push(q); }); L.push(cajaR([0, 1.878, 0.126], [0.034, 0.012, 0.016], 0.005, 'cabeza', 0.004), cajaR([0, 1.838, 0.134], [0.011, 0.040, 0.007], 0.004, 'cabeza', 0.003)); } return L.map(function (q) { return Object.assign({}, q); }); }
   function lentesP(ab) { return dos([ab ? esfera([0.032, 1.688, 0.202], 0.019, 'cabeza', 0.002) : esfera([0.032, 1.919, 0.158], 0.019, 'cabeza', 0.002)]); }
   function aurisP() { return dos([elip([0.112, 1.676, -0.012], [0.034, 0.056, 0.047], 'cabeza', 0.004), cajaR([0.130, 1.740, -0.012], [0.006, 0.030, 0.009], 0.003, 'cabeza', 0.004)]).concat([cono([0.128, 1.655, 0.022], [0.088, 1.612, 0.092], 0.0038, 0.0036, 'cabeza', 0.002), elip([0.066, 1.606, 0.104], [0.012, 0.008, 0.008], 'cabeza', 0.002)]); }
+  // la boina: el aro ajustado en la frente y la copa caida hacia la derecha; el parche va sobre el ojo izquierdo
+  function boinaP() { var a = 13 * Math.PI / 180, E = { X: [Math.cos(a), Math.sin(a), 0], Y: [-Math.sin(a), Math.cos(a), 0], Z: [0, 0, 1] }; return cas(function (x, y, z) { return Math.max(elip0([0, 1.742, -0.012], [0.112, 0.060, 0.127], x, y, z), 1.734 + 0.10 * Math.max(0, -z - 0.03) * -0.3 - y); }).concat([elip([-0.014, 1.790, -0.016], [0.136, 0.036, 0.138], 'cabeza', 0.030, E), elip([-0.112, 1.752, -0.010], [0.036, 0.030, 0.088], 'cabeza', 0.030, E)]); }
+  function escudoBP(g) { return [cajaR([0.050, 1.782, 0.116], [0.020 + g, 0.025 + g, 0.0065 - g * 0.4], 0.005, 'cabeza', 0.002, { X: [0.93, 0, -0.36], Y: [0.06, 0.985, 0.155], Z: [0.355, -0.17, 0.92] })]; }
+  function parcheMP() { return [Object.assign({}, elip(H.enBrazo(0.112, 0.060, 0.004), [0.012, 0.034, 0.028], 'brazoL', 0.002, H.EJB))]; }
   function barbijoP() { return dos([cono([0.118, 1.745, 0.046], [0.098, 1.60, 0.030], 0.0050, 0.0050, 'cabeza', 0.002), cono([0.112, 1.735, -0.075], [0.098, 1.60, 0.030], 0.0042, 0.0042, 'cabeza', 0.002), cono([0.098, 1.60, 0.030], [0.0, 1.533, 0.060], 0.0052, 0.0052, 'cabeza', 0.002)]); }
   // la capucha de neopreno: la cabeza un poco mas afuera, con la cara libre
   var CAB = null; function cabF(x, y, z) { if (!CAB) CAB = H.cabeza(); return campo(CAB, x, y, z); }
@@ -57,6 +61,8 @@
   K.ropa.push(function (o, c, p) {
     if (o.chaleco) { var v = o.chaleco, d = new global.THREE.Color(v).multiplyScalar(0.80).getHex(); p(placasP(), v, 2, 0.0066, { sufijo: 'cha' }); p(tirantesP(), d, 2, 0.0056, { sufijo: 'chat' }); p(fajaP(), d, 2, 0.0056, { sufijo: 'chaf' }); p(bolsillosP(), v, 2, 0.0050, { sufijo: 'chab' }); if (!o.lejos) { p(tapitasP(), d, 2, 0.0038, { sufijo: 'chap' }); p(radioP(), NE, 0, 0.0036, { sufijo: 'char' }); } }
     if (o.casco === 'mando') { p(cascoMP(), c.casco || 0xB59B6E, 0, 0.0050, { sufijo: 'man' }); p(cascoMbP(), TI, 0, 0.0036, { sufijo: 'manb' }); p(barbijoP(), TI, 2, 0.0028, { sufijo: 'manc' }); if (!o.lejos) { p(rielP(), GO, 0, 0.0032, { sufijo: 'manr' }); p(parchesP(), c.velcro || 0x8E7A54, 2, 0.0044, { sufijo: 'manp' }); } }
+    if (o.boina) { p(boinaP(), o.boina === true ? TI : o.boina, 2, 0.0046, { sufijo: 'boi' }); p(escudoBP(0.0035), 0xFFC800, 0, 0.0030, { sufijo: 'boie' }); if (!o.lejos) p(escudoBP(-0.001).map(function (q) { return Object.assign({}, q); }), 0x9A2A22, 0, 0.0030, { sufijo: 'boir' }); }
+    if (o.parcheM && !o.lejos) p(parcheMP(), 0x8FA05C, 2, 0.0034, { sufijo: 'parm' });
     if (o.visor) { var ab = o.visor === 'abajo'; p(visorP(ab), NE, 0, 0.0036, { sufijo: 'vis' + ab }); p(lentesP(ab), 0x7CFFB0, ab ? 7 : 13, 0.0036, { sufijo: 'visl' + ab }); }
     if (o.auris) p(aurisP(), NE, 0, 0.0036, { sufijo: 'aur' });
     if (o.neo) p(neoP(), o.neo, 2, 0.0050, { sufijo: 'neo' });
@@ -92,8 +98,8 @@
     DOS.forEach(function (n) { var s = n[1]; q['pie' + n[0]] = { p: add(tob, mul(E.X, s * 0.09)), cab: 4, punta: 74, polo: norma(add(E.Z, mul(E.X, s * 0.05))) }; q['brazo' + n[0]] = { p: add(S.w(0, 0.048, 0.43), mul(E.X, s * 0.265)), polo: norma(add(add(mul(E.X, s * 0.8), mul(A, -0.7)), mul(U, 0.45))), dedos: norma(add(A, mul(E.X, s * 0.12))), pulgar: mul(E.X, -s) }; }); return q;
   }
   function dominada(t, o) {
-    o = Object.assign({ p: [0, 2.4, 0], rumbo: 0, k: 0, ancho: 0.29 }, o || {}); var S = C.sitio(o.p, o.rumbo), k = o.k, sh = lerp(-0.575, -0.255, k), z = lerp(-0.03, -0.185, k), v = 0.03 * Math.sin(t * 2.1);
-    var q = { o: S.w(0, sh - 0.47, z), rumbo: o.rumbo, pelvis: [lerp(2, -9, k), 0, 0], abdomen: [lerp(-1, -4, k), 0, 0], torax: [lerp(-3, -8, k), 0, 0], cuello: [-3 * k, 0, 0], cabeza: [lerp(-4, -9, k), 0, 0], hombroL: lerp(26, 6, k), hombroR: lerp(26, 6, k) };
+    o = Object.assign({ p: [0, 2.4, 0], rumbo: 0, k: 0, ancho: 0.29 }, o || {}); var S = C.sitio(o.p, o.rumbo), k = o.k, sh = lerp(-0.575, -0.080, k), z = lerp(-0.03, -0.205, Math.sin(k * 1.5708)), v = 0.03 * Math.sin(t * 2.1);
+    var q = { o: S.w(0, sh - 0.47, z), rumbo: o.rumbo, pelvis: [lerp(2, -9, k), 0, 0], abdomen: [lerp(-1, -4, k), 0, 0], torax: [lerp(-3, -11, k), 0, 0], cuello: [-2 * k, 0, 0], cabeza: [lerp(-4, -7, k), 0, 0], hombroL: lerp(26, 2, k), hombroR: lerp(26, 2, k) };
     DOS.forEach(function (n) { var s = n[1]; q['pie' + n[0]] = { p: S.w(s * 0.075, sh - 0.47 - 0.73, z - 0.28 + v), cab: 38, polo: S.d(s * 0.1, -0.2, 1) }; C.agarraBarra(q, n[0], S.w(s * o.ancho, 0, 0), S.d(s * 0.85, -1, -0.15), S.d(0, 1, 0.12), S.d(-s, 0, 0)); }); return q;
   }
   // las manos cruzadas sobre el pecho
