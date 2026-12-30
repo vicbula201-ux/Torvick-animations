@@ -346,11 +346,16 @@
     g.fillStyle = '#FBF8F1'; g.font = '250px "Archivo Black", Arial Black, Arial'; g.fillText('T', 768, 190); });
     return t;
   }
-  /* ---------------- la cara: { mira: [x, y] -1..1, parpado 0..1, cejas (enojo + / sorpresa -), alza, boca: 'sonrisa'|'abierta'|'dientes'|'seria'|'o', abre 0..1 } ---------------- */
+  /* ---------------- la cara: { mira: [x, y] -1..1, parpado 0..1, cejas (enojo + / sorpresa -), alza, boca: 'sonrisa'|'abierta'|'dientes'|'seria'|'o', abre 0..1, rubor 0..1, golpes, corte } ---------------- */
   function pintarCara(ca, f) {
     f = f || {}; var g = ca.g, n = 512, X = function (x) { return (x / 0.24 + 0.5) * n; }, Y = function (y) { return (1 - (y - 1.53) / 0.26) * n; }, e = n / 0.24; g.clearRect(0, 0, n, n);
     var mx = (f.mira || [0, 0])[0] * 0.006, my = (f.mira || [0, 0])[1] * 0.005, cierra = clamp(f.parpado || 0, 0, 1), en = f.cejas == null ? 0.35 : f.cejas, al = f.alza || 0;
     g.lineCap = 'round'; g.lineJoin = 'round';
+    // el rubor de los cachetes (rubor 0..1) y los golpes de la pelea: golpes: [{ x, y, r, k, tono }] manchas; corte: [{ x, y, l, a, baja }] una cortada con su hilo de sangre
+    var mancha = function (x, y, r, c, k) { var q = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * e); q.addColorStop(0, 'rgba(' + c + ',' + k + ')'); q.addColorStop(0.55, 'rgba(' + c + ',' + k * 0.55 + ')'); q.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = q; g.fillRect(X(x) - r * e, Y(y) - r * e, 2 * r * e, 2 * r * e); };
+    if (f.rubor) [-1, 1].forEach(function (s) { mancha(s * 0.056, 1.634, 0.034, '224,74,52', 0.62 * f.rubor); });
+    (f.golpes || []).forEach(function (q) { mancha(q.x, q.y, q.r, q.tono || '120,52,98', q.k == null ? 0.6 : q.k); });
+    (f.corte || []).forEach(function (q) { g.save(); g.translate(X(q.x), Y(q.y)); g.rotate(q.a || 0); g.fillStyle = '#7E1512'; g.beginPath(); g.ellipse(0, 0, q.l * e / 2, q.l * e * 0.13, 0, 0, 7); g.fill(); g.restore(); if (q.baja) { var L = q.baja * e, x = X(q.x), y = Y(q.y); g.strokeStyle = '#B3201A'; g.lineWidth = 6.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (q.x > 0 ? 7 : -7), y + L * 0.5, x + (q.x > 0 ? 4 : -4), y + L); g.stroke(); g.fillStyle = '#B3201A'; g.beginPath(); g.arc(x + (q.x > 0 ? 4 : -4), y + L, 5, 0, 7); g.fill(); } });
     [-1, 1].forEach(function (s) {
       var x = X(s * 0.0345 + mx), y = Y(1.676 + my), rx = 0.0088 * e, ry = 0.0158 * (1 - cierra) * e * (f.ojos || 1);
       g.fillStyle = '#14110F'; g.strokeStyle = '#14110F';

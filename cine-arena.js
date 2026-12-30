@@ -124,6 +124,7 @@
         var a = i / 64 * PI2 + 0.08 * azar(i),
           k = 1.10 + (i % 3 ? 0.10 : 0.42) * azar(i + 9) + (i % 3 ? 0 : 0.12),
           p = elipse(a, k);
+        if (p[1] < -29 && p[0] > -7 && p[0] < 11) continue;
         L.push([p[0], p[1], 6.5 + 6 * azar(i * 3.1), i]);
       }
       return C.palmeras(L, al, {
@@ -144,22 +145,41 @@
         tonos: [0x4C7032, 0x627F3A, 0x3A5C2A]
       });
     }, null, L0);
+    // el paseo: una losa con su borde, las juntas y la baranda del lado del agua
     pon(ob, 'oa-paseo', function () {
       var m = new C.Malla(),
-        n = 120,
-        i;
-      C.lamina(m, n, 2, function (u, v) {
-        var a = u * PI2,
-          p = elipse(a, 1.045 + 0.055 * v);
-        return [p[0], 0.62 + 0.02, p[1]];
-      }, 0xE2D6BE, 0, 0.5);
+        n = 240,
+        i,
+        j,
+        pt = function (a, k, y) {
+          var p = elipse(a, k);
+          return [p[0], y, p[1]];
+        },
+        bl = col(0xF4EBD8);
+      C.lamina(m, n * 2, 7, function (u, v) {
+        return pt(u * PI2, 1.045 + 0.085 * v, 0.64);
+      }, function (u, v) {
+        var q = Math.floor(u * 160) + Math.floor(v * 2.99);
+        return q % 2 ? 0xDCC9A5 : 0xC2A97E;
+      }, 0, 0.01);
+      [[1.130, -1.2, 0.64], [1.045, -0.6, 0.64]].forEach(function (q) {
+        C.lamina(m, n, 1, function (u, v) {
+          return pt(u * PI2, q[0], lerp(q[1], q[2], v));
+        }, 0xB59B74, 0, 0.02);
+      });
       for (i = 0; i < n; i++) {
         var a = i / n * PI2,
-          b = (i + 1) / n * PI2,
-          p = elipse(a, 1.045),
-          q = elipse(b, 1.045);
-        m.viga([p[0], 1.42, p[1]], [q[0], 1.42, q[1]], 0.09, 0.07, col(0xF4EBD8), 0);
-        m.viga([p[0], 0.2, p[1]], [p[0], 1.42, p[1]], 0.10, 0.10, col(0xF4EBD8), 0);
+          b = (i + 1) / n * PI2;
+        m.viga(pt(a, 1.126, 0.68), pt(b, 1.126, 0.68), 0.16, 0.07, col(0xE8DCC2), 0);
+        if (i % 2) continue;
+        b = (i + 2) / n * PI2;
+        m.viga(pt(a, 1.052, 1.44), pt(b, 1.052, 1.44), 0.05, 0.035, bl, 0);
+        m.viga(pt(a, 1.052, 0.80), pt(b, 1.052, 0.80), 0.025, 0.022, bl, 0);
+        m.viga(pt(a, 1.052, 0.5), pt(a, 1.052, 1.44), 0.055, 0.055, bl, 0, [0, 0, 1]);
+        for (j = 1; j < 5; j++) {
+          var c = lerp(a, b, j / 5);
+          m.viga(pt(c, 1.052, 0.80), pt(c, 1.052, 1.42), 0.014, 0.014, bl, 0, [0, 0, 1]);
+        }
       }
       return m.geo();
     }, null, L0);
@@ -203,14 +223,14 @@
       linea: 0.0009,
       sombra: false
     });
-    pon(ob, 'oa-botes', function () {
+    pon(ob, o.despeja ? 'oa-botesL' : 'oa-botes', function () {
       var m = new C.Malla(),
         T = [0xE03A2F, 0xFFC800, 0x2B6FC4, 0x16A06A, 0xF4F1EA],
         i;
       for (i = 0; i < 11; i++) {
         var a = azar(i * 3.3) * PI2,
           k = 0.25 + 0.6 * azar(i * 4.7),
-          p = elipse(a, k),
+          p = o.despeja ? [-8 - 34 * azar(i * 4.7), 4 + 15 * azar(i * 3.3)] : elipse(a, k),
           an = azar(i) * 6.28,
           X = [Math.cos(an), 0, Math.sin(an)],
           Zz = [-X[2], 0, X[0]],
@@ -476,13 +496,14 @@
     [[-0.98, 1.35, 0.40, 0.26], [0.98, 1.35, 0.40, 0.26], [-1.00, -1.35, 0.48, 0.40], [1.00, -1.35, 0.48, 0.40]].forEach(function (w, i) {
       var R = new global.THREE.Matrix4().multiplyMatrices(M, C.Mr([w[0], w[2] + 0.02, w[1]], o.gira * 0.45 / w[2], 0, 0));
       pon(ob, id + 'r' + i, function () {
-        var Q = [P.torno([[0, -w[3] / 2], [w[2] * 0.55, -w[3] / 2], [w[2] * 0.9, -w[3] * 0.48], [w[2], -w[3] * 0.3], [w[2], w[3] * 0.3], [w[2] * 0.9, w[3] * 0.48], [w[2] * 0.55, w[3] / 2], [0, w[3] / 2]], 0x1E1F22, 0, [0, 0, 0], [0, 0, 90], 30), cil(w[2] * 0.52, w[2] * 0.52, w[3] + 0.03, 0xD8DEE2, 3, [0, 0, 0], [0, 0, 90], 20)],
-          j;
-        for (j = 0; j < 14; j++) {
-          var a = j / 14 * PI2;
-          Q.push(caja(w[3] * 0.96, 0.05, 0.07, 0x26272B, 0, [0, Math.cos(a) * w[2], Math.sin(a) * w[2]], [j / 14 * 360, 0, 0]));
-        }
-        return C.juntar(Q);
+        return C.juntar(C.llantaReal(w[2], w[3], {
+          aro: 0.56,
+          rayos: 5,
+          tacos: w[3] > 0.3 ? 26 : 30,
+          alto: 0.055,
+          ancho: 0.44,
+          color: 0xD9DDE0
+        }));
       }, R, {
         g: 'arr' + w[2],
         linea: 0.0013

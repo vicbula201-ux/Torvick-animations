@@ -299,19 +299,12 @@
   });
   function nevados(ob) {
     P.pon(ob, 'tiNev', function () {
-      return C.cordillera({
-        r0: 300,
-        r1: 950,
-        desde: -180,
-        hasta: 180,
+      return C.nevadosFinos({
+        r0: 290,
+        r1: 960,
         base: -20,
-        alto: 90,
         sem: 12,
-        n: 560,
-        k: 44,
-        nieve: 0.72,
-        roca: [0x5E5550, 0x94867A],
-        picos: [[2, 620, 300, 190, 1.3], [-17, 600, 235, 160, 1.3], [20, 640, 250, 170, 1.3], [-42, 620, 250, 190], [47, 600, 230, 180], [-75, 580, 240, 190], [80, 600, 260, 200], [-112, 600, 250, 190], [115, 590, 240, 190], [-150, 620, 270, 200], [152, 610, 250, 190], [180, 600, 260, 190]]
+        picos: [[2, 620, 300, 300], [-17, 600, 235, 250], [20, 640, 255, 270], [-42, 620, 255, 280], [47, 600, 230, 270], [-75, 580, 240, 280], [80, 600, 260, 290], [-112, 600, 250, 280], [115, 590, 240, 280], [-150, 620, 270, 290], [152, 610, 250, 280], [180, 600, 260, 280]]
       });
     }, null, L0);
     via.sierra2(ob, 'tiL', [0x74684A, 0xA39468], 40, 6, {
@@ -416,6 +409,71 @@
     rocas(ob, PUN, -20, 140, 110);
     ichu(ob, PUN, -10, 90);
   }
+  // el serpentin: la carretera en zetas por la ladera, vista desde el aire (via propia de cine-andes.jsx)
+  var SER = C.serpentin('tiZ', {
+    vueltas: 7,
+    W: 40,
+    r: 8,
+    paso: 7,
+    pen: 0.085,
+    tierra: 0x9C8C58,
+    tierra2: 0xB5A170,
+    asfalto: 0x46494D
+  });
+  function vSer(ob) {
+    P.pon(ob, 'tiNevS', function () {
+      return C.nevadosFinos({
+        r0: 330,
+        r1: 1000,
+        base: 10,
+        sem: 31,
+        picos: [[0, 640, 330, 320], [-20, 620, 265, 270], [21, 650, 280, 290], [-46, 640, 260, 290], [50, 620, 250, 280], [-80, 600, 230, 280], [84, 620, 240, 290], [-120, 620, 220, 280], [122, 610, 230, 280], [-160, 640, 230, 290], [162, 630, 220, 280]]
+      });
+    }, null, L0);
+    SER.pintura(ob);
+    SER.barandas(ob);
+    SER.pon(ob, 'roc', function () {
+      return C.piedras(C.regar(230, 5, -74, 74, -30, SER.Z1 + 30, 0.2, 2.6, SER.libre(1.6)), SER.ALTO, {
+        tonos: [0x8A7E70, 0x9C9082, 0x6E645A]
+      });
+    }, {
+      linea: 0.0011
+    });
+    SER.pon(ob, 'ich', function () {
+      return C.matas(9000, 17, -70, 70, -24, SER.Z1 + 20, SER.ALTO, {
+        h: [0.25, 0.75],
+        tonos: [0xC4AC66, 0xD2BC7C, 0xA8924E, 0x9A8A4A],
+        abre: 0.2,
+        evita: SER.libre(0.6)
+      });
+    }, {
+      linea: 0,
+      sombra: false
+    });
+  }
+  function camionS(ob, id, s, u) {
+    var p = SER.p3(s, -1.7),
+      y = SER.ALTO(p[0], p[2]);
+    G.camionTi(ob, id, C.Mt([p[0], y, p[2]], SER.rum(s) / C.G2R + 180), u * 800);
+  }
+  // una toma en el serpentin: s: por donde va; q.cam(S)
+  function TS(a, b, n, r, q) {
+    var S = SER.rueda(r);
+    plano(a, b, n, Object.assign({
+      lugar: SER.lugar(q.L),
+      pose: S.pose,
+      sombraR: q.sombraR || 40,
+      modelo: FRIA,
+      cara: BIEN
+    }, q, {
+      obj: function (ob, u, t, F) {
+        vSer(ob);
+        S.bici(ob, u, 'bk', CUA);
+        if (q.mas) q.mas(ob, u, t, F, S);
+      },
+      cam: q.cam(S)
+    }));
+  }
 
   /* ---------------- las llamas y el camion ---------------- */
   G.llama = function (ob, id, M, c, mira) {
@@ -518,7 +576,13 @@
     });
     [[1, 2.35], [-1, 2.35], [1, -2.6], [-1, -2.6], [1, -3.7], [-1, -3.7]].forEach(function (w, i) {
       pon(ob, id + 'r' + i, function () {
-        return C.juntar([P.cil(0.50, 0.50, 0.34, 0x1C1D20, 0, [0, 0, 0], [0, 0, 90], 26), P.cil(0.24, 0.24, 0.36, 0xC8CCD0, 3, [0, 0, 0], [0, 0, 90], 14)]);
+        return C.juntar(C.llantaReal(0.50, 0.34, {
+          aro: 0.62,
+          rayos: 8,
+          tacos: 32,
+          alto: 0.028,
+          ancho: 0.42
+        }));
       }, new global.THREE.Matrix4().multiplyMatrices(M, C.Mr([w[0] * 0.98, 0.50, w[1]], gira || 0, 0, 0)), {
         g: 'camTir',
         linea: 0.0013
@@ -614,27 +678,28 @@
       });
     }
   });
-  T(2.30, 4.60, '4800 metros', CUR, {
-    z: 40,
-    v: 5,
+  TS(2.30, 4.60, '4800 metros', {
+    s: SER.tramo(7) + 34,
+    v: 7,
     cad: 1.1
   }, {
-    luz: PUNA,
-    vis: function (ob) {
-      vCurvas(ob);
-      nevados(ob);
-    },
-    modelo: FRIA,
-    sombraR: 9,
-    L: {
-      largo: [-40, 90],
-      ancho: [-50, 50],
-      paso: 0.8
+    luz: luz(PUNA, [-0.62, 0.42, -0.40]),
+    mas: function (ob, u) {
+      camionS(ob, 'cs', SER.tramo(9) + 30 - 9 * u, u);
     },
     cam: function (S) {
-      return con(S, [-3.6, 2.6, -6.0], [0.2, 1.4, 3], [-4.2, 5.4, -9.0], [0.3, 1.9, 5], [54, 57], {
-        r: [5, 0]
-      });
+      return function (q, t, u) {
+        var e = suave(-0.12, 1.05, q),
+          c = S.o(u);
+        return {
+          p: add([lerp(c[0] - 5, -30, e), lerp(c[1] + 3.2, c[1] + 40, e), lerp(c[2] - 10, -34, e)], C.mano(t, 0.06, 3)),
+          m: [lerp(c[0], 2, e), lerp(c[1] + 2.2, c[1] + 13, e), lerp(c[2] + 4, 86, e)],
+          fov: lerp(56, 60, e),
+          libre: true,
+          ap: 0.001,
+          rola: lerp(-6, 2, e)
+        };
+      };
     }
   });
   T(4.60, 6.71, 'andes de peru', PUN, {
@@ -764,7 +829,7 @@
       var s = q[1],
         w = add(bo, add(mul(c.Z, 0.085), add(mul(c.X, s * 0.062), mul(c.Y, -0.075))));
       C.lleva(p, q[0], w, 1, {
-        polo: [s * 0.8, -0.8, 0.1],
+        polo: norma(add(mul(F.torax.X, s * 0.75), add([0, -0.9, 0], mul(F.torax.Z, 0.15)))),
         dedos: norma(add(mul(c.Y, 0.75), mul(c.X, -s * 0.6))),
         pulgar: norma(add(mul(c.Z, -1), mul(c.Y, 0.2)))
       });
@@ -931,24 +996,32 @@
       });
     }
   });
-  T(27.20, 30.12, 'subida constante', RIM, {
-    z: 26,
-    v: 4.6,
+  TS(27.20, 30.12, 'subida constante', {
+    s: SER.tramo(5) + 12,
+    v: 6,
     cad: 1.05
   }, {
-    luz: SECA,
-    vis: vRimac,
+    luz: luz(PUNA, [0.60, 0.44, -0.30], {
+      niebla: 0xE2D6BE,
+      nieblaSol: 0xFFEAC8
+    }),
     cara: SERIO,
-    sombraR: 9,
-    L: {
-      largo: [-40, 90],
-      ancho: [-50, 50],
-      paso: 0.8
+    mas: function (ob, u) {
+      camionS(ob, 'cs', SER.tramo(3) + 58 - 8 * u, u);
     },
     cam: function (S) {
-      return con(S, [-3.0, 1.9, -5.4], [0.3, 1.4, 3], [-4.4, 5.0, -8.8], [0.3, 1.8, 5], [54, 57], {
-        r: [5, -1]
-      });
+      return function (q, t, u) {
+        var e = suave(-0.1, 1.05, q),
+          c = S.o(u);
+        return {
+          p: add(c, add([lerp(2, 13, e), lerp(11, 52, e), lerp(9, 4, e)], C.mano(t, 0.06, 3))),
+          m: add(c, [lerp(0, 0, e), 0, lerp(-1, -9, e)]),
+          fov: lerp(46, 54, e),
+          libre: true,
+          ap: 0.001,
+          rola: lerp(-14, 10, e)
+        };
+      };
     }
   });
 
@@ -1036,12 +1109,16 @@
         manoR: 'abierta'
       }),
       cara: function (t) {
+        var L = lat(t);
         return {
           boca: 'abierta',
-          abre: 0.22 + 0.10 * Math.sin(t * 6),
-          cejas: -0.3,
-          alza: 0.5,
-          parpado: C.parpado(t, 0.4)
+          abre: 0.52 + 0.30 * L,
+          cejas: -0.95,
+          alza: 0.9 + 0.5 * L,
+          ojos: 1.16 + 0.12 * L,
+          parpado: t > 39.2 ? 0.30 + 0.5 * C.parpado(t, 0.4) : 0,
+          mira: [0.5 * Math.sin(t * 1.7), t < 38.2 ? -0.9 * suave(37.0, 37.3, t) * (1 - suave(37.9, 38.2, t)) : 0],
+          rubor: 0.55 + 0.45 * L
         };
       },
       pose: function (u) {
@@ -1744,9 +1821,10 @@
       bici: true,
       modelo: de({
         largos: true,
+        fino: true,
         colores: FC,
-        manoL: 'abierta',
-        manoR: 'abierta'
+        manoL: g === 'loco' ? 'relajada' : 'abierta',
+        manoR: g === 'loco' ? 'senala' : 'abierta'
       }),
       cara: function (t) {
         return k.boca(t, cej);
@@ -1759,6 +1837,9 @@
             ancho: 0.15,
             suelo: YA
           });
+        if (g === 'loco') return C.loco(p, t, suave(0.45, 0.95, u), {
+          lejos: 0.375
+        });
         return C.gesto(p, t, voz(t), g, 186, {
           gira: 2
         });
@@ -1770,7 +1851,7 @@
       })
     });
   }
-  pregunta(82.53, 85.46, 'estas tan loco', [[0.55, 1.40, -2.9], [0.05, 1.45, 0], [0.32, 1.48, -2.2], [0.03, 1.50, 0]], [48, 44], [-2, 1], 'explica', {
+  pregunta(82.53, 85.46, 'estas tan loco', [[0.55, 1.40, -2.9], [0.05, 1.45, 0], [0.32, 1.48, -2.2], [0.03, 1.50, 0]], [48, 44], [-2, 1], 'loco', {
     cejas: 0.15
   });
   pregunta(85.46, 86.78, 'te leo', [[-0.45, 1.54, -1.95], [0, 1.50, 0], [-0.32, 1.56, -1.65], [0, 1.53, 0]], 43, [1, 0], 'mano', {

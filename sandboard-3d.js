@@ -138,7 +138,7 @@
       sinSitio: true,
       sombraR: q.sombraR || 3.4,
       obj: function (ob, u, t, F, qq, ac) {
-        if (q.oasis !== false) G.oasis(ob);
+        if (q.oasis !== false) G.oasis(ob, q.oas);
         if (q.obj) q.obj(ob, u, t, F, qq, ac);
       }
     }));
@@ -373,14 +373,57 @@
     ancho: [-84, 84],
     paso: 1.0
   };
-  duna(5.27, 7.55, 'huacachina', 0, {
-    L: LAGO,
-    figs: [],
-    sombraR: 60,
-    cam: cam4([96, 66, -118], [2, 2, 0], [70, 50, -112], [0, 2, 2], [40, 37], {
-      mano: 0.05
-    })
-  });
+  (function () {
+    var zf = C.filoHuaca(4) + 0.5,
+      O = sue(4, zf);
+    duna(5.27, 7.55, 'huacachina', -206, {
+      L: {
+        x: 4,
+        largo: [-16, 180],
+        ancho: [-46, 46],
+        paso: 0.8
+      },
+      luz: Object.assign({}, LUZ.huaca, {
+        sol: [-0.66, 0.40, 0.52],
+        dens: 0.0007
+      }),
+      sombraR: 5,
+      modelo: de({
+        manoL: 'relajada',
+        manoR: 'relajada'
+      }),
+      cara: BIEN,
+      pose: function (u) {
+        var p = C.parado(u, {
+          p: O,
+          rumbo: 4,
+          ancho: 0.17,
+          suelo: H
+        });
+        p.cabeza[1] += 14 * Math.sin(u * 1.1 - 0.9);
+        return p;
+      },
+      obj: function (ob) {
+        var q = sue(4.80, zf + 0.1, 0.62);
+        G.tablaCielo(ob, 'tabla', C.Me(q, norma([0.12, 1, 0.05]), [0, -0.05, 1], [1, -0.12, 0]), TB);
+        G.rodadas(ob, 'ro2', 26, -204, -84, H);
+        G.rodadas(ob, 'ro3', -17, -206, -90, H);
+      },
+      polvo: function (e, u) {
+        C.brisa(e, u, [4, zf], H, {
+          n: 34,
+          radio: 8,
+          dir: [0.9, 0.3],
+          vel: 4,
+          alfa: 0.10
+        });
+      },
+      cam: cam4(add(O, [-1.5, 1.35, -3.1]), add(O, [0.2, 0.7, 4]), add(O, [-0.7, 4.6, -5.6]), add(O, [0.3, -1.2, 6]), [58, 54], {
+        mano: 0.04,
+        r: [-3, 1]
+      })
+    });
+  })();
   // el arco del mundial, con los que compiten
   (function () {
     var xs = [[-0.85, TOR, TB], [0.85, R1, T1], [-2.55, R2, T2], [2.55, R3, T4]],
@@ -580,11 +623,12 @@
       cam: function (q, t, u) {
         var x = -5 + 1.35 * (u + 3);
         return {
-          p: add([x + lerp(1.7, 0.9, q), 1.75, -37.2], C.mano(t, 0.02, 3)),
-          m: [x + lerp(0.2, 0.5, q), lerp(1.95, 2.2, q), -30],
-          fov: 47,
+          p: add([x + lerp(3.6, 2.7, q), lerp(1.15, 1.45, q), lerp(-35.6, -34.9, q)], C.mano(t, 0.02, 3)),
+          m: [x - 0.25, lerp(1.75, 1.85, q), -31.6],
+          fov: lerp(50, 47, q),
           libre: true,
-          ap: 0.003
+          ap: 0.003,
+          rola: lerp(2, -1, q)
         };
       }
     });
@@ -871,11 +915,20 @@
           tam: 1.2
         });
       },
-      cam: sigue(A, sue(0.5, -117.6, 0.62), [-0.15, -0.2, 0], [42, 52], {
-        max: 1.42,
-        mano: 0.04,
-        r: [-4, 5]
-      })
+      cam: function (q, t, u) {
+        var c = A.o(u),
+          z = c[2] + lerp(4.4, 2.9, q),
+          x = c[0] + lerp(1.5, 2.1, q),
+          y = H(x, z) + lerp(0.5, 0.85, q);
+        return {
+          p: add([x, y, z], C.mano(t, 0.04, 3)),
+          m: add(c, [-0.1, -0.12, 0]),
+          fov: lerp(48, 45, q),
+          libre: true,
+          ap: 0.003,
+          rola: lerp(-6, 4, q)
+        };
+      }
     });
   })();
   // la meta
@@ -1442,14 +1495,17 @@
         });
       },
       cam: function (q, t, u) {
-        var c = R.o(u);
+        var c = R.o(u),
+          x = lerp(-3.9, -3.0, q),
+          z = c[2] + lerp(4.6, 3.4, q),
+          y = Math.max(H(x, z), H(x, z - 1), H(x * 0.5, z - 2)) + lerp(0.75, 1.15, q);
         return {
-          p: add([-5.4, H(-5.4, c[2] + 3.5) + 1.1, c[2] * 0.75 - 0.25 * 180 + 4.5], C.mano(t, 0.04, 3)),
-          m: add(c, [0.2, -0.2, 0.2]),
-          fov: lerp(44, 42, q),
+          p: add([x, y, z], C.mano(t, 0.04, 3)),
+          m: add(c, [0.1, -0.15, 0]),
+          fov: lerp(46, 42, q),
           libre: true,
           ap: 0.003,
-          rola: lerp(-3, 3, q)
+          rola: lerp(-4, 3, q)
         };
       }
     });
@@ -1843,18 +1899,21 @@
      ============================================================ */
   duna(49.72, 52.92, 'la laguna natural', 0, {
     L: LAGO,
+    oas: {
+      despeja: true
+    },
     figs: [],
     sombraR: 60,
     luz: LUZ.huacaOro,
     cam: function (q, t) {
-      var a = lerp(-118, -84, q) * Math.PI / 180,
-        r = lerp(112, 84, q);
+      var e = suave(-0.1, 1.1, q);
       return {
-        p: add([Math.sin(a) * r, lerp(40, 25, q), -Math.cos(a) * -r], C.mano(t, 0.05, 3)),
-        m: [0, lerp(5, 7, q), 0],
-        fov: lerp(42, 44, q),
+        p: add([lerp(46, 6, e), lerp(2.1, 15, e * e), lerp(-10, -21, e)], C.mano(t, 0.05, 3)),
+        m: [lerp(-30, -16, e), lerp(9, 6, e), lerp(12, 34, e)],
+        fov: lerp(62, 58, e),
         libre: true,
-        ap: 0.001
+        ap: 0.001,
+        rola: lerp(-7, 2, e)
       };
     }
   });
@@ -2101,50 +2160,39 @@
     L: LV,
     luz: LUZ.huacaOcaso,
     modelo: de({
-      manoL: 'agarra',
-      manoR: 'agarra'
+      casco: false,
+      gorra: true,
+      fino: true,
+      manoL: 'relajada',
+      manoR: 'senala'
     }),
     cara: function (t) {
       return t < 58.2 ? BIEN(t) : FEL(t);
     },
     pose: function (u) {
-      var p = C.parado(u, {
-          p: TA,
-          rumbo: 180,
-          ancho: 0.19,
-          suelo: H
-        }),
-        s = C.sitio(TA, 180),
-        e = suave(0.62, 1.12, u),
-        b = 0.02 * Math.sin(u * 7) * e;
-      p.torax[0] -= 5 * e;
-      DOS.forEach(function (n) {
-        var l = n[1];
-        C.lleva(p, n[0], s.w(l * lerp(0.34, 0.44, e), lerp(0.99, 1.985, e) + b, lerp(0.30, 0.08, e) + 0.30 * Math.sin(Math.PI * e)), 1, {
-          polo: s.d(l, lerp(-0.6, 0.1, e), -0.2),
-          dedos: norma(add(s.d(0, 0, lerp(1, 0.2, e)), [0, lerp(0.1, 1, e), 0])),
-          pulgar: s.d(-l, 0.1, 0)
-        });
-      });
-      p.cabeza[0] -= 6 * e;
-      return p;
+      return C.loco(C.parado(u, {
+        p: TA,
+        rumbo: 176,
+        ancho: 0.17,
+        suelo: H
+      }), u, suave(0.55, 1.0, u));
     },
     obj: function (ob, u) {
-      var s = C.sitio(TA, 180),
-        e = suave(0.62, 1.12, u),
-        b = 0.02 * Math.sin(u * 7) * e;
-      G.tablaCielo(ob, 'tabla', C.Me(s.w(0, lerp(1.05, 2.05, e) + b, lerp(0.34, 0.06, e) + 0.30 * Math.sin(Math.PI * e)), s.d(1, 0, 0), s.d(0, 0, -1), s.d(0, 1, 0)), TB);
+      var s = C.sitio(TA, 176),
+        q = s.w(0.72, 0, 0.10);
+      q[1] = H(q[0], q[2]) + 0.62;
+      G.tablaCielo(ob, 'tabla', C.Me(q, norma([0.10, 1, 0.06]), s.d(0.2, 0, 1), s.d(1, 0.1, -0.2)), TB);
     },
     polvo: function (e, u) {
       C.brisa(e, u, [0, -212], H, {
-        n: 26,
+        n: 34,
         radio: 7,
         dir: [0.8, 0.6],
         vel: 3,
-        alfa: 0.07
+        alfa: 0.08
       });
     },
-    cam: cam4(add(TA, [-1.5, 2.5, -4.4]), add(TA, [0.0, 1.15, 0]), add(TA, [-0.4, 2.2, -4.0]), add(TA, [0.0, 1.35, 0]), [50, 48], {
+    cam: cam4(add(TA, [-0.75, 1.25, -3.3]), add(TA, [-0.02, 1.42, 0]), add(TA, [-0.30, 1.48, -2.15]), add(TA, [0.03, 1.55, 0]), [50, 45], {
       r: [2, -1]
     })
   });

@@ -6,10 +6,11 @@
      G.escalon(ob, i, ...)     G.banquito, G.sacoBox (el saco de golpear), G.balde
      G.cintoOro(ob, id, F)     el cinturon de campeon puesto en la cintura de F
      C.guardia(t, { p, rumbo, golpes: [[cuando, tipo]], pega: [[cuando]], ... })  tipos: jab, cruz, gancho, patada, rodilla
+     C.pelea(t, o), C.cruce(L) la pelea suelta: pies que se mueven, combos de puno y patada, esquives y golpes recibidos (reemplaza a C.guardia en los cruces)
      C.derribado / C.encima    el que defiende de espaldas y el que ataca de rodillas a su lado (control lateral)
      C.hincadoRing(t, { p, rumbo })  hincado en una pierna (el entrenador)
      luces: LUZ.arena, LUZ.pesaje
-   Sin logos: la lona y los carteles dicen TOR.
+   Sin logos: la lona y los carteles dicen TOR; el patrocinador va con su nombre en letra propia.
    ============================================================ */
 (function (global) {
   'use strict';
@@ -157,6 +158,58 @@
       poste: 0xD9D6CE
     });
   }
+  // los nombres pintados en la lona: el patrocinador en el centro (con letra propia, no su logo) y TOR a los lados. Se leen desde +x
+  var _lo = {};
+  function letrero(ob, id, S, geo, p, X, Y) {
+    ob.push({
+      id: id,
+      geo: _lo[id] || (_lo[id] = C.juntar([{
+        geo: geo(),
+        color: 0xFFFFFF,
+        tipo: 8
+      }])),
+      M: C.Me(p, X, Y, U),
+      cartel: S.cartel,
+      cartelA: S.cartelA,
+      linea: 0,
+      sombra: false
+    });
+  }
+  function patrocinio(ob) {
+    var T = global.THREE,
+      M = C.senal('ocMon', [['MONSTER', 0.205, '#8FE234', '', 0.44], ['ENERGY', 0.125, '#FFFFFF', '', 0.62]], 1.96, 1.96, {
+        fondo: '#101114',
+        borde: null,
+        y: -0.98,
+        postes: 0,
+        pinta: function (c, W, H) {
+          c.strokeStyle = '#8FE234';
+          c.lineWidth = 22;
+          c.beginPath();
+          c.arc(W / 2, H / 2, W * 0.462, 0, 7);
+          c.stroke();
+          c.fillStyle = '#8FE234';
+          [[0.22, 0.30, 0.56, 0.014], [0.22, 0.715, 0.56, 0.014]].forEach(function (q) {
+            c.fillRect(W * q[0], H * q[1], W * q[2], H * q[3]);
+          });
+        }
+      });
+    letrero(ob, 'ocMonL', M, function () {
+      return new T.CircleGeometry(0.975, 72);
+    }, [0, 0.004, 0], [0, 0, -1], [-1, 0, 0]);
+    var N = C.senal('ocTorL', [['TOR', 0.62, '#14110F', '', 0.52]], 1.5, 0.62, {
+      fondo: '#FFC800',
+      borde: '#14110F',
+      y: -0.31,
+      postes: 0
+    });
+    letrero(ob, 'ocT1', N, function () {
+      return new T.PlaneGeometry(1.5, 0.62);
+    }, [2.55, 0.004, 0], [0, 0, -1], [-1, 0, 0]);
+    letrero(ob, 'ocT2', N, function () {
+      return new T.PlaneGeometry(1.5, 0.62);
+    }, [-2.55, 0.004, 0], [0, 0, 1], [1, 0, 0]);
+  }
   function reja(ob, abierta) {
     pon(ob, 'ocReja', function () {
       var m = new C.Malla(),
@@ -287,6 +340,7 @@
   G.octagono = function (ob, t, o) {
     o = o || {};
     lona(ob);
+    patrocinio(ob);
     if (o.reja !== false) reja(ob);
     gente(ob);
     techo(ob);
@@ -607,6 +661,308 @@
       pulgar: uR
     });
     return p;
+  };
+  /* la pelea suelta: pies que se mueven solos, golpes que se encadenan, esquives y golpes recibidos.
+     o: { p, rumbo, mueve(t) -> [lado, adelante] en metros, gira(t) -> grados, golpes: [[cuando, tipo]], pega: [[cuando, fuerza, lado]], esquiva: [[cuando, lado]], cubre: [[cuando, cuanto]], cansa 0..1, fase }
+     tipos: jab, cruz, gancho, upper, cuerpo, low, patada, alta, frontal, rodilla, alza (levanta la pierna para bloquear) */
+  var TG = {
+    //      antes, queda, vuelve, cadera, tronco, adelante, baja, ladea
+    jab: [0.13, 0.03, 0.24, -7, -15, 0.075, 0.01, 0],
+    cruz: [0.16, 0.03, 0.28, 40, 26, 0.075, 0.025, -4],
+    gancho: [0.18, 0.03, 0.30, -36, -30, 0.05, 0.03, 5],
+    upper: [0.19, 0.03, 0.30, 26, 18, 0.06, 0.03, -6],
+    cuerpo: [0.19, 0.04, 0.30, -30, -26, 0.07, 0.12, 13],
+    low: [0.25, 0.04, 0.36, 52, 6, 0.05, 0, 9],
+    patada: [0.29, 0.05, 0.40, 62, 10, 0.05, -0.02, 15],
+    alta: [0.32, 0.05, 0.44, 70, 12, 0.05, -0.03, 25],
+    frontal: [0.26, 0.05, 0.36, -12, 0, 0.05, 0, 0],
+    rodilla: [0.23, 0.06, 0.32, 24, 6, 0.09, -0.03, 0],
+    alza: [0.16, 0.12, 0.26, 0, 0, -0.02, 0, 0]
+  };
+  function golpe(x, q) {
+    var a = q[0],
+      b = q[1],
+      c = q[2];
+    if (x < -a) return 0;
+    if (x < 0) {
+      var u = (x + a) / a;
+      return u * u * (1.7 - 0.7 * u);
+    }
+    if (x < b) return 1;
+    return x < b + c ? 1 - suave(0, 1, (x - b) / c) : 0;
+  }
+  function carga(x, q) {
+    var u = (x + q[0] + 0.13) / 0.22;
+    return u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0;
+  }
+  function rebote(x) {
+    return x < 0 ? 0 : x < 0.05 ? suave(0, 0.05, x) : Math.exp(-(x - 0.05) * 6.5);
+  }
+  function curvo(A, B, D, u) {
+    var v = 1 - u;
+    return add(add(mul(A, v * v), mul(B, 2 * u * v)), mul(D, u * u));
+  }
+  C.pelea = function (t, o) {
+    var mv = o.mueve || function () {
+        return [0, 0];
+      },
+      gz = o.gira || function () {
+        return 0;
+      },
+      y0 = o.p[1] || 0,
+      fa = o.fase || 0,
+      ca = o.cansa || 0,
+      S0 = C.sitio([o.p[0], 0, o.p[2]], o.rumbo);
+    function base(T) {
+      var m = mv(T),
+        q = S0.w(m[0], 0, m[1]);
+      return C.sitio([q[0], 0, q[2]], o.rumbo + gz(T));
+    }
+    var s = base(t),
+      d = s.d,
+      w = function (x, y, z) {
+        return add(s.w(x, y, z), [0, y0, 0]);
+      },
+      E = {},
+      hip = 0,
+      tro = 0,
+      ade = 0,
+      baj = 0,
+      lad = 0,
+      rec = 0,
+      rl = 0,
+      rg = 0,
+      es = 0,
+      cu = 0,
+      n;
+    for (n in TG) E[n] = 0;
+    (o.golpes || []).forEach(function (g) {
+      var q = TG[g[1]],
+        x = t - g[0],
+        v = golpe(x, q),
+        c = carga(x, q);
+      E[g[1]] = Math.max(E[g[1]], v);
+      v = v - 0.24 * c * (1 - v);
+      hip += q[3] * v;
+      tro += q[4] * v;
+      ade += q[5] * Math.max(0, v);
+      baj += q[6] * Math.max(0, v) + 0.018 * c;
+      lad += q[7] * v;
+    });
+    (o.pega || []).forEach(function (g) {
+      var v = rebote(t - g[0]) * (g[1] == null ? 1 : g[1]);
+      rec += v;
+      rl += v * (g[2] || 0);
+      rg += v * (g[2] ? 0.35 : 1);
+    });
+    (o.esquiva || []).forEach(function (g) {
+      var x = t - g[0];
+      es += (g[1] || 1) * suave(-0.20, -0.02, x) * (1 - suave(0.05, 0.34, x));
+    });
+    (o.cubre || []).forEach(function (g) {
+      var x = t - g[0];
+      cu = Math.max(cu, (g[1] == null ? 1 : g[1]) * suave(-0.20, -0.04, x) * (1 - suave(0.10, 0.40, x)));
+    });
+    rec = Math.min(rec, 1.2);
+    var K = Math.max(E.low, E.patada, E.alta),
+      pat = Math.max(K, E.frontal, E.rodilla, E.alza),
+      v1 = Math.sin((t + fa) * 5.1),
+      v2 = Math.sin((t + fa) * 3.3 + 1),
+      b = Math.abs(Math.sin((t + fa) * 8.4)),
+      hy = 0.868 - 0.04 * ca + 0.016 * b * (1 - pat) - baj - 0.05 * Math.abs(es) - 0.035 * rec - 0.02 * cu + 0.055 * K + 0.03 * E.frontal + 0.03 * E.rodilla;
+    var p = {
+      o: w(0.022 * v2 + 0.085 * es + 0.02 * rl, hy, ade + 0.018 * v1 - 0.085 * rec - 0.04 * E.alta - 0.05 * E.frontal),
+      rumbo: o.rumbo + gz(t),
+      pelvis: [6 - 12 * E.patada - 16 * E.alta - 14 * E.rodilla - 14 * E.frontal, -26 + hip + 3 * v2 + 5 * rl, 0.40 * lad],
+      abdomen: [7 + 5 * ca - 7 * rec - 8 * E.frontal + 5 * Math.abs(es), tro * 0.45 + 2 * v1, 0.3 * lad - 9 * es],
+      torax: [8 + 5 * ca + 2 * b - 9 * rec - 6 * E.alta + 6 * cu, tro * 0.55 + 6 * rl, 0.3 * lad - 9 * es],
+      cuello: [2 - 7 * rg, 0, 0],
+      cabeza: [-7 + 4 * v1 * 0.5 - 17 * rg + 8 * cu, 0, 0]
+    };
+    // la mirada se queda en el rival aunque el cuerpo gire; el golpe la arranca
+    var giro = -26 + hip + tro + 3 * v2 + 2 * v1 + 11 * rl,
+      mi = -clamp(giro, -62, 62);
+    p.cuello[1] = mi * 0.42 + 12 * rl;
+    p.cabeza[1] = mi * 0.55 + 26 * rl;
+    p.cuello[2] = -0.35 * lad + 6 * es + 5 * rl;
+    p.cabeza[2] = -0.40 * lad + 9 * es + 10 * rl;
+    // los pies: cada uno planta y se levanta por turnos para seguir al cuerpo
+    var PER = 0.40,
+      pie = function (of, x, z, gi, yb) {
+        var c = t / PER + of + fa,
+          k = Math.floor(c),
+          f = c - k,
+          tk = function (j) {
+            return (j - of - fa + 0.55) * PER;
+          },
+          A = base(tk(k)),
+          B = base(tk(k + 1)),
+          e = suave(0.42, 1, f),
+          a = A.w(x, yb, z),
+          bb = B.w(x, yb, z),
+          l = ve.largo(sub(bb, a));
+        return add(mez(a, bb, e), [0, y0 + (0.014 + Math.min(0.06, 0.35 * l)) * Math.sin(Math.PI * e), 0]);
+      };
+    var pL = pie(0, 0.12, 0.27, 8, 0.088),
+      pR = pie(0.5, -0.17, -0.28, -38, 0.104 + 0.012 * E.cruz);
+    p.pieL = {
+      p: pL,
+      gira: 8 + 46 * K - 10 * E.gancho,
+      cab: 10 * E.gancho,
+      polo: d(0.25 + 0.4 * K, 0.2, 1)
+    };
+    p.pieR = {
+      p: pR,
+      cab: 16 + 24 * Math.max(E.cruz, E.upper),
+      gira: -38 + 34 * Math.max(E.cruz, E.upper),
+      polo: d(-0.45, 0.2, 1)
+    };
+    // las patadas: rodilla arriba, cadera que abre y la tibia que llega
+    [['low', [-0.42, 0.46, 0.16], [0.10, 0.52, 0.80], 58, [-0.8, 0.5, 0.6]], ['patada', [-0.52, 0.78, 0.16], [0.10, 1.04, 0.80], 62, [-0.75, 0.75, 0.5]], ['alta', [-0.58, 1.02, 0.06], [0.12, 1.47, 0.66], 64, [-0.7, 0.9, 0.35]]].forEach(function (q) {
+      var e = E[q[0]];
+      if (e > 0) p.pieR = {
+        p: curvo(pR, add(w(q[1][0], q[1][1], q[1][2]), [0, 0.10, 0]), w(q[2][0], q[2][1], q[2][2]), e),
+        cab: lerp(16, q[3], suave(0, 0.5, e)),
+        gira: lerp(-38, 42, e),
+        polo: d(q[4][0], q[4][1], q[4][2])
+      };
+    });
+    if (E.rodilla > 0) p.pieR = {
+      p: curvo(pR, w(-0.20, 0.42, -0.24), w(-0.10, 0.64, 0.12), E.rodilla),
+      cab: lerp(16, 50, E.rodilla),
+      gira: lerp(-38, 0, E.rodilla),
+      polo: d(-0.1, 0.5, 1)
+    };
+    if (E.frontal > 0) p.pieL = {
+      p: curvo(pL, w(0.13, 0.98, 0.20), w(0.02, 1.06, 0.80), E.frontal),
+      cab: lerp(0, -42, suave(0.2, 1, E.frontal)),
+      gira: 4,
+      polo: d(0.15, 1, 0.4)
+    };
+    if (E.alza > 0) p.pieL = {
+      p: mez(pL, w(0.20, 0.50, 0.24), E.alza),
+      cab: 30 * E.alza,
+      gira: 24,
+      polo: d(0.45, 0.5, 1)
+    };
+    // las manos: la que no pega vuelve al menton
+    var cd = -0.05 * ca,
+      L = w(0.125 + 0.025 * v2, 1.395 + 0.018 * v1 - baj + cd, 0.335 + 0.03 * v2),
+      R = w(-0.112 + 0.02 * v1, 1.415 + 0.014 * v2 - baj + cd, 0.235 + 0.02 * v1),
+      oL = d(0.55, -1, 0.05),
+      oR = d(-0.6, -1, 0),
+      dL = d(-0.10, 0.70, 0.72),
+      dR = d(0.10, 0.80, 0.60),
+      uL = d(-0.8, 0.3, -0.4),
+      uR = d(0.8, 0.3, -0.4),
+      e;
+    e = Math.max(E.cruz, E.upper);
+    L = mez(L, w(0.10, 1.475 - baj, 0.235), 0.85 * e);
+    e = Math.max(E.jab, E.gancho, E.cuerpo);
+    R = mez(R, w(-0.095, 1.48 - baj, 0.215), 0.85 * e);
+    e = Math.max(cu, 0.55 * Math.min(1, rec));
+    if (e) {
+      L = mez(L, w(0.098, 1.50 - baj - 0.03 * rec, 0.225), e);
+      R = mez(R, w(-0.098, 1.50 - baj - 0.03 * rec, 0.225), e);
+    }
+    if (es) {
+      L = add(L, d(0.07 * es, -0.03, 0));
+      R = add(R, d(0.07 * es, -0.03, 0));
+    }
+    e = E.jab;
+    if (e) {
+      L = curvo(L, w(0.09, 1.44, 0.52), w(0.015, 1.485, 0.80), e);
+      dL = norma(mez(dL, d(0, 0.02, 1), e));
+      uL = norma(mez(uL, d(-0.9, -0.3, 0), e));
+    }
+    e = E.gancho;
+    if (e) {
+      L = curvo(L, w(0.40, 1.42, 0.44), w(-0.07, 1.475, 0.56), e);
+      oL = norma(mez(oL, d(1, -0.05, 0.1), e));
+      dL = norma(mez(dL, d(-1, 0.02, 0.28), e));
+      uL = norma(mez(uL, d(-0.1, 0.9, -0.2), e));
+    }
+    e = E.cuerpo;
+    if (e) {
+      L = curvo(L, w(0.42, 1.02, 0.36), w(-0.03, 1.10, 0.60), e);
+      oL = norma(mez(oL, d(1, -0.35, 0), e));
+      dL = norma(mez(dL, d(-0.8, 0.1, 0.6), e));
+      uL = norma(mez(uL, d(-0.1, 0.9, -0.2), e));
+    }
+    e = E.cruz;
+    if (e) {
+      R = curvo(R, w(-0.10, 1.45, 0.48), w(-0.01, 1.485, 0.86), e);
+      dR = norma(mez(dR, d(0, 0.02, 1), e));
+      uR = norma(mez(uR, d(0.9, -0.3, 0), e));
+    }
+    e = E.upper;
+    if (e) {
+      R = curvo(R, w(-0.20, 1.02, 0.34), w(-0.01, 1.44, 0.58), e);
+      oR = norma(mez(oR, d(-0.35, -1, 0.1), e));
+      dR = norma(mez(dR, d(0.05, 0.92, 0.35), e));
+      uR = norma(mez(uR, d(0.5, 0.2, -0.8), e));
+    }
+    if (K) {
+      R = curvo(R, w(-0.30, 1.30, 0.10), w(-0.34, 1.06, -0.04), K);
+      oR = norma(mez(oR, d(-0.9, -0.3, -0.5), K));
+      dR = norma(mez(dR, d(-0.3, -0.7, 0.4), K));
+      uR = norma(mez(uR, d(0.6, 0.1, 0.6), K));
+      L = mez(L, w(0.10, 1.49, 0.26), K);
+    }
+    C.lleva(p, 'L', L, 1, {
+      polo: oL,
+      dedos: dL,
+      pulgar: uL
+    });
+    C.lleva(p, 'R', R, 1, {
+      polo: oR,
+      dedos: dR,
+      pulgar: uR
+    });
+    return p;
+  };
+  /* un cruce entre dos: L: [[cuando, quien 0 | 1, tipo, llega 0..1]] -> { a, b: lo que cada uno le pasa a C.pelea; hits: [[cuando, a quien, fuerza, tipo]] }. El que no recibe esquiva, se cubre o levanta la pierna. */
+  C.cruce = function (L) {
+    var r = {
+      a: {
+        golpes: [],
+        pega: [],
+        esquiva: [],
+        cubre: []
+      },
+      b: {
+        golpes: [],
+        pega: [],
+        esquiva: [],
+        cubre: []
+      },
+      hits: []
+    };
+    L.forEach(function (x, i) {
+      var y = x[1] ? r.b : r.a,
+        z = x[1] ? r.a : r.b,
+        ti = x[2],
+        k = x[3] || 0,
+        lado = {
+          jab: 0,
+          frontal: 0,
+          rodilla: 0,
+          upper: 0,
+          gancho: 1,
+          cuerpo: 0.3
+        }[ti];
+      if (lado == null) lado = -1;
+      y.golpes.push([x[0], ti]);
+      if (ti === 'alza') return;
+      if (k > 0) {
+        z.pega.push([x[0] - 0.01, k * (ti === 'low' ? 0.35 : ti === 'jab' ? 0.7 : 1), ti === 'low' ? 0 : lado]);
+        r.hits.push([x[0], x[1] ? 0 : 1, k, ti]);
+      } else if (ti === 'low') z.golpes.push([x[0], 'alza']);else if (ti === 'patada' || ti === 'alta' || ti === 'cuerpo') {
+        z.cubre.push([x[0], 1]);
+        r.hits.push([x[0], x[1] ? 0 : 1, 0.25, ti]);
+      } else z.esquiva.push([x[0], ti === 'gancho' ? 1 : i % 2 ? 1 : -1]);
+    });
+    return r;
   };
   // hincado en una pierna, mirando a rumbo
   C.hincadoRing = function (t, o) {

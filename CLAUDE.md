@@ -22,6 +22,7 @@ cine-tomas / cine-lugares / cine-deportes / cine-maquinas.jsx  el taller de toma
 cine-montana / cine-nieve / cine-gym / cine-sitios.jsx  montañas, ejercicios y lugares con C.kit (CINE)
 cine-malecon / cine-quilla / cine-mando.jsx  el malecón de Barranquilla; comando, buceo, playa y cuartel (CINE)
 cine-aire / agua / ola / arena / via / octagono / templo / selva / estadio / apalaches.jsx  los mundos de deporte (CINE)
+cine-agarre.jsx, cine-andes.jsx  cómo se agarra cada cosa (lápiz, hoja, cigarro...) y el gesto de loco; llantas de verdad, nevados y la carretera en zetas (CINE)
 cine-cosas.jsx  celular y portátil con una página real, libro, balanza, cama y alcoba (CINE)
 plano.jsx (PS), plantilla.jsx (PT), zombis.jsx (ZB), relojes.jsx (RJ)
 <video>.jsx / <video>-3d.jsx   un archivo por video (solo escenas)
