@@ -65,7 +65,7 @@ var ENLACES = {
   compradores: { cupon: '', reclamar: 'https://www.instagram.com/entrenacontor/' },
   legal: { terminos: 'terminos.html', privacidad: 'privacidad.html', reembolsos: 'reembolsos.html' },
   formulario: '',
-  comunidad: { whatsapp: '' },
+  comunidad: { whatsapp: 'https://chat.whatsapp.com/FfdkJ7AkxI0FmHEnf2Jjco' },
   referidos: { descuento: 25, reclamar: 'https://www.instagram.com/entrenacontor/' },
   medicion: { metaPixel: '', tiktokPixel: '', cloudflare: '' }
 };
