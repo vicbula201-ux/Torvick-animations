@@ -77,7 +77,7 @@
 
 /* ============================================================
    Las poses del entrenamiento y lo que se lleva en las manos. Cada pose es f(segundos).
-     C.flexion(t, { p, rumbo, k })   k: 0 abajo .. 1 arriba          C.dominada(t, { p: centro de la barra, rumbo, k })
+     C.flexion(t, { p, rumbo, k })   k: 0 abajo .. 1 arriba          C.dominada(t, { p: centro de la barra, rumbo, k, tope: altura del hombro arriba })
      C.abdominal(t, { p, rumbo, k }) k: 0 acostado .. 1 sentado      C.enOla(t, { p, rumbo, echa }) sentado en la orilla
      C.rodando(t, { p, rumbo, giro }) rueda por la arena             C.buzo(t, { p, dir, f, brazos }) nada con aletas
      C.troncoAlza(t, { p, rumbo, k }) empuja un tronco: { pose, c }   C.rema(t, { p, rumbo, lado }) { pose, pala }
@@ -98,7 +98,7 @@
     DOS.forEach(function (n) { var s = n[1]; q['pie' + n[0]] = { p: add(tob, mul(E.X, s * 0.09)), cab: 4, punta: 74, polo: norma(add(E.Z, mul(E.X, s * 0.05))) }; q['brazo' + n[0]] = { p: add(S.w(0, 0.048, 0.43), mul(E.X, s * 0.265)), polo: norma(add(add(mul(E.X, s * 0.8), mul(A, -0.7)), mul(U, 0.45))), dedos: norma(add(A, mul(E.X, s * 0.12))), pulgar: mul(E.X, -s) }; }); return q;
   }
   function dominada(t, o) {
-    o = Object.assign({ p: [0, 2.4, 0], rumbo: 0, k: 0, ancho: 0.29 }, o || {}); var S = C.sitio(o.p, o.rumbo), k = o.k, sh = lerp(-0.575, -0.080, k), z = lerp(-0.03, -0.205, Math.sin(k * 1.5708)), v = 0.03 * Math.sin(t * 2.1);
+    o = Object.assign({ p: [0, 2.4, 0], rumbo: 0, k: 0, ancho: 0.29, tope: -0.080 }, o || {}); var S = C.sitio(o.p, o.rumbo), k = o.k, sh = lerp(-0.575, o.tope, k), z = lerp(-0.03, -0.205, Math.sin(k * 1.5708)), v = 0.03 * Math.sin(t * 2.1);
     var q = { o: S.w(0, sh - 0.47, z), rumbo: o.rumbo, pelvis: [lerp(2, -9, k), 0, 0], abdomen: [lerp(-1, -4, k), 0, 0], torax: [lerp(-3, -11, k), 0, 0], cuello: [-2 * k, 0, 0], cabeza: [lerp(-4, -7, k), 0, 0], hombroL: lerp(26, 2, k), hombroR: lerp(26, 2, k) };
     DOS.forEach(function (n) { var s = n[1]; q['pie' + n[0]] = { p: S.w(s * 0.075, sh - 0.47 - 0.73, z - 0.28 + v), cab: 38, polo: S.d(s * 0.1, -0.2, 1) }; C.agarraBarra(q, n[0], S.w(s * o.ancho, 0, 0), S.d(s * 0.85, -1, -0.15), S.d(0, 1, 0.12), S.d(-s, 0, 0)); }); return q;
   }

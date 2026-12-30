@@ -398,7 +398,7 @@
 
 /* ============================================================
    Las poses del entrenamiento y lo que se lleva en las manos. Cada pose es f(segundos).
-     C.flexion(t, { p, rumbo, k })   k: 0 abajo .. 1 arriba          C.dominada(t, { p: centro de la barra, rumbo, k })
+     C.flexion(t, { p, rumbo, k })   k: 0 abajo .. 1 arriba          C.dominada(t, { p: centro de la barra, rumbo, k, tope: altura del hombro arriba })
      C.abdominal(t, { p, rumbo, k }) k: 0 acostado .. 1 sentado      C.enOla(t, { p, rumbo, echa }) sentado en la orilla
      C.rodando(t, { p, rumbo, giro }) rueda por la arena             C.buzo(t, { p, dir, f, brazos }) nada con aletas
      C.troncoAlza(t, { p, rumbo, k }) empuja un tronco: { pose, c }   C.rema(t, { p, rumbo, lado }) { pose, pala }
@@ -504,11 +504,12 @@
       p: [0, 2.4, 0],
       rumbo: 0,
       k: 0,
-      ancho: 0.29
+      ancho: 0.29,
+      tope: -0.080
     }, o || {});
     var S = C.sitio(o.p, o.rumbo),
       k = o.k,
-      sh = lerp(-0.575, -0.080, k),
+      sh = lerp(-0.575, o.tope, k),
       z = lerp(-0.03, -0.205, Math.sin(k * 1.5708)),
       v = 0.03 * Math.sin(t * 2.1);
     var q = {

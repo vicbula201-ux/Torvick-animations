@@ -570,8 +570,9 @@
     }),
     sudor: 1
   });
-  // las dominadas: una barra negra en el gimnasio a oscuras
+  // las dominadas: una barra negra en el gimnasio a oscuras. La camara va a la altura de la barra: desde abajo, la barra tapa la cara y no se ve que la barbilla pasa
   var HB = 2.42,
+    TOPE = -0.015,
     DM = de({
       manoL: 'agarra',
       manoR: 'agarra'
@@ -591,14 +592,15 @@
       return C.dominada(u, {
         p: [0, HB, 0],
         rumbo: 0,
-        k: sube(u * 0.95)
+        k: sube(u * 0.95),
+        tope: TOPE
       });
     },
     obj: barras,
     polvo: function (e, u, t, F) {
       BW.sudor(e, u, F[0], 12);
     },
-    cam: cam([0.9, 1.15, 3.1], [0, 1.72, 0], [0.45, 1.5, 2.8], [0, 1.80, 0], [52, 50], {
+    cam: cam([0.9, 2.36, 3.0], [0, 1.98, 0], [0.45, 2.54, 2.7], [0, 2.04, 0], [52, 50], {
       r: [4, 0]
     })
   });
@@ -1369,7 +1371,8 @@
       return C.dominada(u, {
         p: [0, HB, 0],
         rumbo: 0,
-        k: sube(u * 1.15)
+        k: sube(u * 1.15),
+        tope: TOPE
       });
     },
     obj: function (ob, u) {
@@ -1389,7 +1392,7 @@
         k: 1.8
       }];
     },
-    cam: cam([-0.9, 1.05, 3.9], [0.42, 1.80, 0], [-0.55, 1.35, 3.8], [0.44, 1.84, 0], [54, 53], {
+    cam: cam([-0.9, 2.36, 3.9], [0.42, 1.94, 0], [-0.55, 2.54, 3.7], [0.44, 1.98, 0], [54, 53], {
       r: [-3, 1]
     })
   });
@@ -1497,7 +1500,8 @@
       return C.dominada(u, {
         p: [0, HB, 0],
         rumbo: 0,
-        k: u < 2.6 ? sube(u * 1.35) : 1
+        k: u < 2.6 ? sube(u * 1.35) : 1,
+        tope: TOPE
       });
     },
     obj: function (ob) {
@@ -1512,7 +1516,7 @@
         e(Math.cos(a) * v * x * 0.6, 2.2 + v * x * 0.9 - 2.6 * x * x, -0.5 + Math.sin(a) * v * x * 0.5, 0.020, i + x * 5, 1, 2, i, [1, 0.88, 0.09][i % 3], [0.78, 0.23, 0.63][i % 3], [0, 0.18, 0.42][i % 3], 1);
       }
     },
-    cam: cam([-0.7, 1.25, 3.4], [0, 1.66, 0], [0.3, 1.45, 2.9], [0, 1.74, 0], [52, 50], {
+    cam: cam([-0.7, 2.40, 3.4], [0, 1.94, 0], [0.3, 2.56, 2.9], [0, 2.00, 0], [52, 50], {
       r: [-4, 0]
     })
   });
@@ -1676,8 +1680,8 @@
       dur: 5.39,
       vo: 'Y tú, ¿estás tan loco para igualar lo que David Goggins ha logrado hacer? Te leo en los comentarios.'
     }],
-    rotulos: [[0.05, 2.02, '¿A LA *MITAD*?', 1.3], [2.18, 4.42, 'ESTABAS *CANSADO*', 1.05], [4.58, 6.72, 'DAVID *GOGGINS*', 1.15], [6.88, 10.54, 'PASÓ DE *130 KG*', 1.1], [10.70, 12.64, 'FUMIGABA *PLAGAS*', 1.0], [12.80, 14.50, 'NAVY *SEAL*', 1.25], [14.66, 16.72, '*BADWATER* 135', 1.15], [16.88, 18.92, '*RÉCORDS*', 1.35], [19.08, 21.88, 'DOLOR Y *DISCIPLINA*', 0.95], [22.04, 25.94, 'SEMANA DEL *INFIERNO*', 0.92], [26.10, 27.34, 'NO PASÓ LA *1.ª*', 1.15], [27.50, 28.64, 'NO PASÓ LA *2.ª*', 1.15], [28.80, 30.74, '*LESIONES*', 1.35], [30.90, 32.62, 'FRÍO *EXTREMO*', 1.15], [32.78, 35.24, 'UNA VEZ *MÁS*', 1.2], [35.40, 38.80, '¡LO *LOGRÓ*!', 1.35], [38.96, 42.26, '*ULTRAMARATONES*', 1.0], [42.42, 45.64, '*BADWATER* 135', 1.15], [45.80, 47.46, 'VALLE DE LA *MUERTE*', 0.95], [47.62, 51.70, 'LA REGLA DEL *40 %*', 1.0], [51.86, 53.54, '“ESTOY *DESTRUIDO*”', 1.0], [53.70, 55.34, '“NO PUEDO *MÁS*”', 1.05], [55.50, 58.04, 'APENAS EL *40 %*', 1.1], [58.20, 61.26, 'TU CAPACIDAD *REAL*', 0.95], [61.42, 63.34, 'EL *RÉCORD*', 1.25], [63.50, 65.96, 'EN *24 HORAS*', 1.2], [66.12, 69.46, 'VARIOS *INTENTOS*', 1.05], [69.62, 73.19, '+4.000 *DOMINADAS*', 1.0], [73.35, 77.64, 'SU *HISTORIA*', 1.2], [77.80, 81.67, 'MARGEN *MENTAL*', 1.1], [81.83, 85.72, '¿TAN *LOCO*?', 1.3]],
-    fichas: [[42.6, 45.5, '5.º EN 2006 · 3.º EN 2007', 'amarillo'], [49.6, 51.7, 'ES SU IDEA, NO UN DATO CIENTÍFICO', 'verde', 418, 34], [58.3, 61.2, 'ES SU IDEA, NO UN DATO CIENTÍFICO', 'verde', 418, 34], [71.6, 73.19, '19 DE ENERO DE 2013', 'amarillo']],
+    rotulos: [[0.05, 2.02, '¿A LA *MITAD*?', 1.3], [2.18, 4.42, 'ESTABAS *CANSADO*', 1.05], [4.58, 6.72, 'DAVID *GOGGINS*', 1.15], [6.88, 10.54, 'PASÓ DE *130 KG*', 1.1], [10.70, 12.64, 'FUMIGABA *PLAGAS*', 1.0], [12.80, 14.50, 'NAVY *SEAL*', 1.25], [14.66, 16.72, '*BADWATER* 135', 1.15], [16.88, 18.92, '*RÉCORDS*', 1.35], [19.08, 21.88, 'DOLOR Y *DISCIPLINA*', 0.95], [22.04, 25.94, 'SEMANA DEL *INFIERNO*', 0.92], [26.10, 27.34, 'NO PASÓ LA *1.ª*', 1.15], [27.50, 28.64, 'NO PASÓ LA *2.ª*', 1.15], [28.80, 30.74, '*LESIONES*', 1.35], [30.90, 32.62, 'FRÍO *EXTREMO*', 1.15], [32.78, 35.24, 'UNA VEZ *MÁS*', 1.2], [35.40, 38.80, '¡LO *LOGRÓ*!', 1.35], [38.96, 42.26, '*ULTRAMARATONES*', 1.0], [42.42, 45.64, '*BADWATER* 135', 1.15], [45.80, 47.46, 'VALLE DE LA *MUERTE*', 0.95], [47.62, 51.70, 'LA REGLA DEL *40 %*', 1.0], [51.86, 53.54, '“ESTOY *DESTRUIDO*”', 1.0], [53.70, 55.34, '“NO PUEDO *MÁS*”', 1.05], [55.50, 58.04, 'APENAS EL *40 %*', 1.1], [58.20, 61.26, 'TU CAPACIDAD *REAL*', 0.95], [61.42, 63.34, 'EL *RÉCORD*', 1.25], [63.50, 65.96, 'EN *24 HORAS*', 1.2], [66.12, 67.42, 'VARIOS *INTENTOS*', 1.05], [69.62, 73.19, '+4.000 *DOMINADAS*', 1.0], [73.35, 77.64, 'SU *HISTORIA*', 1.2], [77.80, 81.67, 'MARGEN *MENTAL*', 1.1], [81.83, 85.72, '¿TAN *LOCO*?', 1.3]],
+    fichas: [[42.6, 45.5, '5.º EN 2006 · 3.º EN 2007', 'amarillo'], [49.6, 51.7, 'ES SU IDEA, NO UN DATO CIENTÍFICO', 'verde', 418, 34], [58.3, 61.2, 'ES SU IDEA, NO UN DATO CIENTÍFICO', 'verde', 418, 34], [71.6, 73.19, '19 DE ENERO DE 2013', 'amarillo', 1286, 38]],
     contadores: [{
       de: 60,
       a: 130,
