@@ -90,7 +90,10 @@ WhatsApp donde se aprende a hacer el pan. En la tienda es secundaria: el protago
 - **La página** `torvicksports.html` se comparte como `https://www.entrenacontor.com/torvicksports` con su
   `?utm_source=...&utm_campaign=...` (el origen queda en el formulario). Siempre se comparte la página, no el link de WhatsApp.
 - **El formulario** se llama `comunidad-torvicksports` y lo guarda Netlify (Forms). Al terminar sale el botón de
-  WhatsApp si `ENLACES.comunidad.whatsapp` tiene el link; vacío, dice que la invitación llega al correo.
+  WhatsApp si `ENLACES.comunidad.whatsapp` tiene el link (ya lo tiene); vacío, dice que la invitación llega al correo.
+- **Publicado el 30 de diciembre de 2026.** Netlify filtra el spam (Akismet) y `submission_count` solo cuenta las respuestas
+  verificadas: la inscripción de prueba con datos falsos quedó registrada, pero no sumó. Las pruebas se hacen con datos
+  reales, y cada tanto se mira también la pestaña de spam del formulario. A quien caiga ahí igual le sale el botón de WhatsApp.
 - Los datos que pide están en `privacidad.html`: si cambia un campo, se cambia ahí también.
 - **Imágenes:** `img/ts/` (Tor en boceto, malla y final, los logos en SVG y `compartir.jpg`); los logos completos, en
   `identidad/torvicksports/`. Con `[hidden]` hace falta `display: none !important`, porque el formulario es `grid`.
