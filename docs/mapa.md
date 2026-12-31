@@ -145,6 +145,8 @@ cine-cosas.jsx, siete-errores-3d.jsx, siete-errores-img.js
                                  saca `herramientas/pantallas.js`
 cinturon-3d.jsx, review-huevo-3d.jsx, delicioso-3d.jsx, primer-l-sit-3d.jsx, que-es-peor-3d.jsx
                                  cinco videos con la voz de Victor rehechos en estilo cine con `C.kit`
+cine-barra.jsx, primera-dominada-3d.jsx, primer-muscle-up-3d.jsx
+                                 poses de barra y paralelas, y los dos comienzos en estilo cine que salen en el teléfono de la tienda
 red-bull-400.jsx, ultraman.jsx, formula-1.jsx
                                  tres reels cine a partir de videos de ChatGPT del autor (diciembre de 2026)
 cine-aire, cine-agua, cine-ola, cine-arena, cine-via, cine-octagono, cine-templo, cine-selva, cine-estadio, cine-apalaches (.jsx)

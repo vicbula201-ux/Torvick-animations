@@ -201,20 +201,8 @@
   .pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
   /* ---------- antes / despues ---------- */
-  .comparar { display: grid; gap: 22px; }
-  .comparar .caja { text-align: left; overflow: hidden; }
-  .comparar .escena { height: 210px; display: flex; align-items: flex-end; justify-content: center; margin: -6px -6px 12px; border-radius: 12px; }
-  .comparar .mal .escena { background: #FBE3E1; }
-  .comparar .bien .escena { background: #DDF3EA; }
-  .comparar .escena img { height: 196px; width: auto; }
-  .comparar .mal .escena img { animation: duda 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
-  .comparar .bien .escena img { animation: orgullo 2.2s ease-in-out infinite; transform-origin: 50% 100%; }
-  @keyframes duda { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg) translateY(-2px); } }
-  @keyframes orgullo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03) translateY(-4px); } }
   .caja h3 { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
   .caja h3 img { width: 50px; }
-  .caja.mal h3 { color: var(--red); }
-  .caja.bien h3 { color: var(--grn); }
 
   /* ---------- productos ---------- */
   .etiqueta { position: absolute; z-index: 3; top: 14px; right: 14px; background: var(--ink); color: var(--yel); font-family: 'Archivo Black', sans-serif; font-size: 13px; padding: 5px 10px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -256,7 +244,7 @@
   /* la lista de espera */
   .lista-espera { display: grid; gap: 30px; align-items: center; }
   .lista-espera .caja { box-shadow: 8px 8px 0 var(--ink); }
-  #lista { background: var(--yel); border-top: var(--borde); border-bottom: var(--borde); }
+  #lista { background: var(--yel); border-bottom: var(--borde); }
   #lista .resalta::before { background: var(--blanco); }
   .elige { border: 0; padding: 0; margin: 0; }
   .elige legend { font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; padding: 0; margin-bottom: 10px; }
@@ -278,6 +266,9 @@
   .marcas h3 .resalta { background: var(--yel); color: var(--ink); padding: 0 6px; }
   .marcas h3 .resalta::before { display: none; }
   .marcas p { font-size: 19px; }
+  .vistas { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .vistas li { border: 2px solid var(--yel); border-radius: 12px; padding: 8px 14px 9px; font-weight: 600; font-size: 16px; line-height: 1.2; }
+  .vistas b { display: block; font: 400 24px/1.1 'Archivo Black', sans-serif; color: var(--yel); }
   .marcas .nota { font-size: 15px; color: var(--gry); margin-top: 8px; }
 
   /* la guia que ya esta a la venta: portada + una pagina de muestra + lo que trae */
@@ -301,7 +292,6 @@
   .compra .boton { flex: 1 1 200px; text-align: center; justify-content: center; }
   .destacado .vitrina-doble .tapa-real { width: 100%; transform: rotate(-4deg); border: var(--borde); border-radius: 6px; overflow: hidden; box-shadow: 5px 5px 0 var(--ink); }
   .compra .boton.blanco { flex: 0 1 auto; }
-  .lanza { display: inline-block; background: var(--red); color: var(--blanco); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; padding: 3px 9px; border-radius: 8px; transform: rotate(-3deg); }
   .permiso { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; font-size: 16px; cursor: pointer; }
   .permiso input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--grn); padding: 0; }
 
@@ -351,52 +341,8 @@
   .mensaje.ok { display: block; background: #DDF3EA; }
   .mensaje.pendiente { display: block; background: #FFF4BF; }
 
-  /* ---------- calculadora ---------- */
-  .calcu { display: grid; gap: 24px; align-items: start; }
-  .calcu .caja { box-shadow: 8px 8px 0 var(--yel), 8px 8px 0 3px var(--ink); }
   .campo { display: grid; gap: 8px; margin-bottom: 18px; }
   .campo > label, .campo > .etiqueta-campo { font-weight: 700; font-size: 16px; text-transform: uppercase; letter-spacing: 0.05em; }
-  .campo input[type="range"] { width: 100%; accent-color: var(--ink); height: 28px; }
-  .peso-valor { font-family: 'Archivo Black', sans-serif; font-size: 34px; line-height: 1; }
-  .segmento { display: flex; flex-wrap: wrap; gap: 8px; }
-  .kcal { font-family: 'Archivo Black', sans-serif; font-size: clamp(40px, 9vw, 56px); line-height: 1; }
-  .kcal small { font-size: 0.42em; }
-  .macros { display: grid; gap: 12px; margin-top: 16px; }
-  .macro { display: grid; grid-template-columns: 116px 1fr 70px; gap: 10px; align-items: center; font-weight: 700; }
-  .macro .barra { height: 22px; border: var(--borde); border-radius: 999px; overflow: hidden; background: var(--blanco); }
-  .macro .barra i { display: block; height: 100%; width: 0; border-right: var(--borde); transition: width 0.6s cubic-bezier(.34, 1.4, .64, 1); }
-  .macro .num { font-family: 'Archivo Black', sans-serif; text-align: right; }
-  .m-prot i { background: var(--yel); }
-  .m-carb i { background: var(--gry); }
-  .m-gras i { background: var(--grn); }
-  .grupo-comida { margin-top: 14px; }
-  .grupo-comida > p { font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
-  .grupo-comida .chip { font-size: 15px; padding: 5px 12px 5px 6px; animation: none; }
-  .grupo-comida .chip img { width: 26px; height: 26px; }
-  .plato-vivo { position: relative; width: min(100%, 300px); aspect-ratio: 1; margin: 6px auto 10px; }
-  .plato-vivo .base { position: absolute; inset: 0; border-radius: 50%; background: var(--blanco); border: 4px solid var(--ink); box-shadow: inset 0 0 0 16px var(--papel), inset 0 0 0 19px var(--ink), 6px 6px 0 var(--ink); }
-  .plato-vivo img { position: absolute; width: 34%; transition: transform 0.4s cubic-bezier(.34, 1.56, .64, 1); }
-  .plato-vivo .c1 { left: 15%; top: 18%; }
-  .plato-vivo .c2 { right: 13%; top: 22%; }
-  .plato-vivo .c3 { left: 34%; bottom: 13%; }
-  .plato-vivo img.salta { animation: salta 0.5s cubic-bezier(.34, 1.56, .64, 1); }
-  @keyframes salta { from { transform: scale(0.3) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
-  .sugerencia { font-size: 20px; line-height: 1.4; }
-  .sugerencia b { background: var(--yel); padding: 0 3px; }
-  .porciones { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
-  .porciones li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; font-size: 18px; border: 2px solid var(--ink); border-radius: 12px; padding: 6px 10px; background: var(--blanco); }
-  .porciones img { width: 34px; }
-  .porciones li.info { border-style: dashed; font-size: 16px; }
-  .plato-vivo img.apagado { opacity: 0.3; }
-  .nota-calcu { font-size: 14px; color: #5a534b; margin-top: 12px; }
-  .tiempos { margin: 10px 0 4px; }
-  .tiempos .chip { font-size: 15px; padding-top: 6px; padding-bottom: 6px; }
-  .tiempos .chip small { font-size: 12px; opacity: 0.75; margin-left: 4px; }
-  .dia-completo { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
-  .dia-completo li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; border: 2px dashed var(--ink); border-radius: 12px; padding: 8px 10px; background: var(--blanco); font-size: 16px; line-height: 1.3; cursor: pointer; }
-  .dia-completo li b { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; padding-top: 2px; }
-  .dia-completo li b small { display: block; font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 0; text-transform: none; color: #5a534b; }
-  .dia-completo li.ahora { border-style: solid; background: var(--yel); box-shadow: 3px 3px 0 var(--ink); }
 
   /* ---------- quien esta detras ---------- */
   .autor { display: grid; gap: 26px; align-items: center; }
@@ -490,10 +436,9 @@
     .hero .envoltura { grid-template-columns: 1.05fr 0.95fr; grid-template-areas: "texto guia" "acciones guia"; row-gap: 26px; }
     .hero-texto { align-self: end; }
     .hero-acciones { align-self: start; }
-    .comparar { grid-template-columns: 1fr 1fr; }
-    .destacado { grid-template-columns: 1fr 1.05fr; padding: 34px; align-items: center; }
+      .destacado { grid-template-columns: 1fr 1.05fr; padding: 34px; align-items: center; }
     .marcas { grid-template-columns: 1fr auto; padding: 36px; gap: 34px; }
-    .lista-espera, .calcu, .autor, .referidos, .video-bloque { grid-template-columns: 1fr 1fr; }
+    .lista-espera, .autor, .referidos, .video-bloque { grid-template-columns: 1fr 1fr; }
     .pie-pagina .envoltura { grid-template-columns: 1fr auto; align-items: center; }
     .taller .envoltura { grid-template-columns: 1.08fr 1fr; align-items: center; }
     .taller .etapas { align-self: end; }
@@ -671,7 +616,7 @@
             <a class="boton negro" data-producto="errores" data-sin-link="7-errores.html" href="7-errores.html">La quiero</a>
             <a class="boton blanco" href="7-errores.html">Ver más</a>
           </div>
-          <p class="confianza"><span data-lanza><span class="lanza">Precio de lanzamiento</span> hasta el <span data-fin>7 de enero</span> · </span>Acceso inmediato · Garantía de 7 días</p>
+          <p class="confianza">Acceso inmediato · Garantía de 7 días</p>
         </div>
       </article>
 
@@ -695,6 +640,17 @@
         <img src="img/tor-senala.svg" alt="">
         <p style="font-size:20px;font-weight:600">¿No sabes cuál es para ti?</p>
         <button class="boton blanco" type="button" data-abrir-guia>Pregúntale a Tor</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== GARANTIA ===================== -->
+  <section class="fondo-gris">
+    <div class="envoltura garantia entra">
+      <div class="escudo"><b>7</b><span>DÍAS</span></div>
+      <div>
+        <h2>Garantía de 7 días</h2>
+        <p style="margin-top:12px">Si en 7 días sientes que tu guía no es para ti, pides el reembolso y te devuelven el 100 % de tu dinero. Sin preguntas. El pago y el reembolso los gestiona Hotmart (<a href="reembolsos.html">cómo pedirlo</a>).</p>
       </div>
     </div>
   </section>
@@ -749,9 +705,12 @@
         <p style="margin-top:14px;font-size:20px">Qué te espera en cada etapa, qué músculo trabaja y dónde está el error: así son los videos de Tor. Aquí ves el comienzo; completos y gratis, en nuestras redes.</p>
         <div class="pestanas" id="pestanas" role="group" aria-label="Elige un video">
           <button class="chip" type="button" aria-pressed="true" data-video="ultraman">Ultraman</button>
-          <button class="chip" type="button" aria-pressed="false" data-video="hyrox">HYROX</button>
           <button class="chip" type="button" aria-pressed="false" data-video="red-bull-400">Red Bull 400</button>
-          <button class="chip" type="button" aria-pressed="false" data-video="press-militar">Press militar</button>
+          <button class="chip" type="button" aria-pressed="false" data-video="alto-de-letras">Alto de Letras</button>
+          <button class="chip" type="button" aria-pressed="false" data-video="hyrox">HYROX</button>
+          <button class="chip" type="button" aria-pressed="false" data-video="garmin">Garmin</button>
+          <button class="chip" type="button" aria-pressed="false" data-video="primera-dominada">Primera dominada</button>
+          <button class="chip" type="button" aria-pressed="false" data-video="muscle-up">Muscle up</button>
         </div>
         <div class="redes-mini">
           <a data-red="instagram" href="#"><img src="img/red-instagram.svg" alt="">Instagram</a>
@@ -766,39 +725,6 @@
             <source src="video/ultraman.webm" type="video/webm">
           </video>
           <button class="play" type="button" id="play" aria-label="Reproducir el video" hidden></button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== ANTES / DESPUES ===================== -->
-  <section class="fondo-gris">
-    <div class="envoltura">
-      <div class="titulo-seccion entra">
-        <span class="rotulo">¿Te pasa esto?</span>
-        <h2 style="margin-top:14px">Entrenar a ciegas <span class="resalta">no funciona</span></h2>
-        <p>La diferencia no es cuánto sufres: es entender qué haces y por qué.</p>
-      </div>
-      <div class="comparar">
-        <div class="caja mal entra">
-          <div class="escena"><img src="img/comp-sin.svg" alt="Tor confundido mirando rutinas en el celular"></div>
-          <h3><img src="img/tacha.svg" alt="">Sin método</h3>
-          <ul class="lista">
-            <li><img src="img/tacha.svg" alt="">Copias rutinas de redes sin saber por qué.</li>
-            <li><img src="img/tacha.svg" alt="">Sientes el ejercicio en el músculo equivocado.</li>
-            <li><img src="img/tacha.svg" alt="">Llevas meses levantando los mismos pesos.</li>
-            <li><img src="img/tacha.svg" alt="">No sabes cuánta proteína ni cuántas calorías comer.</li>
-          </ul>
-        </div>
-        <div class="caja bien entra">
-          <div class="escena"><img src="img/comp-con.svg" alt="Tor sacando bíceps junto a una gráfica que sube"></div>
-          <h3><img src="img/visto.svg" alt="">Con Tor</h3>
-          <ul class="lista">
-            <li><img src="img/visto.svg" alt="">Sabes qué músculo trabaja y cómo moverlo bien.</li>
-            <li><img src="img/visto.svg" alt="">Sigues un plan y sabes cuándo sumar repeticiones o subir el peso.</li>
-            <li><img src="img/visto.svg" alt="">Comes con números simples, sin dietas imposibles.</li>
-            <li><img src="img/visto.svg" alt="">Cada consejo con evidencia científica detrás.</li>
-          </ul>
         </div>
       </div>
     </div>
@@ -840,71 +766,6 @@
     </div>
   </section>
 
-  <!-- ===================== CALCULADORA ===================== -->
-  <section id="calculadora" class="fondo-gris">
-    <div class="envoltura">
-      <div class="titulo-seccion entra">
-        <span class="rotulo">Calculadora de ejemplo</span>
-        <h2 style="margin-top:14px">¿Cuánto y <span class="resalta">qué</span> comer?</h2>
-        <p>Mueve tu peso, elige tu objetivo y arma cada comida con lo que te gusta: el desayuno, el almuerzo, la cena y tus meriendas, cada una con sus opciones.</p>
-      </div>
-      <div class="calcu">
-        <div class="caja entra">
-          <div class="campo">
-            <label for="peso">Tu peso</label>
-            <span class="peso-valor"><span id="peso-valor">70</span> kg</span>
-            <input type="range" id="peso" min="40" max="140" value="70" step="1">
-          </div>
-          <div class="campo">
-            <span class="etiqueta-campo">Tu objetivo</span>
-            <div class="segmento" id="objetivo">
-              <button class="chip" type="button" data-valor="ganar" aria-pressed="true">Ganar músculo</button>
-              <button class="chip" type="button" data-valor="mantener" aria-pressed="false">Mantenerme</button>
-              <button class="chip" type="button" data-valor="bajar" aria-pressed="false">Bajar grasa</button>
-            </div>
-          </div>
-          <div class="campo">
-            <span class="etiqueta-campo">Meriendas o snacks al día</span>
-            <div class="segmento" id="meriendas">
-              <button class="chip" type="button" data-valor="0" aria-pressed="false">Ninguna</button>
-              <button class="chip" type="button" data-valor="1" aria-pressed="true">1</button>
-              <button class="chip" type="button" data-valor="2" aria-pressed="false">2</button>
-            </div>
-          </div>
-          <p style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:15px;margin-top:6px">Al día, más o menos</p>
-          <p class="kcal"><span id="kcal">2450</span><small> kcal</small></p>
-          <div class="macros">
-            <div class="macro m-prot"><span>Proteína</span><span class="barra"><i id="b-prot"></i></span><span class="num"><span id="g-prot">126</span> g</span></div>
-            <div class="macro m-carb"><span>Carbohidratos</span><span class="barra"><i id="b-carb"></i></span><span class="num"><span id="g-carb">340</span> g</span></div>
-            <div class="macro m-gras"><span>Grasa sana</span><span class="barra"><i id="b-gras"></i></span><span class="num"><span id="g-gras">63</span> g</span></div>
-          </div>
-          <p class="nota-calcu">Es un ejemplo para armar tus porciones, no una dieta. Parte solo de tu peso y de entrenar varias veces por semana; tu cifra real depende de tu estatura, tu edad y tu actividad. Úsala como punto de partida: si en 2 a 3 semanas tu peso no va adonde quieres, sube o baja unas 150 kcal. Proteína: 1,6 a 2,2 g por kilo (más alta si bajas grasa). Grasa: 0,8 a 0,9 g por kilo.</p>
-        </div>
-
-        <div class="caja entra">
-          <p style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:15px">Arma cada comida</p>
-          <div class="segmento tiempos" id="tiempos" role="tablist" aria-label="Elige la comida"></div>
-          <div class="plato-vivo" aria-hidden="true">
-            <div class="base"></div>
-            <img class="c1" id="pl-1" src="img/pollo.svg" alt="">
-            <img class="c2" id="pl-2" src="img/arroz.svg" alt="">
-            <img class="c3" id="pl-3" src="img/comida-aguacate.svg" alt="">
-          </div>
-          <p class="sugerencia" id="sugerencia"></p>
-          <ul class="porciones" id="porciones"></ul>
-          <div class="grupo-comida"><p>Proteína</p><div class="chips" id="g-p"></div></div>
-          <div class="grupo-comida"><p>Carbohidrato</p><div class="chips" id="g-c"></div></div>
-          <div class="grupo-comida"><p>Grasa saludable</p><div class="chips" id="g-f"></div></div>
-          <button class="boton blanco ancho" type="button" id="otra" style="margin-top:18px">Otra combinación</button>
-          <p style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;font-size:15px;margin-top:22px">Tu día completo</p>
-          <ol class="dia-completo" id="dia"></ol>
-          <a class="boton ancho" style="margin-top:16px" href="#guias">Ver las guías</a>
-          <p class="nota-calcu">Porciones aproximadas, en cocido salvo la avena. El reparto entre comidas es un ejemplo: lo que más importa es el total del día y repartir la proteína en 3 a 5 tomas. Si tienes una condición médica, consulta con un profesional.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ===================== QUIEN ESTA DETRAS ===================== -->
   <section>
     <div class="envoltura autor">
@@ -928,7 +789,8 @@
       <div class="marcas entra">
         <div>
           <h3>¿Tienes una marca, un evento o una <span class="resalta">historia</span> que contar?</h3>
-          <p style="margin-top:12px">Tor puede explicar tu deporte, tu carrera o tu trayectoria en un video animado. Los de HYROX, Ultraman y Red Bull 400 pasaron de 90 mil vistas cada uno en Instagram.</p>
+          <p style="margin-top:12px">Tor puede explicar tu deporte, tu carrera o tu trayectoria en un video animado. Estos son los más vistos en Instagram:</p>
+          <ul class="vistas" aria-label="Vistas en Instagram"><li><b>170 mil</b>Ultraman</li><li><b>156 mil</b>Red Bull 400</li><li><b>151 mil</b>Alto de Letras</li><li><b>103 mil</b>HYROX</li></ul>
           <p class="nota">Cifras de diciembre de 2026. No fueron pagados por esas marcas.</p>
         </div>
         <a class="boton" href="https://ig.me/m/entrenacontor" target="_blank" rel="noopener">Escríbeme</a>
@@ -942,7 +804,7 @@
       <div class="texto-taller entra">
         <p class="firma"><img src="img/ts/ts-azul.svg" alt="" loading="lazy"><span>Torvick<b>Sports</b></span></p>
         <h2>¿Quieres aprender a crear tus propias animaciones?</h2>
-        <p style="font-size:20px">Tor es la obra. En TorvickSports te abro el taller: ves cómo lo hago y aprendes a crear lo tuyo.</p>
+        <p style="font-size:20px">Tor es la obra, TorvickSports el taller que hace la obra.</p>
         <div class="duo">
           <figure>
             <svg viewBox="0 0 400 440" aria-hidden="true"><rect width="400" height="440" fill="#FFFCF6"/><path d="M0 382H400V440H0Z" fill="#C9C3B8" stroke="#14110F" stroke-width="7"/><path d="M200 -8V22M92 66L200 20L308 66" fill="none" stroke="#14110F" stroke-width="6" stroke-linejoin="round"/><rect x="72" y="62" width="256" height="276" fill="#FF8A00" stroke="#14110F" stroke-width="9"/><rect x="96" y="86" width="208" height="228" fill="#8FD3E8" stroke="#14110F" stroke-width="7"/><image href="img/ts/tor-final.webp" x="145" y="93" width="110" height="214"/></svg>
@@ -958,17 +820,6 @@
         <p class="nota">Comunidad gratis en WhatsApp</p>
       </div>
       <div class="etapas" data-etapas></div>
-    </div>
-  </section>
-
-  <!-- ===================== GARANTIA ===================== -->
-  <section class="fondo-gris">
-    <div class="envoltura garantia entra">
-      <div class="escudo"><b>7</b><span>DÍAS</span></div>
-      <div>
-        <h2>Garantía de 7 días</h2>
-        <p style="margin-top:12px">Si en 7 días sientes que tu guía no es para ti, pides el reembolso y te devuelven el 100 % de tu dinero. Sin preguntas. El pago y el reembolso los gestiona Hotmart (<a href="reembolsos.html">cómo pedirlo</a>).</p>
-      </div>
     </div>
   </section>
 
@@ -988,6 +839,8 @@
         <details class="entra"><summary>¿Sirven si nunca entrené?</summary><p>Sí. Todo está explicado desde cero, con dibujos. Las guías de carreras empiezan con una evaluación para que el plan parta de donde tú estás; si apenas arrancas, empieza por los 7 errores y la rutina.</p></details>
         <details class="entra"><summary>¿Cómo puedo pagar?</summary><p>Con tarjeta y con los medios de pago que Hotmart ofrece en tu país (en Colombia, por ejemplo, PSE o Efecty). Los ves todos al abrir el pago.</p></details>
         <details class="entra"><summary>¿Cómo funciona lo de los referidos?</summary><p>Sigues a @entrenacontor, creas tu link en "Comparte y gana" y lo compartes. Si alguien compra entrando por tu link, la compra queda marcada con tu código; nos mandas tu link por mensaje directo y te enviamos un cupón de 25 % para tu próxima guía de Tor.</p></details>
+        <details class="entra"><summary>¿Qué es TorvickSports?</summary><p>Es nuestra comunidad gratis en WhatsApp. Ahí te enseño cómo hago las animaciones de Tor para que crees las tuyas, y conoces a más profesionales y amantes del deporte. <a href="torvicksports.html">Mira de qué va</a>.</p></details>
+        <details class="entra"><summary>¿Tengo que saber animar para entrar a TorvickSports?</summary><p>No. Puedes empezar desde cero, y también puedes entrar solo para conocer gente del deporte. Pueden unirse estudiantes, profesionales y cualquiera que ame el deporte.</p></details>
         <details class="entra"><summary>¿Y si no me gusta?</summary><p>Tienes 7 días de garantía: pides el reembolso desde Hotmart y te devuelven todo.</p></details>
         <details class="entra"><summary>¿Esto reemplaza a un médico o nutricionista?</summary><p>No. Son guías educativas. Si tienes una lesión, dolor o una enfermedad, consulta antes con un profesional de la salud.</p></details>
       </div>
@@ -1161,7 +1014,7 @@
       hyrox: { d: '¡Qué nivel! Ocho kilómetros y ocho estaciones. La <b>guía de HYROX</b> sale muy pronto, con un plan de 12 semanas. ¿Te aviso?', video: 'hyrox' },
       ironman: { d: '3,8 km nadando, 180 en bici y 42,2 corriendo. La <b>guía de Ironman</b> sale muy pronto, con un plan de 24 semanas. ¿Te aviso?' },
       ultraman: { d: '¡515 km en tres días! La <b>guía de Ultraman</b> la estamos armando. Déjame tu correo y cuéntame qué quieres que traiga.', video: 'ultraman' },
-      garmin: { d: 'El mejor reloj depende de tu deporte. La <b>guía de Garmin</b> sale muy pronto, con un test de 1 minuto. ¿Te aviso?' }
+      garmin: { d: 'El mejor reloj depende de tu deporte. La <b>guía de Garmin</b> sale muy pronto, con un test de 1 minuto. ¿Te aviso?', video: 'garmin' }
     };
     function reto(k) {
       var r = RETOS[k], ops = [];
@@ -1173,7 +1026,7 @@
     }
     // quien quiere hacer videos como estos va a TorvickSports (el apartado de abajo y su pagina)
     function comunidad() {
-      habla('¿Como las mías? Torvick muestra cómo me hace en <b>TorvickSports</b>, su comunidad gratis de gente del deporte.', [
+      habla('¡En <b>TorvickSports</b> te enseño cómo hacer tus propias animaciones y también tendrás la oportunidad de conocer a más profesionales y amantes del deporte como tú!', [
         { t: 'Quiero unirme', principal: true, f: function () { location.href = 'torvicksports.html'; } },
         { t: 'Ver de qué va', f: function () { irA('#torvicksports'); } },
         { t: 'Volver', f: saludo }
@@ -1288,211 +1141,6 @@
         cambiaVideo(b.getAttribute('data-video'));
       });
     });
-
-    /* ---------- calculadora: calorias y macros del dia, y cada comida con sus opciones ---------- */
-    // pedido del autor: no repetir la misma comida tres veces; desayuno, almuerzo, cena y meriendas,
-    // cada una con su menu. Por 100 g (cocido salvo la avena). u: unidad para decirlo en piezas
-    var ITEMS = {
-      pollo: { n: 'pollo', img: 'pollo.svg', P: 31, C: 0, F: 3.6, max: 260 },
-      huevo: { n: 'huevos', img: 'huevo.svg', P: 12.6, C: 0.7, F: 9.5, max: 200, u: [50, 'huevo', 'huevos'] },
-      pescado: { n: 'pescado o atún', img: 'comida-pescado.svg', P: 26, C: 0, F: 2, max: 260 },
-      carne: { n: 'carne magra', img: 'comida-carne.svg', P: 26, C: 0, F: 8, max: 240 },
-      yogur: { n: 'yogur griego', img: 'comida-leche.svg', P: 10, C: 3.6, F: 0.4, max: 350 },
-      legumbres: { n: 'lentejas o frijoles', img: 'comida-legumbres.svg', P: 9, C: 20, F: 0.4, max: 300 },
-      tofu: { n: 'tofu', img: 'comida-tofu.svg', P: 15, C: 3, F: 8, max: 300 },
-      arroz: { n: 'arroz', img: 'arroz.svg', P: 2.7, C: 28, F: 0.3, max: 450 },
-      papa: { n: 'papa', img: 'comida-papa.svg', P: 2, C: 20, F: 0.1, max: 500 },
-      avena: { n: 'avena (cruda)', img: 'comida-cereal.svg', P: 13, C: 66, F: 6.5, max: 130 },
-      pan: { n: 'pan integral', img: 'comida-pan.svg', P: 12.5, C: 42, F: 3.5, max: 150, u: [30, 'rebanada de pan', 'rebanadas de pan'] },
-      platano: { n: 'plátano', img: 'comida-banana.svg', P: 1.1, C: 23, F: 0.3, max: 360, u: [120, 'plátano', 'plátanos'] },
-      fruta: { n: 'fruta', img: 'comida-manzana.svg', P: 0.3, C: 14, F: 0.2, max: 540, u: [180, 'fruta mediana', 'frutas medianas'] },
-      aguacate: { n: 'aguacate', img: 'comida-aguacate.svg', P: 2, C: 8.5, F: 14.7, max: 300, u: [140, 'aguacate', 'aguacates'], cuartos: true },
-      aceite: { n: 'aceite de oliva', img: 'comida-aceite.svg', P: 0, C: 0, F: 100, max: 40, u: [13.5, 'cucharada de aceite', 'cucharadas de aceite'], medias: true },
-      frutos: { n: 'maní o almendras', img: 'comida-frutosSecos.svg', P: 23, C: 20, F: 50, max: 60 },
-      semillas: { n: 'semillas de chía', img: 'comida-semillas.svg', P: 17, C: 42, F: 31, max: 50, u: [12, 'cucharada de chía', 'cucharadas de chía'], medias: true }
-    };
-    Object.keys(ITEMS).forEach(function (k) { ITEMS[k].k = k; });
-    // cada comida: su menu (p proteina, c carbohidrato, f grasa; el primero viene elegido) y con que se
-    // completa si una porcion se pasa de lo razonable (xp, xc)
-    var TIEMPOS = [
-      { k: 'desayuno', n: 'Desayuno', p: ['huevo', 'yogur', 'tofu'], c: ['avena', 'pan', 'fruta', 'platano'], f: ['aguacate', 'frutos', 'semillas'], xp: ['yogur', 'huevo'], xc: ['fruta', 'pan'] },
-      { k: 'almuerzo', n: 'Almuerzo', p: ['pollo', 'carne', 'pescado', 'legumbres', 'tofu'], c: ['arroz', 'papa'], f: ['aguacate', 'aceite'], xp: ['pollo', 'pescado'], xc: ['arroz', 'papa'] },
-      { k: 'cena', n: 'Cena', p: ['pescado', 'pollo', 'huevo', 'carne', 'tofu', 'legumbres'], c: ['papa', 'arroz', 'pan'], f: ['aceite', 'aguacate'], xp: ['pescado', 'pollo'], xc: ['arroz', 'papa'] },
-      { k: 'merienda', n: 'Merienda', p: ['yogur', 'huevo'], c: ['fruta', 'platano', 'pan', 'avena'], f: ['frutos', 'semillas'], xp: ['yogur', 'huevo'], xc: ['fruta', 'pan'] }
-    ];
-    // el reparto del dia segun las meriendas (con 2, cada merienda se lleva su parte)
-    var REPARTO = {
-      0: { desayuno: 0.30, almuerzo: 0.37, cena: 0.33 },
-      1: { desayuno: 0.25, almuerzo: 0.32, cena: 0.28, merienda: 0.15 },
-      2: { desayuno: 0.23, almuerzo: 0.29, cena: 0.24, merienda: 0.12 }
-    };
-    var calc = { peso: 70, obj: 'ganar', meriendas: 1, t: 'desayuno', sel: {} };
-    TIEMPOS.forEach(function (T) { calc.sel[T.k] = { p: 0, c: 0, f: 0 }; });
-    function tiempo(k) { return TIEMPOS.filter(function (T) { return T.k === k; })[0]; }
-    function activos() { return TIEMPOS.filter(function (T) { return REPARTO[calc.meriendas][T.k]; }); }
-    function nombreDe(T) { return T.n + (T.k === 'merienda' && calc.meriendas > 1 ? ' x' + calc.meriendas : ''); }
-    var peso = $('#peso');
-
-    function marca(caja, i) { $$('.chip', caja).forEach(function (o, j) { o.setAttribute('aria-pressed', j === i ? 'true' : 'false'); }); }
-    function grupoChips(id, T, clave) {
-      var caja = $(id); caja.innerHTML = '';
-      T[clave].forEach(function (k, i) {
-        var it = ITEMS[k], b = document.createElement('button');
-        b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', i === calc.sel[T.k][clave] ? 'true' : 'false');
-        b.innerHTML = '<img src="img/' + it.img + '" alt="">' + it.n.replace(' (cruda)', '');
-        b.addEventListener('click', function () { calc.sel[T.k][clave] = i; marca(caja, i); dibuja(true); });
-        caja.appendChild(b);
-      });
-    }
-    function menus() { var T = tiempo(calc.t); grupoChips('#g-p', T, 'p'); grupoChips('#g-c', T, 'c'); grupoChips('#g-f', T, 'f'); }
-    function pestanas() {
-      var caja = $('#tiempos'); caja.innerHTML = '';
-      activos().forEach(function (T) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'chip'; b.setAttribute('role', 'tab');
-        b.setAttribute('aria-pressed', T.k === calc.t ? 'true' : 'false');
-        b.innerHTML = T.n + (T.k === 'merienda' && calc.meriendas > 1 ? '<small>x' + calc.meriendas + '</small>' : '');
-        b.addEventListener('click', function () { eligeTiempo(T.k); });
-        caja.appendChild(b);
-      });
-    }
-    function eligeTiempo(k) { calc.t = k; pestanas(); menus(); dibuja(true); }
-    function segmento(id, clave, num) {
-      var caja = $(id);
-      $$('.chip', caja).forEach(function (b) {
-        b.addEventListener('click', function () {
-          $$('.chip', caja).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-          calc[clave] = num ? +b.getAttribute('data-valor') : b.getAttribute('data-valor');
-          if (clave === 'meriendas') {
-            if (!REPARTO[calc.meriendas][calc.t]) calc.t = 'desayuno';
-            pestanas(); menus();
-          }
-          dibuja(false);
-        });
-      });
-    }
-    segmento('#objetivo', 'obj'); segmento('#meriendas', 'meriendas', true);
-
-    function metas() {
-      var kg = calc.peso;
-      var kcal = kg * 32 * ({ ganar: 1.1, mantener: 1, bajar: 0.8 })[calc.obj];
-      var P = kg * ({ ganar: 1.8, mantener: 1.6, bajar: 2.0 })[calc.obj];
-      var F = kg * (calc.obj === 'bajar' ? 0.8 : 0.9);
-      var Cc = Math.max(0, (kcal - P * 4 - F * 9) / 4);
-      // las kcal que se muestran salen de sumar los macros redondeados: asi siempre cuadran
-      var m = { P: Math.round(P), C: Math.round(Cc), F: Math.round(F) };
-      m.kcal = m.P * 4 + m.C * 4 + m.F * 9;
-      return m;
-    }
-    function otro(lista, k) { return lista[0] === k ? lista[1] : lista[0]; }
-    // gramos de cada alimento para llegar a la proteina, el carbohidrato y la grasa de esa comida
-    function plato(m, T) {
-      var fr = REPARTO[calc.meriendas][T.k], Pm = m.P * fr, Cm = m.C * fr, Fm = m.F * fr;
-      var s = calc.sel[T.k], p = ITEMS[T.p[s.p]], c = ITEMS[T.c[s.c]], f = ITEMS[T.f[s.f]];
-      var gp = 0, gc = 0, gf = 0, extraP = 0, extraC = 0;
-      for (var it = 0; it < 4; it++) {
-        gp = Math.max(0, Pm - (c.P * gc + f.P * gf) / 100) * 100 / p.P;
-        if (gp > p.max) { extraP = (gp - p.max) * p.P / 100; gp = p.max; } else extraP = 0;
-        gc = Math.max(0, Cm - (p.C * gp + f.C * gf) / 100) * 100 / c.C;
-        if (gc > c.max) { extraC = (gc - c.max) * c.C / 100; gc = c.max; } else extraC = 0;
-        gf = Math.max(0, Fm - (p.F * gp + c.F * gc) / 100) * 100 / f.F;
-        if (gf > f.max) gf = f.max;
-      }
-      var res = [{ it: p, g: gp }, { it: c, g: gc }, { it: f, g: gf }];
-      if (extraP >= 8) { var xp = ITEMS[otro(T.xp, p.k)]; res.splice(1, 0, { it: xp, g: extraP * 100 / xp.P }); }
-      if (extraC >= 10) { var xc = ITEMS[otro(T.xc, c.k)]; res.push({ it: xc, g: extraC * 100 / xc.C }); }
-      return { res: res, p: p, c: c, f: f, fuera: gf < 4 };
-    }
-    function porcion(x) {
-      var it = x.it, g = x.g;
-      if (g < 4) return null;
-      if (it.u) {
-        var q = g / it.u[0];
-        if (it.cuartos) { q = Math.max(0.25, Math.round(q * 4) / 4); return fraccion(q) + ' ' + (q > 1 ? it.u[2] : it.u[1]) + ' (' + redondea(g) + ' g)'; }
-        if (it.medias) { q = Math.max(0.5, Math.round(q * 2) / 2); return fraccion(q) + ' ' + (q > 1 ? it.u[2] : it.u[1]); }
-        q = Math.max(1, Math.round(q)); return q + ' ' + (q > 1 ? it.u[2] : it.u[1]);
-      }
-      return redondea(g) + ' g de ' + it.n;
-    }
-    function redondea(g) { return g < 60 ? Math.max(5, Math.round(g / 5) * 5) : Math.round(g / 10) * 10; }
-    function fraccion(q) {
-      var e = Math.floor(q), r = q - e, s = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[r] || '';
-      return (e ? e + (s ? ' ' : '') : '') + s;
-    }
-    function partes(pl) {
-      var out = [];
-      pl.res.forEach(function (x) { var t = porcion(x); if (t) out.push({ it: x.it, t: t }); });
-      return out;
-    }
-    var mostrado = { kcal: 0 };
-    function cuenta(el, a, b) {
-      if (quieto) { el.textContent = b; return; }
-      var t0 = performance.now();
-      (function paso(t) {
-        var u = Math.min(1, (t - t0) / 450), v = a + (b - a) * (1 - Math.pow(1 - u, 3));
-        el.textContent = Math.round(v); if (u < 1) requestAnimationFrame(paso);
-      })(t0);
-    }
-    function dibuja(salta) {
-      var m = metas();
-      cuenta($('#kcal'), mostrado.kcal, m.kcal); mostrado.kcal = m.kcal;
-      $('#g-prot').textContent = m.P; $('#g-carb').textContent = m.C; $('#g-gras').textContent = m.F;
-      var tot = m.P * 4 + m.C * 4 + m.F * 9;
-      $('#b-prot').style.width = (m.P * 4 / tot * 100 * 1.6).toFixed(1) + '%';
-      $('#b-carb').style.width = (m.C * 4 / tot * 100 * 1.6).toFixed(1) + '%';
-      $('#b-gras').style.width = (m.F * 9 / tot * 100 * 1.6).toFixed(1) + '%';
-
-      // la comida elegida: su plato y sus porciones
-      var T = tiempo(calc.t), pl = plato(m, T), lista = $('#porciones'), ps = partes(pl);
-      lista.innerHTML = '';
-      ps.forEach(function (x) {
-        var li = document.createElement('li');
-        li.innerHTML = '<img src="img/' + x.it.img + '" alt="">' + '<span>' + x.t + '</span>';
-        lista.appendChild(li);
-      });
-      if (pl.fuera) {
-        var li2 = document.createElement('li'); li2.className = 'info';
-        li2.innerHTML = '<img src="img/' + pl.f.img + '" alt=""><span>Sin ' + pl.f.n + ' extra: la grasa ya viene en ' + pl.p.n + '.</span>';
-        lista.appendChild(li2);
-      }
-      var nombres = { ganar: 'ganar músculo', mantener: 'mantenerte', bajar: 'bajar grasa' };
-      var cual = T.k === 'merienda' && calc.meriendas > 1 ? 'en cada una de tus ' + calc.meriendas + ' meriendas' : 'en tu ' + T.n.toLowerCase();
-      $('#sugerencia').innerHTML = 'Con <b>' + calc.peso + ' kg</b> y para ' + nombres[calc.obj] + ', ' + cual + ' puedes comer: ' +
-        ps.map(function (x) { return x.t; }).join(' + ') + '.';
-      var imgs = [pl.p, pl.c, pl.f];
-      ['#pl-1', '#pl-2', '#pl-3'].forEach(function (s, i) {
-        var el = $(s), nueva = 'img/' + imgs[i].img;
-        if (el.getAttribute('src') !== nueva || salta) {
-          el.setAttribute('src', nueva);
-          el.classList.remove('salta'); void el.offsetWidth; el.classList.add('salta');
-        }
-        el.classList.toggle('apagado', i === 2 && pl.fuera);
-      });
-
-      // el dia completo: cada comida en una linea (se toca para armarla)
-      var ol = $('#dia'); ol.innerHTML = '';
-      activos().forEach(function (U) {
-        var li = document.createElement('li'), pct = Math.round(REPARTO[calc.meriendas][U.k] * 100);
-        li.className = U.k === calc.t ? 'ahora' : '';
-        li.tabIndex = 0; li.setAttribute('role', 'button');
-        li.innerHTML = '<b>' + nombreDe(U) + '<small>' + pct + ' % del día' + (U.k === 'merienda' && calc.meriendas > 1 ? ', cada una' : '') + '</small></b><span>' +
-          partes(plato(m, U)).map(function (x) { return x.t; }).join(' + ') + '</span>';
-        li.addEventListener('click', function () { eligeTiempo(U.k); });
-        li.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); eligeTiempo(U.k); } });
-        ol.appendChild(li);
-      });
-    }
-    peso.addEventListener('input', function () { calc.peso = +peso.value; $('#peso-valor').textContent = calc.peso; dibuja(false); });
-    $('#otra').addEventListener('click', function () {
-      var T = tiempo(calc.t), s = calc.sel[T.k];
-      ['p', 'c', 'f'].forEach(function (k) {
-        var n = T[k].length, v = s[k];
-        if (n > 1) while (v === s[k]) v = Math.floor(Math.random() * n);
-        s[k] = v; marca($('#g-' + k), v);
-      });
-      dibuja(true);
-    });
-    pestanas(); menus(); dibuja(false);
 
     /* ---------- referidos: crea tu link ---------- */
     function codigoDe(nombre) {

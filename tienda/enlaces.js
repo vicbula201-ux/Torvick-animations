@@ -12,12 +12,6 @@
    - precios: lo que dice cada botón y cada tarjeta. Si cambias un precio en
      Hotmart, cámbialo también aquí. No se anuncia el precio de una guía que
      todavía no está a la venta.
-   - lanzamiento: el precio de lanzamiento es de verdad: vale hasta la fecha 'hasta'
-     y después la guía cuesta 'despues'. El contador de 7-errores.html cuenta hasta
-     esa fecha y, al pasarla, todas las páginas muestran solo 'despues'. ESE DÍA HAY
-     QUE SUBIR EL PRECIO EN HOTMART (si no, la página y el pago no coinciden). Para
-     alargar el lanzamiento, se cambia 'hasta' antes de que llegue la fecha, nunca
-     después (un contador que vuelve a empezar es un engaño).
    - compradores: el descuento especial de quien compró la guía, para su próxima
      compra. 'cupon' es el código del cupón creado en Hotmart (Productos > tu
      producto > Cupones); vacío = el comprador lo pide por mensaje directo.
@@ -38,7 +32,7 @@
 var ENLACES = {
   sitio: 'https://www.entrenacontor.com/',
   checkout: {
-    errores: 'https://pay.hotmart.com/C108698676L',   // Los 7 errores (US$3,99 de lanzamiento, luego US$6,99)
+    errores: 'https://pay.hotmart.com/C108698676L',   // Los 7 errores (US$3,99)
     // las que vienen: mientras estén vacías, su tarjeta dice "Avísame" y lleva a la lista de espera;
     // al poner el link (y su precio abajo) pasa sola a "La quiero"
     hyrox: '',         // Cómo prepararte para un HYROX
@@ -48,7 +42,7 @@ var ENLACES = {
     rutinas: ''        // Rutina de 12 semanas
   },
   precios: {
-    errores: 'US$3,99',   // el precio de lanzamiento (ver lanzamiento)
+    errores: 'US$3,99',   // precio fijo, sin fecha
     hyrox: '', ironman: '', ultraman: '', garmin: '',   // se llenan el día que salgan
     rutinas: ''           // sin precio publicado por ahora (pedido del autor)
   },
@@ -56,9 +50,6 @@ var ENLACES = {
     instagram: 'https://www.instagram.com/entrenacontor/',
     tiktok: 'https://www.tiktok.com/@entrenacontor',
     youtube: 'https://www.youtube.com/@eltorvick'
-  },
-  lanzamiento: {
-    errores: { hasta: '2027-01-07T23:59:59-05:00', despues: 'US$6,99' }
   },
   compradores: { cupon: '', reclamar: 'https://www.instagram.com/entrenacontor/' },
   legal: { terminos: 'terminos.html', privacidad: 'privacidad.html', reembolsos: 'reembolsos.html' },

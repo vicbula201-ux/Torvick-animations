@@ -19,7 +19,7 @@ plantillas.jsx (PL), vivo.jsx (V), top3.jsx (TOP3)          estilo 2 y formatos 
 tor3d.jsx (TOR3D), escena3d.jsx (E3)                         Tor 3D (three.js)
 cine-tor / cine3d / cine-luz / cine-mundo / cine-hud.jsx      el estilo cine (CINET, CINE)
 cine-tomas / cine-lugares / cine-deportes / cine-maquinas.jsx  el taller de tomas, lugares, poses y autos (CINE)
-cine-montana / cine-nieve / cine-gym / cine-sitios.jsx  montañas, ejercicios y lugares con C.kit (CINE)
+cine-montana / cine-nieve / cine-gym / cine-barra / cine-sitios.jsx  montañas, ejercicios, barra y lugares con C.kit (CINE)
 cine-malecon / cine-quilla / cine-mando.jsx  el malecón de Barranquilla; comando, buceo, playa y cuartel (CINE)
 cine-aire / agua / ola / arena / via / octagono / templo / selva / estadio / apalaches.jsx  los mundos de deporte (CINE)
 cine-agarre.jsx, cine-andes.jsx  cómo se agarra cada cosa (lápiz, hoja, cigarro...) y el gesto de loco; llantas de verdad, nevados y la carretera en zetas (CINE)

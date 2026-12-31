@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Los 7 errores que frenan tu progreso en el gimnasio · Entrena con Tor</title>
-<meta name="description" content="Guía ilustrada con Tor, de 24 páginas: los 7 errores que te frenan en el gimnasio, cómo darte cuenta si los cometes y cómo arreglarlos. Con un test, un plan de 4 semanas y un registro para imprimir. Precio de lanzamiento, pago único.">
+<meta name="description" content="Guía ilustrada con Tor, de 24 páginas: los 7 errores que te frenan en el gimnasio, cómo darte cuenta si los cometes y cómo arreglarlos. Con un test, un plan de 4 semanas y un registro para imprimir. Pago único.">
 <meta property="og:title" content="Los 7 errores que frenan tu progreso en el gimnasio">
 <meta property="og:description" content="Si entrenas y no cambias, es muy probable que estés cometiendo alguno de los 7 errores más comunes. Tor te enseña a arreglarlos.">
 <meta property="og:image" content="img/errores/portada.jpg">
@@ -20,10 +20,7 @@
   Las muestras de img/errores/ (borrosa-XX.jpg, para no adelantar el contenido) salen de las hojas reales del PDF de venta: si cambia la
   guía, se vuelven a sacar con  node herramientas/ebook.js ebooks/7-errores.html --hojas <carpeta>
   (ver CLAUDE.md, "Landing de la tienda").
-  El precio de lanzamiento (US$3,99) vale hasta ENLACES.lanzamiento.errores.hasta; el contador cuenta
-  hasta esa fecha y, al pasarla, la página esconde todo lo de [data-lanza] y muestra el precio normal
-  (despues, US$6,99). Ese día hay que subir el precio en Hotmart. Nada de contadores que se reinician
-  por visitante: la fecha es la misma para todos (ver CLAUDE.md, "Landing de la tienda").
+  Precio fijo, sin lanzamiento ni cuenta atrás (pedido del autor, 31 de diciembre de 2026).
   Para los anuncios, usar el link con sus utm: 7-errores.html?utm_source=meta&utm_campaign=errores-1
   (el origen llega solo a Hotmart en sck y en los utm).
 -->
@@ -91,12 +88,7 @@
   .oferta { display: flex; align-items: center; gap: 14px 18px; flex-wrap: wrap; margin: 22px 0 16px; }
   .precio { font-family: 'Archivo Black', sans-serif; font-size: 46px; line-height: 1; }
   .precio small { font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700; font-size: 16px; margin-left: 6px; }
-  .lanzamiento { display: inline-block; background: var(--red); color: var(--blanco); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; padding: 4px 10px; border-radius: 8px; transform: rotate(-3deg); }
   [hidden] { display: none !important; }
-  .despues { font-weight: 700; font-size: 16px; color: #4a443e; line-height: 1.2; }
-  .despues s { text-decoration-thickness: 2px; text-decoration-color: var(--red); font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 20px; color: var(--ink); }
-  .contador { display: inline-grid; gap: 8px; margin: 0 0 18px; }
-  .contador-t { font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; }
   .cifras { display: flex; gap: 8px; }
   .cifras span { display: grid; justify-items: center; min-width: 64px; background: var(--ink); color: var(--blanco); border-radius: 12px; padding: 7px 6px 5px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; box-shadow: 3px 3px 0 var(--yel); }
   .cifras b { font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 28px; line-height: 1.05; color: var(--yel); font-variant-numeric: tabular-nums; }
@@ -235,7 +227,6 @@
   .barra .que { flex: 1; min-width: 0; line-height: 1.15; }
   .barra .que b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 20px; }
   .barra .que span { font-size: 14px; font-weight: 600; color: #4a443e; }
-  .barra .que .reloj { color: var(--red); font-variant-numeric: tabular-nums; }
   .barra .boton { padding: 12px 16px; font-size: 15px; }
 
   .entra { opacity: 0; transform: translateY(16px) scale(0.97); }
@@ -283,13 +274,7 @@
         <h1>¿Entrenas y no cambias? Probablemente cometes alguno de estos <span class="resalta">7 errores</span>.</h1>
         <p class="bajada">Haz el test de 30 segundos y descubre cuántos cometes tú. La guía te dice cuáles son, cómo darte cuenta y cómo arreglarlos, con una hoja práctica para cada uno y un plan de 4 semanas.</p>
         <div class="oferta">
-          <span class="lanzamiento" data-lanza>Precio de lanzamiento</span>
           <span class="precio"><span data-precio="errores">US$3,99</span><small>pago único</small></span>
-          <span class="despues" data-lanza>Precio normal <s data-despues>US$6,99</s><br>desde el <span data-sigue>8 de enero</span></span>
-        </div>
-        <div class="contador" data-lanza>
-          <p class="contador-t">El precio de lanzamiento termina en</p>
-          <div class="cifras" data-cifras><span><b>--</b>días</span><span><b>--</b>horas</span><span><b>--</b>min</span><span><b>--</b>seg</span></div>
         </div>
         <div class="botones"><a class="boton negro" id="cta-hero" data-producto="errores" data-sin-link="#comprar" href="#comprar">Quiero la guía</a><a class="boton blanco" href="#test">Hacer el test</a></div>
         <p class="confianza"><b>PDF al instante en tu correo</b> · Garantía de 7 días · Pago seguro con Hotmart</p>
@@ -456,7 +441,6 @@
       <div class="compra entra">
         <div class="tapa"><img src="img/errores/portada.jpg" alt="Portada de la guía Los 7 errores que frenan tu progreso en el gimnasio"></div>
         <div>
-          <span class="lanzamiento" data-lanza>Precio de lanzamiento</span>
           <h2 style="margin-top:12px">Los 7 errores que frenan tu progreso en el gimnasio</h2>
           <ul class="lista" style="margin-top:16px">
             <li><img src="img/visto.svg" alt="">PDF ilustrado de 24 páginas, para el celular o para imprimir</li>
@@ -468,11 +452,6 @@
           </ul>
           <div class="pago">
             <span class="precio"><span data-precio="errores">US$3,99</span><small>pago único</small></span>
-            <span class="despues" data-lanza>Precio normal <s data-despues>US$6,99</s><br>desde el <span data-sigue>8 de enero</span></span>
-          </div>
-          <div class="contador" data-lanza>
-            <p class="contador-t">El lanzamiento termina en</p>
-            <div class="cifras" data-cifras><span><b>--</b>días</span><span><b>--</b>horas</span><span><b>--</b>min</span><span><b>--</b>seg</span></div>
           </div>
           <div><a class="boton negro" id="cta-compra" data-producto="errores" data-sin-link="#comprar" href="#comprar">Quiero la guía</a></div>
           <p class="confianza">Sin suscripción. Pagas con tarjeta o con los medios de pago que Hotmart ofrece en tu país, y el PDF te llega al correo.</p>
@@ -511,7 +490,6 @@
       <div class="faq">
         <details class="entra"><summary>¿Cómo la recibo?</summary><p>Apenas pagas, Hotmart te manda el acceso a tu correo (revisa también la carpeta de promociones). Descargas el PDF y lo lees en el celular o lo imprimes.</p></details>
         <details class="entra"><summary>¿Es una suscripción?</summary><p>No. Es un pago único de <span data-precio="errores">US$3,99</span> y la guía es tuya.</p></details>
-        <details class="entra" data-lanza><summary>¿Por qué cuesta tan poco?</summary><p>Es el precio de lanzamiento: vale hasta el <span data-fin>7 de enero</span>. Desde el <span data-sigue>8 de enero</span>, la guía cuesta <span data-despues>US$6,99</span>. Quiero que conozcas cómo explica Tor con algo que puedas aplicar desde el primer día.</p></details>
         <details class="entra"><summary>¿Sirve si estoy empezando?</summary><p>Sí: así evitas estos errores desde el principio. Y si ya entrenas y no avanzas, es justo para ti.</p></details>
         <details class="entra"><summary>¿Sirve si entreno en casa?</summary><p>Sí. Los 7 errores valen entrenes donde entrenes; algunos ejemplos usan ejercicios de gimnasio.</p></details>
         <details class="entra"><summary>¿Y si después quiero un plan completo?</summary><p>Para eso está la <a href="index.html#p-rutinas">Rutina para principiantes</a>: 12 semanas, día por día. La guía te muestra qué te frena; la rutina te dice qué hacer cada día. Y por comprar la guía tienes un <b>descuento especial</b> en tu próxima compra: en la última hoja te decimos cómo usarlo.</p></details>
@@ -528,7 +506,7 @@
       <h2>Arregla un error esta semana</h2>
       <p style="font-size:20px">La guía completa, una hoja práctica por error y tu plan de 4 semanas.</p>
       <a class="boton negro" style="margin-top:20px" id="cta-cierre" data-producto="errores" data-sin-link="#comprar" href="#comprar">Quiero la guía · <span data-precio="errores">US$3,99</span></a>
-      <p class="confianza"><span data-lanza>Precio de lanzamiento hasta el <span data-fin>7 de enero</span> · </span>Pago único · PDF al instante · Garantía de 7 días</p>
+      <p class="confianza">Pago único · PDF al instante · Garantía de 7 días</p>
     </div>
   </section>
 </main>
@@ -548,7 +526,7 @@
 </footer>
 
 <div class="barra" id="barra">
-  <p class="que"><b data-precio="errores">US$3,99</b><span data-lanza>Lanzamiento: termina en <span class="reloj" data-reloj>--</span></span><span data-tras-lanza hidden>Los 7 errores · PDF al instante</span></p>
+  <p class="que"><b data-precio="errores">US$3,99</b><span>Los 7 errores · PDF al instante</span></p>
   <a class="boton negro" data-producto="errores" data-sin-link="#comprar" href="#comprar">Comprar</a>
 </div>
 
@@ -571,21 +549,6 @@
       new IntersectionObserver(function (es) { arriba = es[0].isIntersecting; pon(); }).observe($('#cta-hero'));
       new IntersectionObserver(function (es) { compra = es[0].isIntersecting; pon(); }, { threshold: 0.3 }).observe($('#comprar'));
     } else { vistos.forEach(function (el) { el.classList.add('visto'); }); }
-
-    // el contador del precio de lanzamiento: la misma fecha para todos (enlaces.js)
-    // (tienda.js ya escondió lo del lanzamiento si terminó y puso las fechas; aquí solo corre el contador)
-    var L = TIENDA.lanzamiento('errores');
-    if (L && L.activo) {
-      var dos = function (n) { return (n < 10 ? '0' : '') + n; };
-      var late = function () {
-        var ms = L.fin - Date.now();
-        if (ms <= 0) { location.reload(); return; }
-        var t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), sg = t % 60;
-        $$('[data-cifras]').forEach(function (c) { var b = c.querySelectorAll('b'); b[0].textContent = d; b[1].textContent = dos(h); b[2].textContent = dos(m); b[3].textContent = dos(sg); });
-        $$('[data-reloj]').forEach(function (el) { el.textContent = (d ? d + ' d ' : '') + dos(h) + ':' + dos(m) + ':' + dos(sg); });
-      };
-      late(); setInterval(late, 1000);
-    }
 
     // el test: cada respuesta enciende su carta (lo cometes / vas bien), sin decir cual es el error
     var PREG = [

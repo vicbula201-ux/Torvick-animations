@@ -12,29 +12,24 @@
    el producto y los textos; un comentario solo se publica con su permiso.
 2. **Producto de entrada: la guía de 24 hojas** (diciembre de 2026: se amplió de 12 a 24 para
    que valga más; una sola versión, no dos), vendida con contenido y anuncios que llevan a
-   `tienda/7-errores.html`. **Precio de lanzamiento US$3,99 hasta el 7 de enero de 2027 (se alargó el 17 de diciembre, antes de que terminara, para cubrir el lanzamiento del 1 de enero);
-   desde el 8 de enero, US$6,99** (`ENLACES.lanzamiento`). Tiene que valer por sí sola: el
+   `tienda/7-errores.html`. **Cuesta US$3,99, precio fijo** (pedido del autor, 31 de diciembre de 2026: "sin
+   fecha de lanzamiento ni countdown, simplemente está el ebook publicado y listo"). Tiene que valer por sí sola: el
    test, una hoja de "manos a la obra" por error, el plan de 4 semanas y el registro.
 3. **Producto siguiente: la Rutina para principiantes** (12 semanas). **Su precio no se
    publica por ahora** (pedido del autor): quien compra la guía tiene un **descuento especial**
    en la próxima compra (`ENLACES.compradores`). Se ofrece al final del PDF, en la página de
    gracias y en el seguimiento por correo (solo a quien aceptó recibirlo).
 
-Reglas de la oferta (el autor pidió "decir que cuesta 6,99 y que el lanzamiento es 3,99" con un
-contador): se hace **de verdad**, no como truco. El US$6,99 es el precio que la guía va a tener
-de verdad desde el 8 de enero, y la página lo dice así ("Precio normal US$6,99 desde el 8 de
-enero"); el contador cuenta hasta esa misma fecha, igual para todos (nunca uno que se reinicia
-por visitante); al pasar la fecha, `tienda.js` esconde todo lo del lanzamiento (`[data-lanza]`) y
-los botones dicen el precio normal solos. **Ese día hay que subir el precio en Hotmart.** Para
-alargar el lanzamiento, se cambia la fecha antes de que termine, nunca después. Nada de "antes
-US$X" ni ahorros inventados (un precio de referencia falso es publicidad engañosa: en Colombia lo
-sanciona la SIC). El código del cupón de comprador va solo en el PDF (las páginas son públicas).
+Reglas de la oferta: **sin fecha de lanzamiento, sin contador y sin "precio normal"**. Lo que se vende está publicado
+y cuesta lo que dice. Nada de "antes US$X" ni ahorros inventados (un precio de referencia falso es publicidad engañosa: en
+Colombia lo sanciona la SIC). Si el precio cambia, se cambia en Hotmart y en `ENLACES.precios` el mismo día. Cada guía que
+salga se promociona con su propio video (los 7 errores: `siete-errores-3d.jsx`). El código del cupón de comprador va solo en
+el PDF (las páginas son públicas).
 Ya no hay "guía gratis" en ninguna página pública.
 
 **Configuración común: `tienda/enlaces.js`** (lo único que se llena antes de publicar):
 `sitio`, `checkout.<guía>` (links de pago de Hotmart; vacío = lista de espera), `precios`
-(lo que dicen los botones, el PDF y Tor), `lanzamiento` (`errores: { hasta, despues }`: la fecha
-del fin del precio de lanzamiento y el precio que sigue; `TIENDA.precio()` lo aplica solo),
+(lo que dicen los botones, el PDF y Tor),
 `compradores` (`cupon`: el código de Hotmart del descuento de comprador, que el PDF dice en su
 última hoja; vacío = pedirlo por mensaje directo con la palabra DESCUENTO), `redes`, `formulario`
 (herramienta de correo del seguimiento de compra; la lista de espera no lo usa),
@@ -61,9 +56,7 @@ candado, **sin pista** (pedido del autor), y LO COMETES / VAS BIEN; al final "Co
 botón de compra), las hojas reales **borrosas** con el sello "Se desbloquea con la guía" y **sin pie de
 foto**, la semana 1 y la checklist con las tareas tapadas, tres datos con su estudio que nombran el
 error solo por su número ("evidencia científica", no "estudios", en los títulos), la caja de compra
-(garantía de 7 días), quién está detrás, preguntas y una barra de compra fija en el celular. El precio
-de lanzamiento va con "Precio normal US$6,99 desde el 8 de enero" y **un contador** (días, horas,
-minutos y segundos) en la portada y en la compra, y en la barra fija; todo eso es `[data-lanza]`. Se
+(garantía de 7 días), quién está detrás, preguntas y una barra de compra fija en el celular, con el precio. Se
 dice "barriga", no "panza".
 **`gracias-7-errores.html`** (la página de agradecimiento externa de Hotmart; con
 `?estado=pendiente` para PSE/Efecty): dónde llega la guía, el permiso para el
@@ -81,12 +74,14 @@ cambia el dominio, se cambia `sitio` y se vuelve a exportar el PDF (su link a la
 ## TorvickSports: el apartado y su página (`tienda/torvicksports.html`)
 
 Pedido del autor (30 de diciembre de 2026): **TorvickSports** es la comunidad de WhatsApp donde
-se aprende a hacer lo que se ve en Entrena con Tor. En público se explica con **la obra y el taller** (dibujo `.duo`); la
+se aprende a hacer lo que se ve en Entrena con Tor. La frase del autor es **"Tor es la obra, TorvickSports el taller que hace
+la obra"** (dibujo `.duo`) y el lema, "Aprende, conecta y crece en el mundo del deporte". No se dice "mayores de 18": también
+pueden entrar estudiantes. En el mensaje para copiar, lo que hay que cambiar va como `xxx`, sin corchetes. La
 "panadería" es solo para hablar entre nosotros: al autor le sonó raro escrita. En la tienda es secundaria: el protagonista sigue siendo Tor.
 
 - **El nombre** se escribe TorvickSports (con K y junto) en todas partes.
-- **El apartado** es `#torvicksports` en `index.html` (`.taller`), después de "quién está detrás" y antes de la
-  garantía. Es el único bloque con otra identidad: azul petróleo `#063B4F`, naranja `#FF8A00` y crema `#FFFCF6`. Tor
+- **El apartado** es `#torvicksports` en `index.html` (`.taller`), después de "quién está detrás" y antes de las
+  preguntas (que tienen dos sobre la comunidad). Es el único bloque con otra identidad: azul petróleo `#063B4F`, naranja `#FF8A00` y crema `#FFFCF6`. Tor
   también invita desde su saludo ("Hacer animaciones", `comunidad()` en el script) y hay un link en el pie.
 - **La página** `torvicksports.html` se comparte como `https://www.entrenacontor.com/torvicksports` con su
   `?utm_source=...&utm_campaign=...`. Siempre se comparte la página, no el link de WhatsApp.
@@ -112,10 +107,16 @@ reto?"**. Es estática (sin React ni compilación) y va en este orden:
    `img/guias/<id>.jpg` y su tapa real `tapa-<id>.jpg`) y, en "Desde cero", **los 7 errores** (`#p-errores`, a la
    venta) y **la rutina** (`#p-rutinas`, en lista de espera). `gracias-7-errores.html` enlaza a `#p-rutinas`: no
    borrar ese id. Debajo va el aviso de que son **guías independientes, sin aval de esas marcas**.
-3. **`#lista`**: la lista de espera. 4. **`#videos`**: el teléfono con el comienzo de 4 videos (Ultraman, HYROX,
-   Red Bull 400 y press militar), sin audio. 5. Antes/después, referidos (cupón de 25 % para la próxima guía),
-   **calculadora**, quién está detrás, el bloque **para marcas, eventos e historias** (`#marcas`, con cifras reales
-   y fechadas; el botón abre el mensaje directo), garantía, preguntas y cierre.
+3. **La garantía de 7 días**, pegada al catálogo. 4. **`#lista`**: la lista de espera. 5. **`#videos`**: el teléfono con el
+   comienzo de 7 videos sin audio (Ultraman, Red Bull 400, Alto de Letras, HYROX, Garmin, primera dominada y muscle up; los dos
+   últimos son `primera-dominada-3d.jsx` y `primer-muscle-up-3d.jsx`, hechos solo para eso). 6. Referidos (cupón de 25 % para la
+   próxima guía), quién está detrás, el bloque **para marcas, eventos e historias** (`#marcas`), TorvickSports, preguntas y cierre.
+
+**Las cifras** (`.vistas`, en `#marcas` y en `torvicksports.html`) son las vistas de Instagram que mostró el autor el 31 de
+diciembre de 2026: Ultraman 170 mil, Red Bull 400 156 mil, Alto de Letras 151 mil e HYROX 103 mil. Van con su fecha.
+
+**Lo que se quitó** (31 de diciembre de 2026, pedido del autor): el antes/después "¿Te pasa esto?" y la calculadora de qué comer,
+porque eran de la versión centrada solo en ejercicios. Están en el commit `91a61e4` si hacen falta.
 
 **Sacar una guía a la venta:** poner su link en `ENLACES.checkout.<id>` y su precio en `ENLACES.precios.<id>`
 (`enlaces.js`). Su tarjeta pasa sola de "Avísame" a "La quiero · precio" y la etiqueta a "Disponible hoy". Hasta
@@ -147,9 +148,7 @@ normal entran bien.
 La imagen que sale al compartir el link es `img/compartir.jpg` (1200x630) y su dirección en el `<head>` tiene
 que ser completa (`https://...`).
 
-La **calculadora** (pedido del autor: no la misma comida tres veces): el día se reparte en **desayuno, almuerzo,
-cena y 0 a 2 meriendas** (`REPARTO`), cada una con **su menú** (`TIEMPOS`), su plato y sus porciones, y abajo "Tu
-día completo"; las kcal salen de sumar los macros. **Referidos:** cada quien crea su link `?ref=código`; el código
+**Referidos:** cada quien crea su link `?ref=código`; el código
 viaja al checkout de Hotmart como `sck=ref-código` y el cupón se manda a mano. La palabra "gym" no se usa (pedido
 del autor): se dice ejercicio o entrenar. Misma identidad que los videos (blanco, trazo INK, paleta de cinco, Archivo
 Black + Barlow Semi Condensed, rótulos negros con punta, sombras duras). Los dibujos de `tienda/img/` son SVG
