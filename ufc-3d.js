@@ -491,11 +491,11 @@
       sinSitio: true,
       lugar: L,
       luz: Object.assign({}, LUZ.arena, {
-        sol: norma([0.30, 0.55, -0.78]),
-        solK: 2.1,
-        ambK: 0.40,
-        horK: 0.36,
-        dens: 0.022
+        sol: norma([0.82, 0.50, 0.42]),
+        solK: 2.0,
+        ambK: 0.36,
+        horK: 0.32,
+        dens: 0.018
       }),
       sombraR: 3.2,
       desde: 0.6,
@@ -850,6 +850,31 @@
       }
     };
   }
+  // la luz de la tarima: un filo amarillo y otro azul por detras de la figura, haces que barren y flashes
+  function recortePe(k, al, fijo) {
+    return function (F) {
+      var z = fijo || (F[0] ? F[0].torax.o : [0, 1.3, 0]),
+        at = fijo || z[1] > 1.6 ? -2.3 : z[2] - 1.6;
+      return [{
+        p: [z[0] - 1.5, z[1] + 1.0, at],
+        alcance: al,
+        color: 0xFFD27A,
+        k: k
+      }, {
+        p: [z[0] + 1.6, z[1] + 0.8, at],
+        alcance: al,
+        color: 0x5C9CFF,
+        k: 8
+      }];
+    };
+  }
+  function hacesPe(e, u, t, F, to, v) {
+    if (v && v.der) for (var i = 0; i < 5; i++) {
+      var x = -5.2 + i * 2.6;
+      C.haz(e, v, [x, 6.2, -2.4], [x + 1.5 * Math.sin(t * 0.8 + i * 1.9), 0.4, 0.6], 0.10, 0.95, i % 2 ? [1.0, 0.82, 0.5] : [0.55, 0.72, 1.0], 0.13);
+    }
+    C.flashes(e, t, 0.35);
+  }
   function escalera(a, b, n, I, W, c) {
     k.plano(a, b, n, 'tarima', {
       sinSitio: true,
@@ -857,6 +882,8 @@
       luz: LUZ.pesaje,
       sombraR: 3.2,
       desde: 0,
+      luces: recortePe(9, 4.5),
+      polvo: hacesPe,
       figs: I.map(function (i, j) {
         return luchador(i, W[j], a);
       }),
@@ -871,47 +898,64 @@
       cam: c
     });
   }
-  k.plano(11.16, 13.55, 'varios pesos', 'tarima', {
-    sinSitio: true,
-    lugar: LPE,
-    luz: LUZ.pesaje,
-    sombraR: 6,
-    desde: 0,
-    figs: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) {
-      var f = luchador(i, 99, 11.16);
-      if (i !== 4) f.modelo = Object.assign({}, f.modelo, {
-        lejos: true
-      });
-      return f;
-    }),
-    obj: function (ob, u, t) {
-      G.pesaje(ob, t, {
-        telon: false
-      });
-      KG.forEach(function (q, i) {
-        G.escalon(ob, i, XE(i), HE(i), q[0], q[1]);
-      });
-    },
-    cam: cam([-7.2, 1.7, 4.6], [-1.6, 1.6, -0.6], [-5.6, 2.6, 7.6], [-0.6, 2.0, -0.6], [50, 54], {
-      r: [-5, 0]
-    })
-  });
+  function todos(a, b, n, c) {
+    k.plano(a, b, n, 'tarima', {
+      sinSitio: true,
+      lugar: LPE,
+      luz: LUZ.pesaje,
+      sombraR: 6,
+      desde: a - 11.16,
+      luces: recortePe(12, 9, [0, 2.6, -0.6]),
+      polvo: hacesPe,
+      figs: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) {
+        var f = luchador(i, 99, 11.16);
+        if (i !== 4) f.modelo = Object.assign({}, f.modelo, {
+          lejos: true
+        });
+        return f;
+      }),
+      obj: function (ob, u, t) {
+        G.pesaje(ob, t, {
+          telon: false
+        });
+        KG.forEach(function (q, i) {
+          G.escalon(ob, i, XE(i), HE(i), q[0], q[1]);
+        });
+      },
+      cam: c
+    });
+  }
+  todos(11.16, 12.42, 'varios pesos', cam([-6.9, 1.25, 1.5], [-3.6, 1.62, -0.6], [-3.9, 1.55, 1.9], [-0.9, 2.05, -0.6], [56, 54], {
+    r: [-7, -2]
+  }));
+  todos(12.42, 13.55, 'los nueve', cam([5.6, 2.15, 1.7], [2.6, 2.62, -0.6], [3.3, 2.05, 2.5], [0.9, 2.45, -0.6], [56, 58], {
+    r: [6, 1]
+  }));
   function tira(i, j, W) {
     return function (q, t) {
       var x,
-        c = 0;
-      for (var n = 0; n < W.length; n++) c += n ? suave(W[n] - 0.42, W[n] + 0.05, t) : 0;
+        c = 0,
+        n,
+        s,
+        r = 0;
+      for (n = 0; n < W.length; n++) {
+        s = n ? suave(W[n] - 0.42, W[n] + 0.05, t) : 1;
+        if (n) c += s;
+        r = lerp(r, clamp((t - W[n] + (n ? 0.05 : 0.40)) / 1.25, 0, 1), s);
+      }
       x = i + c;
-      var m = C.mano(t, 0.012, i),
+      var m = C.mano(t, 0.018, i),
+        l = Math.cos(x * Math.PI),
         X = XE(x),
         H = HE(x);
       return {
-        p: [X + 0.35 + m[0], H + 1.05 + m[1], 3.15],
-        m: [X, H + 0.98, -0.6],
-        fov: 50,
+        p: [X + 0.95 * l + m[0], H + 0.62 + 0.20 * r + m[1], 2.55 - 0.30 * r],
+        m: [X, H + 1.06 + 0.06 * r, -0.6],
+        fov: 52,
+        rola: l * (4 - 3 * r),
         libre: true,
         ap: 0.006,
-        foco: 3.4
+        foco: 3.1
       };
     };
   }
@@ -1045,10 +1089,17 @@
       lugar: LPE,
       luz: LUZ.pesaje,
       sombraR: 3.4,
-      desde: 0
+      desde: 0,
+      luces: recortePe(8, 4.5)
     }, q, {
+      polvo: function (e, u, t, F, to, v) {
+        hacesPe(e, u, t, F, to, v);
+        if (q.polvo) q.polvo(e, u);
+      },
       obj: function (ob, u, t, F) {
-        G.pesaje(ob, t);
+        G.pesaje(ob, t, {
+          telon: q.telon
+        });
         G.basculaP(ob, [0, 0, 0], 0);
         if (q.obj) q.obj(ob, u, t, F);
       }
@@ -1083,7 +1134,7 @@
   }
   pesaje(31.42, 33.20, 'la bascula', {
     figs: [],
-    cam: cam([1.25, 0.55, 1.9], [0, 0.75, 0.1], [0.65, 0.75, 2.1], [0, 0.95, 0.1], [46, 44], {
+    cam: cam([-1.25, 0.50, 2.0], [0.22, 0.62, 0.05], [-0.55, 0.80, 2.5], [0.20, 0.86, 0.05], [50, 48], {
       r: [-6, 0]
     })
   });
@@ -1103,6 +1154,7 @@
     return p;
   }
   pesaje(33.20, 35.30, 'tu primer rival', {
+    telon: false,
     figs: [{
       modelo: de({
         manoL: 'relajada',
@@ -1988,7 +2040,7 @@
       vo: 'Y tú, ¿te animas a pelear algún día en la UFC? Te leo en los comentarios.'
     }],
     etapas: [[31.47, 33.12, 1, 'LA BÁSCULA', 74], [40.77, 43.37, 2, 'EL OCTÁGONO', 72], [49.47, 52.07, 3, 'CAMBIO DE PLANO', 62], [60.0, 61.77, 4, 'LA ESQUINA', 74]],
-    rotulos: [[0.03, 1.60, '¿ESTÁS *LOCO*?', 1.3], [2.33, 4.04, 'EL *TÍTULO* MUNDIAL', 1.0], [5.98, 6.94, 'LA MÁS *GRANDE*', 1.1], [7.02, 9.48, 'ARTES MARCIALES *MIXTAS*', 0.84], [11.24, 13.47, '*9* PESOS', 1.4]].concat(PES.map(function (q, i) {
+    rotulos: [[0.03, 1.60, '¿ESTÁS *LOCO*?', 1.3], [2.84, 4.04, 'EL *TÍTULO* MUNDIAL', 1.0], [5.98, 6.94, 'LA MÁS *GRANDE*', 1.1], [7.02, 9.48, 'ARTES MARCIALES *MIXTAS*', 0.84], [11.24, 13.47, '*9* PESOS', 1.4]].concat(PES.map(function (q, i) {
       return [q[0], q[1], KG[i][0] === 'SEMIPESADO' ? '*SEMIPESADO*' : 'PESO *' + KG[i][0] + '*', 1.15];
     }), [[23.01, 25.92, 'PESO *LIGERO*', 1.2], [27.68, 29.02, 'EL *CORTE*', 1.3], [33.28, 35.22, 'TU PRIMER *RIVAL*', 1.05], [39.03, 40.64, '¡DISTE EL *PESO*!', 1.1], [45.78, 47.47, 'SIN *TREGUA*', 1.25], [47.63, 49.34, 'CRUCE DE *GOLPES*', 1.0], [52.23, 53.77, 'DE *PIE*', 1.35], [53.93, 55.47, 'EL *DERRIBO*', 1.2], [55.63, 56.87, '¡AL *PISO*!', 1.3], [57.03, 59.87, 'DEFIÉNDETE *YA*', 1.1], [64.98, 66.97, 'TOMA *AGUA*', 1.25], [67.13, 68.77, 'NUEVO *PLAN*', 1.25], [68.93, 70.10, '¡A *PELEAR*!', 1.3], [73.83, 76.52, 'LOS *JUECES*', 1.25], [76.68, 77.87, 'LA *DECISIÓN*', 1.15], [78.03, 80.29, 'UNA VERDADERA *LOCURA*', 0.9], [80.45, 83.12, '¿TE *ANIMAS*?', 1.25]]),
     fichas: PES.map(function (q, i) {
@@ -2100,7 +2152,7 @@
       animas: 'amarillo',
       comentarios: 'amarillo'
     },
-    suena: [['publico', 0.0, 0.5], ['whoosh', 0.16, 0.4], ['whoosh', 0.67, 0.4], ['whoosh', 1.63, 0.42], ['bien', 2.33, 0.25], ['whoosh', 2.28, 0.36], ['publico', 2.3, 0.6], ['whoosh', 3.22, 0.44], ['whoosh', 4.06, 0.36], ['whoosh', 5.02, 0.34], ['whoosh', 5.90, 0.34], ['publico', 5.95, 0.5], ['whoosh', 6.94, 0.34], ['whoosh', 7.82, 0.36], ['golpe', 8.66, 0.5], ['whoosh', 8.68, 0.32], ['whoosh', 9.50, 0.36], ['publico', 10.9, 0.6], ['whoosh', 11.12, 0.36], ['whoosh', 13.51, 0.32], ['pop', 13.95, 0.45], ['pop', 14.95, 0.45], ['pop', 15.85, 0.45], ['whoosh', 16.41, 0.3], ['pop', 16.75, 0.45], ['ding', 17.75, 0.35], ['pop', 18.85, 0.45], ['whoosh', 19.41, 0.3], ['pop', 19.75, 0.45], ['pop', 20.5, 0.45], ['golpe', 22.25, 0.5], ['whoosh', 22.89, 0.36]].concat(GO.map(function (g) {
+    suena: [['publico', 0.0, 0.5], ['whoosh', 0.16, 0.4], ['whoosh', 0.67, 0.4], ['whoosh', 1.63, 0.42], ['bien', 2.33, 0.25], ['whoosh', 2.28, 0.36], ['publico', 2.3, 0.6], ['whoosh', 3.22, 0.44], ['whoosh', 4.06, 0.36], ['whoosh', 5.02, 0.34], ['whoosh', 5.90, 0.34], ['publico', 5.95, 0.5], ['whoosh', 6.94, 0.34], ['whoosh', 7.82, 0.36], ['golpe', 8.66, 0.5], ['whoosh', 8.68, 0.32], ['whoosh', 9.50, 0.36], ['publico', 10.9, 0.6], ['whoosh', 11.12, 0.36], ['whoosh', 12.38, 0.30], ['whoosh', 13.51, 0.32], ['pop', 13.95, 0.45], ['pop', 14.95, 0.45], ['pop', 15.85, 0.45], ['whoosh', 16.41, 0.3], ['pop', 16.75, 0.45], ['ding', 17.75, 0.35], ['pop', 18.85, 0.45], ['whoosh', 19.41, 0.3], ['pop', 19.75, 0.45], ['pop', 20.5, 0.45], ['golpe', 22.25, 0.5], ['whoosh', 22.89, 0.36]].concat(GO.map(function (g) {
       return ['golpe', 22.93 + g, 0.5];
     }), [['whoosh', 24.38, 0.3], ['whoosh', 37.06, 0.3], ['whoosh', 42.02, 0.34], ['whoosh', 44.62, 0.3], ['whoosh', 50.68, 0.32], ['whoosh', 58.38, 0.32], ['whoosh', 63.32, 0.3], ['whoosh', 71.36, 0.3], ['whoosh', 72.48, 0.3], ['whoosh', 79.12, 0.36], ['whoosh', 25.96, 0.34], ['ding', 27.06, 0.3], ['whoosh', 27.56, 0.34], ['jadeo', 27.7, 0.4], ['whoosh', 29.06, 0.36], ['publico', 29.1, 0.5], ['whoosh', 31.38, 0.38], ['whoosh', 33.16, 0.32], ['metal', 33.3, 0.2], ['whoosh', 35.26, 0.32], ['ding', 37.32, 0.4], ['whoosh', 38.91, 0.36], ['bien', 39.0, 0.35], ['publico', 39.0, 0.6], ['whoosh', 40.68, 0.38], ['publico', 40.8, 0.6], ['whoosh', 43.41, 0.34], ['campana', 45.15, 0.35], ['whoosh', 45.66, 0.36], ['whoosh', 47.51, 0.36], ['publico', 48.5, 0.6], ['whoosh', 49.38, 0.38], ['publico', 49.6, 0.4], ['whoosh', 52.11, 0.36], ['whoosh', 53.81, 0.4], ['whoosh', 54.5, 0.35], ['golpe', 55.65, 0.9], ['publico', 55.7, 0.6], ['whoosh', 56.91, 0.32], ['jadeo', 57.2, 0.4], ['jadeo', 58.6, 0.4], ['campana', 59.95, 0.4], ['whoosh', 59.91, 0.36], ['whoosh', 61.81, 0.32], ['jadeo', 62.0, 0.45], ['jadeo', 63.5, 0.4], ['whoosh', 64.86, 0.32], ['agua', 65.3, 0.35], ['whoosh', 67.01, 0.32], ['whoosh', 68.81, 0.38], ['whoosh', 70.14, 0.36], ['jadeo', 70.3, 0.4], ['campana', 73.4, 0.4], ['whoosh', 73.71, 0.34], ['whoosh', 76.56, 0.32], ['whoosh', 77.91, 0.4], ['bien', 78.0, 0.4], ['publico', 78.0, 0.9], ['whoosh', 80.33, 0.34], ['publico', 80.4, 0.3], ['pop', 83.22, 0.3]]).concat(SG).sort(function (a, b) {
       return a[1] - b[1];

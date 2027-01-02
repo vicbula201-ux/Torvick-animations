@@ -66,14 +66,14 @@
     })
   });
   LUZ.pesaje = Object.assign({}, LUZ.tarima, {
-    sol: [0.40, 0.62, 0.68],
-    solK: 1.70,
+    sol: [0.74, 0.52, 0.42],
+    solK: 1.95,
     amb: 0x8C9CC8,
-    ambK: 0.62,
+    ambK: 0.40,
     hor: 0x9AA0B8,
-    horK: 0.56,
+    horK: 0.38,
     reb: 0xC0B090,
-    rebK: 0.52,
+    rebK: 0.40,
     dens: 0.010,
     cielo: LUZ.arena.cielo
   });
@@ -518,9 +518,14 @@
     }, ID, L0);
   };
   G.basculaP = function (ob, p, ry) {
-    pon(ob, 'peBal', function () {
-      return C.juntar([P.caja(0.72, 0.10, 0.62, 0x30343E, 12, [0, 0.05, 0]), P.caja(0.64, 0.012, 0.54, 0xB9BEC4, 3, [0, 0.106, 0]), P.cil(0.032, 0.032, 1.10, 0x9BA0A6, 3, [0.0, 0.60, 0.40], null, 18), P.caja(0.44, 0.26, 0.09, 0x15171C, 12, [0, 1.22, 0.42]), P.caja(0.37, 0.17, 0.012, 0xFFC800, 7, [0, 1.22, 0.37])]);
+    pon(ob, 'peBase', function () {
+      return C.juntar([P.caja(0.72, 0.10, 0.62, 0x30343E, 12, [0, 0.05, 0]), P.caja(0.64, 0.012, 0.54, 0xB9BEC4, 3, [0, 0.106, 0]), P.caja(0.30, 0.05, 0.10, 0x30343E, 12, [0.48, 0.04, 0.10])]);
     }, C.Mt(p, ry || 0), {
+      linea: 0.0014
+    });
+    pon(ob, 'pePos', function () {
+      return C.juntar([P.cil(0.032, 0.032, 1.10, 0x9BA0A6, 3, [0, 0.60, 0], null, 18), P.caja(0.44, 0.26, 0.09, 0x15171C, 12, [0, 1.22, 0]), P.cil(0.13, 0.15, 0.05, 0x30343E, 12, [0, 0.03, 0], null, 24)]);
+    }, C.Mt([p[0] + 0.66, p[1], p[2] + 0.12], -28), {
       linea: 0.0014
     });
     BAS = BAS || C.senal('peBas', [['TOR', 0.20, '#FFC800', '', 0.5]], 0.58, 0.34, {
@@ -530,7 +535,7 @@
       postes: false,
       poste: 0x15171C
     });
-    C.ponSenal(ob, 'peB', BAS, [p[0], p[1], p[2] + 0.48], ry || 0);
+    C.ponSenal(ob, 'peB', BAS, [p[0] + 0.632, p[1], p[2] + 0.173], -28);
   };
   G.escalon = function (ob, i, x, h, nom, kg, on) {
     pon(ob, 'esc' + i, function () {
