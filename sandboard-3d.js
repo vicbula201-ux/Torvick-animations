@@ -42,6 +42,7 @@
   var TS = {
     gorra: false,
     casco: 'cielo',
+    gafas: 'frente',
     largos: true,
     botas: true,
     manoL: 'abierta',
@@ -130,18 +131,75 @@
     };
 
   /* ---------------- ayudas ---------------- */
+  // sol bajo y de costado: las ondas de la arena tienen sombra, el cielo es azul de verdad y a Tor lo recorta la luz
+  LUZ.arenaC = Object.assign({}, LUZ.huaca, {
+    solC: 0xFFDDB2,
+    solK: 2.40,
+    amb: 0x6C9CE0,
+    ambK: 0.46,
+    hor: 0xEFC090,
+    horK: 0.40,
+    reb: 0xD08C54,
+    rebK: 0.36,
+    niebla: 0xF0CC9C,
+    nieblaSol: 0xFFDCA0,
+    dens: 0.0011,
+    blando: 0.010,
+    cielo: {
+      alto: 0x1A62C4,
+      medio: 0x5E9EDC,
+      bajo: 0xF6D09A,
+      halo: 0xFFDFA4,
+      nubes: 0.20,
+      nube: 0xFFFFFF,
+      tam: 1.6
+    }
+  });
+  // de donde viene el sol: a tantos grados de la camara, sin que la cuesta quede a oscuras
+  function solDe(cam, z, l, al) {
+    var n = norma([-(H(0.6, z) - H(-0.6, z)) / 1.2, 1, -(H(0, z + 0.6) - H(0, z - 0.6)) / 1.2]),
+      r = null;
+    [[l, al], [-l, al], [l, al + 10], [-l, al + 10], [l, al + 20], [-l, al + 20], [l, al + 32]].some(function (q) {
+      r = C.solLado(cam, q[0], q[1]);
+      return ve.dot(r, n) > 0.34;
+    });
+    return r;
+  }
   function duna(a, b, n, z, q) {
-    plano(a, b, n, n, Object.assign({
-      luz: LUZ.huaca
-    }, q, {
+    var lz = q.luz || LUZ.arenaC,
+      ult = null,
+      cv = C.conVida(q.cam, q.vida);
+    if (q.lado !== false) lz = Object.assign({}, lz, {
+      sol: solDe(q.cam, z, q.lado == null ? 52 : q.lado, q.alto == null ? 24 : q.alto)
+    });
+    plano(a, b, n, n, Object.assign({}, q, {
+      luz: lz,
+      cam: function (x, t, u, F, to) {
+        ult = cv(x, t, u, F, to);
+        return ult;
+      },
       lugar: q.lugar || C.SITIO.huaca(z, q.L),
       sinSitio: true,
       sombraR: q.sombraR || 3.4,
+      luces: q.luces || function (F) {
+        return F[0] && q.filo !== 0 ? [C.contraluz(F[0], ult, {
+          k: q.filo || 4.5,
+          color: 0xFFC178,
+          lado: q.filoL,
+          alto: 1.2
+        })] : [];
+      },
       obj: function (ob, u, t, F, qq, ac) {
         if (q.oasis !== false) G.oasis(ob, q.oas);
         if (q.obj) q.obj(ob, u, t, F, qq, ac);
       }
     }));
+  }
+  // la misma accion desde varias camaras
+  function cams(a, b, n, z, q, L) {
+    C.camaras(function (x, y, m, o) {
+      duna(x, y, m, z, o);
+    }, a, b, n, q, L);
   }
   // quien baja: z0, v; fx(u) -> x; mas(u): lo demas
   function baja(z0, v, fx, mas, o) {
@@ -208,6 +266,30 @@
       };
     };
   }
+  // camara a ras de la arena, adelante de quien baja: [dx, dz, alto]
+  function ras(S, a, m, b, n, f, o) {
+    o = o || {};
+    b = b || a;
+    n = n || m;
+    var al = o.al || H;
+    return function (q, t, u) {
+      var e = lerp(q, suave(0, 1, q), 0.6),
+        c = S.o(u),
+        d = mez(a, b, e),
+        x = c[0] + d[0],
+        z = c[2] + d[1],
+        y = al(x, z);
+      for (var i = 1; i < 4; i++) y = Math.max(y, al(lerp(x, c[0], i * 0.2), lerp(z, c[2], i * 0.2)) - i * 0.12);
+      return {
+        p: add([x, y + d[2], z], C.mano(t, o.mano || 0.025, 3)),
+        m: add(c, mez(m, n, e)),
+        fov: f.length ? lerp(f[0], f[1], e) : f,
+        libre: true,
+        ap: o.ap || 0.003,
+        rola: o.r ? lerp(o.r[0], o.r[1], e) : 0
+      };
+    };
+  }
   function sue(x, z, y) {
     return [x, H(x, z) + (y || 0), z];
   }
@@ -245,16 +327,53 @@
   /* ============================================================
      1 · EL GANCHO
      ============================================================ */
-  // sale volando por encima del filo
+  var ZA = C.filoHuaca(0) + 0.1,
+    TA = sue(0, ZA),
+    LV = {
+      largo: [-14, 175],
+      ancho: [-44, 44],
+      paso: 0.8
+    };
+  // la vuelta atras en el aire: k, cuanto dura
+  function vuelta(d) {
+    return C.riel(H, function (u) {
+      var e = clamp(u / d, 0, 1);
+      return {
+        x: 0,
+        z: -140 + 4.2 * u,
+        y: 62 + 1.0 * u - 1.0 * u * u,
+        aire: 1,
+        cab: 372 * suave(-0.12, 1.10, e) - 6,
+        agacha: 1.75,
+        manos: [[lerp(0.52, 0.60, e), 0.62, 0.02], [-0.06, -0.40, 0.20]],
+        gc: -10
+      };
+    }, {
+      canto: 0
+    });
+  }
+  function arenaVuela(R) {
+    return function (e, u) {
+      for (var i = 0; i < 130; i++) {
+        var s = i * 3.3,
+          c = R.o(u),
+          a = azar(s) * 6.283,
+          r = 0.4 + 1.5 * azar(s + 1);
+        e(c[0] + Math.cos(a) * r, c[1] - 1.2 + 2.2 * azar(s + 2) - 0.6 * u, c[2] - 0.4 - 2.2 * azar(s + 3) + Math.sin(a) * 0.4, 0.004 + 0.008 * azar(s + 4), 0, 1.3, 1, 0, 0.8, 0.52, 0.27, 0.9);
+      }
+    };
+  }
+  // 1a: le pasa volando por encima al que mira
   (function () {
     var Y = H(0, -213) + 0.02,
+      S1 = C.lento(0, 0.10, 0.34, 0.34, 0.30),
       R = baja(-213 + 1.5, 9.4, function (u) {
         return -0.4 + 0.3 * u;
       }, function (u) {
         var w = u + 0.16;
         return Object.assign({
           gira: lerp(26, -30, suave(0, 1.5, w)),
-          agacha: lerp(0.35, 0.85, suave(0, 0.5, w)),
+          agacha: lerp(0.35, 0.95, suave(0, 0.5, w)),
           manos: man(0.25 * suave(0, 0.4, w), 0.35 * suave(0, 0.4, w)),
           viento: 1
         }, w > 0 ? {
@@ -264,13 +383,12 @@
       }, {
         desde: -1
       });
-    duna(0, 1.40, 'loco', -206, {
+    duna(0, 0.78, 'loco', -206, {
       oasis: false,
+      tau: S1.tau,
+      lado: -62,
       cara: FEL,
       pose: R.pose,
-      luz: Object.assign({}, LUZ.huaca, {
-        sol: [-0.50, 0.42, 0.76]
-      }),
       obj: function (ob, u) {
         R.tabla(ob, u);
       },
@@ -283,53 +401,85 @@
           vida: 1.5,
           tam: 1.7
         });
-        C.brisa(e, u, [0, -210], H, {
-          n: 40,
-          radio: 9,
-          dir: [0.3, 0.95],
-          vel: 6,
-          alfa: 0.10
-        });
+        arenaVuela(R)(e, u);
       },
-      cam: sigue(R, sue(-2.0, -199.6, 0.55), [0, -0.30, 0], [38, 66], {
+      cam: sigue(R, sue(-1.5, -205.6, 0.45), [0, -0.05, 0], [58, 64], {
         mano: 0.05,
-        r: [-6, 4]
+        r: [-12, 5]
       })
     });
   })();
-  // la curva, de cerca
+  // 1b: la cara, en plena curva   1c: la tabla abre la arena pegada al lente
   (function () {
-    var R = baja(-188, 12.5, function (u) {
-      return 2.4 * Math.sin(u * 2.3 - 0.5);
+    var RR = baja(-188, 12.5, function (u) {
+      return 1.15 * Math.sin(u * 2.3 - 0.5);
     }, function (u) {
       return {
-        agacha: 0.62 + 0.10 * Math.sin(u * 4.6),
+        agacha: 0.66 + 0.10 * Math.sin(u * 4.6),
         manos: man(-0.18, 0.12)
       };
     });
-    duna(1.40, 3.00, 'sandboarding', -180, {
+    cams(0.78, 2.14, 'algun dia', -180, {
       oasis: false,
+      desde: 0.25,
+      L: {
+        largo: [-22, 26]
+      },
       cara: CONC,
+      pose: RR.pose,
+      obj: function (ob, u) {
+        RR.tabla(ob, u);
+        RR.surco(ob, u);
+      },
+      polvo: function (e, u) {
+        RR.polvo(e, u, {
+          n: 460,
+          ritmo: 700,
+          alto: 1.3,
+          tam: 1.3
+        });
+      },
+      cam: ras(RR, [-0.95, 2.3, 0.95], [-0.05, 0.16, 0.05], [-0.75, 2.05, 0.95], [-0.30, 0.20, 0.05], [52, 49], {
+        r: [-9, 2]
+      })
+    }, [[1.50, con(RR, [-2.9, -0.55, 0.9], [0.1, -0.30, 0.1], [-2.3, -0.60, 1.5], [0.05, -0.22, 0.1], [56, 50], {
+      r: [9, -5],
+      mano: 0.03
+    }), {
+      lado: -56
+    }]]);
+  })();
+  // 1d: la vuelta atras, a contraluz y en camara lenta
+  (function () {
+    var R = vuelta(1.75),
+      S1 = C.lento(2.14, 0.42, 0.56, 0.40, 0.35);
+    duna(2.14, 2.86, 'sandboarding', -120, {
+      oasis: false,
+      tau: S1.tau,
+      L: {
+        largo: [-40, 60],
+        ancho: [-60, 60],
+        paso: 1.1
+      },
+      cara: FEL,
+      modelo: de({
+        manoR: 'agarra'
+      }),
       pose: R.pose,
       obj: function (ob, u) {
         R.tabla(ob, u);
-        R.surco(ob, u);
       },
-      polvo: function (e, u) {
-        R.polvo(e, u, {
-          n: 420,
-          ritmo: 640,
-          alto: 1.2,
-          tam: 1.2
-        });
-      },
-      cam: con(R, [-4.4, 0.2, 2.8], [0.1, -0.05, 0.2], [-3.4, 0.5, 3.6], [0, -0.1, 0.1], [44, 42], {
-        r: [-7, 3],
-        mano: 0.05
+      polvo: arenaVuela(R),
+      lado: 112,
+      alto: 30,
+      filo: 4,
+      cam: con(R, [-3.0, -1.35, 2.1], [0, 0.0, -0.25], [-2.6, -1.05, 2.2], [0, 0.05, -0.15], [54, 50], {
+        r: [-14, 6],
+        mano: 0.02
       })
     });
   })();
-  // y abajo, el oasis
+  // 1e: las dunas enteras, con el oasis abajo   1f: desde arriba, la sombra larga y el rastro
   (function () {
     var R = baja(-199, 11, function (u) {
       return 1.6 * Math.sin(u * 2.0 + 0.4);
@@ -339,7 +489,7 @@
         manos: man(0.1, 0.1)
       };
     });
-    duna(3.00, 5.27, 'las dunas de peru', -188, {
+    cams(2.86, 4.15, 'las dunas de peru', -188, {
       L: {
         largo: [-22, 165],
         ancho: [-40, 40],
@@ -354,15 +504,80 @@
       },
       polvo: function (e, u) {
         R.polvo(e, u, {
-          n: 260,
-          vida: 0.36
+          n: 320,
+          vida: 0.42,
+          alto: 1.2
         });
       },
-      cam: con(R, [0.9, 3.9, -4.6], [0.7, -2.7, 6], [-0.6, 5.0, -5.6], [0.5, -3.0, 7], [56, 60], {
-        r: [-3, 2]
+      cam: con(R, [2.2, 2.6, -3.6], [-1.9, -2.0, 5], [1.6, 3.3, -4.2], [-1.2, -2.3, 6], [60, 57], {
+        r: [-7, 2]
       })
-    });
+    }, [[3.66, con(R, [0.4, 8.6, -0.6], [0.3, 0, 1.4], [-0.3, 7.4, 0.2], [0.2, 0, 1.6], [50, 46], {
+      r: [18, 4]
+    }), {
+      alto: 22
+    }]]);
   })();
+  // 1g: clava la tabla y le señala al que mira
+  duna(4.15, 5.27, 'mira este video', -211, {
+    L: LV,
+    modelo: de({
+      fino: true,
+      manoL: 'puno',
+      manoR: 'senala'
+    }),
+    cara: function (t) {
+      return {
+        boca: 'sonrisa',
+        cejas: 0.3,
+        parpado: 0
+      };
+    },
+    lado: 50,
+    alto: 28,
+    pose: function (u) {
+      var p = C.parado(u, {
+          p: TA,
+          rumbo: 178,
+          ancho: 0.20,
+          suelo: H
+        }),
+        x = suave(-0.05, 0.22, u),
+        e = x + 0.08 * Math.sin(Math.PI * suave(0.0, 0.42, u));
+      p.torax[0] += 6;
+      p.torax[1] += 10 * e;
+      p.cabeza[1] -= 10 * e;
+      p.cabeza[0] -= 5;
+      return C.senalaCamara(p, e, add(TA, [-0.32, 1.42, -1.9]), {
+        largo: 0.50
+      });
+    },
+    obj: function (ob, u) {
+      var s = C.sitio(TA, 178),
+        q = s.w(0.66, 0, -0.05);
+      q[1] = H(q[0], q[2]) + 0.60;
+      G.tablaCielo(ob, 'tabla', C.Me(q, norma([0.10, 1, 0.06]), s.d(0.2, 0, 1), s.d(1, 0.1, -0.2)), TB);
+    },
+    polvo: function (e, u) {
+      C.golpeArena(e, add(TA, [0, 0.02, -0.5]), u + 0.10, {
+        n: 260,
+        nubes: 8,
+        v: 2.6,
+        tam: 0.55,
+        dir: [0.9, 0.3, 0.2]
+      });
+      C.brisa(e, u, [0, -212], H, {
+        n: 34,
+        radio: 7,
+        dir: [0.8, 0.6],
+        vel: 4,
+        alfa: 0.10
+      });
+    },
+    cam: cam4(add(TA, [-0.62, 0.95, -2.9]), add(TA, [0.0, 1.20, 0]), add(TA, [-0.34, 1.32, -2.05]), add(TA, [0.02, 1.36, 0]), [56, 50], {
+      r: [-7, 1]
+    })
+  });
 
   /* ============================================================
      2 · EL MUNDIAL
@@ -374,20 +589,17 @@
     paso: 1.0
   };
   (function () {
-    var zf = C.filoHuaca(4) + 0.5,
+    var zf = C.filoHuaca(4) + 0.12,
       O = sue(4, zf);
-    duna(5.27, 7.55, 'huacachina', -206, {
+    cams(5.27, 7.55, 'huacachina', -206, {
       L: {
         x: 4,
         largo: [-16, 180],
         ancho: [-46, 46],
         paso: 0.8
       },
-      luz: Object.assign({}, LUZ.huaca, {
-        sol: [-0.66, 0.40, 0.52],
-        dens: 0.0007
-      }),
       sombraR: 5,
+      desde: 0.4,
       modelo: de({
         manoL: 'relajada',
         manoR: 'relajada'
@@ -398,7 +610,9 @@
           p: O,
           rumbo: 4,
           ancho: 0.17,
-          suelo: H
+          suelo: function () {
+            return O[1];
+          }
         });
         p.cabeza[1] += 14 * Math.sin(u * 1.1 - 0.9);
         return p;
@@ -418,17 +632,23 @@
           alfa: 0.10
         });
       },
-      cam: cam4(add(O, [-1.5, 1.35, -3.1]), add(O, [0.2, 0.7, 4]), add(O, [-0.7, 4.6, -5.6]), add(O, [0.3, -1.2, 6]), [58, 54], {
-        mano: 0.04,
-        r: [-3, 1]
+      cam: cam4(add(O, [-0.80, 1.15, -2.8]), add(O, [0.2, 0.75, 4]), add(O, [-0.8, 2.7, -4.0]), add(O, [0.25, -0.6, 6]), [60, 56], {
+        mano: 0.03,
+        r: [-7, 1]
       })
-    });
+    }, [[6.50, cam4(sue(2.55, zf + 2.9, 0.42), add(O, [0.15, 1.15, 0]), sue(2.95, zf + 2.3, 0.62), add(O, [0.12, 1.30, 0]), [54, 48], {
+      r: [6, -1]
+    }), {
+      lado: -52
+    }]]);
   })();
   // el arco del mundial, con los que compiten
   (function () {
     var xs = [[-0.85, TOR, TB], [0.85, R1, T1], [-2.55, R2, T2], [2.55, R3, T4]],
       ZF = -65.4;
-    duna(7.55, 10.35, 'un mundial', -62, {
+    cams(7.55, 10.35, 'un mundial', -62, {
+      lado: 48,
+      alto: 34,
       oasis: false,
       L: {
         largo: [-14, 16],
@@ -501,10 +721,17 @@
           alto: 6
         });
       },
-      cam: cam4([1.6, 2.5, -52.0], [0, 4.0, -67], [0.2, 2.1, -55.2], [0, 3.9, -67], [50, 49], {
-        mano: 0.03
+      cam: cam4([3.4, 1.7, -53.4], [0, 3.8, -67], [1.2, 1.8, -56.0], [0, 3.8, -67], [54, 52], {
+        mano: 0.03,
+        r: [-5, 0]
       })
-    });
+    }, [[8.67, cam4(sue(-2.3, -62.3, 0.95), sue(-0.45, -65.4, 1.35), sue(-1.5, -62.7, 1.25), sue(-0.55, -65.4, 1.50), [52, 46], {
+      r: [5, -1]
+    }), {
+      lado: -50
+    }], [9.55, cam4(sue(1.9, -61.6, 0.35), sue(0.1, -66.4, 2.5), sue(0.9, -61.2, 0.40), sue(0.05, -66.4, 2.7), [66, 62], {
+      r: [-10, 2]
+    }), {}]]);
   })();
   // las cuatro modalidades
   (function () {
@@ -512,7 +739,8 @@
       NM = [['ESLALON', '#FFC800'], ['BOARDERCROSS', '#FFFFFF'], ['SLOPESTYLE', '#FFC800'], ['BIG JUMP', '#FFFFFF']],
       ZP = -64.4,
       PX = 0.1;
-    duna(10.35, 12.75, 'cuatro modalidades', -62, {
+    cams(10.35, 12.75, 'cuatro modalidades', -62, {
+      alto: 34,
       oasis: false,
       L: {
         largo: [-14, 16],
@@ -574,8 +802,14 @@
         });
         gente(ob, 'pu1', lados(-71, -60, 5.0, 11, 46), 0);
       },
-      cam: cam4([-0.2, 2.0, -56.2], [0.1, 3.35, -64], [0.2, 2.1, -56.8], [0.12, 3.3, -64], [48, 47])
-    });
+      cam: cam4([-1.5, 1.35, -58.9], [0.42, 3.30, -64.2], [-0.9, 1.45, -58.7], [0.38, 3.25, -64.2], [62, 58], {
+        r: [-7, -1]
+      })
+    }, [[11.47, cam4([1.5, 1.9, -57.0], [0.2, 3.60, -64], [0.6, 2.1, -57.6], [0.18, 3.50, -64], [54, 52], {
+      r: [4, 0]
+    }), {
+      lado: -50
+    }]]);
   })();
   // por el paseo, junto al agua
   (function () {
@@ -590,7 +824,8 @@
           return [-5 + s, ZW];
         }
       });
-    duna(12.75, 14.93, 'junto al oasis', -28, {
+    cams(12.75, 14.93, 'junto al oasis', -28, {
+      lado: false,
       L: {
         largo: [-14, 40],
         ancho: [-30, 30],
@@ -625,13 +860,23 @@
         return {
           p: add([x + lerp(3.6, 2.7, q), lerp(1.15, 1.45, q), lerp(-35.6, -34.9, q)], C.mano(t, 0.02, 3)),
           m: [x - 0.25, lerp(1.75, 1.85, q), -31.6],
-          fov: lerp(50, 47, q),
+          fov: lerp(52, 48, q),
           libre: true,
           ap: 0.003,
-          rola: lerp(2, -1, q)
+          rola: lerp(5, -1, q)
         };
       }
-    });
+    }, [[13.69, function (q, t, u) {
+      var x = -5 + 1.35 * (u + 3);
+      return {
+        p: add([x + lerp(2.3, 1.75, q), lerp(1.55, 1.95, q), lerp(-33.5, -33.2, q)], C.mano(t, 0.02, 3)),
+        m: [x + 0.02, lerp(1.95, 2.08, q), -32.25],
+        fov: lerp(50, 46, q),
+        libre: true,
+        ap: 0.004,
+        rola: lerp(-5, 1, q)
+      };
+    }, {}]]);
   })();
 
   /* ============================================================
@@ -696,7 +941,7 @@
       }, {
         f: 2
       });
-    duna(14.93, 17.60, 'la salida', -202, {
+    cams(14.93, 17.60, 'la salida', -202, {
       oasis: false,
       L: {
         largo: [-16, 14],
@@ -765,18 +1010,31 @@
           sem: 5
         });
       },
-      cam: cam4(sue(0.9, -197.2, 0.9), sue(0, -207.4, 1.75), sue(-0.7, -194.8, 0.8), sue(0, -205.6, 1.5), [46, 47], {
+      cam: cam4(sue(0.9, -197.2, 0.9), sue(0, -207.4, 1.75), sue(-0.7, -196.2, 0.8), sue(0, -206.6, 1.6), [52, 48], {
         mano: 0.03,
-        r: [2, -2]
+        r: [6, -1]
       })
-    });
+    }, [[15.98, cam4(sue(-4.9, -206.6, 0.70), sue(-1.2, -207.4, 1.05), sue(-4.7, -204.9, 0.60), sue(-1.1, -206.3, 0.95), [50, 46], {
+      r: [-6, 2]
+    }), {
+      lado: -54
+    }], [16.86, cam4(sue(0.5, -211.3, 2.1), sue(0, -203.5, 0.9), sue(0.1, -210.4, 2.2), sue(0, -201.5, 0.3), [62, 56], {
+      r: [5, -2]
+    }), {
+      oasis: true,
+      L: {
+        largo: [-16, 165],
+        ancho: [-36, 36],
+        paso: 0.75
+      }
+    }]]);
   })();
   (function () {
     var A = corredorEs(-190, 12, -CA),
       B = corredorEs(-191.6, 12.1, CA, {
         f: 2
       });
-    duna(17.60, 19.55, 'dos a la vez', -178, {
+    cams(17.60, 19.55, 'dos a la vez', -178, {
       oasis: false,
       L: {
         largo: [-16, 36],
@@ -807,11 +1065,16 @@
           n: 260
         });
       },
-      cam: con(A, [-4.8, 0.7, 5.6], [1.5, 0.0, 0.0], [-5.6, 0.5, 4.6], [1.7, -0.1, 0.2], [46, 44], {
-        mano: 0.05,
-        r: [-3, 2]
+      cam: ras(A, [3.0, 17.5, 1.1], [3.2, 0.4, 0], [3.3, 15.5, 0.9], [3.2, 0.3, 0], [49, 48], {
+        mano: 0.04,
+        r: [-6, 3]
       })
-    });
+    }, [[18.68, con(A, [-3.9, 0.35, 2.6], [0.5, 0.0, 0.1], [-3.4, 0.45, 3.4], [0.3, 0.0, 0.1], [48, 44], {
+      mano: 0.04,
+      r: [6, -3]
+    }), {
+      lado: -52
+    }]]);
   })();
   // las dos lineas, desde el aire
   (function () {
@@ -893,7 +1156,7 @@
         };
       }
     });
-    duna(21.20, 23.00, 'las puertas', -124, {
+    cams(21.20, 23.00, 'las puertas', -124, {
       oasis: false,
       L: {
         largo: [-20, 18],
@@ -923,13 +1186,32 @@
         return {
           p: add([x, y, z], C.mano(t, 0.04, 3)),
           m: add(c, [-0.1, -0.12, 0]),
-          fov: lerp(48, 45, q),
+          fov: lerp(52, 46, q),
           libre: true,
           ap: 0.003,
-          rola: lerp(-6, 4, q)
+          rola: lerp(-9, 4, q)
         };
       }
-    });
+    }, [
+    // el toque con la puerta, en camara lenta
+    [22.16, function (q, t, u) {
+      var c = A.o(u);
+      return {
+        p: add(sue(lerp(-0.1, 0.3, q), lerp(-119.4, -119.0, q), 0.55), C.mano(t, 0.03, 3)),
+        m: add(c, [0.05, -0.05, 0.1]),
+        fov: lerp(54, 50, q),
+        libre: true,
+        ap: 0.003,
+        rola: lerp(8, -3, q)
+      };
+    }, {
+      lado: -50,
+      tau: C.lento(22.16, 0.88, 1.00, 0.72, 0.28).tau,
+      vida: {
+        hits: [1.05],
+        fuerza: 1.2
+      }
+    }]]);
   })();
   // la meta
   (function () {
@@ -1053,7 +1335,7 @@
       }),
       MO = [TOR, R1, R2, R3],
       TT = [TB, T1, T2, T4];
-    duna(23.79, 25.85, 'boardercross', -202, {
+    cams(23.79, 25.85, 'boardercross', -202, {
       oasis: false,
       L: {
         largo: [-16, 16],
@@ -1072,7 +1354,7 @@
           r.tabla(ob, u, 'tb' + i, TT[i]);
           r.surco(ob, u, 'su' + i + '-');
         });
-        G.arcoInfla(ob, 'salida', sue(0, -209.6), 0, 'SALIDA', {
+        G.arcoInfla(ob, 'salidaB', sue(0, -209.6), 0, 'SALIDA', {
           w: 7.6,
           h: 4.5,
           r: 0.42,
@@ -1100,11 +1382,16 @@
           });
         });
       },
-      cam: cam4(sue(-1.4, -198.6, 0.75), sue(0, -207.2, 1.1), sue(0.9, -194.8, 0.7), sue(0, -203.4, 0.8), [52, 50], {
+      cam: cam4(sue(-1.4, -198.6, 0.75), sue(0, -207.2, 1.1), sue(-0.2, -197.0, 0.6), sue(0, -206.4, 1.0), [56, 52], {
         mano: 0.05,
-        r: [-3, 2]
+        r: [-7, 2]
       })
-    });
+    }, [[24.78, con(RR[0], [-3.1, 0.25, 2.3], [0.55, -0.02, 0.1], [-3.5, 0.15, 1.5], [0.6, -0.05, 0.3], [54, 50], {
+      mano: 0.04,
+      r: [6, -3]
+    }), {
+      lado: -52
+    }]]);
   })();
   // en grupo, con el oasis abajo
   (function () {
@@ -1114,7 +1401,7 @@
           f: i * 1.3
         });
       });
-    duna(25.85, 28.70, 'con otros riders', -170, {
+    cams(25.85, 28.70, 'con otros riders', -170, {
       lugar: sitioX(-176, {
         largo: [-24, 160],
         ancho: [-32, 32],
@@ -1142,19 +1429,23 @@
           });
         });
       },
-      cam: function (q, t, u) {
-        var z = -187 + 13.6 * u,
-          x = xr(z) * 0.72;
-        return {
-          p: add([x + lerp(1.8, -1.2, q), H(x, z) + lerp(5.6, 4.6, q), z - 6.6], C.mano(t, 0.05, 3)),
-          m: [x * 0.9, H(x, z + 5) + 0.7, z + 5],
-          fov: lerp(56, 60, q),
-          libre: true,
-          ap: 0.002,
-          rola: lerp(4, -4, q)
-        };
-      }
-    });
+      cam: con(RR[0], [-1.6, 7.0, -7.4], [-0.2, -3.0, 4], [-0.6, 6.2, -6.6], [-0.1, -3.2, 5], [56, 54], {
+        mano: 0.05,
+        r: [7, -5]
+      })
+    }, [[26.86, ras(RR[0], [0.2, 12.4, 1.5], [0.1, 0.0, 2.0], [-0.3, 11.2, 1.3], [0, 0.0, 2.0], [56, 52], {
+      al: HX,
+      mano: 0.04,
+      r: [-8, 3]
+    }), {
+      oasis: false,
+      lado: -50
+    }], [27.74, con(RR[0], [-2.9, 0.5, 2.0], [0.1, 0.1, 0.2], [-2.5, 0.35, 2.5], [0.0, 0.15, 0.1], [50, 46], {
+      mano: 0.04,
+      r: [5, -4]
+    }), {
+      oasis: false
+    }]]);
   })();
   // el peralte
   (function () {
@@ -1202,9 +1493,10 @@
           });
         });
       },
-      cam: sigue(RR[0], [0.2, HX(0.2, -132.5) + 0.95, -132.5], [0.2, -0.1, -0.4], [40, 46], {
+      cam: ras(RR[0], [2.4, 5.6, 0.75], [-0.35, 0.05, 0.2], [1.9, 4.2, 0.80], [-0.30, 0.10, 0.1], [56, 50], {
+        al: HX,
         mano: 0.05,
-        r: [5, -4]
+        r: [8, -4]
       })
     });
   })();
@@ -1238,7 +1530,7 @@
       }, null, {
         f: 3
       });
-    duna(30.05, 31.86, 'el rebufo', -176, {
+    cams(30.05, 31.86, 'el rebufo', -176, {
       oasis: false,
       L: {
         largo: [-22, 34],
@@ -1287,14 +1579,19 @@
           alfa: 0.55
         });
       },
-      cam: con(null, [-7.9, 1.0, 0.6], [0.0, -0.3, -0.95], [-7.0, 1.2, 3.6], [-0.3, -0.35, 1.35], [48, 48], {
+      cam: con(null, [-7.9, 1.0, 0.6], [0.0, -0.3, -0.65], [-7.0, 1.0, 2.2], [-0.2, -0.3, 0.05], [48, 46], {
         de: function (u) {
           return add(B.o(u), [0, 0, -0.6]);
         },
         mano: 0.05,
-        r: [-3, 3]
+        r: [-6, 3]
       })
-    });
+    }, [[31.10, ras(B, [-0.7, 6.4, 0.60], [-0.55, 0.05, 0.3], [-0.5, 6.2, 0.55], [-1.00, 0.0, 0.9], [54, 54], {
+      mano: 0.04,
+      r: [7, -3]
+    }), {
+      lado: -52
+    }]]);
   })();
 
   /* ============================================================
@@ -1425,7 +1722,7 @@
         manos: man(0.1, 0.1)
       };
     });
-    duna(31.86, 33.75, 'slopestyle', -198, {
+    cams(31.86, 33.75, 'slopestyle', -198, {
       L: {
         largo: [-18, 172],
         ancho: [-34, 34],
@@ -1444,10 +1741,15 @@
           n: 160
         });
       },
-      cam: con(R, [1.4, 3.4, -4.4], [0.0, -4.0, 6], [-1.6, 6.6, -4.8], [0.0, -5.4, 9], [56, 52], {
-        r: [3, -2]
+      cam: con(R, [1.4, 3.4, -4.4], [0.0, -4.0, 6], [-1.6, 6.6, -4.8], [0.0, -5.4, 9], [58, 54], {
+        r: [6, -2]
       })
-    });
+    }, [[32.70, ras(R, [-1.5, 2.9, 0.55], [0, 0.18, 0], [-1.1, 2.4, 0.65], [0, 0.26, 0], [52, 47], {
+      r: [-7, 2]
+    }), {
+      oasis: false,
+      lado: -52
+    }]]);
   })();
   // el primer truco: 360 en la rampa
   (function () {
@@ -1469,7 +1771,10 @@
           manos: mm(man(0.05, 0.05), [[0.40, 0.30, 0.34], [-0.40, 0.26, 0.32]], suave(-0.12, 0.22, w) * (1 - suave(0.80, 1.10, w)))
         });
       });
-    duna(33.75, 36.10, 'encadenando trucos', -178, {
+    cams(33.75, 36.10, 'encadenando trucos', -178, {
+      vida: {
+        hits: [S.cae]
+      },
       oasis: false,
       L: {
         largo: [-18, 30],
@@ -1502,13 +1807,20 @@
         return {
           p: add([x, y, z], C.mano(t, 0.04, 3)),
           m: add(c, [0.1, -0.15, 0]),
-          fov: lerp(46, 42, q),
+          fov: lerp(52, 46, q),
           libre: true,
           ap: 0.003,
-          rola: lerp(-4, 3, q)
+          rola: lerp(-8, 3, q)
         };
       }
-    });
+    }, [[34.94, ras(R, [-1.9, 2.7, 0.35], [0, 0.0, 0], [-1.6, 3.1, 0.5], [0, 0.0, 0], [60, 50], {
+      r: [10, -3]
+    }), {
+      lado: -56,
+      vida: {
+        hits: [S.cae]
+      }
+    }]]);
   })();
   // el cajon, de costado
   (function () {
@@ -1520,7 +1832,7 @@
       v: 8.0,
       g: 86
     }));
-    duna(36.10, 38.40, 'los obstaculos', -156, {
+    cams(36.10, 38.40, 'los obstaculos', -156, {
       oasis: false,
       L: {
         largo: [-18, 22],
@@ -1538,11 +1850,15 @@
           n: 260
         });
       },
-      cam: con(R, [-4.4, 0.1, 3.2], [0.0, -0.25, 0.4], [-3.3, 0.3, 4.4], [0, -0.25, 0.2], [44, 42], {
+      cam: con(R, [-4.4, 0.1, 3.2], [0.0, -0.25, 0.4], [-3.6, 0.2, 4.0], [0, -0.25, 0.2], [50, 46], {
         mano: 0.04,
-        r: [-4, 3]
+        r: [-7, 3]
       })
-    });
+    }, [[37.26, ras(R, [-1.15, 3.1, 0.55], [0, -0.1, 0], [-0.95, 2.6, 0.65], [0, 0.02, 0], [54, 48], {
+      r: [7, -3]
+    }), {
+      lado: -52
+    }]]);
   })();
   // los giros
   (function () {
@@ -1594,7 +1910,7 @@
       v: 7.6,
       g: 88
     }));
-    duna(39.15, 41.76, 'los apoyos', -132, {
+    cams(39.15, 41.76, 'los apoyos', -132, {
       oasis: false,
       L: {
         largo: [-18, 24],
@@ -1619,11 +1935,15 @@
           e(p[0] + (azar(s) - 0.5) * 0.5 * te * 6, p[1] + 1.2 * azar(s + 1) * te * 3 - 4.9 * te * te, p[2] - te * 5 * azar(s + 2), 0.006, 0, 2, 1, 0, 1, 0.75, 0.3, 0.9);
         }
       },
-      cam: con(R, [-2.2, -0.2, 5.4], [0.1, -0.2, 0.0], [-3.8, 0.5, 4.2], [0, -0.2, 0.2], [44, 42], {
+      cam: con(R, [-2.2, -0.2, 5.4], [0.1, -0.2, 0.0], [-3.0, 0.3, 3.9], [0, -0.2, 0.2], [50, 46], {
         mano: 0.04,
-        r: [4, -3]
+        r: [7, -3]
       })
-    });
+    }, [[40.26, ras(R, [1.45, 2.6, 0.30], [0, -0.08, 0], [1.25, 3.0, 0.35], [0, -0.05, 0], [60, 56], {
+      r: [-10, 4]
+    }), {
+      lado: -54
+    }]]);
   })();
 
   /* ============================================================
@@ -1681,7 +2001,7 @@
           cara: 8
         };
       });
-    duna(41.76, 43.65, 'big jump', -200, {
+    cams(41.76, 43.65, 'big jump', -200, {
       L: {
         largo: [-18, 172],
         ancho: [-34, 34],
@@ -1706,13 +2026,18 @@
           alfa: 0.08
         });
       },
-      cam: con(R, [-1.5, 2.9, -3.4], [0.35, -1.6, 5], [-1.1, 3.3, -3.6], [0.30, -2.0, 6], [52, 50], {
-        r: [-2, 2],
+      cam: con(R, [-1.5, 2.9, -3.4], [0.35, -1.6, 5], [-1.1, 3.3, -3.6], [0.30, -2.0, 6], [56, 52], {
+        r: [-6, 1],
         de: function (u) {
           return R.o(Math.min(u, J + 0.45));
         }
       })
-    });
+    }, [[42.75, ras(R, [-1.20, 2.2, 1.10], [-0.10, 0.36, 0], [-0.95, 1.95, 1.20], [-0.14, 0.42, 0], [48, 44], {
+      r: [5, -1]
+    }), {
+      oasis: false,
+      lado: -54
+    }]]);
   })();
   (function () {
     var S = salto({
@@ -1734,7 +2059,7 @@
           gira: -40 * suave(0.05, 0.85, w)
         });
       });
-    duna(43.65, 45.75, 'la rampa', -156, {
+    cams(43.65, 45.75, 'la rampa', -156, {
       oasis: false,
       L: {
         largo: [-22, 24],
@@ -1743,9 +2068,6 @@
       sombraR: 6,
       cara: CONC,
       pose: R.pose,
-      luz: Object.assign({}, LUZ.huaca, {
-        sol: [-0.55, 0.42, 0.72]
-      }),
       obj: function (ob, u, t) {
         R.tabla(ob, u);
         R.surco(ob, u);
@@ -1770,34 +2092,37 @@
           return {
             p: add(c1, C.mano(t, 0.04, 3)),
             m: mez(c0, add(R.o(u), [0.1, 0.1, 0]), suave(0.95, 1.40, u)),
-            fov: lerp(54, 36, suave(0.45, 1, q)),
+            fov: lerp(56, 50, q),
             libre: true,
             ap: 0.003,
-            rola: lerp(-5, 5, q)
+            rola: lerp(-7, 2, q)
           };
         };
       }()
-    });
+    }, [
+    // el despegue, desde abajo del borde y en camara lenta
+    [44.88, function () {
+      var c0 = add(cuesta(H, 0, ZR).o, [-1.9, 0, 9.6]),
+        c1 = sue(c0[0], c0[2], 0.55);
+      return function (q, t, u) {
+        return {
+          p: add(c1, C.mano(t, 0.04, 3)),
+          m: add(R.o(u), [0, -0.1, 0]),
+          fov: lerp(50, 42, q),
+          libre: true,
+          ap: 0.002,
+          rola: lerp(12, -4, q)
+        };
+      };
+    }(), {
+      lado: -58,
+      tau: C.lento(44.88, 1.21, 1.34, 0.46, 0.30).tau
+    }]]);
   })();
   // en el aire, en camara lenta
   (function () {
-    var Y = 62,
-      R = C.riel(H, function (u) {
-        var e = clamp(u / 1.75, 0, 1);
-        return {
-          x: 0,
-          z: -140 + 4.2 * u,
-          y: Y + 1.0 * u - 1.0 * u * u,
-          aire: 1,
-          cab: 372 * suave(-0.12, 1.10, e) - 6,
-          agacha: 1.75,
-          manos: [[lerp(0.52, 0.60, e), 0.62, 0.02], [-0.06, -0.40, 0.20]],
-          gc: -10
-        };
-      }, {
-        canto: 0
-      });
-    duna(45.75, 47.50, 'en el aire', -120, {
+    var R = vuelta(1.75);
+    cams(45.75, 47.50, 'en el aire', -120, {
       L: {
         largo: [-40, 150],
         ancho: [-60, 60],
@@ -1811,20 +2136,20 @@
       obj: function (ob, u) {
         R.tabla(ob, u);
       },
-      polvo: function (e, u) {
-        for (var i = 0; i < 130; i++) {
-          var s = i * 3.3,
-            c = R.o(u),
-            a = azar(s) * 6.283,
-            r = 0.4 + 1.5 * azar(s + 1);
-          e(c[0] + Math.cos(a) * r, c[1] - 1.2 + 2.2 * azar(s + 2) - 0.6 * u, c[2] - 0.4 - 2.2 * azar(s + 3) + Math.sin(a) * 0.4, 0.004 + 0.008 * azar(s + 4), 0, 1.3, 1, 0, 0.8, 0.52, 0.27, 0.9);
-        }
-      },
-      cam: con(R, [-3.6, 1.5, -2.9], [0.1, -0.35, 0.4], [-4.0, 0.9, -1.0], [0.1, -0.25, 0.2], [46, 42], {
-        r: [-6, 6],
+      polvo: arenaVuela(R),
+      lado: 70,
+      alto: 26,
+      filo: 8,
+      cam: con(R, [-3.3, 1.3, -2.5], [0.1, -0.35, 0.4], [-3.5, 0.9, -1.2], [0.1, -0.25, 0.2], [52, 48], {
+        r: [-12, 2],
         mano: 0.02
       })
-    });
+    }, [[46.88, con(R, [-2.3, -0.9, 1.9], [0, -0.1, 0], [-2.1, -0.6, 1.9], [0, 0.14, 0], [50, 46], {
+      r: [9, -6],
+      mano: 0.02
+    }), {
+      oasis: false
+    }]]);
   })();
   // se clava en la arena
   (function () {
@@ -1854,7 +2179,7 @@
       }, {
         desde: 0.72
       });
-    duna(47.50, 49.72, 'clavarte en la arena', -98, {
+    cams(47.50, 49.72, 'clavarte en la arena', -98, {
       oasis: false,
       L: {
         largo: [-24, 20],
@@ -1886,36 +2211,97 @@
           dir: [0, 0.25, 0.75]
         });
       },
-      cam: sigue(R, sue(-4.0, -87.9, 0.70), [0, -0.1, 0], [30, 50], {
+      cam: sigue(R, sue(-2.6, -96.4, 0.50), [0, 0.0, 0], [40, 36], {
         max: 9,
-        mano: 0.05,
-        r: [-4, 3]
+        mano: 0.04,
+        r: [-12, 2]
       })
-    });
+    }, [
+    // la caida, pegada al suelo y en camara lenta
+    [48.10, sigue(R, sue(-3.1, -98.4, 0.42), [0, 0.20, 0], [54, 52], {
+      max: 9,
+      mano: 0.04,
+      r: [8, -2]
+    }), {
+      lado: -56,
+      tau: C.lento(48.10, 0.60, 0.76, 0.46, 0.28).tau,
+      vida: {
+        hits: [0.73],
+        fuerza: 1.4
+      }
+    }], [49.04, ras(R, [-1.5, 2.7, 0.75], [0, 0.12, 0], [-1.2, 2.3, 0.85], [0, 0.2, 0], [50, 45], {
+      r: [-5, 1]
+    }), {
+      desde: 1.24
+    }]]);
   })();
 
   /* ============================================================
      7 · LA LAGUNA Y EL DESIERTO
      ============================================================ */
-  duna(49.72, 52.92, 'la laguna natural', 0, {
+  duna(49.72, 51.31, 'la laguna natural', 0, {
     L: LAGO,
+    lado: false,
     oas: {
       despeja: true
     },
     figs: [],
     sombraR: 60,
-    luz: LUZ.huacaOro,
+    luz: Object.assign({}, LUZ.huacaOro, {
+      solK: 1.6
+    }),
     cam: function (q, t) {
       var e = suave(-0.1, 1.1, q);
       return {
-        p: add([lerp(46, 6, e), lerp(2.1, 15, e * e), lerp(-10, -21, e)], C.mano(t, 0.05, 3)),
-        m: [lerp(-30, -16, e), lerp(9, 6, e), lerp(12, 34, e)],
-        fov: lerp(62, 58, e),
+        p: add([lerp(40, 22, e), lerp(1.3, 5.5, e * e), lerp(-10, -16, e)], C.mano(t, 0.05, 3)),
+        m: [lerp(-30, -18, e), lerp(9, 7, e), lerp(12, 24, e)],
+        fov: lerp(64, 58, e),
         libre: true,
         ap: 0.001,
-        rola: lerp(-7, 2, e)
+        rola: lerp(-10, 1, e)
       };
     }
+  });
+  // Tor la mira desde el filo
+  duna(51.31, 52.92, 'desde el filo', -206, {
+    L: LV,
+    luz: LUZ.huacaOro,
+    lado: 104,
+    alto: 24,
+    filo: 7,
+    sombraR: 5,
+    modelo: de({
+      manoL: 'relajada',
+      manoR: 'relajada'
+    }),
+    cara: BIEN,
+    pose: function (u) {
+      var p = C.parado(u, {
+        p: TA,
+        rumbo: 8,
+        ancho: 0.18,
+        suelo: H
+      });
+      p.cabeza[1] += 16 * Math.sin(u * 1.2 - 0.9);
+      return p;
+    },
+    obj: function (ob) {
+      var q = sue(0.72, ZA + 0.05, 0.60);
+      G.tablaCielo(ob, 'tabla', C.Me(q, norma([0.10, 1, 0.06]), [0, -0.05, 1], [1, -0.12, 0]), TB);
+    },
+    polvo: function (e, u) {
+      C.brisa(e, u, [0, -212], H, {
+        n: 50,
+        radio: 8,
+        dir: [0.9, 0.3],
+        vel: 5,
+        alfa: 0.14
+      });
+    },
+    cam: C.girando([2.9, 214, TA[1] + 1.55], [3.5, 168, TA[1] + 2.25], add(TA, [0.1, 0.95, 1.2]), add(TA, [0.1, 0.55, 2.6]), [60, 56], {
+      c: [TA[0], 0, TA[2]],
+      r: [-8, 2]
+    })
   });
   // el arenero salta el filo
   (function () {
@@ -1987,13 +2373,13 @@
         return q;
       };
     }
-    duna(52.92, 55.12, 'pleno desierto', -206, {
+    cams(52.92, 55.12, 'pleno desierto', -206, {
+      desde: 0.20,
       oasis: false,
-      luz: Object.assign({}, LUZ.calor, {
-        sol: [-0.40, 0.42, 0.80],
-        dens: 0.0022,
-        solK: 2.0
-      }),
+      vida: {
+        hits: [ab],
+        fuerza: 1.3
+      },
       sombraR: 6,
       L: {
         largo: [-16, 18],
@@ -2049,14 +2435,32 @@
       cam: function (q, t, u) {
         return {
           p: add(sue(-4.6, -198.6, 0.8), C.mano(t, 0.05, 3)),
-          m: add(pt(clamp(u, J - 0.05, 1.75)), [0, 1.0, 0]),
-          fov: lerp(46, 52, q),
+          m: add(pt(J - 0.05 + Math.log(1 + Math.exp((u - J) * 14)) / 14), [0, 1.0, 0]),
+          fov: lerp(44, 52, q),
           libre: true,
           ap: 0.003,
-          rola: lerp(-3, 4, q)
+          rola: lerp(-9, 4, q)
         };
       }
-    });
+    }, [[54.0, function (q, t, u) {
+      var c = pt(u),
+        x = c[0] + lerp(3.3, 2.9, q),
+        z = c[2] + lerp(4.2, 4.6, q);
+      return {
+        p: add([x, Math.max(H(x, z) + 0.6, c[1] + 0.6), z], C.mano(t, 0.04, 3)),
+        m: add(c, [0.0, 0.85, 0.1]),
+        fov: lerp(56, 50, q),
+        libre: true,
+        ap: 0.003,
+        rola: lerp(8, -3, q)
+      };
+    }, {
+      lado: -52,
+      vida: {
+        hits: [ab],
+        fuerza: 1.5
+      }
+    }]]);
   })();
   // contra el viento por el filo
   (function () {
@@ -2069,7 +2473,7 @@
         return [x, C.filoHuaca(x) - 0.25];
       }
     });
-    duna(55.12, 57.24, 'el calor y la arena', -211, {
+    cams(55.12, 57.24, 'el calor y la arena', -211, {
       L: {
         x: 4,
         largo: [-14, 165],
@@ -2077,9 +2481,11 @@
         paso: 0.75
       },
       luz: Object.assign({}, LUZ.calor, {
-        sol: [-0.72, 0.44, 0.30],
-        dens: 0.0046
+        dens: 0.0046,
+        solK: 2.3,
+        ambK: 0.40
       }),
+      alto: 30,
       modelo: de({
         manoL: 'relajada',
         manoR: 'agarra'
@@ -2137,30 +2543,37 @@
         return {
           p: add([x - lerp(3.3, 2.7, q), H(x, z) + 1.55, z - lerp(0.9, 1.3, q)], C.mano(t, 0.045, 3)),
           m: [x + 0.2, H(x, z) + 1.22, z + 0.1],
-          fov: 48,
+          fov: lerp(54, 50, q),
           libre: true,
           ap: 0.003,
-          rola: lerp(-2, 2, q)
+          rola: lerp(-6, 2, q)
         };
       }
-    });
+    }, [[56.04, function (q, t, u) {
+      var x = 9 - (u + 4),
+        z = C.filoHuaca(x);
+      return {
+        p: add([x - lerp(1.55, 1.25, q), H(x, z) + lerp(1.05, 1.30, q), z - 0.75], C.mano(t, 0.03, 3)),
+        m: [x + 0.05, H(x, z) + lerp(1.42, 1.50, q), z - 0.15],
+        fov: lerp(54, 48, q),
+        libre: true,
+        ap: 0.004,
+        rola: lerp(7, -2, q)
+      };
+    }, {
+      lado: -54
+    }]]);
   })();
 
   /* ============================================================
      8 · LA VERDAD Y LA PREGUNTA
      ============================================================ */
-  var ZA = C.filoHuaca(0) + 0.1,
-    TA = sue(0, ZA),
-    LV = {
-      largo: [-14, 175],
-      ancho: [-44, 44],
-      paso: 0.8
-    };
-  duna(57.24, 59.66, 'una verdadera locura', -211, {
+  cams(57.24, 59.66, 'una verdadera locura', -211, {
     L: LV,
     luz: LUZ.huacaOcaso,
     modelo: de({
       casco: false,
+      gafas: false,
       gorra: true,
       fino: true,
       manoL: 'relajada',
@@ -2192,22 +2605,27 @@
         alfa: 0.08
       });
     },
-    cam: cam4(add(TA, [-0.75, 1.25, -3.3]), add(TA, [-0.02, 1.42, 0]), add(TA, [-0.30, 1.48, -2.15]), add(TA, [0.03, 1.55, 0]), [50, 45], {
-      r: [2, -1]
-    })
-  });
+    cam: cam4(add(TA, [-0.75, 1.25, -3.3]), add(TA, [-0.02, 1.42, 0]), add(TA, [-0.45, 1.42, -2.45]), add(TA, [0.03, 1.48, 0]), [54, 50], {
+      r: [6, 0]
+    }),
+    lado: false
+  }, [[58.29, cam4(add(TA, [0.55, 1.52, -1.75]), add(TA, [0.05, 1.60, 0]), add(TA, [0.32, 1.60, -1.30]), add(TA, [0.06, 1.64, 0]), [50, 45], {
+    r: [-5, 1]
+  }), {}]]);
   function pregunta(a, b, n, q) {
     duna(a, b, n, -211, {
       L: LV,
+      lado: false,
       luz: LUZ.huacaOcaso,
-      modelo: de({
+      modelo: de(Object.assign({
         casco: false,
+        gafas: false,
         gorra: true,
         fino: true,
         colores: Object.assign({}, TOR.colores, {
           gorra: RO
         })
-      }),
+      }, q.modelo || {})),
       cara: function (t) {
         return k.boca(t, q.cara || {
           cejas: 0.15
@@ -2221,25 +2639,61 @@
             ancho: 0.15,
             suelo: H
           });
-        return C.gesto(p, T, voz(T), q.g || 'explica', 186, {
+        return C.miraA(q.pose ? q.pose(p, u) : C.gesto(p, T, voz(T), q.g || 'explica', 186, {
           gira: 2
-        });
+        }), q.mira, 1);
       },
       cam: q.cam
     });
   }
-  pregunta(59.66, 62.90, 'y tu', {
-    cam: cam4(add(TA, [0.50, 1.95, -2.75]), add(TA, [0.05, 1.32, 0]), add(TA, [0.30, 1.92, -2.15]), add(TA, [0.03, 1.40, 0]), [48, 45], {
-      r: [-2, 1]
+  // y tu: le señala al que mira, y despues pregunta cada vez mas cerca
+  pregunta(59.66, 60.73, 'y tu', {
+    mira: add(TA, [-0.30, 1.55, -1.9]),
+    modelo: {
+      manoR: 'senala',
+      manoL: 'relajada'
+    },
+    cara: {
+      cejas: 0.3,
+      parpado: 0
+    },
+    pose: function (p, u) {
+      var x = suave(-0.05, 0.22, u),
+        e = x + 0.08 * Math.sin(Math.PI * suave(0, 0.42, u));
+      p.torax[1] += 9 * e;
+      return C.senalaCamara(p, e, add(TA, [-0.28, 1.45, -1.8]), {
+        largo: 0.50
+      });
+    },
+    cam: cam4(add(TA, [-0.55, 1.15, -2.5]), add(TA, [0.02, 1.25, 0]), add(TA, [-0.32, 1.38, -1.9]), add(TA, [0.02, 1.38, 0]), [54, 50], {
+      r: [-6, 1]
+    })
+  });
+  pregunta(60.73, 61.93, 'te animas', {
+    mira: add(TA, [0.85, 1.55, -1.8]),
+    cam: cam4(add(TA, [1.25, 1.30, -2.1]), add(TA, [0.05, 1.25, 0]), add(TA, [0.85, 1.45, -1.75]), add(TA, [0.04, 1.36, 0]), [52, 48], {
+      r: [5, 0]
+    })
+  });
+  pregunta(61.93, 62.90, 'en el desierto', {
+    mira: add(TA, [-0.28, 1.58, -1.2]),
+    cara: {
+      cejas: 0.2
+    },
+    cam: cam4(add(TA, [-0.42, 1.48, -1.55]), add(TA, [0.0, 1.50, 0]), add(TA, [-0.28, 1.55, -1.25]), add(TA, [0.0, 1.54, 0]), [47, 44], {
+      r: [-3, 1]
     })
   });
   pregunta(62.90, 64.47, 'te leo', {
+    mira: add(TA, [0.10, 1.58, -1.0]),
     g: 'mano',
     cara: {
       cejas: 0.05,
       feliz: true
     },
-    cam: cam4(add(TA, [-0.45, 1.86, -1.95]), add(TA, [0, 1.46, 0]), add(TA, [-0.32, 1.84, -1.65]), add(TA, [0.0, 1.48, 0]), 43)
+    cam: cam4(add(TA, [0.24, 1.52, -1.20]), add(TA, [0.0, 1.60, 0]), add(TA, [0.10, 1.58, -0.98]), add(TA, [0.0, 1.64, 0]), [46, 43], {
+      r: [2, 0]
+    })
   });
 
   /* ---------------- los rotulos y el sonido ---------------- */
@@ -2291,7 +2745,7 @@
       vo: 'Y tú, ¿te animas a hacer sandboarding en el desierto? Te leo en los comentarios.'
     }],
     etapas: [[15.02, 17.5, 1, 'ESLALON PARALELO', 60], [23.87, 25.78, 2, 'BOARDERCROSS', 64], [31.95, 33.68, 3, 'SLOPESTYLE', 66], [41.85, 43.58, 4, 'BIG JUMP', 70]],
-    rotulos: [[0.05, 1.32, '¿ESTÁS *LOCO*?', 1.3], [1.48, 2.92, '*SANDBOARDING*', 1.2], [3.08, 5.2, 'LAS DUNAS DE *PERÚ*', 1.0], [5.36, 7.45, '*HUACACHINA*', 1.25], [7.66, 9.2, 'UN *MUNDIAL*', 1.2], [12.85, 14.85, 'JUNTO AL *OASIS*', 1.1], [17.7, 19.45, '*DOS* A LA VEZ', 1.2], [19.65, 21.1, 'LÍNEAS *SEPARADAS*', 1.0], [21.3, 22.9, '*PUERTAS*', 1.35], [25.95, 28.6, 'EN *GRUPO*', 1.3], [28.78, 29.97, '*PERALTES*', 1.3], [30.13, 31.78, 'EL *REBUFO*', 1.25], [33.85, 36.0, '*TRUCOS*', 1.35], [36.2, 38.3, '*OBSTÁCULOS*', 1.2], [38.45, 39.1, '*GIROS*', 1.4], [39.23, 41.68, 'Y *APOYOS*', 1.3], [43.75, 45.65, '*ALTURA*', 1.4], [45.85, 47.42, 'EN EL *AIRE*', 1.3], [47.6, 49.62, 'A LA *ARENA*', 1.25], [49.85, 52.8, 'LA *LAGUNA*', 1.25], [53.0, 55.02, 'PLENO *DESIERTO*', 1.1], [55.2, 57.14, 'CALOR Y *ARENA*', 1.1], [57.4, 59.56, 'UNA *LOCURA*', 1.25], [59.8, 62.8, '¿TE *ANIMAS*?', 1.3]],
+    rotulos: [[0.05, 0.75, '¿ESTÁS *LOCO*?', 1.3], [2.16, 2.84, '*SANDBOARDING*', 1.2], [2.92, 4.12, 'LAS DUNAS DE *PERÚ*', 1.0], [5.36, 7.45, '*HUACACHINA*', 1.25], [7.66, 9.2, 'UN *MUNDIAL*', 1.2], [12.85, 14.85, 'JUNTO AL *OASIS*', 1.1], [17.7, 19.45, '*DOS* A LA VEZ', 1.2], [19.65, 21.1, 'LÍNEAS *SEPARADAS*', 1.0], [21.3, 22.9, '*PUERTAS*', 1.35], [25.95, 28.6, 'EN *GRUPO*', 1.3], [28.78, 29.97, '*PERALTES*', 1.3], [30.13, 31.78, 'EL *REBUFO*', 1.25], [33.85, 36.0, '*TRUCOS*', 1.35], [36.2, 38.3, '*OBSTÁCULOS*', 1.2], [38.45, 39.1, '*GIROS*', 1.4], [39.23, 41.68, 'Y *APOYOS*', 1.3], [43.75, 45.65, '*ALTURA*', 1.4], [45.85, 47.42, 'EN EL *AIRE*', 1.3], [47.6, 49.62, 'A LA *ARENA*', 1.25], [49.85, 52.8, 'LA *LAGUNA*', 1.25], [53.0, 55.02, 'PLENO *DESIERTO*', 1.1], [55.2, 57.14, 'CALOR Y *ARENA*', 1.1], [57.4, 59.56, 'UNA *LOCURA*', 1.25], [60.0, 62.8, '¿TE *ANIMAS*?', 1.3], [63.05, 64.4, 'TE LEO *ABAJO*', 1.2]],
     fichas: [[7.75, 10.25, 'COPA DEL MUNDO · JUNIO DE 2017', 'amarillo']],
     claves: {
       loco: 'rojo',
@@ -2330,6 +2784,6 @@
       animas: 'amarillo',
       comentarios: 'amarillo'
     },
-    suena: [['whoosh', 0.02, 0.4], ['arena', 0.05, 0.6], ['viento', 0.1, 0.2], ['whoosh', 1.36, 0.45], ['arena', 1.45, 0.6], ['arena', 2.3, 0.5], ['whoosh', 2.96, 0.4], ['arena', 3.1, 0.4], ['viento', 3.2, 0.2], ['arena', 4.2, 0.35], ['whoosh', 5.23, 0.36], ['viento', 5.4, 0.16], ['whoosh', 7.51, 0.36], ['publico', 7.6, 0.7], ['bien', 8.6, 0.25], ['whoosh', 10.31, 0.34], ['pop', 10.47, 0.5], ['pop', 10.81, 0.5], ['pop', 11.15, 0.5], ['pop', 11.49, 0.5], ['whoosh', 12.71, 0.32], ['agua', 13.0, 0.14], ['whoosh', 14.89, 0.38], ['publico', 15.0, 0.35], ['ding', 15.55, 0.3], ['bocina', 16.14, 0.25], ['arena', 16.2, 0.5], ['whoosh', 17.56, 0.4], ['arena', 17.7, 0.5], ['arena', 18.7, 0.45], ['whoosh', 19.51, 0.36], ['arena', 19.7, 0.35], ['whoosh', 21.16, 0.4], ['arena', 21.6, 0.5], ['golpe', 22.25, 0.6], ['arena', 22.3, 0.7], ['whoosh', 22.96, 0.4], ['publico', 23.0, 0.6], ['whoosh', 23.75, 0.42], ['bocina', 24.39, 0.25], ['arena', 24.45, 0.6], ['whoosh', 25.81, 0.4], ['arena', 26.0, 0.5], ['arena', 27.1, 0.45], ['whoosh', 28.66, 0.42], ['arena', 28.9, 0.7], ['whoosh', 30.01, 0.4], ['viento', 30.1, 0.4], ['arena', 30.4, 0.4], ['whoosh', 31.0, 0.35], ['whoosh', 31.82, 0.38], ['arena', 32.2, 0.3], ['whoosh', 33.71, 0.4], ['madera', 34.2, 0.5], ['whoosh', 34.4, 0.45], ['arena', 35.5, 0.6], ['whoosh', 36.06, 0.36], ['madera', 36.8, 0.6], ['madera', 37.3, 0.3], ['arena', 38.0, 0.45], ['whoosh', 38.36, 0.5], ['whoosh', 38.75, 0.4], ['whoosh', 39.11, 0.36], ['metal', 40.0, 0.4], ['chirrido', 40.1, 0.10], ['arena', 41.3, 0.45], ['whoosh', 41.72, 0.38], ['viento', 41.8, 0.3], ['arena', 43.0, 0.4], ['whoosh', 43.61, 0.4], ['madera', 44.4, 0.5], ['whoosh', 44.9, 0.6], ['publico', 45.0, 0.5], ['whoosh', 45.71, 0.35], ['viento', 45.8, 0.35], ['whoosh', 47.46, 0.4], ['golpe', 48.22, 0.9], ['arena', 48.24, 0.9], ['publico', 48.5, 0.6], ['whoosh', 49.68, 0.34], ['viento', 49.9, 0.14], ['whoosh', 52.88, 0.4], ['kart', 52.95, 0.32], ['arena', 53.3, 0.6], ['golpe', 54.45, 0.5], ['arena', 54.5, 0.6], ['whoosh', 55.08, 0.4], ['viento', 55.1, 0.55], ['arena', 55.6, 0.35], ['viento', 56.2, 0.45], ['whoosh', 57.2, 0.36], ['whoosh', 57.95, 0.35], ['bien', 58.4, 0.3], ['whoosh', 59.62, 0.32], ['viento', 59.8, 0.12], ['pop', 62.92, 0.3]]
+    suena: C.suenaCortes(Z.TOMAS, [['whoosh', 0.02, 0.5], ['arena', 0.04, 0.6], ['viento', 0.1, 0.25], ['whoosh', 0.78, 0.38], ['arena', 0.82, 0.6], ['whoosh', 1.50, 0.34], ['arena', 1.52, 0.7], ['whoosh', 2.14, 0.45], ['viento', 2.2, 0.3], ['whoosh', 2.86, 0.38], ['arena', 2.95, 0.45], ['whoosh', 3.66, 0.3], ['arena', 3.7, 0.3], ['whoosh', 4.15, 0.36], ['arena', 4.17, 0.7], ['pop', 4.32, 0.35], ['whoosh', 5.23, 0.36], ['viento', 5.4, 0.16], ['whoosh', 7.51, 0.36], ['publico', 7.6, 0.7], ['bien', 8.6, 0.25], ['whoosh', 10.31, 0.34], ['pop', 10.47, 0.5], ['pop', 10.81, 0.5], ['pop', 11.15, 0.5], ['pop', 11.49, 0.5], ['whoosh', 12.71, 0.32], ['agua', 13.0, 0.14], ['whoosh', 14.89, 0.38], ['publico', 15.0, 0.35], ['ding', 15.55, 0.3], ['bocina', 16.14, 0.25], ['arena', 16.2, 0.5], ['whoosh', 17.56, 0.4], ['arena', 17.7, 0.5], ['arena', 18.7, 0.45], ['whoosh', 19.51, 0.36], ['arena', 19.7, 0.35], ['whoosh', 21.16, 0.4], ['arena', 21.6, 0.5], ['golpe', 22.32, 0.6], ['arena', 22.36, 0.6], ['whoosh', 22.96, 0.4], ['publico', 23.0, 0.6], ['whoosh', 23.75, 0.42], ['bocina', 24.39, 0.25], ['arena', 24.45, 0.6], ['whoosh', 25.81, 0.4], ['arena', 26.0, 0.5], ['arena', 27.1, 0.45], ['whoosh', 28.66, 0.42], ['arena', 28.9, 0.7], ['whoosh', 30.01, 0.4], ['viento', 30.1, 0.4], ['arena', 30.4, 0.4], ['whoosh', 31.0, 0.35], ['whoosh', 31.82, 0.38], ['arena', 32.2, 0.3], ['whoosh', 33.71, 0.4], ['madera', 34.2, 0.5], ['whoosh', 34.4, 0.45], ['arena', 35.5, 0.6], ['whoosh', 36.06, 0.36], ['madera', 36.8, 0.6], ['madera', 37.3, 0.3], ['arena', 38.0, 0.45], ['whoosh', 38.36, 0.5], ['whoosh', 38.75, 0.4], ['whoosh', 39.11, 0.36], ['metal', 40.0, 0.4], ['chirrido', 40.1, 0.10], ['arena', 41.3, 0.45], ['whoosh', 41.72, 0.38], ['viento', 41.8, 0.3], ['arena', 43.0, 0.4], ['whoosh', 43.61, 0.4], ['madera', 44.4, 0.5], ['whoosh', 44.9, 0.6], ['publico', 45.0, 0.5], ['whoosh', 45.71, 0.35], ['viento', 45.8, 0.35], ['whoosh', 47.46, 0.4], ['golpe', 48.23, 0.9], ['arena', 48.25, 0.9], ['publico', 48.5, 0.6], ['whoosh', 49.68, 0.34], ['viento', 49.9, 0.14], ['whoosh', 52.88, 0.4], ['kart', 52.95, 0.32], ['arena', 53.3, 0.6], ['golpe', 54.25, 0.5], ['arena', 54.3, 0.6], ['whoosh', 55.08, 0.4], ['viento', 55.1, 0.55], ['arena', 55.6, 0.35], ['viento', 56.2, 0.45], ['whoosh', 57.2, 0.36], ['whoosh', 57.95, 0.35], ['bien', 58.4, 0.3], ['whoosh', 59.62, 0.32], ['pop', 59.80, 0.35], ['viento', 60.0, 0.12], ['pop', 63.05, 0.3]], 0.2)
   });
 })(window);

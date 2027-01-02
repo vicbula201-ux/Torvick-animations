@@ -5,6 +5,7 @@
    herramientas/ritmo.js dice si un video la cumple. Referencias: ufc-3d.jsx, buceo-3d.jsx.
      C.camViva(p, m, p2, m2, fov, { r, hits, mano, ap, entra, lin })   camara en mano que empuja, ladea y tiembla en los golpes
      C.girando([r, angulo, y], [r, angulo, y], m0, m1, fov, { c, r })  camara que rodea un punto
+     C.conVida(cam, { hits, mano, entra })                              lo mismo para una camara ya hecha
      C.lento(a, u0, u1, d, v) -> { tau, aT }                            camara lenta en el impacto (aT: segundo de video de cada momento)
      C.camaras(pone, a, b, nombre, q, [[segundo, cam, mas], ...])       la misma accion vista por varias camaras, sin que se reinicie
      C.solLado(cam, grados, alto)                                       la luz principal entra de costado a la camara (52 grados)
@@ -73,6 +74,21 @@
         r = lerp(A[0], B[0], e),
         g = lerp(A[1], B[1], e) * G2R;
       return arma(add(c, [Math.sin(g) * r, lerp(A[2], B[2], e), Math.cos(g) * r]), mez(m0, m1 || m0, e), (Array.isArray(f) ? lerp(f[0], f[1], e) : f) + empuje(q, o), e, t, u, o, A[1]);
+    };
+  };
+  // a cualquier camara le pone vida: mano, el empujoncito de entrada y el tiron en cada golpe
+  C.conVida = function (cam, o) {
+    o = o || {};
+    return function (q, t, u, F, to) {
+      var c = cam(q, t, u, F, to),
+        x = tiembla(u, o.hits) * (o.fuerza == null ? 1 : o.fuerza),
+        h = C.mano(t, o.mano == null ? 0.012 : o.mano, 5);
+      return Object.assign({}, c, {
+        p: add(c.p, add(h, [0.045 * x, 0.055 * x, 0])),
+        m: add(c.m, [0, 0.03 * x, 0]),
+        fov: (c.fov || 46) + empuje(q, o) - 1.6 * Math.abs(x),
+        rola: (c.rola || 0) + 1.2 * x
+      });
     };
   };
   // la accion corre normal hasta u1, va a v de velocidad durante d segundos de video y sigue
