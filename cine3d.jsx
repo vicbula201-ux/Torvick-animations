@@ -82,7 +82,7 @@
      EL ESQUELETO: de una pose a los marcos de los huesos
      pose = {
        o: [x, y, z] la pelvis, rumbo (grados: 0 mira a +z), pelvis / abdomen / torax / cuello / cabeza: [cabecea, gira, ladea],
-       pieL / pieR: { p: tobillo, cab: punta abajo +, gira, ladea, punta: dobla los dedos +, polo },
+       pieL / pieR: { p: tobillo, cab: punta abajo +, gira, ladea, punta: dobla los dedos +, polo, sigue: 0..1 el pie va con la espinilla, empeine: grados de punta estirada },
        brazoL / brazoR: { flex, abre, codo, adentro, giro, muneca: [cabecea, ladea] } o { p: mano, polo, dedos: dir, pulgar: dir },
        hombroL / hombroR: cuanto sube el hombro (grados), mochila: [dx, dy, dz, cab, lad]
      }
@@ -140,6 +140,8 @@
       F['cadera' + s] = medio(llevado(F.pelvis, B.pelvis, B['muslo' + s], cad), fmu, 0.5, cad);
       F['rodilla' + s] = medio(fmu, fpi, 0.5, q.j);
       var pie = hijo({ o: q.f, X: base.X, Y: base.Y, Z: base.Z }, [0, 0, 0], [pi.cab || 0, pi.gira || 0, pi.ladea || 0]);
+      // sigue (0..1): en el aire el pie va con la espinilla y no con el piso; empeine: cuanto estira la punta (60 = casi en linea con la pierna)
+      if (pi.sigue) { var pw = hijo({ o: q.f, X: fpi.X, Y: fpi.Y, Z: fpi.Z }, [0, 0, 0], [pi.empeine || 0, 0, 0]); pie = pi.sigue >= 1 ? pw : medio(pie, pw, pi.sigue, q.f); }
       F['pie' + s] = pie;
       F['punta' + s] = hijo(pie, sub(g(R0.bola), g(R0.tobillo)), [-(pi.punta || 0), 0, 0]);
     });

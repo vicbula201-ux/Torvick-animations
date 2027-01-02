@@ -6,7 +6,7 @@
      G.escalon(ob, i, ...)     G.banquito, G.sacoBox (el saco de golpear), G.balde
      G.cintoOro(ob, id, F)     el cinturon de campeon puesto en la cintura de F
      C.guardia(t, { p, rumbo, golpes: [[cuando, tipo]], pega: [[cuando]], ... })  tipos: jab, cruz, gancho, patada, rodilla
-     C.pelea(t, o), C.cruce(L) la pelea suelta: pies que se mueven, combos de puno y patada, esquives y golpes recibidos (reemplaza a C.guardia en los cruces)
+     C.pelea(t, o), C.cruce(L) la pelea suelta: pies que se mueven, combos de puno y patada, esquives y golpes recibidos (reemplaza a C.guardia en los cruces); C.dolor: la cara del que recibe
      C.derribado / C.encima    el que defiende de espaldas y el que ataca de rodillas a su lado (control lateral)
      C.hincadoRing(t, { p, rumbo })  hincado en una pierna (el entrenador)
      luces: LUZ.arena, LUZ.pesaje
@@ -47,16 +47,16 @@
     PISO = -1.1;
   LUZ.arena = Object.assign({}, LUZ.tarima, {
     sol: [0.34, 0.86, 0.40],
-    solC: 0xFFF4E2,
-    solK: 1.42,
-    amb: 0x8496C4,
-    ambK: 0.62,
-    hor: 0x9098B4,
-    horK: 0.56,
+    solC: 0xFFF1DA,
+    solK: 1.55,
+    amb: 0x6F86C8,
+    ambK: 0.46,
+    hor: 0x7C8AB8,
+    horK: 0.42,
     reb: 0xBDB4A6,
-    rebK: 0.56,
-    niebla: 0x10152A,
-    dens: 0.020,
+    rebK: 0.44,
+    niebla: 0x131B3A,
+    dens: 0.024,
     cielo: Object.assign({}, LUZ.tarima.cielo, {
       alto: 0x05070F,
       medio: 0x0A0E1C,
@@ -253,7 +253,7 @@
       linea: 0.0013
     });
   }
-  function gente(ob) {
+  function gente(ob, fiesta) {
     pon(ob, 'ocGrada', function () {
       var m = new C.Malla(),
         i,
@@ -274,7 +274,7 @@
       return m.geo();
     }, ID, L0);
     [0x54608E, 0x7A4C58, 0x47706E, 0x7C7048].forEach(function (co, k) {
-      pon(ob, 'ocGente' + k, function () {
+      pon(ob, 'ocGente' + k + (fiesta ? 'f' : ''), function () {
         var L = [],
           i,
           j;
@@ -292,9 +292,13 @@
           color: C.colorL(co),
           sem: k,
           lod: 1,
-          festeja: 0.38
+          festeja: fiesta ? 0.62 : 0.13
         });
-      }, ID, L0);
+      }, ID, {
+        linea: 0,
+        sombra: false,
+        tinte: [0.30, 0.34, 0.50]
+      });
     });
   }
   function techo(ob) {
@@ -342,10 +346,119 @@
     lona(ob);
     patrocinio(ob);
     if (o.reja !== false) reja(ob);
-    gente(ob);
+    gente(ob, o.fiesta);
     techo(ob);
   };
+  // el tunel de entrada: arcos de luz, vallas con gente a los lados y la arena encendida al fondo; se camina de z -12 hacia +z
+  G.tunel = function (ob) {
+    pon(ob, 'tunPiso', function () {
+      return C.juntar([P.caja(3.3, 0.04, 22, 0x1B1E27, 0, [0, -0.02, -7]), P.caja(0.05, 0.012, 22, 0x3A3F4C, 0, [1.42, 0.004, -7]), P.caja(0.05, 0.012, 22, 0x3A3F4C, 0, [-1.42, 0.004, -7])]);
+    }, ID, {
+      linea: 0
+    });
+    pon(ob, 'tunArco', function () {
+      var L = [];
+      for (var i = 0; i < 8; i++) {
+        var z = 2.6 - i * 2.6;
+        L.push(P.caja(0.16, 3.5, 0.20, 0x1B1E26, 12, [1.95, 1.75, z]), P.caja(0.16, 3.5, 0.20, 0x1B1E26, 12, [-1.95, 1.75, z]), P.caja(4.06, 0.18, 0.20, 0x1B1E26, 12, [0, 3.55, z]));
+      }
+      return C.juntar(L);
+    }, ID, L0);
+    pon(ob, 'tunLuz', function () {
+      var L = [];
+      for (var i = 0; i < 8; i++) {
+        var z = 2.6 - i * 2.6 + 0.11,
+          c = i % 2 ? 0xFFC23A : 0xBFD6FF;
+        L.push(P.caja(0.045, 3.3, 0.02, c, 7, [1.86, 1.72, z]), P.caja(0.045, 3.3, 0.02, c, 7, [-1.86, 1.72, z]), P.caja(3.74, 0.045, 0.02, c, 7, [0, 3.44, z]));
+      }
+      return C.juntar(L);
+    }, ID, {
+      linea: 0,
+      brillo: 5,
+      sombra: false
+    });
+    pon(ob, 'tunValla', function () {
+      var m = new C.Malla(),
+        c = C.colorL(0x565C6A);
+      [-1, 1].forEach(function (l) {
+        [0.10, 1.02].forEach(function (y) {
+          m.viga([l * 1.62, y, 4], [l * 1.62, y, -17], 0.022, 0.022, c, 3, U);
+        });
+        for (var i = 0; i <= 60; i++) {
+          var z = 4 - i * 0.35;
+          m.viga([l * 1.62, 0.10, z], [l * 1.62, 1.02, z], 0.009, 0.009, c, 3, [1, 0, 0]);
+        }
+      });
+      return m.geo();
+    }, ID, L0);
+    pon(ob, 'tunGente', function () {
+      var L = [];
+      [-1, 1].forEach(function (l) {
+        for (var f = 0; f < 3; f++) for (var i = 0; i < 26; i++) L.push([l * (2.25 + f * 0.62), 3.4 - i * 0.66 - 0.3 * (f % 2) + 0.2 * azar(i * 3 + f), l > 0 ? -72 : 72, i + f * 31 + (l > 0 ? 100 : 7), f * 0.22]);
+      });
+      return C.publico(L, null, {
+        sem: 5,
+        lod: 0,
+        festeja: 0.5
+      });
+    }, ID, {
+      linea: 0.0012,
+      sombra: false,
+      tinte: [0.20, 0.23, 0.34]
+    });
+  };
+  C.tunelVivo = function (e, t, v) {
+    var i, a;
+    if (!v || !v.der) return;
+    e(0, 2.0, -15.5, 3.4, 0, 1, 3, 1, 1.0, 0.86, 0.60, 0.85);
+    for (i = 0; i < 6; i++) {
+      a = (i - 2.5) * 0.55 + 0.10 * Math.sin(t * 1.3 + i);
+      C.haz(e, v, [(i - 2.5) * 0.30, 3.2, -15], [a * 3.0, 0.6 + 0.4 * Math.sin(t + i * 2), -5.2], 0.12, 1.0, i % 2 ? [1.0, 0.82, 0.5] : [0.62, 0.78, 1.0], 0.15);
+    }
+    for (i = 0; i < 16; i++) {
+      a = azar(i * 3.1);
+      e((a - 0.5) * 3.6, 0.30 + 0.5 * azar(i * 7), -14 + 15 * azar(i * 5) + 0.25 * t, 0.75 + 0.6 * azar(i), i, 1.3, 0, i * 0.37, 0.72, 0.78, 0.95, 0.13);
+    }
+  };
   // los flashes de la gente y el resplandor de los focos (en polvo)
+  // un haz de luz con humo, de A (la lampara) a B; w0 y w1: medio ancho en cada punta; v: lo que recibe el polvo como sexto dato (los ejes de la camara)
+  C.haz = function (e, v, A, B, w0, w1, c, k) {
+    var D = sub(B, A),
+      x = ve.dot(D, v.der),
+      y = ve.dot(D, v.arr),
+      l = Math.hypot(x, y);
+    if (l < 0.3) return;
+    var m = mez(A, B, 0.5);
+    e(m[0], m[1], m[2], w1, Math.atan2(y, x), l / 2 / w1, 5, w0 / w1, c[0], c[1], c[2], k);
+  };
+  // los haces de la arena (se mueven despacio), la luz que cae al centro, los celulares de la gente y la bruma baja
+  C.arenaViva = function (e, t, v, o) {
+    o = o || {};
+    var k = o.k == null ? 1 : o.k,
+      i,
+      q,
+      a,
+      r,
+      f;
+    if (!v || !v.der) return;
+    for (i = 0; i < 8; i++) {
+      q = esq(i, 6.4);
+      a = t * 0.45 + i * 2.4;
+      C.haz(e, v, [q[0], 7.7, q[1]], [q[0] * 0.15 + 3.4 * Math.sin(a), PISO, q[1] * 0.15 + 3.4 * Math.cos(a * 0.8)], 0.10, 1.25, i % 3 === 1 ? [1.0, 0.80, 0.42] : [0.55, 0.72, 1.0], 0.17 * k);
+    }
+    C.haz(e, v, [0, 7.3, 0], [0, -0.4, 0], 0.9, 4.2, [1.0, 0.95, 0.84], 0.10 * k);
+    for (i = 0; i < 170; i++) {
+      f = Math.floor(10 * azar(i * 3.7));
+      a = azar(i * 1.3 + 2) * 6.2832;
+      r = 9.35 + f * 1.05;
+      q = 0.55 + 0.45 * Math.sin(t * (1.2 + 2 * azar(i)) + i * 1.9);
+      e(Math.sin(a) * r, PISO + 0.25 + f * 0.68 + 1.35 + 0.35 * azar(i * 7), Math.cos(a) * r, 0.060 + 0.045 * azar(i * 5), 0, 1, 3, i, 0.80, 0.90, 1.0, 0.95 * q * (o.cel == null ? 1 : o.cel));
+    }
+    for (i = 0; i < 9; i++) {
+      a = i / 9 * 6.2832 + t * 0.03;
+      e(Math.sin(a) * 7.6, PISO + 0.9, Math.cos(a) * 7.6, 2.3, 0, 1.5, 0, i * 0.7, 0.42, 0.50, 0.72, 0.10 * k);
+    }
+  };
   C.flashes = function (e, t, k) {
     var i;
     for (i = 0; i < 16; i++) {
@@ -512,9 +625,9 @@
           m.cuad(A[0], A[1], B[1], B[0]);
         }
       }
-      placa(0, 1.040, 0.098, 0.078, 0xE8B021, 0.016);
-      placa(0, 1.040, 0.072, 0.056, 0xB97F12, 0.022);
-      placa(0, 1.040, 0.058, 0.044, 0xFFD24A, 0.027);
+      placa(0, 1.040, 0.098, 0.078, 0xC98F1E, 0.016);
+      placa(0, 1.040, 0.072, 0.056, 0x7A4E0C, 0.022);
+      placa(0, 1.040, 0.058, 0.044, 0xE9B93C, 0.027);
       placa(0.122, 1.036, 0.034, 0.044, 0xE8B021, 0.012);
       placa(-0.122, 1.036, 0.034, 0.044, 0xE8B021, 0.012);
       C.bulto(m, [0, 1.040, 0.165], 0.017, 1, C.colorL(RO), 12, {
@@ -540,144 +653,70 @@
   function env(x, a, b, c) {
     return x < 0 ? 0 : x < a ? 1 - Math.pow(1 - x / a, 2.2) : x < a + b ? 1 : x < a + b + c ? 1 - suave(0, 1, (x - a - b) / c) : 0;
   }
+  // en guardia en un sitio fijo: { p, rumbo, golpes, dist: metros hasta lo que se golpea, baja 0..1, cansa }; es la misma C.pelea
   C.guardia = function (t, o) {
-    var s = C.sitio([o.p[0], 0, o.p[2]], o.rumbo),
-      y0 = o.p[1] || 0,
-      w = function (x, y, z) {
-        return add(s.w(x, y, z), [0, y0, 0]);
-      },
-      d = s.d,
-      f = o.f || 1.9,
-      b = Math.sin(t * 6.2832 * f),
-      v = Math.sin(t * 3.1416 * f),
-      E = {
-        jab: 0,
-        cruz: 0,
-        gancho: 0,
-        patada: 0,
-        rodilla: 0
-      },
-      rec = 0,
-      baja = o.baja || 0;
-    (o.golpes || []).forEach(function (g) {
-      var q = g[1] === 'patada' ? [0.20, 0.05, 0.30] : g[1] === 'rodilla' ? [0.18, 0.05, 0.26] : g[1] === 'gancho' ? [0.13, 0.04, 0.22] : [0.10, 0.04, 0.19];
-      E[g[1]] = Math.max(E[g[1]], env(t - g[0] + q[0], q[0], q[1], q[2]));
-    });
-    (o.pega || []).forEach(function (g) {
-      rec = Math.max(rec, env(t - g[0], 0.06, 0.03, 0.34) * (g[1] || 1));
-    });
-    var k = E.patada,
-      r = E.rodilla,
-      gi = -26 + 44 * E.cruz + 22 * E.gancho * 0 - 20 * E.gancho + 60 * k + 26 * r,
-      tq = -8 - 10 * E.jab + 26 * E.cruz - 26 * E.gancho + 14 * k;
-    var p = {
-      o: w(0.03 * v, 0.862 + 0.012 * b - 0.10 * baja + 0.05 * k + 0.05 * r - 0.02 * rec, 0.05 * E.cruz + 0.05 * E.jab + 0.10 * k - 0.07 * rec),
-      rumbo: o.rumbo,
-      pelvis: [6 - 14 * k - 16 * r, gi, 10 * k],
-      abdomen: [7 - 6 * rec - 4 * k, tq * 0.4, 0],
-      torax: [8 + 2 * b - 10 * rec - 6 * k, tq * 0.6, 0],
-      cuello: [2 - 6 * rec, -gi * 0.35 - tq * 0.4, 0],
-      cabeza: [-8 - 14 * rec + 4 * v, -gi * 0.5 - tq * 0.5 + 10 * rec, 3 * v]
-    };
-    p.pieL = {
-      p: w(0.12, 0.088, 0.26),
-      gira: 8 + 18 * k,
-      polo: d(0.25, 0.2, 1)
-    };
-    p.pieR = {
-      p: w(-0.17, 0.098 + 0.012 * E.cruz, -0.27),
-      cab: 14 + 22 * E.cruz,
-      gira: -38 + 34 * E.cruz,
-      polo: d(-0.45, 0.2, 1)
-    };
-    if (k > 0) {
-      var A = w(-0.17, 0.10, -0.27),
-        B = w(-0.52, 0.62, 0.22),
-        D = w(0.06, 1.02, 0.80),
-        q = k < 0.5 ? mez(A, B, k * 2) : mez(B, D, k * 2 - 1);
-      p.pieR = {
-        p: add(q, mul(sub(B, mez(A, D, 0.5)), 0.35 * Math.sin(Math.PI * k))),
-        cab: lerp(14, 62, k),
-        gira: lerp(-38, 40, k),
-        polo: d(-0.75, 0.75, 0.5)
-      };
-    }
-    if (r > 0) {
-      var A2 = w(-0.17, 0.10, -0.27),
-        D2 = w(-0.12, 0.62, 0.10);
-      p.pieR = {
-        p: mez(A2, D2, r),
-        cab: lerp(14, 48, r),
-        gira: lerp(-38, 0, r),
-        polo: d(-0.1, 0.5, 1)
-      };
-    }
-    var y = -0.10 * baja * 1.0,
-      L = w(0.125 + 0.02 * v, 1.385 + 0.012 * b + y, 0.33),
-      R = w(-0.115 + 0.02 * v, 1.40 + 0.012 * b + y, 0.235),
-      pL = d(0.55, -1, 0.05),
-      pR = d(-0.6, -1, 0.0),
-      dL = d(-0.10, 0.70, 0.72),
-      dR = d(0.10, 0.80, 0.60),
-      uL = d(-0.8, 0.3, -0.4),
-      uR = d(0.8, 0.3, -0.4),
-      e = E.jab;
-    if (e) {
-      L = mez(L, w(0.015, 1.475, 0.74), e);
-      dL = norma(mez(dL, d(0, 0.02, 1), e));
-      uL = norma(mez(uL, d(-0.9, -0.3, 0), e));
-    }
-    e = E.gancho;
-    if (e) {
-      L = mez(L, w(-0.06, 1.45, 0.50), e);
-      pL = norma(mez(pL, d(1, -0.05, 0.1), e));
-      dL = norma(mez(dL, d(-1, 0.02, 0.28), e));
-      uL = norma(mez(uL, d(-0.1, 0.9, -0.2), e));
-    }
-    e = E.cruz;
-    if (e) {
-      R = mez(R, w(-0.01, 1.475, 0.80), e);
-      dR = norma(mez(dR, d(0, 0.02, 1), e));
-      uR = norma(mez(uR, d(0.9, -0.3, 0), e));
-    }
-    if (k) {
-      R = mez(R, w(-0.10, 1.34, 0.32), k);
-      pR = norma(mez(pR, d(-0.2, -1, 0.35), k));
-      L = mez(L, w(0.10, 1.44, 0.24), k);
-    }
-    if (o.cubre) {
-      L = mez(L, w(0.105, 1.475, 0.255), o.cubre);
-      R = mez(R, w(-0.105, 1.475, 0.255), o.cubre);
-      p.cabeza[0] += 10 * o.cubre;
-    }
-    C.lleva(p, 'L', L, 1, {
-      polo: pL,
-      dedos: dL,
-      pulgar: uL
-    });
-    C.lleva(p, 'R', R, 1, {
-      polo: pR,
-      dedos: dR,
-      pulgar: uR
-    });
-    return p;
+    return C.pelea(t, Object.assign({}, o, o.dist && !o.dist.call ? {
+      dist: function () {
+        return o.dist;
+      }
+    } : {}));
   };
   /* la pelea suelta: pies que se mueven solos, golpes que se encadenan, esquives y golpes recibidos.
-     o: { p, rumbo, mueve(t) -> [lado, adelante] en metros, gira(t) -> grados, golpes: [[cuando, tipo]], pega: [[cuando, fuerza, lado]], esquiva: [[cuando, lado]], cubre: [[cuando, cuanto]], cansa 0..1, fase }
+     o: { p, rumbo, mueve(t) -> [lado, adelante] en metros, gira(t) -> grados, dist(t) -> metros hasta el rival, golpes: [[cuando, tipo]], pega: [[cuando, fuerza, lado, tipo]],
+          esquiva: [[cuando, lado]], cubre: [[cuando, cuanto, tipo]], cansa 0..1, fase }
      tipos: jab, cruz, gancho, upper, cuerpo, low, patada, alta, frontal, rodilla, alza (levanta la pierna para bloquear) */
   var TG = {
-    //      antes, queda, vuelve, cadera, tronco, adelante, baja, ladea
-    jab: [0.13, 0.03, 0.24, -7, -15, 0.075, 0.01, 0],
-    cruz: [0.16, 0.03, 0.28, 40, 26, 0.075, 0.025, -4],
-    gancho: [0.18, 0.03, 0.30, -36, -30, 0.05, 0.03, 5],
-    upper: [0.19, 0.03, 0.30, 26, 18, 0.06, 0.03, -6],
-    cuerpo: [0.19, 0.04, 0.30, -30, -26, 0.07, 0.12, 13],
-    low: [0.25, 0.04, 0.36, 52, 6, 0.05, 0, 9],
-    patada: [0.29, 0.05, 0.40, 62, 10, 0.05, -0.02, 15],
-    alta: [0.32, 0.05, 0.44, 70, 12, 0.05, -0.03, 25],
-    frontal: [0.26, 0.05, 0.36, -12, 0, 0.05, 0, 0],
-    rodilla: [0.23, 0.06, 0.32, 24, 6, 0.09, -0.03, 0],
-    alza: [0.16, 0.12, 0.26, 0, 0, -0.02, 0, 0]
+    //      antes, queda, vuelve, cadera, tronco, adelante, baja, ladea, distancia a la que llega
+    jab: [0.14, 0.03, 0.25, -8, -16, 0.085, 0.01, 0, 1.13],
+    cruz: [0.18, 0.035, 0.30, 44, 26, 0.10, 0.03, 3, 1.12],
+    gancho: [0.20, 0.035, 0.30, -24, -22, 0.08, 0.035, -4, 0.80],
+    upper: [0.20, 0.035, 0.30, 34, 20, 0.08, 0.035, 3, 0.78],
+    cuerpo: [0.21, 0.04, 0.32, -22, -20, 0.08, 0.13, -9, 0.80],
+    low: [0.30, 0.045, 0.40, 72, -14, 0, 0, -7, 1.14],
+    patada: [0.34, 0.05, 0.44, 88, -18, 0, -0.01, -21, 1.21],
+    alta: [0.37, 0.05, 0.48, 96, -16, 0, -0.03, -20, 1.06],
+    frontal: [0.30, 0.06, 0.40, 12, 0, 0, 0, 0, 1.09],
+    rodilla: [0.27, 0.06, 0.36, 34, 4, 0, -0.02, 0, 0.80],
+    alza: [0.17, 0.12, 0.28, 8, 0, -0.02, 0, 0, 1.10]
+  };
+  // las piernas que pegan: hacia donde van el muslo y la espinilla con la rodilla recogida y en el golpe (x a su izquierda, y arriba, z adelante), y cuanto estira el pie
+  var PT = {
+    low: {
+      S: 'R',
+      r: [[-0.35, -0.28, 0.88], [-0.74, -0.52, -0.42]],
+      g: [[-0.15, -0.44, 0.88], [-0.36, -0.46, 0.81]],
+      pie: [30, 58]
+    },
+    patada: {
+      S: 'R',
+      r: [[-0.38, 0.16, 0.90], [-0.80, -0.30, -0.52]],
+      g: [[-0.08, 0.27, 0.96], [-0.26, 0.24, 0.94]],
+      pie: [34, 60]
+    },
+    alta: {
+      S: 'R',
+      r: [[-0.42, 0.44, 0.79], [-0.86, -0.16, -0.48]],
+      g: [[-0.01, 0.61, 0.79], [-0.15, 0.73, 0.67]],
+      pie: [34, 60]
+    },
+    frontal: {
+      S: 'L',
+      r: [[0.10, 0.66, 0.74], [0.00, -0.80, 0.34]],
+      g: [[0.02, 0.31, 0.95], [-0.02, 0.06, 1.0]],
+      pie: [-4, -6]
+    },
+    rodilla: {
+      S: 'R',
+      r: [[-0.14, -0.30, 0.92], [-0.10, -0.80, -0.60]],
+      g: [[-0.05, 0.42, 0.90], [-0.06, -0.86, -0.48]],
+      pie: [30, 50]
+    },
+    alza: {
+      S: 'L',
+      r: [[0.28, -0.20, 0.92], [0.10, -0.95, -0.20]],
+      g: [[0.34, 0.26, 0.88], [0.04, -0.98, 0.10]],
+      pie: [14, 24]
+    }
   };
   function golpe(x, q) {
     var a = q[0],
@@ -696,11 +735,55 @@
     return u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0;
   }
   function rebote(x) {
-    return x < 0 ? 0 : x < 0.05 ? suave(0, 0.05, x) : Math.exp(-(x - 0.05) * 6.5);
+    return x < 0 ? 0 : x < 0.075 ? suave(0, 0.075, x) : Math.exp(-(x - 0.075) * 6.0);
   }
   function curvo(A, B, D, u) {
     var v = 1 - u;
     return add(add(mul(A, v * v), mul(B, 2 * u * v)), mul(D, u * u));
+  }
+  function vira(a, b, k) {
+    var e = ve.cruz(a, b),
+      s = ve.largo(e),
+      c = ve.dot(a, b);
+    if (s < 1e-5) return a;
+    var an = Math.atan2(s, c) * k;
+    e = mul(e, 1 / s);
+    return add(mul(a, Math.cos(an)), mul(ve.cruz(e, a), Math.sin(an)));
+  }
+  // la pierna e (0..1) del golpe Q: primero recoge la rodilla; despues el muslo llega y la espinilla lo sigue como un latigo
+  function pierna(p, Q, e, d) {
+    var S = Q.S,
+      F = C.esqueleto(p),
+      cad = F['muslo' + S].o,
+      ro = F['pierna' + S].o,
+      to = F['pie' + S].o,
+      n = function (v) {
+        return d(v[0], v[1], v[2]);
+      },
+      m,
+      q,
+      k;
+    if (e < 0.5) {
+      k = suave(0, 1, e * 2);
+      m = vira(norma(sub(ro, cad)), n(Q.r[0]), k);
+      q = vira(norma(sub(to, ro)), n(Q.r[1]), k);
+    } else {
+      k = e * 2 - 1;
+      m = vira(n(Q.r[0]), n(Q.g[0]), 1 - Math.pow(1 - k, 1.7));
+      q = vira(n(Q.r[1]), n(Q.g[1]), Math.pow(k, 1.35));
+    }
+    var kn = add(cad, mul(m, global.CINET.L_MUSLO)),
+      an = add(kn, mul(q, global.CINET.L_PIERNA)),
+      pl = sub(kn, mez(cad, an, 0.5)),
+      or = p['pie' + S];
+    p['pie' + S] = {
+      p: an,
+      polo: norma(pl),
+      cab: or.cab,
+      gira: or.gira,
+      sigue: suave(0.02, 0.34, e),
+      empeine: lerp(Q.pie[0], Q.pie[1], suave(0.45, 1, e))
+    };
   }
   C.pelea = function (t, o) {
     var mv = o.mueve || function () {
@@ -712,7 +795,8 @@
       y0 = o.p ? o.p[1] || 0 : 0,
       fa = o.fase || 0,
       ca = o.cansa || 0,
-      S0 = o.en ? null : C.sitio([o.p[0], 0, o.p[2]], o.rumbo);
+      S0 = o.en ? null : C.sitio([o.p[0], 0, o.p[2]], o.rumbo),
+      D = o.dist ? o.dist(t) : 0;
     function base(T) {
       if (o.en) {
         var g = o.en(T);
@@ -739,6 +823,9 @@
       rg = 0,
       es = 0,
       cu = 0,
+      cf = 0,
+      dob = 0,
+      cos = 0,
       n;
     for (n in TG) E[n] = 0;
     (o.golpes || []).forEach(function (g) {
@@ -750,50 +837,68 @@
       v = v - 0.24 * c * (1 - v);
       hip += q[3] * v;
       tro += q[4] * v;
-      ade += q[5] * Math.max(0, v);
-      baj += q[6] * Math.max(0, v) + 0.018 * c;
+      ade += (q[5] + (D ? clamp(D - q[8], -0.14, 0.12) : 0)) * Math.max(0, v);
+      baj += q[6] * Math.max(0, v) + 0.022 * c;
       lad += q[7] * v;
     });
     (o.pega || []).forEach(function (g) {
-      var v = rebote(t - g[0]) * (g[1] == null ? 1 : g[1]);
+      var v = rebote(t - g[0]) * (g[1] == null ? 1 : g[1]),
+        ti = g[3];
+      if (ti === 'low') {
+        dob += v;
+        rec += 0.3 * v;
+        return;
+      }
+      if (ti === 'patada' || ti === 'cuerpo' || ti === 'frontal' || ti === 'rodilla') {
+        cos += v * (ti === 'patada' ? -1 : ti === 'cuerpo' ? 1 : 0);
+        rec += v * (ti === 'frontal' ? 1.3 : 0.7);
+        rg -= 0.5 * v;
+        return;
+      }
       rec += v;
       rl += v * (g[2] || 0);
       rg += v * (g[2] ? 0.35 : 1);
     });
     (o.esquiva || []).forEach(function (g) {
       var x = t - g[0];
-      es += (g[1] || 1) * suave(-0.20, -0.02, x) * (1 - suave(0.05, 0.34, x));
+      es += (g[1] || 1) * suave(-0.22, -0.02, x) * (1 - suave(0.06, 0.38, x));
     });
     (o.cubre || []).forEach(function (g) {
-      var x = t - g[0];
-      cu = Math.max(cu, (g[1] == null ? 1 : g[1]) * suave(-0.20, -0.04, x) * (1 - suave(0.10, 0.40, x)));
+      var x = t - g[0],
+        v = (g[1] == null ? 1 : g[1]) * suave(-0.22, -0.05, x) * (1 - suave(0.12, 0.44, x));
+      if (g[2] === 'patada' || g[2] === 'cuerpo') cf = Math.max(cf, v);else cu = Math.max(cu, v);
     });
-    rec = Math.min(rec, 1.2);
+    rec = Math.min(rec, 1.3);
     var K = Math.max(E.low, E.patada, E.alta),
       pat = Math.max(K, E.frontal, E.rodilla, E.alza),
       v1 = Math.sin((t + fa) * 5.1),
       v2 = Math.sin((t + fa) * 3.3 + 1),
       b = Math.abs(Math.sin((t + fa) * 8.4)),
-      hy = 0.868 - 0.04 * ca + 0.016 * b * (1 - pat) - baj - 0.05 * Math.abs(es) - 0.035 * rec - 0.02 * cu + 0.055 * K + 0.03 * E.frontal + 0.03 * E.rodilla;
+      RO2 = Math.max(K, E.rodilla),
+      LO2 = Math.max(E.frontal, E.alza),
+      hy = 0.850 - 0.03 * ca + 0.018 * b * (1 - pat) - baj - 0.05 * Math.abs(es) - 0.030 * rec - 0.03 * cu - 0.045 * dob - 0.11 * (o.baja || 0) + 0.062 * K + 0.055 * E.frontal + 0.05 * E.rodilla + 0.03 * E.alza;
+    // el peso: al patear, la cadera se va encima del pie que queda en el piso
     var p = {
-      o: w(0.022 * v2 + 0.085 * es + 0.02 * rl, hy, ade + 0.018 * v1 - 0.085 * rec - 0.04 * E.alta - 0.05 * E.frontal),
+      o: w(0.022 * v2 + 0.10 * es + 0.03 * rl + 0.05 * cos + 0.085 * RO2 - 0.10 * LO2, hy, ade + 0.018 * v1 - 0.095 * rec + 0.20 * RO2 - 0.10 * E.alza + 0.02 * E.frontal),
       rumbo: RU,
-      pelvis: [6 - 12 * E.patada - 16 * E.alta - 14 * E.rodilla - 14 * E.frontal, -26 + hip + 3 * v2 + 5 * rl, 0.40 * lad],
-      abdomen: [7 + 5 * ca - 7 * rec - 8 * E.frontal + 5 * Math.abs(es), tro * 0.45 + 2 * v1, 0.3 * lad - 9 * es],
-      torax: [8 + 5 * ca + 2 * b - 9 * rec - 6 * E.alta + 6 * cu, tro * 0.55 + 6 * rl, 0.3 * lad - 9 * es],
+      pelvis: [6 - 10 * E.low - 14 * E.patada - 16 * E.alta - 14 * E.rodilla - 18 * E.frontal, -28 + hip + 3 * v2 + 5 * rl, 0.55 * lad],
+      abdomen: [8 + 5 * ca - 7 * rec - 6 * E.frontal + 6 * Math.abs(es) + 9 * Math.abs(cos), tro * 0.45 + 2 * v1, 0.45 * lad - 10 * es - 9 * cos],
+      torax: [9 + 5 * ca + 2 * b - 10 * rec - 4 * K + 7 * cu + 8 * Math.abs(cos), tro * 0.55 + 7 * rl, 0.35 * lad - 10 * es - 9 * cos],
       cuello: [2 - 7 * rg, 0, 0],
-      cabeza: [-7 + 4 * v1 * 0.5 - 17 * rg + 8 * cu, 0, 0]
+      cabeza: [-6 + 2 * v1 - 18 * rg + 8 * cu, 0, 0],
+      hombroL: 5 + 11 * Math.max(E.jab, E.gancho),
+      hombroR: 5 + 11 * E.cruz
     };
     // la mirada se queda en el rival aunque el cuerpo gire; el golpe la arranca
-    var giro = -26 + hip + tro + 3 * v2 + 2 * v1 + 11 * rl,
-      mi = -clamp(giro, -62, 62);
-    p.cuello[1] = mi * 0.42 + 12 * rl;
-    p.cabeza[1] = mi * 0.55 + 26 * rl;
-    p.cuello[2] = -0.35 * lad + 6 * es + 5 * rl;
-    p.cabeza[2] = -0.40 * lad + 9 * es + 10 * rl;
+    var giro = -28 + hip + tro + 3 * v2 + 2 * v1 + 12 * rl,
+      mi = -clamp(giro, -66, 66);
+    p.cuello[1] = mi * 0.42 + 13 * rl;
+    p.cabeza[1] = mi * 0.55 + 28 * rl;
+    p.cuello[2] = -0.50 * lad + 7 * es + 5 * rl + 7 * cos;
+    p.cabeza[2] = -0.50 * lad + 10 * es + 11 * rl + 6 * cos;
     // los pies: cada uno planta y se levanta por turnos para seguir al cuerpo
     var PER = 0.40,
-      pie = function (of, x, z, gi, yb) {
+      pie = function (of, x, z, yb) {
         var c = t / PER + of + fa,
           k = Math.floor(c),
           f = c - k,
@@ -808,123 +913,109 @@
           l = ve.largo(sub(bb, a));
         return add(mez(a, bb, e), [0, y0 + (0.014 + Math.min(0.06, 0.35 * l)) * Math.sin(Math.PI * e), 0]);
       };
-    var pL = pie(0, 0.12, 0.27, 8, 0.088),
-      pR = pie(0.5, -0.17, -0.28, -38, 0.104 + 0.012 * E.cruz);
+    var gir = Math.max(E.cruz, E.upper),
+      pL = pie(0, 0.13, 0.27, 0.088 + 0.022 * RO2),
+      pR = pie(0.5, -0.17, -0.28, 0.108 + 0.016 * gir + 0.016 * LO2);
     p.pieL = {
-      p: pL,
-      gira: 8 + 46 * K - 10 * E.gancho,
-      cab: 10 * E.gancho,
-      polo: d(0.25 + 0.4 * K, 0.2, 1)
+      p: add(pL, sub(w(-0.03 * dob, 0.03 * dob, -0.05 * dob), w(0, 0, 0))),
+      gira: 8 + 84 * K + 30 * E.rodilla - 14 * Math.max(E.gancho, E.cuerpo) - 16 * dob,
+      cab: 14 * RO2 + 14 * Math.max(E.gancho, E.cuerpo),
+      polo: d(0.25 + 1.0 * K - 0.5 * dob, 0.2, 1)
     };
     p.pieR = {
       p: pR,
-      cab: 16 + 24 * Math.max(E.cruz, E.upper),
-      gira: -38 + 34 * Math.max(E.cruz, E.upper),
-      polo: d(-0.45, 0.2, 1)
+      cab: 18 + 24 * gir,
+      gira: -38 + 36 * gir - 14 * E.frontal,
+      polo: d(-0.45 + 0.3 * gir, 0.2, 1)
     };
-    // las patadas: rodilla arriba, cadera que abre y la tibia que llega
-    [['low', [-0.42, 0.46, 0.16], [0.10, 0.52, 0.80], 58, [-0.8, 0.5, 0.6]], ['patada', [-0.52, 0.78, 0.16], [0.10, 1.04, 0.80], 62, [-0.75, 0.75, 0.5]], ['alta', [-0.58, 1.02, 0.06], [0.12, 1.47, 0.66], 64, [-0.9, 0.12, 0.9]]].forEach(function (q) {
-      var e = E[q[0]];
-      if (e > 0) p.pieR = {
-        p: curvo(pR, add(w(q[1][0], q[1][1], q[1][2]), [0, 0.10, 0]), w(q[2][0], q[2][1], q[2][2]), e),
-        cab: lerp(16, q[3], suave(0, 0.5, e)),
-        gira: lerp(-38, 42, e),
-        polo: d(q[4][0], q[4][1], q[4][2])
-      };
-    });
-    if (E.rodilla > 0) p.pieR = {
-      p: curvo(pR, w(-0.20, 0.42, -0.24), w(-0.10, 0.64, 0.12), E.rodilla),
-      cab: lerp(16, 50, E.rodilla),
-      gira: lerp(-38, 0, E.rodilla),
-      polo: d(-0.1, 0.5, 1)
-    };
-    if (E.frontal > 0) p.pieL = {
-      p: curvo(pL, w(0.13, 0.98, 0.20), w(0.02, 1.06, 0.80), E.frontal),
-      cab: lerp(0, -42, suave(0.2, 1, E.frontal)),
-      gira: 4,
-      polo: d(0.15, 1, 0.4)
-    };
-    if (E.alza > 0) p.pieL = {
-      p: mez(p.pieL.p, w(0.20, 0.50, 0.24), E.alza),
-      cab: 30 * E.alza,
-      gira: 24,
-      polo: d(0.45, 0.5, 1)
-    };
-    // las manos: la que no pega vuelve al menton
-    var cd = -0.05 * ca,
-      L = w(0.125 + 0.025 * v2, 1.395 + 0.018 * v1 - baj + cd, 0.335 + 0.03 * v2),
-      R = w(-0.112 + 0.02 * v1, 1.415 + 0.014 * v2 - baj + cd, 0.235 + 0.02 * v1),
-      oL = d(0.62, -0.8, 0.5),
-      oR = d(-0.66, -0.8, 0.5),
-      dL = d(-0.10, 0.70, 0.72),
-      dR = d(0.10, 0.80, 0.60),
-      uL = d(-0.35, 0.25, -0.9),
-      uR = d(0.35, 0.25, -0.9),
-      e;
-    // la guardia va con la cabeza: si el cansancio o un golpe lo inclinan, las manos siguen delante del menton
-    var hc = sub(C.esqueleto(p).cabeza.o, w(0, 0, 0)),
-      hx = ve.dot(hc, d(1, 0, 0)),
-      hz = ve.dot(hc, d(0, 0, 1)),
-      sh = sub(w(0.9 * (hx + 0.06), hc[1] - 1.46 + baj, hz - 0.10), w(0, 0, 0)),
-      g = function (x, y, z) {
-        return add(w(x, y - baj, z), sh);
-      };
-    L = add(L, sh);
-    R = add(R, sh);
-    e = Math.max(E.cruz, E.upper);
-    L = mez(L, g(0.10, 1.475, 0.235), 0.85 * e);
-    e = Math.max(E.jab, E.gancho, E.cuerpo);
-    R = mez(R, g(-0.095, 1.48, 0.215), 0.85 * e);
-    e = Math.max(cu, 0.55 * Math.min(1, rec));
+    for (n in PT) if (E[n] > 0) pierna(p, PT[n], E[n], d);
+    // las manos: la guardia va con la cabeza (los punos al lado de los pomulos, sin tapar la boca); la que no pega vuelve ahi
+    var F0 = C.esqueleto(p),
+      hc = add(F0.cabeza.o, mul(F0.cabeza.Y, 0.080)),
+      cd = -0.045 * ca,
+      pu = function (x, y, z, dd) {
+        return sub(add(hc, sub(w(x, y, z), w(0, 0, 0))), mul(dd, 0.078));
+      },
+      dL = d(-0.20, 0.86, 0.47),
+      dR = d(0.16, 0.90, 0.40),
+      uL = d(-0.55, 0.20, -0.80),
+      uR = d(0.55, 0.20, -0.80),
+      oL = d(0.42, -1, 0.10),
+      oR = d(-0.50, -1, 0.02),
+      e,
+      L = pu(0.128 + 0.012 * v2, -0.035 + 0.014 * v1 + cd, 0.225 + 0.02 * v2, dL),
+      R = pu(-0.122 + 0.010 * v1, -0.045 + 0.012 * v2 + cd, 0.118 + 0.012 * v1, dR);
+    e = Math.max(cu, 0.6 * Math.min(1, rec));
     if (e) {
-      L = mez(L, g(0.098, 1.50, 0.225), e);
-      R = mez(R, g(-0.098, 1.50, 0.225), e);
+      L = mez(L, pu(0.112, 0.020, 0.135, dL), e);
+      R = mez(R, pu(-0.112, 0.020, 0.120, dR), e);
     }
-    // (d() da direcciones de largo 1: un corrimiento se mide con w, no con d)
+    if (cf) {
+      var ho = F0.brazoL.o;
+      L = mez(L, add(ho, sub(w(0.05, 0.02, 0.17), w(0, 0, 0))), cf);
+      oL = norma(mez(oL, d(0.15, -1, -0.10), cf));
+    } // el codo baja a cuidar las costillas
+    // los golpes: el puno llega hasta donde esta la cara del otro (D) y no mas
+    var zc = (D || 1.05) - 0.085,
+      yc = 1.512 + y0;
     e = E.jab;
     if (e) {
-      L = curvo(L, w(0.09, 1.44, 0.52), w(0.015, 1.485, 0.80), e);
-      dL = norma(mez(dL, d(0, 0.02, 1), e));
-      uL = norma(mez(uL, d(-0.9, -0.3, 0), e));
-    }
-    e = E.gancho;
-    if (e) {
-      L = curvo(L, w(0.40, 1.42, 0.44), w(-0.07, 1.475, 0.56), e);
-      oL = norma(mez(oL, d(1, -0.05, 0.1), e));
-      dL = norma(mez(dL, d(-1, 0.02, 0.28), e));
-      uL = norma(mez(uL, d(-0.1, 0.9, -0.2), e));
-    }
-    e = E.cuerpo;
-    if (e) {
-      L = curvo(L, w(0.42, 1.02, 0.36), w(-0.03, 1.10, 0.60), e);
-      oL = norma(mez(oL, d(1, -0.35, 0), e));
-      dL = norma(mez(dL, d(-0.8, 0.1, 0.6), e));
-      uL = norma(mez(uL, d(-0.1, 0.9, -0.2), e));
+      L = curvo(L, w(0.085, 1.455, 0.50), w(0.014, 1.500, zc - 0.240), e);
+      oL = norma(mez(oL, d(0.55, -0.9, -0.1), e));
+      dL = norma(mez(dL, d(-0.03, 0.02, 1), e));
+      uL = norma(mez(uL, d(-0.9, -0.25, 0), e));
     }
     e = E.cruz;
     if (e) {
-      R = curvo(R, w(-0.10, 1.45, 0.48), w(-0.01, 1.485, 0.86), e);
-      dR = norma(mez(dR, d(0, 0.02, 1), e));
-      uR = norma(mez(uR, d(0.9, -0.3, 0), e));
+      R = curvo(R, w(-0.105, 1.455, 0.42), w(-0.004, 1.500, zc - 0.215), e);
+      oR = norma(mez(oR, d(-0.6, -0.9, -0.1), e));
+      dR = norma(mez(dR, d(0.04, 0.02, 1), e));
+      uR = norma(mez(uR, d(0.9, -0.25, 0), e));
+    }
+    e = E.gancho;
+    if (e) {
+      L = curvo(L, w(0.46, 1.43, 0.42), w(0.232, 1.505, zc - 0.045), e);
+      oL = norma(mez(oL, d(1, 0.05, -0.25), e));
+      dL = norma(mez(dL, d(-0.93, 0.02, 0.36), e));
+      uL = norma(mez(uL, d(-0.1, 0.95, -0.2), e));
+    }
+    e = E.cuerpo;
+    if (e) {
+      L = curvo(L, w(0.44, 1.05, 0.30), w(0.215, 1.10, zc - 0.100), e);
+      oL = norma(mez(oL, d(1, -0.40, -0.35), e));
+      dL = norma(mez(dL, d(-0.70, 0.12, 0.70), e));
+      uL = norma(mez(uL, d(-0.1, 0.95, -0.2), e));
     }
     e = E.upper;
     if (e) {
-      R = curvo(R, w(-0.20, 1.02, 0.34), w(-0.01, 1.44, 0.58), e);
-      oR = norma(mez(oR, d(-0.35, -1, 0.1), e));
-      dR = norma(mez(dR, d(0.05, 0.92, 0.35), e));
-      uR = norma(mez(uR, d(0.5, 0.2, -0.8), e));
+      R = curvo(R, w(-0.20, 1.04, 0.30), w(-0.012, 1.345, zc - 0.135), e);
+      oR = norma(mez(oR, d(-0.35, -1, -0.1), e));
+      dR = norma(mez(dR, d(0.06, 0.93, 0.34), e));
+      uR = norma(mez(uR, d(0.6, 0.2, -0.75), e));
     }
+    // al patear, el brazo del lado que patea baja y se abre hacia atras para dar equilibrio, lejos del cuerpo
     if (K) {
-      R = curvo(R, w(-0.12, 1.04, 0.34), w(-0.36, 1.02, 0.02), K);
-      oR = norma(mez(oR, d(-0.9, -0.3, -0.5), K));
-      dR = norma(mez(dR, d(-0.3, -0.7, 0.4), K));
-      uR = norma(curvo(uR, d(0.2, 1, 0.2), d(0.6, 0.1, 0.6), K));
-      L = mez(L, g(0.10, 1.49, 0.24), K);
+      var hR = F0.brazoR.o,
+        kk = clamp((K - 0.04) / 0.94, 0, 1);
+      R = curvo(R, add(hR, sub(w(-0.24, -0.16, 0.26), w(0, 0, 0))), add(hR, sub(w(-0.30, -0.33, -0.20), w(0, 0, 0))), kk);
+      oR = vira(oR, d(-0.35, 0.10, -1), kk);
+      var d1 = d(-0.62, 0.10, 0.78),
+        d2 = d(-0.52, -0.76, -0.22),
+        ka = clamp(kk * 2, 0, 1),
+        kb = clamp(kk * 2 - 1, 0, 1);
+      dR = vira(vira(dR, d1, ka), d2, kb);
+      uR = vira(vira(uR, d(0.50, 0.75, 0.30), ka), d(0.45, 0.15, 0.85), kb);
+    }
+    if (K) L = mez(L, pu(0.155, -0.060, 0.165, dL), K);
+    if (E.frontal || E.rodilla) {
+      e = Math.max(E.frontal, E.rodilla) * 0.8;
+      R = mez(R, pu(-0.125, -0.10, 0.20, dR), e);
     }
     // una mano pegada al hombro da vuelta el codo: nunca a menos de 20 cm
     var F = C.esqueleto(p),
       fz = d(0, 0.15, 1);
     [['L', L], ['R', R]].forEach(function (q) {
+      if (q[0] === 'R' && K > 0.02) return;
       var v = sub(q[1], F['brazo' + q[0]].o),
         a = ve.dot(v, fz),
         pe = ve.largo(sub(v, mul(fz, a))) / 0.24,
@@ -972,44 +1063,75 @@
           rodilla: 0,
           upper: 0,
           gancho: 1,
-          cuerpo: 0.3
+          cuerpo: 0.3,
+          cruz: -0.4
         }[ti];
       if (lado == null) lado = -1;
       y.golpes.push([x[0], ti]);
       if (ti === 'alza') return;
       if (k > 0) {
-        z.pega.push([x[0] - 0.01, k * (ti === 'low' ? 0.35 : ti === 'jab' ? 0.7 : 1), ti === 'low' ? 0 : lado]);
+        z.pega.push([x[0] - 0.01, k * (ti === 'low' ? 0.8 : ti === 'jab' ? 0.7 : 1), ti === 'low' ? 0 : lado, ti]);
         r.hits.push([x[0], x[1] ? 0 : 1, k, ti]);
       } else if (ti === 'low') z.golpes.push([x[0], 'alza']);else if (ti === 'patada' || ti === 'alta' || ti === 'cuerpo') {
-        z.cubre.push([x[0], 1]);
+        z.cubre.push([x[0], 1, ti]);
         r.hits.push([x[0], x[1] ? 0 : 1, 0.25, ti]);
       } else z.esquiva.push([x[0], ti === 'gancho' ? 1 : i % 2 ? 1 : -1]);
     });
-    // entran para pegar y salen: la distancia a la mitad, y el giro de los dos en torno al centro
+    // entran para pegar y salen: cada golpe tiene su distancia (el gancho y la rodilla, de cerca; la patada, de lejos), y el giro de los dos en torno al centro
     r.gira = function (o) {
       o = Object.assign({
         c: [0, 0],
         a: 0,
         w: 16,
-        cerca: 0.505,
-        lejos: 0.62
+        lejos: 0.64
       }, o || {});
+      var media = function (T) {
+        var k = 0,
+          sw = 0,
+          sd = 0,
+          i;
+        for (i = 0; i < L.length; i++) {
+          var x = T - L[i][0],
+            v = suave(-0.42, -0.10, x) * (1 - suave(0.16, 0.60, x));
+          k = Math.max(k, v);
+          v = v * v * v;
+          sw += v;
+          sd += v * TG[L[i][2]][8] / 2;
+        }
+        return lerp(o.lejos, sw > 1e-6 ? sd / sw : o.lejos, k) + 0.016 * Math.sin(T * 2.9);
+      };
       var en = function (quien) {
         return function (T) {
-          var k = 0,
-            i;
-          for (i = 0; i < L.length; i++) {
-            var x = T - L[i][0];
-            k = Math.max(k, suave(-0.42, -0.10, x) * (1 - suave(0.16, 0.60, x)));
-          }
           var g = (o.a + o.w * T + 5 * Math.sin(T * 1.7)) * G2R + (quien ? Math.PI : 0),
-            h = lerp(o.lejos, o.cerca, k) + 0.02 * Math.sin(T * 2.9 + quien * 2);
+            h = media(T);
           return [o.c[0] + Math.sin(g) * h, o.c[1] + Math.cos(g) * h, g / G2R + 180];
         };
+      };
+      r.a.dist = r.b.dist = function (T) {
+        return 2 * media(T);
       };
       return [en(0), en(1)];
     };
     return r;
+  };
+  // la cara del que recibe: cierra los ojos y abre la boca un instante; pega: la lista que le toca; tau(t): el segundo de la accion
+  C.dolor = function (pega, f, tau) {
+    return function (t, u) {
+      var c = Object.assign({}, f(t, u)),
+        T = tau ? tau(t) : u,
+        k = 0;
+      (pega || []).forEach(function (g) {
+        var x = T - g[0];
+        if (x > -0.02 && x < 0.42) k = Math.max(k, (g[1] == null ? 1 : g[1]) * (1 - suave(0.16, 0.42, x)));
+      });
+      if (k > 0.25) {
+        c.parpado = Math.max(c.parpado || 0, 0.95 * Math.min(1, k * 1.4));
+        c.boca = 'abierta';
+        c.abre = 0.25 + 0.5 * k;
+        c.cejas = 1;
+      }
+      return c;
+    };
   };
   // hincado en una pierna, mirando a rumbo
   C.hincadoRing = function (t, o) {

@@ -203,6 +203,8 @@
   var VERT_POLVO = ['attribute vec4 lugar; attribute vec4 forma; attribute vec4 tono; varying vec2 vU; varying vec4 vC; varying float vK, vS, vH; varying vec3 vW; uniform vec3 uDer, uArr;', 'void main() { float a = forma.x, c = cos(a), s = sin(a); vec2 p = position.xy * vec2(lugar.w * forma.y, lugar.w); vec2 r = vec2(p.x * c - p.y * s, p.x * s + p.y * c); vec3 w = lugar.xyz + uDer * r.x + uArr * r.y; vU = position.xy; vC = tono; vK = forma.z; vS = forma.w; vW = w; vH = r.y * uArr.y / lugar.w; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }'].join('\n');
   var FRAG_POLVO = LUZ + '\n' + ['varying vec2 vU; varying vec4 vC; varying float vK, vS, vH; varying vec3 vW; uniform sampler2D uRuido;', 'void main() { float r = length(vU), a = vC.a; vec3 b = vC.rgb;', '  if (vK < 0.5) { vec4 q = texture2D(uRuido, vU * 0.21 + vS); float e = smoothstep(0.98, 0.0, r + (q.r - 0.42) * 1.25); a *= e * e * smoothstep(0.18, 0.72, q.g + 0.18 * (1.0 - r)); a *= smoothstep(-0.62, 0.05, vH); a *= smoothstep(0.08, 0.55, length(vW - uOjo)); if (a < 0.003) discard; float co = pow(max(0.0, dot(normalize(vW - uOjo), uSol)), 4.0); float lado = 0.55 + 0.45 * dot(normalize(vec3(vU, 0.6)), normalize((viewMatrix * vec4(uSol, 0.0)).xyz)); b *= uHoriz * 0.6 + uCielo * 0.4 + uSolC * (0.42 * lado + 0.9 * co) + focos(vW, normalize(uOjo - vW)); }', '  else if (vK < 1.5) { if (r > 1.0) discard; b *= uHoriz * 0.6 + uSolC * (0.62 + 0.4 * vU.y) + focos(vW, vec3(0.0, 1.0, 0.0)); a *= smoothstep(1.0, 0.7, r); }', '  else if (vK < 2.5) { b *= uHoriz * 0.8 + uSolC * 0.6; }',
   // papelito
+  '  else if (vK > 4.5) { float hs = vU.x * 0.5 + 0.5, hw = mix(vS, 1.0, hs), hq = abs(vU.y) / hw; if (hq > 1.0) discard; float hn = texture2D(uRuido, vW.xz * 0.045 + vec2(vW.y * 0.03, 0.0)).r; a *= pow(1.0 - hq * hq, 1.6) * pow(1.0 - hs, 1.25) * smoothstep(0.0, 0.05, hs) * (0.55 + 0.9 * hn); gl_FragColor = vec4(b * a, 0.0); return; }',
+  // haz de luz: de la lampara hacia la punta (C.haz)
   '  else if (vK > 3.5) { if (r > 1.0) discard; float hl = smoothstep(0.34, 0.06, length(vU - vec2(-0.34, 0.40))), h2 = 0.5 * smoothstep(0.22, 0.05, length(vU - vec2(0.38, -0.44))); a *= smoothstep(0.02, 0.12, length(vW - uOjo) - 0.45) * smoothstep(1.0, 0.90, r) * (0.16 + 0.84 * pow(r, 3.2)); a = max(a, vC.a * max(hl, h2)); b *= uHoriz * 0.75 + uSolC * (0.42 + 0.30 * vU.y + 0.8 * hl); }',
   // burbuja: el borde claro, el centro transparente y dos brillos
   '  else { a *= smoothstep(1.0, 0.0, r); gl_FragColor = vec4(b * a, 0.0); return; }',
@@ -1891,7 +1893,9 @@
           B.n++;
         }, {
           ojo: o2,
-          ade: ade
+          ade: ade,
+          der: d2,
+          arr: a2
         });
       }
       G.oPolvo.geometry.instanceCount = B.n;
