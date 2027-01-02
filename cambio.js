@@ -1059,6 +1059,13 @@
     return T >= b.ini - 0.06 && T <= b.fin + (margen == null ? 0.3 : margen);
   }
 
+  // borde oscuro parejo (para un titulo sobre el cielo blanco, donde el amarillo solo se pierde)
+  function bordeOscuro(r) {
+    var out = [];
+    for (var i = 0; i < 20; i++) out.push((r * Math.cos(i * Math.PI / 10)).toFixed(1) + 'px ' + (r * Math.sin(i * Math.PI / 10)).toFixed(1) + 'px 0 ' + P.C.INK);
+    return out.join(', ') + ', 0 14px 34px rgba(0,0,0,0.38)';
+  }
+
   // linea de texto gigante (Archivo Black) que entra enfocandose
   function LineaGigante(props) {
     var fs = props.fs;
@@ -1071,7 +1078,7 @@
         color: props.color,
         whiteSpace: 'pre',
         textAlign: 'center',
-        textShadow: props.sombra === false ? undefined : SOMBRA_GIGANTE
+        textShadow: props.sombra === false ? undefined : props.borde ? bordeOscuro(props.borde) : SOMBRA_GIGANTE
       }
     }, props.children);
   }
@@ -1302,7 +1309,8 @@
       return /*#__PURE__*/React.createElement(LineaGigante, {
         key: i,
         fs: fs,
-        color: col(b.color, AMARILLO)
+        color: col(b.color, AMARILLO),
+        borde: b.borde === true ? 7 : b.borde
       }, l);
     })));
   }

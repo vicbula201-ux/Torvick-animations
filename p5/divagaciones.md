@@ -169,3 +169,29 @@ foto (`suscribete`). Para las divagaciones faltaría:
 
 Los cuatro tipos están vistos. Lo común y la lista de lo que hay que sumarle al
 motor está en `resumen.md`.
+
+## Una caminata, tres videos (feliz 2027)
+
+El autor grabó casi 6 minutos seguidos caminando al parque. De esa toma salieron
+tres videos, cada uno con su gancho para gente que no lo conoce:
+
+| Video | Gancho | Dura |
+|---|---|---|
+| `cambios/feliz2027/` | «Grabar y que la gente pase al lado mío… me da una pena increíble» (traído del final) y después el saludo de año nuevo | 2:15 |
+| `cambios/pena/` | «A mí todavía me da pena decir que hago videos» + «$0 GANADOS» | 0:47 |
+| `cambios/perfeccionismo/` | «La raíz de la inseguridad es el perfeccionismo» + «POR ESO NUNCA EMPIEZAS» | 0:39 |
+
+Lo que sirve para la próxima:
+
+- **Una sola copia de trabajo** de la toma (1080x1920, color normal) en
+  `cambios/2027/media/` y tres `corte.json` que la usan: se convierte una vez.
+- **El cierre se reusa:** «sígueme para más contenido» se grabó una vez y cierra los tres.
+- **Las tomas de apoyo van cuando nombra la cosa** y duran 1,2 s o más: el podcast, las
+  entrevistas, la columna, las flexiones, Tor. Los videos viejos con subtítulos quemados
+  entran con `tarjetas.py --recorte`; los suscriptores, con `grafica.py`.
+- **Un título en el cielo lleva `borde: true`** (borde oscuro): el amarillo solo se pierde
+  contra el blanco. Con `p.titulo(-0.5, …)` ya está puesto en el primer cuadro (la portada).
+- Un título con `arriba` sale cuando se dice su primera palabra; si el texto no se dice
+  («$0 ganados»), hay que pasarle `tiempos: [-0.5, -0.5]`.
+- Los tropiezos que se oyen pero no molestan («por, porque», «de, de») se dejan en la voz y se
+  quitan del subtítulo.

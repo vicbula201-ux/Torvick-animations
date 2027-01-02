@@ -306,7 +306,7 @@ y la calidad es otra: pídelo siempre primero.
 |---|---|
 | `dia(ini, fin, o)` | apertura: `n`, `arriba` ('DÍA'), `abajo` ('de cambio físico'), `y`, `tam`, `color` |
 | `detras(ini, fin, txt, o)` | gigante detrás de la persona (`'\n'` = dos líneas): `color`, `y`, `tam`, `arriba`, `abajo` |
-| `titulo(ini, fin, txt, o)` | `arriba` (línea chica), `color`, `colorArriba` (`'negro'` sobre pared clara), `pos`, `detras: true`, `mano: true` (la chica a mano) |
+| `titulo(ini, fin, txt, o)` | `arriba` (línea chica), `color`, `colorArriba` (`'negro'` sobre pared clara), `pos`, `detras: true`, `mano: true` (la chica a mano), `borde: true` (borde oscuro: para un título sobre el cielo o una pared blanca) |
 | `numero(ini, fin, o)` | `valor`, `desde` (cuenta), `dec`, `unidad`, `etiqueta`, `antes` (tachado), `signo`, `pos`, `detras` |
 | `tarjeta(ini, fin, o)` | `texto`, `emoji` o `icono: 'check'/'equis'` o `logo: 'youtube'`, `titulo` (Archivo Black), `grande` (número enorme), `sub`, `etiqueta`, `marcadas`, `pos`; `vertical`, `ancho`, `alto`, `estilo: 'negro'`; `tapa: [x0, y0, x1, y1]` (se para encima de eso) |
 | `lista(ini, fin, o)` | `titulo`, `items: ['pollo', { texto, emoji, mal, t, busca }]` (cada uno cuando se dice), `pos` |

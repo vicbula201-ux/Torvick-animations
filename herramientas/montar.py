@@ -258,7 +258,7 @@ def cortar(cfg, salida):
         entrada = (['-t', '%.4f' % d, '-i', tomas[toma]['video']] if quieto else ['-i', tomas[toma]['video'], '-t', '%.4f' % (d + 0.2)])
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '%.4f' % a] + entrada + [
                         '-vf', vf, '-af', af, '-frames:v', str(cuadros), '-r', str(FPS),
-                        '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-pix_fmt', 'yuv420p']
+                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '13', '-pix_fmt', 'yuv420p']
                        + (ETIQUETAS_709 if hdr else []) + ['-c:a', 'pcm_s16le', f], check=True)
         lista.append("file '%s'" % os.path.abspath(f))
         print('\r  pieza %d/%d' % (i + 1, len(piezas)), end='', flush=True)
@@ -372,6 +372,8 @@ def insertar_apoyo(cfg, hablado, salida):
     insertos.sort(key=lambda x: x['ini'])
     for a, b in zip(insertos, insertos[1:]):   # uno nuevo corta al anterior
         a['fin'] = min(a['fin'], b['ini'])
+        if b['ini'] - a['fin'] < 0.5:           # entre dos apoyos no se asoma la cara por un parpadeo
+            a['fin'] = b['ini']
     tramos, t = [], 0.0
     for ins in insertos:
         if ins['ini'] > t + 1e-6:
@@ -406,7 +408,7 @@ def insertar_apoyo(cfg, hablado, salida):
                    '-i', ins['video'], '-an', '-vf', vf]
             informe.append('%7.2f - %7.2f  %s desde %.2f%s' % (a, b, os.path.basename(ins['video']), float(ins.get('desde', 0)),
                                                              (' · velocidad %.2f' % vel) if vel != 1 else ''))
-        cmd += ['-frames:v', str(cuadros), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '14',
+        cmd += ['-frames:v', str(cuadros), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '13',
                 '-pix_fmt', 'yuv420p'] + (ETIQUETAS_709 if hdr else []) + [f]
         subprocess.run(cmd, check=True)
         reales = int(subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries',
