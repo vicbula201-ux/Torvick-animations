@@ -5,3 +5,4 @@ largos/*/media/
 voces/
 cambios/*/media/
 cambios/_*/
+__pycache__/
