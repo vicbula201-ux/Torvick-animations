@@ -754,7 +754,7 @@
         flex: fl,
         abre: A.abre + 5 * -w + 4 * cs,
         codo: A.codo + (A.codo > 70 ? 14 : 16) * w2 - 12 * cs,
-        adentro: 0.34 + 0.2 * w,
+        adentro: (A.adentro == null ? 0.34 : A.adentro) + 0.2 * w,
         muneca: [-6 * q[1] * ret(0.12), 4],
         giro: 8
       };

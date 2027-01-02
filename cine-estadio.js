@@ -855,7 +855,8 @@
     abre: 21,
     ancho: 0.04,
     giroP: 11,
-    giroT: 15
+    giroT: 11,
+    adentro: 0.02
   };
 
   /* ---------------- las vallas: cada dos ciclos, una valla (9,14 m) ---------------- */
@@ -1166,7 +1167,7 @@
     var cor = u < 0,
       caja = S.w(0, 0.02, -0.62),
       an = u / 0.98,
-      th = lerp(27, 87, Math.pow(clamp(an, 0, 1), 1.25)) * G2R,
+      th = lerp(25.2, 87, Math.pow(clamp(an, 0, 1), 1.25)) * G2R,
       ch = LP * (1 - 0.30 * Math.pow(Math.sin(Math.PI * clamp(an, 0, 1)), 1.3)),
       mano = add(caja, mul(S.d(0, Math.sin(th), -Math.cos(th)), ch)),
       f1 = Math.min(1, (h + 0.35) / LP),
@@ -1294,13 +1295,30 @@
       var a = V.punto(1),
         b = V.punto(1 - 0.42 / LP),
         d = V.dir(0.95),
-        F = C.esqueleto(q),
-        hm = function (n, p) {
-          var h0 = F['brazo' + n].o,
-            v = sub(p, h0),
-            l = ve.largo(v);
-          return l > 0.53 ? add(h0, mul(v, 0.53 / l)) : p;
-        };
+        F = C.esqueleto(q);
+      // si la mano de arriba no alcanza, el cuerpo entero cuelga de la garrocha (nunca se separan)
+      var hR = F.brazoR.o,
+        vR = sub(a, hR),
+        lR = ve.largo(vR),
+        ce = lR > 0.52 ? mul(vR, (1 - 0.52 / lR) * (1 - suave(0.84, 1.05, u))) : null;
+      if (ce) {
+        q = Object.assign({}, q, {
+          o: add(q.o, ce),
+          pieL: Object.assign({}, q.pieL, {
+            p: add(q.pieL.p, ce)
+          }),
+          pieR: Object.assign({}, q.pieR, {
+            p: add(q.pieR.p, ce)
+          })
+        });
+        F = C.esqueleto(q);
+      }
+      var hm = function (n, p) {
+        var h0 = F['brazo' + n].o,
+          v = sub(p, h0),
+          l = ve.largo(v);
+        return l > 0.53 ? add(h0, mul(v, 0.53 / l)) : p;
+      };
       var X = F.torax,
         w = suave(0.30, 0.60, u),
         po = function (n) {

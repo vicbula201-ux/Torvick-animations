@@ -277,7 +277,7 @@
     // brazos: contrarios a las piernas; el codo se cierra al ir adelante y se abre atras, con retraso
     [['L', -1], ['R', 1]].forEach(function (q) {
       var w = q[1] * ret(0.015), w2 = q[1] * ret(0.07), amp = A.brazo * (1 - 0.25 * cs), fl = -6 + amp * w * (w > 0 ? 0.9 : 1.1);
-      pose['brazo' + q[0]] = { flex: fl, abre: A.abre + 5 * -w + 4 * cs, codo: A.codo + (A.codo > 70 ? 14 : 16) * w2 - 12 * cs, adentro: 0.34 + 0.2 * w, muneca: [-6 * q[1] * ret(0.12), 4], giro: 8 };
+      pose['brazo' + q[0]] = { flex: fl, abre: A.abre + 5 * -w + 4 * cs, codo: A.codo + (A.codo > 70 ? 14 : 16) * w2 - 12 * cs, adentro: (A.adentro == null ? 0.34 : A.adentro) + 0.2 * w, muneca: [-6 * q[1] * ret(0.12), 4], giro: 8 };
       pose['hombro' + q[0]] = 1.5 + 2.5 * w - 0.8 * fr;
     });
     return pose;

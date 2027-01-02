@@ -135,11 +135,48 @@
     };
   }
   // una toma en el estadio: q.c = [x, z] centro del pasto fino
+  // el sol a 52 grados de la camara: se mira donde esta Tor a mitad del plano
+  function solDe(q, a, b) {
+    var T = (a + b) / 2,
+      u = q.tau ? q.tau(T) : (q.desde || 0) + (b - a) / 2,
+      pf = q.pose || q.figs && q.figs[0] && q.figs[0].pose,
+      c = null;
+    try {
+      c = q.cam(0.5, T, u, pf ? [C.esqueleto(pf(u))] : []);
+    } catch (e) {
+      return null;
+    }
+    return C.solLado(c, q.lado == null ? 52 : q.lado, q.alto == null ? 34 : q.alto);
+  }
   function toma(a, b, n, q) {
+    var L0z = q.luz || LUZ.estadio,
+      lz = Object.assign({}, L0z, {
+        ambK: L0z.ambK * (q.amb || 0.52),
+        solK: L0z.solK * (q.sol || 1.20)
+      }),
+      so = q.lado === false || q.luzT ? null : solDe(q, a, b),
+      ult = null,
+      cv = C.conVida(q.cam, Object.assign({
+        mano: 0.008
+      }, q.vida)),
+      no = q.focos;
+    if (so) lz.sol = so;
     k.plano(a, b, n, 'estadio', Object.assign({
-      luz: LUZ.estadio,
       sombraR: 4
     }, q, {
+      luz: lz,
+      cam: function (x, t, u, F, to) {
+        ult = cv(x, t, u, F, to);
+        return ult;
+      },
+      luces: q.luces || function (F) {
+        return F[0] && q.filo !== 0 ? [C.contraluz(F[0], ult, {
+          k: q.filo || (no ? 9 : 4),
+          color: no ? 0x9FC4FF : 0xFFD6A0,
+          lado: q.filoL,
+          alto: 1.2
+        })] : [];
+      },
       sinSitio: true,
       lugar: C.lugarEstadio(q.c ? q.c[0] : 0, q.c ? q.c[1] : 50, q.lug),
       obj: function (ob, u, t, F, qq, ac) {
@@ -148,11 +185,49 @@
         });
         if (q.obj) q.obj(ob, u, t, F, qq, ac);
       },
-      polvo: function (e, u, t, F) {
+      polvo: function (e, u, t, F, v) {
         C.destellos(e, t, q.flash == null ? 0.8 : q.flash);
-        if (q.polvo) q.polvo(e, u, t, F);
+        if (q.haces && F && F[0]) {
+          var g = F[0].torax.o;
+          C.rayosSol(e, v, t, {
+            de: [g[0] - 3, 9, g[2] - 9],
+            a: [g[0], 0, g[2] - 5],
+            abre: 7,
+            n: 6,
+            w: [0.2, 1.6],
+            color: no ? [0.6, 0.78, 1] : [1, 0.86, 0.62],
+            k: 0.06 * q.haces,
+            sem: a
+          });
+        }
+        if (q.polvo) q.polvo(e, u, t, F, v);
       }
     }));
+  }
+  function cams(a, b, n, q, L) {
+    C.camaras(toma, a, b, n, q, L);
+  }
+  var V4 = C.camViva;
+  // camara que va con Tor: la altura es la del lienzo (no la del cuerpo), x y z desde su pelvis
+  function tras(p, m, p2, m2, f, o) {
+    o = o || {};
+    p2 = p2 || p;
+    m2 = m2 || m;
+    return function (q, t, u, F) {
+      var c = F[0] && F[0].pelvis.o || [0, 1, 0],
+        e = o.lin ? q : suave(-0.06, 1.06, q),
+        a = mez(p, p2, e),
+        b = mez(m, m2, e),
+        y = o.y ? (c[1] - 1) * o.y : 0;
+      return {
+        p: add([(o.x != null ? o.x : c[0]) + a[0], a[1] + y, c[2] + a[2]], C.mano(t, o.mano || 0.014, 3)),
+        m: [(o.x != null ? o.x : c[0]) + b[0], b[1] + y, c[2] + b[2]],
+        fov: Array.isArray(f) ? lerp(f[0], f[1], e) : f,
+        libre: true,
+        ap: o.ap == null ? 0.004 : o.ap,
+        rola: o.r ? lerp(o.r[0], o.r[1], e) : 0
+      };
+    };
   }
   function sudor(e, u, F, n) {
     var h = F.cabeza,
@@ -266,41 +341,6 @@
       });
     });
   }
-  toma(0, 1.62, 'en los tacos', {
-    c: [CA(3), 0],
-    figs: salen(LIS, 9, function (u) {
-      return suave(0.35, 0.85, u);
-    }),
-    obj: function (ob) {
-      tacos(ob, LIS);
-    },
-    cam: cam([CA(3) + 0.95, 0.42, 2.7], [CA(3), 0.62, 0], [CA(3) + 0.45, 0.34, 2.05], [CA(3), 0.70, 0], [46, 42], {
-      r: [5, 0]
-    })
-  });
-  toma(1.62, 2.92, 'sale disparado', {
-    c: [CA(3), 4],
-    figs: salen(LIS, 0.10, function () {
-      return 1;
-    }),
-    obj: function (ob) {
-      tacos(ob, LIS);
-    },
-    polvo: function (e, u) {
-      humito(e, u, 0.10, LIS);
-    },
-    cam: function (q, t, u, F) {
-      var z = F[0].pelvis.o[2];
-      return {
-        p: add([CA(3) + lerp(2.3, 1.5, q), lerp(0.40, 0.75, q), z + lerp(3.3, 3.0, q)], C.mano(t, 0.02, 3)),
-        m: [CA(3), lerp(0.75, 1.10, q), z + 0.1],
-        fov: 50,
-        rola: lerp(-6, 1, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
-  });
 
   /* ---------------- las vallas ---------------- */
   function vallista(c, z, fa, m) {
@@ -350,38 +390,272 @@
       };
     });
   }
-  toma(2.92, 4.62, 'diez pruebas', {
-    c: [CA(3), 26],
+  var SB = C.sitioA([EV[0], 0, EV[1]], 0);
+  function vuela(p, v, x) {
+    return [p[0] + v[0] * x, Math.max(0.05, p[1] + v[1] * x - 4.9 * x * x), p[2] + v[2] * x];
+  }
+  function sueltaDe(f, u) {
+    return C.esqueleto(f(u));
+  }
+  function balaMano(F) {
+    var h = F.manoR;
+    return add(sub(h.o, mul(h.Y, 0.120)), mul(h.X, -0.008));
+  }
+  var HA = 1.96,
+    SA = C.sitioA([EV[0], 0, EV[1]], 0),
+    AA = C.hasta(SA, -0.34, -1.02, {
+      v: 6.6,
+      f: 1.75,
+      d: 0.25,
+      alza: 0.42
+    });
+  var HP = 4.75,
+    SP = C.sitioA([EV[0], 0, EV[1]], 0),
+    AP = C.hasta(SP, 0, -0.62 - Math.cos(25.2 * Math.PI / 180) * 4.7 - 0.04, {
+      v: 7.6,
+      f: 1.9,
+      d: 0.24,
+      alza: 0.42
+    }),
+    GAR = de({
+      manoL: 'agarra',
+      manoR: 'agarra'
+    });
+  function pistaP(ob, cae) {
+    G.calle(ob, 'caP', [EV[0], 0, EV[1] - 40], 1.3, 39.7);
+    G.saltoG(ob, 'sg', [EV[0], 0, EV[1]], HP, cae || 0);
+  }
+  var SJ = C.sitioA([EV[0], 0, EV[1]], 0),
+    JAV = de({
+      manoL: 'relajada',
+      manoR: 'agarra'
+    });
+  function dirJ(u) {
+    var a = suave(0.66, 0.95, u);
+    return norma([lerp(0.10, 0, a), lerp(0.42, 0.60, a), 1]);
+  }
+  function balaObj(ob, u, F, w0, v) {
+    G.circulo(ob, 'ciB', [EV[0], 0, EV[1]], 1.07);
+    G.contencion(ob, 'coB', [EV[0], 0, EV[1]]);
+    G.sector(ob, 'seB', [EV[0], 0, EV[1]]);
+    var te = 1.20,
+      x = u - w0 - te;
+    G.bala(ob, 'laB', x < 0 ? balaMano(F[0]) : vuela(balaMano(sueltaDe(function (w) {
+      return C.lanzaBala(w, SB);
+    }, te)), v || [0.1, 4.6, 6.6], x));
+  }
+  function jabObj(ob, u, F, w0) {
+    G.calle(ob, 'caJ', [EV[0], 0, EV[1] - 30], 4, 31.4);
+    var w = u - w0,
+      te = 0.95,
+      x = w - te;
+    if (x < 0) G.jabalina(ob, 'laJ', C.enPuno(F[0], 'R').o, dirJ(w));else {
+      var p0 = C.enPuno(sueltaDe(function (z) {
+        return C.lanzaJabalina(z, SJ);
+      }, te), 'R').o;
+      G.jabalina(ob, 'laJ', add(p0, [0, 9.5 * x - 4.9 * x * x, 17 * x]), [0, 9.5 - 9.8 * x, 17]);
+    }
+  }
+  function altObj(ob) {
+    G.calle(ob, 'caA', [EV[0], 0, EV[1] - 22], 7, 22);
+    G.altura(ob, 'al', [EV[0], 0, EV[1]], HA, 0);
+  }
+
+  /* ============================================================
+     1 · EL GANCHO: ocho planos, uno por prueba
+     ============================================================ */
+  var FIN = [corredor(3, 0.1, {
+    z: 78
+  }), corredor(4, 0.4, {
+    z: 76.9
+  }), corredor(2, 0.7, {
+    z: 77.3
+  }), corredor(5, 0.2, {
+    z: 75.9
+  }), corredor(1, 0.55, {
+    z: 76.3
+  })];
+  function llegan(u0) {
+    return FIN.map(function (r, i) {
+      return {
+        modelo: i ? rival(i, {
+          manoL: 'abierta',
+          manoR: 'abierta',
+          lejos: i > 2
+        }) : VEL,
+        lejos: i > 0,
+        cara: CONC,
+        sudor: i ? 0 : 1,
+        pose: function (u) {
+          return C.locomocion((u0 || 0.3) + u, r.A);
+        }
+      };
+    });
+  }
+  // 1a: la valla, encima del lente, en camara lenta
+  var ZH = ZV + 9.14 * 2;
+  toma(0, 0.78, 'loco', {
+    c: [CA(3), ZH],
+    lado: -56,
     figs: vallan(VA, 1.86),
+    tau: C.lento(0, 0.26, 0.40, 0.46, 0.34).tau,
     obj: function (ob) {
       vallas(ob, 0, 5, [2, 3, 4, 5]);
     },
-    cam: function (q, t, u, F) {
-      var z = F[0].pelvis.o[2];
-      return {
-        p: add([CA(3) + lerp(1.2, 2.2, q), lerp(0.75, 1.0, q), z + lerp(5.0, 4.0, q)], C.mano(t, 0.02, 3)),
-        m: [CA(3), 1.22, z],
-        fov: 46,
-        rola: lerp(4, -1, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
+    cam: V4([CA(3) - 0.60, 0.42, ZH + 3.3], [CA(3) + 0.05, 1.45, ZH], [CA(3) - 0.40, 0.34, ZH + 3.1], [CA(3) + 0.05, 1.72, ZH + 0.3], [58, 57], {
+      r: [-10, 3]
+    })
   });
-  habla(4.62, 5.76, 'mira este video', {
-    p: [CA(3), 0, 96],
-    rumbo: 6,
-    g: 'mano',
-    cam: cam([CA(3) + 0.6, 1.40, 98.7], [CA(3), 1.40, 96], [CA(3) + 0.35, 1.48, 98.1], [CA(3), 1.46, 96], [46, 42], {
-      r: [2, 0]
+  // 1b: la bala sale hacia el que mira
+  toma(0.78, 1.28, 'bala al lente', {
+    c: [EV[0], EV[1] + 3],
+    modelo: de({
+      manoL: 'relajada',
+      manoR: 'abierta'
+    }),
+    sudor: 0.8,
+    cara: CONC,
+    lado: 56,
+    tau: C.lento(0.78, 1.06, 1.17, 0.30, 0.34).tau,
+    pose: function (u) {
+      return C.lanzaBala(u, SB);
+    },
+    obj: function (ob, u, t, F) {
+      balaObj(ob, u, F, 0);
+    },
+    cam: V4([EV[0] + 0.55, 1.05, EV[1] + 2.5], [EV[0] - 0.05, 1.50, EV[1] + 0.1], [EV[0] + 0.45, 1.00, EV[1] + 2.2], [EV[0] - 0.10, 1.68, EV[1] + 0.1], [56, 54], {
+      r: [8, -3]
+    })
+  });
+  // 1c: pasa de espaldas la barra, desde abajo
+  toma(1.28, 1.92, 'por encima de la barra', {
+    c: [EV[0], EV[1]],
+    modelo: VEL,
+    sudor: 0.8,
+    cara: CONC,
+    lado: 110,
+    filo: 6,
+    tau: C.lento(1.28, 0.29, 0.42, 0.34, 0.40).tau,
+    pose: function (u) {
+      return C.fosbury(u, SA, AA, HA);
+    },
+    obj: altObj,
+    cam: V4([EV[0] - 2.3, 0.95, EV[1] - 1.5], [EV[0] + 0.05, 1.85, EV[1] + 0.05], [EV[0] - 1.9, 0.98, EV[1] - 1.3], [EV[0] + 0.05, 1.95, EV[1] + 0.1], [60, 56], {
+      r: [-12, 4]
+    })
+  });
+  // 1d: los tacos, a ras de la pista
+  toma(1.92, 2.48, 'sale disparado', {
+    c: [CA(3), 2],
+    figs: salen(LIS, 0.06, function () {
+      return 1;
+    }),
+    obj: function (ob) {
+      tacos(ob, LIS);
+    },
+    polvo: function (e, u) {
+      humito(e, u, 0.06, LIS);
+    },
+    cam: tras([0.85, 0.22, 2.3], [0, 0.80, 0], [0.65, 0.30, 2.0], [0, 0.98, 0], [60, 56], {
+      r: [9, -3]
+    })
+  });
+  // 1e: cabeza abajo en la garrocha
+  toma(2.48, 3.20, 'la garrocha', {
+    c: [EV[0], EV[1] - 2],
+    modelo: GAR,
+    sudor: 0.8,
+    cara: CONC,
+    lado: 112,
+    filo: 7,
+    pose: function (u) {
+      return C.pertiga(0.62 + u * 0.80, SP, AP, HP).pose;
+    },
+    obj: function (ob, u) {
+      pistaP(ob);
+      G.garrocha(ob, 'gaP', C.pertiga(0.62 + u * 0.80, SP, AP, HP).V);
+    },
+    cam: tras([-4.7, 0.9, 1.5], [0, 2.1, 0], [-4.3, 1.1, 0.9], [0, 2.35, 0], [46, 43], {
+      r: [-14, 4],
+      y: 0.55
+    })
+  });
+  // 1f: la jabalina, por encima de la camara
+  toma(3.20, 4.0, 'la jabalina', {
+    c: [EV[0], EV[1]],
+    modelo: JAV,
+    sudor: 0.8,
+    cara: CONC,
+    lado: -56,
+    tau: C.lento(3.20, 0.60, 0.88, 0.40, 0.34).tau,
+    pose: function (u) {
+      return C.lanzaJabalina(u, SJ);
+    },
+    obj: function (ob, u, t, F) {
+      jabObj(ob, u, F, 0);
+    },
+    cam: V4([EV[0] + 1.15, 0.62, EV[1] + 2.9], [EV[0], 1.40, EV[1] + 0.1], [EV[0] + 0.85, 0.55, EV[1] + 2.6], [EV[0] - 0.05, 1.58, EV[1] + 0.2], [56, 52], {
+      r: [7, -3]
+    })
+  });
+  // 1g: la cara a toda velocidad
+  toma(4.0, 4.70, 'a fondo', {
+    c: [CA(3), 84],
+    figs: llegan(0.3),
+    polvo: function (e, u, t, F) {
+      sudor(e, u, F[0], 16);
+    },
+    cam: tras([-0.50, 1.36, 1.75], [0, 1.50, 0], [-0.35, 1.44, 1.45], [0, 1.54, 0], [46, 43], {
+      r: [-6, 2]
+    })
+  });
+  // 1h: y le señala al que mira
+  function senala(a, b, n, q) {
+    toma(a, b, n, Object.assign({
+      c: [CA(3), 96],
+      modelo: de({
+        manoL: 'puno',
+        manoR: 'senala'
+      }),
+      sudor: 0.5,
+      cara: function (t) {
+        return Object.assign(k.boca(t), {
+          cejas: 0.35,
+          parpado: 0
+        });
+      },
+      pose: function (u) {
+        var p = C.parado(a + u, {
+            p: [CA(3), 0, 96],
+            rumbo: 4,
+            ancho: 0.18,
+            suelo: function () {
+              return 0;
+            }
+          }),
+          x = suave(-0.05, 0.22, u),
+          e = x + 0.08 * Math.sin(Math.PI * suave(0, 0.42, u));
+        p.torax[1] += 9 * e;
+        p.cabeza[1] -= 9 * e;
+        return C.miraA(C.senalaCamara(p, e, [CA(3) - 0.05, 1.42, 98.0], {
+          largo: 0.50
+        }), [CA(3) + 0.05, 1.45, 98.2], 1);
+      }
+    }, q));
+  }
+  senala(4.70, 5.76, 'mira este video', {
+    haces: 1,
+    cam: V4([CA(3) + 0.55, 1.05, 99.0], [CA(3), 1.25, 96], [CA(3) + 0.22, 1.35, 98.1], [CA(3), 1.42, 96], [54, 50], {
+      r: [7, 0]
     })
   });
 
   /* ============================================================
      2 · QUE ES
      ============================================================ */
-  toma(5.76, 8.30, 'el estadio', {
+  toma(5.76, 7.20, 'el estadio', {
     c: [20, 50],
+    lado: false,
     lug: {
       alto: function () {
         return -0.45;
@@ -392,10 +666,34 @@
     },
     figs: [],
     sombraR: 40,
-    cam: cam([112, 74, 212], [42, 0, 70], [66, 58, 196], [42, 0, 64], [50, 48], {
-      r: [-6, 0],
+    cam: V4([104, 58, 206], [42, 0, 74], [70, 44, 184], [42, 0, 64], [54, 50], {
+      r: [-9, 1],
       mano: 0.05,
       ap: 0
+    })
+  });
+  // entra a la pista, de espaldas y a contraluz
+  var EN = C.actor(C.CAMINA, {
+    v: 1.5,
+    x: CA(3),
+    z: 20
+  });
+  toma(7.20, 8.30, 'entra al estadio', {
+    c: [CA(3), 26],
+    luz: LUZ.estadioOro,
+    lado: 128,
+    alto: 26,
+    filo: 6,
+    haces: 1.6,
+    modelo: de({
+      manoL: 'relajada',
+      manoR: 'relajada'
+    }),
+    pose: function (u) {
+      return C.locomocion(2 + u, EN);
+    },
+    cam: tras([0.9, 0.35, -2.9], [-0.1, 1.45, 2], [0.5, 0.50, -2.3], [-0.05, 1.55, 2], [62, 58], {
+      r: [-7, 1]
     })
   });
   // los implementos en el pasto
@@ -419,7 +717,7 @@
     G.garrocha(ob, 'iG', C.garrocha([x + 2.62, 0.0, z + 0.42], [x + 2.55, 4.7, z - 0.25], [0, 0, 1]));
     G.garrocha(ob, 'iG2', C.garrocha([x + 2.86, 0.0, z + 0.42], [x + 2.86, 4.7, z - 0.25], [0, 0, 1]));
   }
-  toma(8.30, 11.05, 'diez disciplinas', {
+  cams(8.30, 11.05, 'diez disciplinas', {
     c: [EV[0], EV[1]],
     modelo: de({
       manoL: 'puno',
@@ -438,10 +736,16 @@
     obj: function (ob) {
       implementos(ob, EV[0], EV[1]);
     },
-    cam: cam([EV[0] - 2.4, 0.80, EV[1] + 4.2], [EV[0] - 1.2, 0.82, EV[1]], [EV[0] + 1.5, 1.35, EV[1] + 4.9], [EV[0] + 0.7, 1.20, EV[1]], [54, 54], {
-      r: [-3, 1]
+    cam: V4([EV[0] - 2.7, 0.42, EV[1] + 2.7], [EV[0] - 0.9, 0.62, EV[1]], [EV[0] - 1.2, 0.38, EV[1] + 2.9], [EV[0] + 0.0, 0.85, EV[1]], [60, 58], {
+      r: [-8, 1]
     })
-  });
+  }, [[9.12, V4([EV[0] + 1.0, 0.20, EV[1] + 2.0], [EV[0] + 0.62, 0.52, EV[1] + 0.2], [EV[0] + 0.5, 0.24, EV[1] + 2.2], [EV[0] + 0.55, 0.95, EV[1] - 0.2], [60, 58], {
+    r: [8, -2]
+  }), {
+    lado: -52
+  }], [10.10, V4([EV[0] + 1.2, 1.15, EV[1] + 4.6], [EV[0] + 0.75, 1.55, EV[1]], [EV[0] + 0.5, 1.30, EV[1] + 3.9], [EV[0] + 0.45, 1.50, EV[1]], [60, 56], {
+    r: [-4, 1]
+  }), {}]]);
   // dos dias: el sol cruza, cae la noche y vuelve a salir
   function dias(x) {
     var L = [[0, LUZ.estadio], [0.22, LUZ.estadioTarde], [0.42, LUZ.estadioNoche], [0.62, LUZ.estadioNoche], [0.82, LUZ.estadioAlba], [1, LUZ.estadio]],
@@ -452,7 +756,7 @@
       a = (x < 0.5 ? lerp(-10, 80, x / 0.42) : lerp(-80, 10, (x - 0.58) / 0.42)) * Math.PI / 180;
     return l;
   }
-  toma(11.05, 13.15, 'dos dias', {
+  cams(11.05, 13.15, 'dos dias', {
     c: [CA(3), 50],
     focos: true,
     luzT: function (t) {
@@ -469,10 +773,12 @@
         rumbo: 0
       }), u, 0, 'jarra', 0);
     },
-    cam: cam([CA(3) + 0.9, 0.42, 53.6], [CA(3) + 0.1, 1.30, 50], [CA(3) - 0.7, 0.55, 53.2], [CA(3), 1.35, 50], [56, 54], {
-      r: [3, -1]
+    cam: V4([CA(3) + 1.3, 0.32, 53.2], [CA(3) + 0.1, 1.30, 50], [CA(3) + 0.2, 0.38, 52.8], [CA(3), 1.38, 50], [60, 56], {
+      r: [7, 0]
     })
-  });
+  }, [[12.10, V4([CA(3) - 1.0, 1.15, 52.1], [CA(3), 1.42, 50], [CA(3) - 0.5, 1.30, 51.8], [CA(3), 1.48, 50], [50, 46], {
+    r: [-5, 1]
+  }), {}]]);
   // el tablero: las diez pruebas suman
   var NOM = ['100 M', 'LONGITUD', 'BALA', 'ALTURA', '400 M', '110 VALLAS', 'DISCO', 'PÉRTIGA', 'JABALINA', '1.500 M'],
     TAB = null;
@@ -504,11 +810,12 @@
     });
   }
   var MARC = [0.82, 0.90, 0.70, 0.78, 0.86, 0.92, 0.66, 0.84, 0.72, 0.62];
-  toma(13.15, 17.43, 'la tabla', {
+  cams(13.15, 17.43, 'la tabla', {
+    haces: 0.8,
     c: [EV[0], EV[1]],
     modelo: de({
-      manoL: 'puno',
-      manoR: 'senala'
+      manoL: 'senala',
+      manoR: 'relajada'
     }),
     cara: function (t) {
       return t < 16 ? SER(t) : FELIZ(t);
@@ -521,9 +828,9 @@
         e = suave(0.3, 0.8, u);
       p.cabeza[1] += 40 * e;
       p.cabeza[0] += -14 * e;
-      C.lleva(p, 'R', [EV[0] - 1.17, 1.62, EV[1] + 3.02], e, {
-        polo: [-0.6, -1, 0],
-        dedos: norma([0.8, 0.55, -0.1]),
+      C.lleva(p, 'L', [EV[0] - 0.64, 1.72, EV[1] + 2.52], e, {
+        polo: [0.5, -1, 0.1],
+        dedos: norma([0.75, 0.55, -0.35]),
         pulgar: norma([-0.4, 0.8, 0.3])
       });
       return p;
@@ -533,90 +840,81 @@
         return MARC[i] * suave(0.35 + i * 0.27, 0.75 + i * 0.27, u);
       });
     },
-    cam: cam([EV[0] + 0.9, 1.0, EV[1] + 11.4], [EV[0] - 0.1, 2.60, EV[1]], [EV[0] - 0.4, 1.35, EV[1] + 10.4], [EV[0], 2.75, EV[1]], [54, 52], {
-      r: [-3, 0]
+    cam: V4([EV[0] + 2.3, 0.7, EV[1] + 9.8], [EV[0] + 0.1, 2.85, EV[1]], [EV[0] + 0.9, 0.9, EV[1] + 9.0], [EV[0] + 0.15, 2.95, EV[1]], [58, 56], {
+      r: [-7, 0]
     })
-  });
+  }, [[14.22, V4([EV[0] + 2.0, 1.5, EV[1] + 5.9], [EV[0] + 0.50, 2.95, EV[1] - 0.8], [EV[0] + 1.1, 1.7, EV[1] + 5.7], [EV[0] + 0.42, 2.95, EV[1] - 0.8], [60, 58], {
+    r: [6, -1]
+  }), {
+    lado: -50
+  }], [15.42, V4([EV[0] - 0.35, 1.30, EV[1] + 4.9], [EV[0] - 1.2, 1.52, EV[1] + 2.6], [EV[0] - 0.55, 1.42, EV[1] + 4.5], [EV[0] - 1.2, 1.56, EV[1] + 2.6], [46, 43], {
+    r: [-4, 1]
+  }), {}], [16.45, V4([EV[0] - 2.0, 1.35, EV[1] + 6.9], [EV[0] + 0.1, 2.75, EV[1] - 0.6], [EV[0] - 1.6, 1.45, EV[1] + 7.6], [EV[0] + 0.15, 2.85, EV[1] - 0.6], [62, 60], {
+    r: [4, 0]
+  }), {
+    lado: -50
+  }]]);
 
   /* ============================================================
      3 · DIA UNO: 100 m, longitud, bala, altura, 400 m
      ============================================================ */
   var LI2 = [corredor(1, 0.60), corredor(2, 0.58, {}, 0.05), corredor(3, 0.62, {}, 0.04), corredor(4, 0.6, {}, 0.07), corredor(5, 0.61, {}, 0.03)];
-  toma(17.43, 19.92, 'dia uno', {
+  cams(17.43, 19.92, 'dia uno', {
     c: [CA(3), 6],
-    figs: salen(LI2, 0.62, function (u) {
-      return suave(0.0, 0.4, u);
+    figs: salen(LI2, 1.66, function (u) {
+      return suave(0.55, 1.1, u);
     }),
     obj: function (ob) {
       tacos(ob, LI2);
     },
     polvo: function (e, u) {
-      humito(e, u, 0.62, LI2);
+      humito(e, u, 1.66, LI2);
     },
-    cam: function (q, t, u, F) {
-      var z = Math.max(0, F[0].pelvis.o[2]);
-      return {
-        p: add([CA(0) + lerp(2.9, 3.2, q), lerp(0.55, 0.95, q), z * 0.96 + lerp(1.6, 2.6, q)], C.mano(t, 0.015, 3)),
-        m: [CA(1) - 0.2, lerp(0.75, 1.10, q), z + 0.1],
-        fov: 50,
-        rola: lerp(3, -1, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
-  });
-  var FIN = [corredor(3, 0.1, {
-    z: 78
-  }), corredor(4, 0.4, {
-    z: 76.9
-  }), corredor(2, 0.7, {
-    z: 77.3
-  }), corredor(5, 0.2, {
-    z: 75.9
-  }), corredor(1, 0.55, {
-    z: 76.3
-  })];
-  toma(19.92, 21.68, 'cien metros', {
+    cam: V4([CA(0) + 2.6, 0.30, 1.9], [CA(2), 0.62, -0.2], [CA(0) + 2.0, 0.36, 1.6], [CA(2) + 0.3, 0.72, -0.2], [58, 54], {
+      r: [7, 0]
+    })
+  }, [[18.34, V4([CA(1) - 0.50, 0.30, 1.95], [CA(1), 0.88, 0], [CA(1) - 0.34, 0.26, 1.70], [CA(1), 0.98, 0], [50, 48], {
+    r: [-7, 1]
+  }), {
+    lado: -54
+  }], [19.04, function (q, t, u, F) {
+    var z = Math.max(0, F[0].pelvis.o[2]);
+    return {
+      p: add([CA(0) + lerp(2.1, 2.5, q), lerp(0.32, 0.70, q), z + lerp(2.2, 2.6, q)], C.mano(t, 0.02, 3)),
+      m: [CA(1) - 0.1, lerp(0.78, 1.12, q), z + 0.1],
+      fov: lerp(58, 54, q),
+      rola: lerp(8, -2, q),
+      libre: true,
+      ap: 0.003
+    };
+  }, {}]]);
+  cams(19.92, 21.39, 'cien metros', {
     c: [CA(3), 90],
-    figs: FIN.map(function (r, i) {
-      return {
-        modelo: i ? rival(i, {
-          manoL: 'abierta',
-          manoR: 'abierta',
-          lejos: i > 2
-        }) : VEL,
-        lejos: i > 0,
-        cara: CONC,
-        sudor: i ? 0 : 1,
-        pose: function (u) {
-          return C.locomocion(0.3 + u, r.A);
-        }
-      };
-    }),
-    cam: function (q, t, u, F) {
-      var z = F[0].pelvis.o[2];
-      return {
-        p: add([CA(3) + lerp(1.4, 0.7, q), lerp(1.0, 1.25, q), z + lerp(4.2, 3.0, q)], C.mano(t, 0.02, 3)),
-        m: [CA(3), 1.25, z],
-        fov: 44,
-        rola: lerp(-3, 1, q),
-        libre: true,
-        ap: 0.004
-      };
-    }
-  });
+    figs: llegan(0.3),
+    polvo: function (e, u, t, F) {
+      sudor(e, u, F[0], 10);
+    },
+    cam: tras([1.5, 0.45, 3.6], [0, 1.18, 0], [1.0, 0.62, 2.9], [0, 1.28, 0], [54, 50], {
+      r: [-7, 1]
+    })
+  }, [[20.83, tras([2.9, 0.85, 0.9], [-0.1, 1.10, 0.25], [2.7, 0.95, 1.5], [-0.1, 1.15, 0.2], [56, 52], {
+    r: [5, -2],
+    ap: 0.003
+  }), {
+    lado: -54
+  }]]);
   // la longitud: bate a los 0,42 s de la toma
   var SL = C.sitioA([EV[0], 0, EV[1]], 0),
     AL = C.hasta(SL, 0, 0.30, {
       v: 8.9
     });
-  toma(21.68, 23.16, 'longitud', {
+  cams(21.39, 22.59, 'longitud', {
     c: [EV[0], EV[1] + 4],
     modelo: VEL,
     sudor: 0.7,
     cara: CONC,
     pose: function (u) {
-      return C.largo(u - 0.26, SL, AL);
+      return C.largo(u - 0.30, SL, AL);
     },
     obj: function (ob) {
       G.calle(ob, 'caL', [EV[0], 0, EV[1] - 30], 1.3, 31.2);
@@ -624,38 +922,28 @@
       G.fosoSalto(ob, 'foL', [EV[0], 0, EV[1] + 1.4]);
     },
     polvo: function (e, u) {
-      C.golpeArena(e, [EV[0], 0.03, EV[1] + 7.0], u - 1.14, {
-        n: 320,
-        v: 3.4,
+      C.golpeArena(e, [EV[0], 0.03, EV[1] + 7.0], u - 1.18, {
+        n: 420,
+        v: 3.8,
         dir: [0, 0.5, 0.7],
-        tam: 1.2
+        tam: 1.3
       });
     },
-    cam: function (q, t, u, F) {
-      var z = clamp(F[0].pelvis.o[2], EV[1] - 1, EV[1] + 6.2);
-      return {
-        p: add([EV[0] + lerp(3.6, 3.0, q), lerp(0.55, 0.9, q), z + lerp(3.4, 2.7, q)], C.mano(t, 0.015, 3)),
-        m: [EV[0], lerp(1.2, 1.05, suave(0.5, 1, q)), z + 0.2],
-        fov: 52,
-        rola: lerp(-4, 1, q),
-        libre: true,
-        ap: 0.003
-      };
+    cam: V4([EV[0] + 1.7, 0.22, EV[1] + 2.2], [EV[0], 0.95, EV[1] - 1.4], [EV[0] + 1.8, 0.24, EV[1] + 2.9], [EV[0], 1.50, EV[1] + 0.6], [62, 60], {
+      r: [-8, 2]
+    })
+  }, [[21.79, V4([EV[0] - 1.5, 0.45, EV[1] + 9.6], [EV[0], 1.35, EV[1] + 3.4], [EV[0] - 1.2, 0.42, EV[1] + 9.3], [EV[0], 0.95, EV[1] + 6.0], [44, 50], {
+    r: [7, -2]
+  }), {
+    lado: -54,
+    vida: {
+      hits: [1.18],
+      fuerza: 1.2
     }
-  });
+  }]]);
   // la bala: suelta en 1,20
-  var SB = C.sitioA([EV[0], 0, EV[1]], 0);
-  function vuela(p, v, x) {
-    return [p[0] + v[0] * x, Math.max(0.05, p[1] + v[1] * x - 4.9 * x * x), p[2] + v[2] * x];
-  }
-  function sueltaDe(f, u) {
-    return C.esqueleto(f(u));
-  }
-  function balaMano(F) {
-    var h = F.manoR;
-    return add(sub(h.o, mul(h.Y, 0.120)), mul(h.X, -0.008));
-  }
-  toma(23.16, 26.16, 'bala', {
+  var LB = C.lento(24.45, 0.94, 1.14, 0.55, 0.30);
+  cams(22.59, 26.16, 'bala', {
     c: [EV[0], EV[1] + 3],
     modelo: de({
       manoL: 'relajada',
@@ -663,47 +951,52 @@
     }),
     sudor: 0.7,
     cara: function (t) {
-      return t < 23.9 ? SER(t) : t < 25.0 ? CONC(t) : FELIZ(t);
+      return t < 23.9 ? SER(t) : t < 25.35 ? CONC(t) : FELIZ(t);
     },
     pose: function (u) {
-      return C.lanzaBala(u - 0.35, SB);
+      return C.lanzaBala(u - 0.92, SB);
     },
     obj: function (ob, u, t, F) {
-      G.circulo(ob, 'ciB', [EV[0], 0, EV[1]], 1.07);
-      G.contencion(ob, 'coB', [EV[0], 0, EV[1]]);
-      G.sector(ob, 'seB', [EV[0], 0, EV[1]]);
-      var te = 1.20,
-        x = u - 0.35 - te,
-        p = x < 0 ? balaMano(F[0]) : vuela(balaMano(sueltaDe(function (w) {
-          return C.lanzaBala(w, SB);
-        }, te)), [0.1, 4.6, 6.6], x);
-      G.bala(ob, 'laB', p);
+      balaObj(ob, u, F, 0.92);
     },
     polvo: function (e, u, t, F) {
-      if (u > 1.2) sudor(e, u, F[0], 8);
+      sudor(e, u, F[0], 8);
     },
-    cam: function (q, t, u, F) {
-      var e = suave(0, 1, q);
-      return {
-        p: add([EV[0] - lerp(3.5, 2.6, e), lerp(0.80, 1.15, e), EV[1] + lerp(0.7, 3.2, e)], C.mano(t, 0.014, 3)),
-        m: [EV[0], lerp(0.98, 1.22, e), lerp(F[0].pelvis.o[2], EV[1] + 0.2, 0.35)],
-        fov: lerp(50, 46, e),
-        rola: lerp(4, 0, e),
-        libre: true,
-        ap: 0.004
-      };
+    cam: tras([-1.05, 0.75, -1.9], [0.0, 1.22, 0], [-0.75, 0.66, -1.7], [0.0, 1.12, 0], [52, 49], {
+      r: [7, -1]
+    })
+  }, [[23.39, function (q, t, u, F) {
+    var e = suave(0, 1, q);
+    return {
+      p: add([EV[0] - lerp(3.1, 2.5, e), lerp(0.45, 0.70, e), EV[1] + lerp(0.9, 2.4, e)], C.mano(t, 0.014, 3)),
+      m: [EV[0], lerp(0.98, 1.15, e), lerp(F[0].pelvis.o[2], EV[1] + 0.2, 0.35)],
+      fov: lerp(54, 50, e),
+      rola: lerp(-6, 1, e),
+      libre: true,
+      ap: 0.004
+    };
+  }, {
+    lado: -54
+  }],
+  // suelta, en camara lenta, hacia el lente
+  [24.45, V4([EV[0] - 1.35, 0.72, EV[1] + 2.7], [EV[0], 1.38, EV[1] + 0.1], [EV[0] - 1.05, 0.66, EV[1] + 2.5], [EV[0], 1.56, EV[1] + 0.2], [54, 51], {
+    r: [-7, 2]
+  }), {
+    tau: LB.tau,
+    pose: function (u) {
+      return C.lanzaBala(u, SB);
+    },
+    obj: function (ob, u, t, F) {
+      balaObj(ob, u, F, 0);
     }
-  });
+  }], [25.47, V4([EV[0] - 1.0, 1.35, EV[1] + 2.5], [EV[0], 1.50, EV[1] + 0.3], [EV[0] - 0.7, 1.45, EV[1] + 2.2], [EV[0], 1.55, EV[1] + 0.3], [46, 43], {
+    r: [-3, 1]
+  }), {
+    desde: 2.75,
+    lado: -50
+  }]]);
   // la altura
-  var HA = 1.96,
-    SA = C.sitioA([EV[0], 0, EV[1]], 0),
-    AA = C.hasta(SA, -0.34, -1.02, {
-      v: 6.6,
-      f: 1.75,
-      d: 0.25,
-      alza: 0.42
-    });
-  toma(26.16, 28.05, 'haces piernas', {
+  cams(26.16, 28.05, 'haces piernas', {
     c: [EV[0], EV[1] - 8],
     modelo: VEL,
     sudor: 0.8,
@@ -715,40 +1008,41 @@
       G.calle(ob, 'caA', [EV[0], 0, EV[1] - 22], 7, 22);
       G.altura(ob, 'al', [EV[0], 0, EV[1]], HA, 0);
     },
-    cam: function (q, t, u, F) {
-      var o = F[0].pelvis.o;
-      return {
-        p: add([o[0] + lerp(1.9, 1.3, q), lerp(0.34, 0.55, q), o[2] + lerp(2.9, 2.5, q)], C.mano(t, 0.018, 3)),
-        m: [o[0], lerp(0.72, 1.0, q), o[2]],
-        fov: 50,
-        rola: lerp(-5, 1, q),
-        libre: true,
-        ap: 0.004
-      };
-    }
-  });
-  toma(28.05, 30.72, 'altura', {
+    cam: tras([1.6, 0.26, 2.7], [0, 0.98, 0], [1.3, 0.32, 2.4], [0, 1.06, 0], [56, 53], {
+      r: [-8, 2]
+    })
+  }, [[27.09, tras([-1.1, 0.62, 3.0], [0, 1.15, 0], [-0.8, 0.80, 2.4], [0, 1.28, 0], [54, 50], {
+    r: [6, -1]
+  }), {
+    lado: -54
+  }]]);
+  var LA = C.lento(28.69, 0.02, 0.34, 0.62, 0.40);
+  cams(28.05, 29.95, 'altura', {
     c: [EV[0], EV[1]],
     modelo: VEL,
     sudor: 0.8,
     cara: function (t) {
-      return t < 29.7 ? CONC(t) : FELIZ(t);
-    },
-    tau: function (t) {
-      var x = t - 28.05;
-      return x < 0.95 ? x : 0.95 + (x - 0.95) * 0.80;
+      return t < 29.5 ? CONC(t) : FELIZ(t);
     },
     pose: function (u) {
       return C.fosbury(u - 0.62, SA, AA, HA);
     },
-    obj: function (ob) {
-      G.calle(ob, 'caA', [EV[0], 0, EV[1] - 22], 7, 22);
-      G.altura(ob, 'al', [EV[0], 0, EV[1]], HA, 0);
-    },
-    cam: cam([EV[0] + 3.1, 1.0, EV[1] - 3.9], [EV[0] - 0.1, 1.35, EV[1] - 0.6], [EV[0] + 3.5, 2.0, EV[1] - 3.1], [EV[0], 1.60, EV[1] + 0.5], [54, 52], {
-      r: [-3, 1]
+    obj: altObj,
+    cam: tras([2.7, 0.50, 1.5], [0.15, 1.18, 0.35], [2.6, 0.55, 0.7], [0.15, 1.30, 0.35], [58, 56], {
+      r: [-7, 2]
     })
-  });
+  }, [
+  // la espalda en arco sobre la barra, en camara lenta
+  [28.69, V4([EV[0] - 2.9, 1.25, EV[1] - 1.0], [EV[0] + 0.05, 1.75, EV[1] + 0.1], [EV[0] - 2.6, 1.45, EV[1] - 0.6], [EV[0] + 0.05, 1.72, EV[1] + 0.5], [58, 54], {
+    r: [8, -2]
+  }), {
+    lado: 105,
+    filo: 6,
+    tau: LA.tau,
+    pose: function (u) {
+      return C.fosbury(u, SA, AA, HA);
+    }
+  }]]);
   // los 400: la curva a toda
   function enCurva(c, s0, v, f, fa) {
     return C.actor(C.CORRE, Object.assign({}, C.VELOZ, {
@@ -762,8 +1056,31 @@
       }
     }));
   }
+  // camara que gira con el corredor en la curva: [derecha, altura, adelante]
+  function curva(p, m, p2, m2, f, rr) {
+    return function (q, t, u, F) {
+      var o = F[0].pelvis.o,
+        Zm = F[0].mundo ? F[0].mundo.Z : F[0].pelvis.Z,
+        r = Math.atan2(Zm[0], Zm[2]),
+        s = Math.sin(r),
+        c = Math.cos(r),
+        w = function (v) {
+          return [o[0] + c * v[0] + s * v[2], v[1], o[2] - s * v[0] + c * v[2]];
+        },
+        e = suave(-0.06, 1.06, q);
+      return {
+        p: add(w(mez(p, p2, e)), C.mano(t, 0.02, 3)),
+        m: w(mez(m, m2, e)),
+        fov: lerp(f[0], f[1], e),
+        rola: lerp(rr[0], rr[1], e),
+        libre: true,
+        ap: 0.003
+      };
+    };
+  }
   var CU = [enCurva(3, 62, 8.2, 2.05), enCurva(4, 60.6, 8.15, 2.0, 0.4), enCurva(2, 60.2, 8.2, 2.1, 0.7), enCurva(5, 63.6, 8.0, 2.05, 0.2)];
-  toma(30.72, 33.26, 'cuatrocientos', {
+  cams(29.95, 33.26, 'cuatrocientos', {
+    haces: 0.8,
     c: [PI.CX, 130],
     luz: LUZ.estadioTarde,
     lug: {
@@ -791,26 +1108,13 @@
     polvo: function (e, u, t, F) {
       sudor(e, u, F[0], 10);
     },
-    cam: function (q, t, u, F) {
-      var o = F[0].pelvis.o,
-        r = F[0].mundo ? Math.atan2(F[0].mundo.Z[0], F[0].mundo.Z[2]) : 0,
-        s = Math.sin(r),
-        c = Math.cos(r),
-        w = function (x, y, z) {
-          return [o[0] + c * x + s * z, y, o[2] - s * x + c * z];
-        };
-      return {
-        p: add(w(lerp(2.0, 0.9, q), lerp(0.55, 1.15, q), lerp(3.6, 3.1, q)), C.mano(t, 0.02, 3)),
-        m: w(0, 1.18, 0),
-        fov: 48,
-        rola: lerp(-5, 2, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
-  });
+    cam: curva([2.0, 0.40, 3.8], [0, 1.12, 0], [1.1, 0.62, 3.1], [0, 1.22, 0], [54, 50], [-9, 2])
+  }, [[31.00, curva([2.7, 0.70, 0.6], [-0.1, 1.08, 0.3], [2.6, 0.85, 1.4], [-0.1, 1.12, 0.2], [56, 52], [6, -2]), {
+    lado: -54
+  }], [32.13, curva([0.55, 1.28, 1.9], [0, 1.45, 0], [0.35, 1.38, 1.5], [0, 1.50, 0], [46, 43], [-5, 2]), {}]]);
   // a descansar
-  toma(33.26, 35.26, 'a descansar', {
+  cams(33.26, 35.26, 'a descansar', {
+    lado: false,
     c: [CA(0) + 5, 60],
     luz: LUZ.estadioNoche,
     focos: true,
@@ -826,10 +1130,23 @@
         rumbo: 0
       });
     },
-    cam: cam([CA(0) + 6.2, 2.5, 61.2], [CA(0) + 5, 0.2, 60.2], [CA(0) + 5.5, 3.3, 60.6], [CA(0) + 5, 0.1, 60.1], [48, 50], {
-      r: [-12, 8]
+    amb: 0.34,
+    filo: 12,
+    haces: 1.6,
+    cam: V4([CA(0) + 7.9, 0.34, 58.5], [CA(0) + 5.1, 0.72, 60.2], [CA(0) + 7.5, 0.42, 58.9], [CA(0) + 5.1, 0.80, 60.2], [56, 52], {
+      r: [-7, 1]
     })
-  });
+  }, [[34.34, function (q, t, u, F) {
+    var c = F[0].cabeza.o;
+    return {
+      p: add([c[0] + lerp(0.62, 0.34, q), lerp(1.25, 1.55, q), c[2] - lerp(0.95, 0.70, q)], C.mano(t, 0.008, 3)),
+      m: [c[0] + 0.02, 0.14, c[2] - 0.10],
+      fov: lerp(46, 50, q),
+      rola: lerp(-14, 4, q),
+      libre: true,
+      ap: 0.004
+    };
+  }, {}]]);
 
   /* ============================================================
      4 · DIA DOS: vallas y disco
@@ -839,7 +1156,8 @@
     x: CA(3),
     z: 88
   });
-  toma(35.26, 37.72, 'dia dos', {
+  cams(35.26, 37.72, 'dia dos', {
+    haces: 1,
     c: [CA(3), 90],
     luz: LUZ.estadioAlba,
     modelo: de({
@@ -850,20 +1168,16 @@
     pose: function (u) {
       return C.locomocion(u, AN);
     },
-    cam: function (q, t, u, F) {
-      var z = F[0].pelvis.o[2];
-      return {
-        p: add([CA(3) + lerp(-1.5, -0.7, q), lerp(0.42, 0.95, q), z + lerp(4.0, 3.3, q)], C.mano(t, 0.014, 3)),
-        m: [CA(3), 1.20, z],
-        fov: 48,
-        rola: lerp(-3, 0, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
-  });
+    cam: tras([-1.3, 0.28, 3.1], [0, 1.15, 0], [-0.9, 0.40, 2.6], [0, 1.25, 0], [58, 54], {
+      r: [-7, 1]
+    })
+  }, [[36.46, tras([1.05, 1.30, 1.9], [0, 1.42, 0], [0.70, 1.40, 1.6], [0, 1.48, 0], [47, 44], {
+    r: [5, 0]
+  }), {
+    lado: -54
+  }]]);
   var VB = [vallista(1, 0), vallista(2, -0.9, 0.05), vallista(3, -1.6, 0.02), vallista(4, -2.2, 0)];
-  toma(37.72, 40.86, 'ciento diez vallas', {
+  cams(37.72, 40.86, 'ciento diez vallas', {
     c: [CA(3), 45],
     sombraR: 5,
     figs: vallan(VB, 2.90),
@@ -872,18 +1186,19 @@
         return c === 4 && n === 4 ? 88 * suave(0, 1, clamp((u - 1.72) / 0.35, 0, 1)) : 0;
       });
     },
-    cam: function (q, t, u, F) {
-      var z = F[0].pelvis.o[2];
-      return {
-        p: add([CA(1) + lerp(3.6, 2.0, q), lerp(0.85, 1.05, q), z + lerp(3.0, 5.0, suave(0.1, 0.9, q))], C.mano(t, 0.02, 3)),
-        m: [CA(1) - 0.1, 1.18, z + lerp(0.5, 0, q)],
-        fov: 50,
-        rola: lerp(3, -1, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
-  });
+    cam: tras([3.1, 0.55, 2.6], [-0.1, 1.05, 0.4], [2.4, 0.62, 3.4], [-0.1, 1.12, 0.2], [56, 53], {
+      r: [7, -1]
+    })
+  }, [[38.90, tras([-0.55, 0.50, 4.4], [0, 1.22, 0], [-0.40, 0.66, 3.6], [0, 1.30, 0], [50, 46], {
+    r: [-6, 1]
+  }), {
+    lado: -54
+  }], [39.90, tras([3.3, 1.05, -0.2], [0, 1.12, 0.3], [3.0, 1.10, 0.9], [0, 1.22, 0.2], [56, 53], {
+    r: [4, -2],
+    ap: 0.003
+  }), {
+    tau: C.lento(39.90, 2.44, 2.66, 0.60, 0.34).tau
+  }]]);
   function discoEn(F) {
     var h = F.manoR;
     return {
@@ -893,7 +1208,8 @@
       Z: h.Z
     };
   }
-  toma(40.86, 43.14, 'disco', {
+  var LD = C.lento(41.92, 1.24, 1.60, 0.52, 0.32);
+  cams(40.86, 43.14, 'disco', {
     c: [EV[0], EV[1]],
     modelo: de({
       manoL: 'relajada',
@@ -920,11 +1236,20 @@
         G.disco(ob, 'elD', vuela(d0.p, [0.3, 5.5, 15], x), [Math.cos(a), 0, -Math.sin(a)], norma([0.1, 1, -0.25]), [Math.sin(a), 0, Math.cos(a)]);
       }
     },
-    cam: cam([EV[0] + 3.1, 0.85, EV[1] + 3.3], [EV[0], 1.10, EV[1]], [EV[0] + 3.2, 1.25, EV[1] + 3.4], [EV[0], 1.20, EV[1] + 0.2], [48, 46], {
-      r: [4, 0]
+    cam: V4([EV[0] + 2.9, 0.50, EV[1] + 2.6], [EV[0], 1.02, EV[1]], [EV[0] + 2.5, 0.62, EV[1] + 2.9], [EV[0], 1.12, EV[1]], [56, 52], {
+      r: [8, -1]
     })
-  });
-  toma(43.14, 45.59, 'fatiga', {
+  }, [
+  // el giro y la suelta, de frente y en camara lenta
+  [41.92, V4([EV[0] - 1.1, 0.85, EV[1] + 3.1], [EV[0], 1.18, EV[1]], [EV[0] - 0.7, 0.80, EV[1] + 2.9], [EV[0], 1.30, EV[1]], [56, 52], {
+    r: [-7, 2]
+  }), {
+    lado: -56,
+    tau: function (t) {
+      return LD.tau(t) - 0.18 + 0.0;
+    }
+  }]]);
+  cams(43.14, 45.59, 'fatiga', {
     c: [EV[0], EV[1]],
     modelo: de({
       manoL: 'abierta',
@@ -961,31 +1286,19 @@
     polvo: function (e, u, t, F) {
       sudor(e, u, F[0], 22);
     },
-    cam: cam([EV[0] + 0.7, 0.85, EV[1] + 2.5], [EV[0], 1.05, EV[1] + 0.15], [EV[0] + 0.3, 0.98, EV[1] + 2.05], [EV[0], 1.10, EV[1] + 0.2], [46, 42], {
-      r: [4, -1]
+    cam: V4([EV[0] + 1.5, 0.45, EV[1] + 1.9], [EV[0], 0.95, EV[1] + 0.1], [EV[0] + 1.1, 0.50, EV[1] + 1.8], [EV[0], 1.02, EV[1] + 0.15], [56, 52], {
+      r: [7, 0]
     })
-  });
+  }, [[44.36, V4([EV[0] - 0.45, 0.72, EV[1] + 1.75], [EV[0], 1.16, EV[1] + 0.35], [EV[0] - 0.25, 0.80, EV[1] + 1.55], [EV[0], 1.20, EV[1] + 0.35], [46, 43], {
+    r: [-5, 1]
+  }), {
+    lado: -54
+  }]]);
 
   /* ============================================================
      5 · PERTIGA Y JABALINA
      ============================================================ */
-  var HP = 4.75,
-    SP = C.sitioA([EV[0], 0, EV[1]], 0),
-    AP = C.hasta(SP, 0, -0.62 - Math.cos(27 * Math.PI / 180) * 4.7 - 0.04, {
-      v: 7.6,
-      f: 1.9,
-      d: 0.24,
-      alza: 0.42
-    }),
-    GAR = de({
-      manoL: 'agarra',
-      manoR: 'agarra'
-    });
-  function pistaP(ob, cae) {
-    G.calle(ob, 'caP', [EV[0], 0, EV[1] - 40], 1.3, 39.7);
-    G.saltoG(ob, 'sg', [EV[0], 0, EV[1]], HP, cae || 0);
-  }
-  toma(45.59, 47.42, 'pertiga', {
+  cams(45.59, 47.42, 'pertiga', {
     c: [EV[0], EV[1] - 2],
     modelo: GAR,
     sudor: 0.8,
@@ -997,64 +1310,56 @@
       pistaP(ob);
       G.garrocha(ob, 'gaP', C.pertiga(u * 1.06 - 0.45, SP, AP, HP).V);
     },
-    cam: function (q, t, u, F) {
-      var o = F[0].pelvis.o,
-        y = o[1];
-      return {
-        p: add([EV[0] + lerp(4.4, 5.0, q), lerp(1.0, 2.6, suave(0.2, 1, q)), EV[1] + lerp(-3.4, -3.6, q)], C.mano(t, 0.015, 3)),
-        m: [EV[0], lerp(1.35, 1.2 + 0.72 * y, suave(0.2, 0.7, q)), lerp(o[2] + 0.35, EV[1] - 0.3, suave(0.45, 1, q))],
-        fov: lerp(54, 62, q),
-        rola: lerp(-3, 1, q),
-        libre: true,
-        ap: 0.002
-      };
-    }
-  });
+    cam: tras([2.9, 0.42, 1.0], [0, 1.45, 0.2], [3.1, 0.40, 0.7], [0, 1.60, 0.3], [62, 62], {
+      r: [-8, 0],
+      y: 0.75
+    })
+  }, [
+  // arriba: cabeza abajo, pasando la barra
+  [46.50, tras([-4.9, 0.9, 1.3], [0, 2.15, 0], [-4.6, 1.1, 0.8], [0, 2.35, 0.1], [45, 43], {
+    r: [9, -3],
+    y: 0.60
+  }), {
+    lado: 108,
+    filo: 6
+  }]]);
   // la jabalina: suelta en 0,95
-  var SJ = C.sitioA([EV[0], 0, EV[1]], 0),
-    JAV = de({
-      manoL: 'relajada',
-      manoR: 'agarra'
-    });
-  function dirJ(u) {
-    var a = suave(0.66, 0.95, u);
-    return norma([lerp(0.10, 0, a), lerp(0.42, 0.60, a), 1]);
-  }
-  toma(47.42, 49.10, 'jabalina', {
+  cams(47.42, 49.10, 'jabalina', {
     c: [EV[0], EV[1]],
     modelo: JAV,
     sudor: 0.8,
     cara: CONC,
     pose: function (u) {
-      return C.lanzaJabalina(u - 0.10, SJ);
+      return C.lanzaJabalina(u - 0.06, SJ);
     },
     obj: function (ob, u, t, F) {
-      G.calle(ob, 'caJ', [EV[0], 0, EV[1] - 30], 4, 31.4);
-      var w = u - 0.10,
-        te = 0.95,
-        x = w - te;
-      if (x < 0) G.jabalina(ob, 'laJ', C.enPuno(F[0], 'R').o, dirJ(w));else {
-        var p0 = C.enPuno(sueltaDe(function (z) {
-          return C.lanzaJabalina(z, SJ);
-        }, te), 'R').o;
-        G.jabalina(ob, 'laJ', add(p0, [0, 9.5 * x - 4.9 * x * x, 17 * x]), [0, 9.5 - 9.8 * x, 17]);
-      }
+      jabObj(ob, u, F, 0.06);
     },
     cam: function (q, t, u, F) {
-      var o = F[0].pelvis.o,
-        e = suave(0, 1, q);
+      var o = F[0].pelvis.o;
       return {
-        p: add([EV[0] - lerp(3.4, 2.4, e), lerp(0.65, 0.95, e), EV[1] + lerp(2.6, 4.2, e)], C.mano(t, 0.015, 3)),
-        m: [EV[0], 1.28, lerp(o[2], EV[1] + 0.35, 0.5)],
-        fov: 50,
-        rola: lerp(4, -1, e),
+        p: add([EV[0] - lerp(3.0, 2.6, q), lerp(0.45, 0.60, q), o[2] + lerp(1.3, 1.9, q)], C.mano(t, 0.015, 3)),
+        m: [EV[0], 1.22, o[2] + 0.1],
+        fov: lerp(58, 54, q),
+        rola: lerp(7, -1, q),
         libre: true,
         ap: 0.003
       };
     }
-  });
+  }, [[48.20, V4([EV[0] + 2.3, 0.80, EV[1] + 2.0], [EV[0], 1.35, EV[1] + 0.2], [EV[0] + 2.0, 0.72, EV[1] + 2.3], [EV[0], 1.52, EV[1] + 0.3], [56, 52], {
+    r: [-7, 2]
+  }), {
+    lado: -56,
+    tau: C.lento(48.20, 0.72, 0.90, 0.50, 0.32).tau,
+    pose: function (u) {
+      return C.lanzaJabalina(u, SJ);
+    },
+    obj: function (ob, u, t, F) {
+      jabObj(ob, u, F, 0);
+    }
+  }]]);
   // coordinacion fina: la mirada antes de correr
-  toma(49.10, 51.00, 'coordinacion fina', {
+  cams(49.10, 51.00, 'coordinacion fina', {
     c: [EV[0], EV[1] - 16],
     modelo: GAR,
     sudor: 0.8,
@@ -1087,15 +1392,19 @@
       pistaP(ob);
       G.garrocha(ob, 'gaP', C.garrocha(add(a, mul(d, 4.2)), sub(a, mul(d, 0.5)), U));
     },
-    cam: cam([EV[0] - 0.95, 1.25, EV[1] - 13.6], [EV[0], 1.42, EV[1] - 15.9], [EV[0] - 0.65, 1.42, EV[1] - 14.0], [EV[0], 1.52, EV[1] - 15.9], [42, 38], {
-      r: [-3, 0]
+    cam: V4([EV[0] - 1.1, 1.00, EV[1] - 14.1], [EV[0] - 0.02, 1.46, EV[1] - 15.9], [EV[0] - 0.85, 1.06, EV[1] - 14.2], [EV[0] - 0.02, 1.50, EV[1] - 15.9], [50, 47], {
+      r: [7, 0]
     })
-  });
+  }, [[50.05, V4([EV[0] + 0.55, 1.44, EV[1] - 14.3], [EV[0], 1.56, EV[1] - 15.9], [EV[0] + 0.35, 1.50, EV[1] - 14.6], [EV[0], 1.60, EV[1] - 15.9], [44, 41], {
+    r: [-4, 0]
+  }), {
+    lado: -54
+  }]]);
   // el error: se lleva la barra
   function err(u) {
     return u * 0.92 + 0.62;
   }
-  toma(51.00, 53.00, 'un error', {
+  cams(51.00, 53.00, 'un error', {
     c: [EV[0], EV[1]],
     modelo: GAR,
     sudor: 0.8,
@@ -1109,19 +1418,28 @@
       pistaP(ob, x < 0 ? 0 : clamp(1.18 * x, 0, 1.02));
       G.garrocha(ob, 'gaP', C.pertiga(w, SP, AP, HP - 0.42).V);
     },
-    cam: function (q, t, u, F) {
-      var y = F[0].pelvis.o[1];
-      return {
-        p: add([EV[0] - 3.6, lerp(2.4, 1.7, q), EV[1] + lerp(7.2, 7.6, q)], C.mano(t, 0.02, 3)),
-        m: [EV[0], 0.8 + 0.72 * y, EV[1] + 1.0],
-        fov: 54,
-        rola: lerp(4, -1, q),
-        libre: true,
-        ap: 0.002
-      };
+    cam: tras([4.9, 0.9, 1.0], [0, 2.0, 0], [4.6, 1.1, 1.2], [0, 2.15, 0], [46, 43], {
+      r: [-8, 1],
+      y: 0.60
+    })
+  }, [[51.94, function (q, t, u, F) {
+    var y = F[0].pelvis.o[1];
+    return {
+      p: add([EV[0] - lerp(3.0, 2.7, q), lerp(1.35, 1.05, q), EV[1] + lerp(5.6, 5.9, q)], C.mano(t, 0.02, 3)),
+      m: [EV[0], 0.5 + 0.80 * y, EV[1] + 1.2],
+      fov: lerp(58, 56, q),
+      rola: lerp(8, -2, q),
+      libre: true,
+      ap: 0.002
+    };
+  }, {
+    lado: -54,
+    vida: {
+      hits: [1.62],
+      fuerza: 1.3
     }
-  });
-  toma(53.00, 54.61, 'caro', {
+  }]]);
+  cams(53.00, 54.61, 'caro', {
     c: [EV[0], EV[1] + 3],
     modelo: de({
       manoL: 'relajada',
@@ -1141,15 +1459,29 @@
       p.torax[0] += 12;
       p.cabeza[0] += 16 + 4 * Math.sin(u * 2);
       p.cabeza[1] += 14 * Math.sin(u * 3.2);
+      ['L', 'R'].forEach(function (S) {
+        var h = S === 'L' ? 1 : -1;
+        C.lleva(p, S, [EV[0] + 0.155 * h, 0.985, EV[1] + 5.66], 1, {
+          polo: [0.9 * h, -0.2, -0.5],
+          dedos: norma([-0.12 * h, -0.18, 1]),
+          pulgar: norma([-1, 0.15, 0].map(function (v, i) {
+            return i ? v : v * h;
+          }))
+        });
+      });
       return p;
     },
     obj: function (ob) {
       G.saltoG(ob, 'sg', [EV[0], 0, EV[1]], HP, 0);
     },
-    cam: cam([EV[0] + 0.8, 1.45, EV[1] + 8.4], [EV[0], 1.30, EV[1] + 5.4], [EV[0] + 0.5, 1.50, EV[1] + 7.8], [EV[0], 1.36, EV[1] + 5.4], [44, 42], {
-      r: [3, 0]
+    cam: V4([EV[0] + 1.6, 0.85, EV[1] + 8.3], [EV[0], 1.15, EV[1] + 5.4], [EV[0] + 1.2, 0.95, EV[1] + 7.9], [EV[0], 1.22, EV[1] + 5.4], [54, 51], {
+      r: [6, 0]
     })
-  });
+  }, [[53.94, V4([EV[0] - 0.50, 1.20, EV[1] + 7.2], [EV[0], 1.48, EV[1] + 5.5], [EV[0] - 0.32, 1.26, EV[1] + 6.95], [EV[0], 1.50, EV[1] + 5.5], [45, 42], {
+    r: [-4, 0]
+  }), {
+    lado: -54
+  }]]);
 
   /* ============================================================
      6 · LOS 1.500
@@ -1164,7 +1496,8 @@
       d: 0.31,
       alza: 0.40,
       brazo: 40,
-      incl: 7
+      incl: 7,
+      adentro: 0.10
     });
   }
   function manada(L, m) {
@@ -1186,7 +1519,8 @@
       };
     });
   }
-  toma(54.61, 58.20, 'mil quinientos', {
+  cams(54.61, 58.20, 'mil quinientos', {
+    haces: 1,
     c: [CA(1), 44],
     luz: LUZ.estadioOro,
     sombraR: 5,
@@ -1194,20 +1528,22 @@
     polvo: function (e, u, t, F) {
       sudor(e, u, F[0], 12);
     },
-    cam: function (q, t, u, F) {
-      var z = F[0].pelvis.o[2];
-      return {
-        p: add([CA(1) + lerp(-2.0, 0.9, suave(0, 1, q)), lerp(0.6, 1.15, q), z + lerp(4.6, 3.4, q)], C.mano(t, 0.018, 3)),
-        m: [CA(1), 1.20, z - 0.1],
-        fov: 48,
-        rola: lerp(-4, 1, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
-  });
+    cam: tras([-1.7, 0.35, 4.4], [0, 1.12, -0.2], [-1.2, 0.48, 3.7], [0, 1.18, -0.1], [54, 51], {
+      r: [-8, 1],
+      x: CA(1)
+    })
+  }, [[55.86, tras([3.0, 0.75, 0.8], [-0.1, 1.08, 0.1], [2.8, 0.85, 1.5], [-0.1, 1.12, 0.0], [54, 50], {
+    r: [5, -1],
+    x: CA(1),
+    ap: 0.003
+  }), {
+    lado: -54
+  }], [57.00, tras([0.50, 1.28, 1.9], [0, 1.44, 0], [0.32, 1.38, 1.6], [0, 1.50, 0], [46, 43], {
+    r: [-5, 1],
+    x: CA(1)
+  }), {}]]);
   // tres vueltas y tres cuartos, desde arriba: la estela amarilla
-  toma(58.20, 60.86, 'tres vueltas y tres cuartos', {
+  toma(58.20, 59.66, 'tres vueltas y tres cuartos', {
     c: [PI.CX, 57.8],
     luz: LUZ.estadioOro,
     lug: {
@@ -1221,7 +1557,7 @@
     figs: [],
     sombraR: 60,
     obj: function (ob, u) {
-      var v = 3.75 * suave(0.05, 2.35, u),
+      var v = 3.75 * suave(0.02, 1.36, u),
         i,
         s0 = PI.LARGO * 0.25;
       var n = Math.floor(v * 40),
@@ -1254,14 +1590,58 @@
         p: [PI.CX + lerp(-14, 0, e), lerp(118, 142, e), 57.8 + lerp(64, 34, e)],
         m: [PI.CX, 0, 57.8 + 2],
         fov: 68,
-        rola: lerp(-8, 0, e),
+        rola: lerp(-18, 4, e),
         libre: true,
         ap: 0
       };
-    }
+    },
+    lado: false
+  });
+  // la ultima curva, al ras, con el peloton encima
+  var CF = [[0, 62, 5.5, 1.58, 0.1], [1, 60.5, 5.45, 1.55, 0.5], [0, 59.4, 5.5, 1.60, 0.8], [1, 57.9, 5.4, 1.52, 0.3]].map(function (r) {
+    return C.actor(C.CORRE, {
+      v: r[2],
+      f: r[3],
+      fase: r[4],
+      d: 0.31,
+      alza: 0.40,
+      brazo: 40,
+      incl: 7,
+      adentro: 0.10,
+      ruta: function (s) {
+        var q = PI.ruta(r[1] + s, 1.22 * (r[0] + 0.5));
+        return [q[0], q[1]];
+      }
+    });
+  });
+  toma(59.66, 60.86, 'la ultima curva', {
+    c: [PI.CX - 10, 100],
+    luz: LUZ.estadioOro,
+    haces: 1,
+    figs: CF.map(function (A, i) {
+      return {
+        modelo: i ? rival(i, {
+          lejos: i > 2
+        }) : de({
+          manoL: 'puno',
+          manoR: 'puno'
+        }),
+        lejos: i > 0,
+        cara: i ? SER : CONC,
+        sudor: i ? 0 : 1,
+        pose: function (u) {
+          return C.locomocion(1 + u, A);
+        }
+      };
+    }),
+    polvo: function (e, u, t, F) {
+      sudor(e, u, F[0], 10);
+    },
+    cam: curva([1.7, 0.30, 4.2], [-0.1, 1.15, 0], [1.1, 0.44, 3.4], [0, 1.24, 0], [56, 52], [9, -2])
   });
   // gana la ultima...
-  toma(60.86, 63.56, 'gana la carrera', {
+  cams(60.86, 63.56, 'gana la carrera', {
+    haces: 1,
     c: [CA(1), 96],
     luz: LUZ.estadioOro,
     sombraR: 5,
@@ -1282,18 +1662,19 @@
       sudor(e, u, F[0], 12);
       C.papelitos && 0;
     },
-    cam: function (q, t, u, F) {
-      var z = F[0].pelvis.o[2];
-      return {
-        p: add([CA(1) + lerp(1.7, 0.6, q), lerp(0.7, 1.15, q), z + lerp(4.4, 3.5, q)], C.mano(t, 0.02, 3)),
-        m: [CA(1), lerp(1.2, 1.42, q), z],
-        fov: 47,
-        rola: lerp(4, -1, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
-  });
+    cam: tras([1.6, 0.35, 3.9], [0, 1.15, 0], [1.1, 0.50, 3.2], [0, 1.22, 0], [56, 52], {
+      r: [8, 0],
+      x: CA(1)
+    })
+  }, [[61.73, tras([-2.7, 0.80, 1.1], [0.1, 1.10, 0.1], [-2.5, 0.90, 1.7], [0.1, 1.15, 0], [54, 50], {
+    r: [-5, 1],
+    x: CA(1)
+  }), {
+    lado: -54
+  }], [62.55, tras([0.75, 0.60, 2.9], [0, 1.42, 0], [0.45, 0.72, 2.6], [0, 1.50, 0], [58, 55], {
+    r: [6, -1],
+    x: CA(1)
+  }), {}]]);
   // ...y pierde el oro
   var MED = {
     nuca: false,
@@ -1301,7 +1682,7 @@
     mochila: false,
     viento: [0, 0, 0]
   };
-  toma(63.56, 66.47, 'el oro', {
+  cams(63.56, 66.47, 'el oro', {
     c: [EV[0], EV[1]],
     luz: LUZ.estadioOro,
     figs: [{
@@ -1371,10 +1752,16 @@
         e(EV[0] - 2.6 + 5.2 * azar(i) + 0.2 * Math.sin(u * 3 + i), 4.6 - 4.6 * c, EV[1] - 1.2 + 2.4 * azar(i * 7), 0.028, i + u * 5, 1, 2, i, [1, 0.88, 0.09][i % 3], [0.78, 0.23, 0.63][i % 3], [0, 0.18, 0.42][i % 3], 1);
       }
     },
-    cam: cam([EV[0] - 0.6, 1.15, EV[1] + 5.4], [EV[0] + 0.15, 1.42, EV[1]], [EV[0] + 1.0, 1.65, EV[1] + 4.2], [EV[0] + 0.62, 1.50, EV[1]], [50, 46], {
-      r: [-2, 1]
+    cam: V4([EV[0] - 1.5, 0.55, EV[1] + 5.0], [EV[0] + 0.15, 1.45, EV[1]], [EV[0] - 0.7, 0.70, EV[1] + 4.6], [EV[0] + 0.25, 1.50, EV[1]], [58, 54], {
+      r: [-7, 0]
     })
-  });
+  }, [[64.37, V4([EV[0] + 2.3, 1.45, EV[1] + 2.7], [EV[0] + 0.62, 1.85, EV[1]], [EV[0] + 1.9, 1.55, EV[1] + 2.6], [EV[0] + 0.66, 1.90, EV[1]], [56, 53], {
+    r: [6, 0]
+  }), {
+    lado: -54
+  }], [65.40, V4([EV[0] + 0.75, 1.75, EV[1] + 2.0], [EV[0] + 1.07, 1.84, EV[1]], [EV[0] + 0.88, 1.80, EV[1] + 1.7], [EV[0] + 1.07, 1.88, EV[1]], [46, 43], {
+    r: [-4, 0]
+  }), {}]]);
 
   /* ============================================================
      7 · LA VERDAD, LA PREGUNTA
@@ -1392,21 +1779,17 @@
       pistaP(ob);
       G.garrocha(ob, 'gaP', C.pertiga(0.50 + u * 0.46, SP, AP, HP).V);
     },
-    cam: function (q, t, u, F) {
-      var y = F[0].pelvis.o[1];
-      return {
-        p: add([EV[0] + lerp(2.6, 3.6, q), lerp(3.0, 3.9, q), EV[1] + lerp(3.6, 3.9, q)], C.mano(t, 0.02, 3)),
-        m: [EV[0], y + lerp(0.1, -0.1, q), EV[1] - 1.0],
-        fov: 54,
-        rola: lerp(-6, 3, q),
-        libre: true,
-        ap: 0.003
-      };
-    }
+    lado: 110,
+    filo: 7,
+    cam: tras([2.7, 1.3, 2.0], [0, 2.0, 0], [2.3, 1.5, 2.1], [0, 2.15, 0], [62, 57], {
+      r: [-12, 4],
+      y: 0.60
+    })
   });
-  toma(68.30, 70.32, 'verdadera locura', {
+  toma(68.30, 69.12, 'tirado en la pista', {
     c: [CA(3), 60],
     luz: LUZ.estadioOro,
+    lado: false,
     modelo: de({
       manoL: 'abierta',
       manoR: 'abierta'
@@ -1422,28 +1805,95 @@
     polvo: function (e, u, t, F) {
       sudor(e, u, F[0], 8);
     },
-    cam: cam([CA(3) + 1.0, 2.0, 61.0], [CA(3), 0.2, 60.2], [CA(3) - 0.2, 3.1, 60.5], [CA(3), 0.1, 60.1], [48, 50], {
-      r: [10, -8]
+    cam: V4([CA(3) + 0.9, 2.1, 61.0], [CA(3), 0.2, 60.2], [CA(3) - 0.1, 2.7, 60.5], [CA(3), 0.1, 60.1], [54, 54], {
+      r: [14, -6]
     })
   });
-  habla(70.32, 73.36, 'tan loco', {
-    p: [CA(3), 0, 96],
-    rumbo: 6,
-    loco: [0.15, 2.2],
-    cam: cam([CA(3) + 0.75, 1.36, 99.0], [CA(3), 1.36, 96], [CA(3) + 0.42, 1.47, 98.3], [CA(3), 1.45, 96], [47, 43], {
-      r: [-2, 1]
+  // el gesto, en "verdadera locura"
+  var PF = [CA(3), 0, 96];
+  function final(a, b, n, q) {
+    toma(a, b, n, Object.assign({
+      c: [PF[0], PF[2]],
+      luz: LUZ.estadioOro,
+      haces: 1,
+      sudor: 0.6,
+      modelo: de({
+        manoL: 'relajada',
+        manoR: 'abierta'
+      }),
+      cara: function (t) {
+        return k.boca(t, q.cej || {
+          cejas: 0.3
+        });
+      },
+      pose: function (u) {
+        var t = a + u,
+          p = C.parado(t, {
+            p: PF,
+            rumbo: 6,
+            ancho: 0.16,
+            suelo: function () {
+              return 0;
+            }
+          });
+        return C.miraA(C.gesto(p, t, voz(t), q.g || 'explica', 6, {
+          gira: -2
+        }), q.mira, 1);
+      }
+    }, q));
+  }
+  final(69.12, 70.37, 'verdadera locura', {
+    modelo: de({
+      manoL: 'relajada',
+      manoR: 'senala'
+    }),
+    cara: FELIZ,
+    pose: function (u) {
+      return C.loco(C.parado(69.12 + u, {
+        p: PF,
+        rumbo: 4,
+        ancho: 0.16,
+        suelo: function () {
+          return 0;
+        }
+      }), u, suave(0.15, 0.55, u), {});
+    },
+    cam: V4([PF[0] - 0.85, 1.20, 98.2], [PF[0], 1.42, 96], [PF[0] - 0.45, 1.36, 97.75], [PF[0], 1.50, 96], [50, 46], {
+      r: [-7, 1]
     })
   });
-  habla(73.36, 74.60, 'te leo', {
-    p: [CA(3), 0, 96],
-    rumbo: 6,
+  // y tu: le señala, y pregunta cada vez mas cerca
+  senala(70.37, 71.31, 'y tu', {
+    luz: LUZ.estadioOro,
+    haces: 1,
+    cam: V4([PF[0] + 0.55, 1.05, 98.7], [PF[0], 1.25, 96], [PF[0] + 0.22, 1.36, 98.05], [PF[0], 1.42, 96], [54, 50], {
+      r: [6, 0]
+    })
+  });
+  final(71.31, 72.19, 'tan loco', {
+    mira: [PF[0] - 0.95, 1.48, 97.9],
+    cam: V4([PF[0] - 1.25, 1.22, 98.2], [PF[0], 1.30, 96], [PF[0] - 0.90, 1.40, 97.8], [PF[0], 1.42, 96], [52, 48], {
+      r: [-5, 0]
+    })
+  });
+  final(72.19, 73.42, 'un decatlon', {
+    mira: [PF[0] + 0.28, 1.55, 97.35],
+    cej: {
+      cejas: 0.2
+    },
+    cam: V4([PF[0] + 0.42, 1.44, 97.65], [PF[0], 1.50, 96], [PF[0] + 0.28, 1.52, 97.35], [PF[0], 1.55, 96], [47, 44], {
+      r: [3, 0]
+    })
+  });
+  final(73.42, 74.60, 'te leo', {
+    mira: [PF[0] - 0.10, 1.58, 97.1],
     g: 'mano',
     cej: {
       cejas: 0.05,
       feliz: true
     },
-    cam: cam([CA(3) - 0.42, 1.52, 98.0], [CA(3), 1.50, 96], [CA(3) - 0.30, 1.55, 97.75], [CA(3), 1.52, 96], [43, 41], {
-      r: [1, 0]
+    cam: V4([PF[0] - 0.24, 1.52, 97.25], [PF[0], 1.57, 96], [PF[0] - 0.10, 1.57, 97.05], [PF[0], 1.61, 96], [46, 43], {
+      r: [-2, 0]
     })
   });
   Z.registrar({
@@ -1492,7 +1942,7 @@
       dur: 4.28,
       vo: 'Y tú, ¿estás tan loco para hacer un decatlón olímpico? Te leo en los comentarios.'
     }],
-    rotulos: [[0.05, 1.54, '¿ESTÁS *LOCO*?', 1.25], [1.70, 2.84, '¡A *COMPETIR*!', 1.2], [3.00, 4.54, '*10* PRUEBAS', 1.35], [4.70, 5.68, 'EN *DOS* DÍAS', 1.25], [5.84, 8.22, '*DECATLÓN*', 1.4], [8.38, 10.97, '*10* DISCIPLINAS', 1.15], [11.13, 13.07, '*DOS* DÍAS SEGUIDOS', 0.95], [13.23, 17.35, 'GANA EL QUE *SUMA*', 1.0], [20.00, 21.60, '*100* METROS', 1.3], [21.76, 22.5, 'SALTO DE *LONGITUD*', 0.95], [23.24, 26.08, 'LANZAMIENTO DE *BALA*', 0.88], [28.13, 30.64, 'SALTO DE *ALTURA*', 1.05], [30.80, 33.18, '*400* METROS', 1.3], [33.34, 35.18, 'A *DESCANSAR*', 1.2], [37.80, 40.78, '*110* CON VALLAS', 1.15], [40.94, 43.06, 'LANZAMIENTO DE *DISCO*', 0.86], [43.22, 45.51, '*FATIGA*', 1.45], [45.67, 47.34, '*PÉRTIGA*', 1.45], [47.50, 49.02, '*JABALINA*', 1.4], [49.18, 50.92, '*COORDINACIÓN* FINA', 0.95], [51.08, 52.92, 'UN *ERROR*', 1.35], [53.08, 54.53, 'SALE *CARO*', 1.3], [54.69, 58.12, 'LOS *1.500* METROS', 1.05], [58.28, 60.78, '*3* VUELTAS Y *¾*', 1.15], [60.94, 63.48, '¡GANA LA *CARRERA*!', 1.0], [63.64, 66.39, 'PIERDE EL *ORO*', 1.15], [68.38, 70.24, '¡QUÉ *LOCURA*!', 1.2], [70.40, 73.28, '¿TAN *LOCO*?', 1.3]],
+    rotulos: [[0.05, 0.64, '¿ESTÁS *LOCO*?', 1.25], [1.94, 2.46, '¡A *COMPETIR*!', 1.2], [2.52, 3.90, '*10* PRUEBAS', 1.35], [4.02, 4.68, 'EN *DOS* DÍAS', 1.25], [5.84, 8.22, '*DECATLÓN*', 1.4], [8.38, 10.97, '*10* DISCIPLINAS', 1.15], [11.13, 13.07, '*DOS* DÍAS SEGUIDOS', 0.95], [13.23, 17.35, 'GANA EL QUE *SUMA*', 1.0], [20.00, 21.33, '*100* METROS', 1.3], [21.45, 22.52, 'SALTO DE *LONGITUD*', 0.95], [22.70, 26.08, 'LANZAMIENTO DE *BALA*', 0.88], [28.13, 29.88, 'SALTO DE *ALTURA*', 1.05], [30.05, 33.18, '*400* METROS', 1.3], [33.34, 35.18, 'A *DESCANSAR*', 1.2], [37.80, 40.78, '*110* CON VALLAS', 1.15], [40.94, 43.06, 'LANZAMIENTO DE *DISCO*', 0.86], [43.22, 45.51, '*FATIGA*', 1.45], [45.67, 47.34, '*PÉRTIGA*', 1.45], [47.50, 49.02, '*JABALINA*', 1.4], [49.18, 50.92, '*COORDINACIÓN* FINA', 0.95], [51.08, 52.92, 'UN *ERROR*', 1.35], [53.08, 54.53, 'SALE *CARO*', 1.3], [54.69, 58.12, 'LOS *1.500* METROS', 1.05], [58.28, 60.78, '*3* VUELTAS Y *¾*', 1.15], [60.94, 63.48, '¡GANA LA *CARRERA*!', 1.0], [63.64, 66.39, 'PIERDE EL *ORO*', 1.15], [69.20, 70.30, '¡QUÉ *LOCURA*!', 1.2], [71.35, 73.30, '¿TAN *LOCO*?', 1.3], [73.55, 74.55, 'TE LEO *ABAJO*', 1.2]],
     etapas: [[17.51, 19.84, 1, 'EXPLOSIVO'], [35.34, 37.64, 2, 'RITMO Y TÉCNICA']],
     fichas: [[25.0, 26.08, '7,26 KG', 'amarillo'], [42.0, 43.06, '2 KG', 'amarillo'], [64.9, 66.39, 'MANDAN LOS PUNTOS', 'rojo']],
     contadores: [],
@@ -1539,6 +1989,6 @@
       'olímpico': 'amarillo',
       comentarios: 'amarillo'
     },
-    suena: [['publico', 0.1, 0.4], ['ding', 0.5, 0.3], ['bocina', 1.68, 0.4], ['whoosh', 1.75, 0.35], ['whoosh', 2.88, 0.36], ['whoosh', 3.35, 0.25], ['whoosh', 4.4, 0.25], ['whoosh', 4.58, 0.32], ['whoosh', 5.72, 0.4], ['publico', 5.9, 0.6], ['whoosh', 8.26, 0.34], ['metal', 8.6, 0.25], ['whoosh', 11.01, 0.4], ['whoosh', 13.11, 0.34], ['pop', 13.6, 0.3], ['pop', 13.9, 0.3], ['pop', 14.15, 0.3], ['pop', 14.4, 0.3], ['pop', 14.7, 0.3], ['pop', 14.95, 0.3], ['pop', 15.2, 0.3], ['pop', 15.5, 0.3], ['pop', 15.75, 0.3], ['ding', 16.2, 0.4], ['whoosh', 17.39, 0.36], ['bocina', 18.05, 0.4], ['whoosh', 18.2, 0.3], ['whoosh', 19.88, 0.36], ['publico', 20.4, 0.5], ['whoosh', 21.64, 0.34], ['golpe', 21.94, 0.3], ['arena', 22.82, 0.6], ['whoosh', 23.12, 0.32], ['jadeo', 24.5, 0.4], ['whoosh', 24.7, 0.3], ['publico', 25.2, 0.4], ['whoosh', 26.12, 0.34], ['jadeo', 26.6, 0.25], ['whoosh', 28.01, 0.34], ['golpe', 28.67, 0.3], ['golpe', 29.75, 0.4], ['publico', 29.8, 0.5], ['whoosh', 30.68, 0.36], ['jadeo', 31.4, 0.35], ['jadeo', 32.4, 0.35], ['whoosh', 33.22, 0.3], ['jadeo', 33.6, 0.35], ['jadeo', 34.5, 0.3], ['whoosh', 35.22, 0.36], ['whoosh', 37.68, 0.36], ['whoosh', 38.3, 0.22], ['whoosh', 39.5, 0.22], ['madera', 39.5, 0.4], ['whoosh', 40.82, 0.34], ['whoosh', 41.6, 0.4], ['whoosh', 42.3, 0.35], ['whoosh', 43.10, 0.3], ['jadeo', 43.4, 0.4], ['jadeo', 44.3, 0.4], ['whoosh', 45.55, 0.36], ['golpe', 46.02, 0.35], ['whoosh', 46.6, 0.3], ['whoosh', 47.38, 0.34], ['whoosh', 48.45, 0.45], ['whoosh', 49.06, 0.3], ['whoosh', 50.96, 0.36], ['metal', 51.72, 0.4], ['golpe', 52.5, 0.4], ['error', 53.1, 0.35], ['whoosh', 54.57, 0.36], ['jadeo', 55.4, 0.3], ['whoosh', 58.16, 0.4], ['pop', 58.9, 0.3], ['pop', 59.5, 0.3], ['pop', 60.1, 0.3], ['ding', 60.5, 0.4], ['whoosh', 60.82, 0.36], ['publico', 62.4, 0.7], ['whoosh', 63.52, 0.34], ['publico', 63.7, 0.4], ['error', 65.2, 0.3], ['whoosh', 66.43, 0.4], ['whoosh', 68.26, 0.34], ['jadeo', 68.6, 0.35], ['whoosh', 70.28, 0.36], ['pop', 73.40, 0.3]]
+    suena: C.suenaCortes(Z.TOMAS, [['whoosh', 0.02, 0.45], ['publico', 0.05, 0.5], ['whoosh', 0.78, 0.36], ['jadeo', 0.90, 0.25], ['whoosh', 1.28, 0.34], ['whoosh', 1.92, 0.36], ['bocina', 1.96, 0.35], ['whoosh', 2.48, 0.36], ['whoosh', 3.20, 0.34], ['whoosh', 3.66, 0.40], ['whoosh', 4.0, 0.34], ['jadeo', 4.1, 0.3], ['publico', 4.1, 0.5], ['whoosh', 4.70, 0.34], ['pop', 4.88, 0.35], ['publico', 5.9, 0.6], ['metal', 8.6, 0.25], ['pop', 13.6, 0.3], ['pop', 13.9, 0.3], ['pop', 14.15, 0.3], ['pop', 14.4, 0.3], ['pop', 14.7, 0.3], ['pop', 14.95, 0.3], ['pop', 15.2, 0.3], ['pop', 15.5, 0.3], ['pop', 15.75, 0.3], ['ding', 16.2, 0.4], ['bocina', 19.08, 0.4], ['whoosh', 19.14, 0.35], ['publico', 20.4, 0.5], ['golpe', 21.70, 0.3], ['arena', 22.50, 0.6], ['jadeo', 23.5, 0.35], ['whoosh', 24.95, 0.40], ['publico', 25.4, 0.5], ['jadeo', 26.6, 0.25], ['golpe', 28.67, 0.3], ['publico', 29.3, 0.5], ['golpe', 29.75, 0.4], ['jadeo', 30.6, 0.35], ['jadeo', 32.3, 0.4], ['jadeo', 33.6, 0.35], ['jadeo', 34.5, 0.35], ['madera', 39.5, 0.4], ['whoosh', 42.25, 0.45], ['jadeo', 43.4, 0.4], ['jadeo', 44.5, 0.45], ['golpe', 46.02, 0.35], ['whoosh', 46.6, 0.3], ['whoosh', 48.60, 0.45], ['metal', 51.72, 0.4], ['golpe', 52.5, 0.5], ['error', 53.1, 0.35], ['jadeo', 55.4, 0.3], ['jadeo', 57.1, 0.35], ['whoosh', 58.16, 0.4], ['pop', 58.9, 0.3], ['pop', 59.5, 0.3], ['pop', 60.1, 0.3], ['ding', 60.5, 0.4], ['publico', 62.4, 0.7], ['publico', 63.7, 0.4], ['error', 65.4, 0.3], ['jadeo', 68.5, 0.35], ['bien', 69.9, 0.25], ['pop', 70.55, 0.35], ['pop', 73.55, 0.3]], 0.2)
   });
 })(window);
