@@ -664,7 +664,7 @@
     if (o.mochila !== false) {
       pon(mochilaP(), c.mochila, 2, 0.009); pon(tapaP(), c.tapa, 2, 0.007); pon(bolsilloP(), c.bolsillo, 2, 0.007);
       pon(rolloP(), c.rollo, 2, 0.007); pon(correasP(), COL.tinta, 2, 0.0045);
-      if (!o.lejos) { pon(rolloTapasP(), 0xA8251C, 2, 0.0032); pon(hebillasP(), c.hebilla || COL.amarillo, 3, 0.0036); pon(tapitasP(), COL.tinta, 3, 0.003); pon(fundasP(), 0x2F2A28, 2, 0.004); }
+      if (!o.lejos) { pon(rolloTapasP(), 0xA8251C, 2, 0.0032); pon(hebillasP(), c.hebilla || COL.amarillo, 3, 0.0036); pon(tapitasP(), COL.agua, 3, 0.003); pon(fundasP(), 0x2F2A28, 2, 0.004); }
       pon(botellasP(), COL.agua, 3, 0.004); pon(cinturonP(), COL.tinta, 2, 0.004);
     }
     if (o.dorsal !== false && !desnudo && !o.plumas) pon(dorsalP(), COL.blanco, 5, 0.0036);

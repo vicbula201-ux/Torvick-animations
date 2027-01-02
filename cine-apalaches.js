@@ -44,7 +44,7 @@
     campo: function (x, z) {
       var d = Math.max(0, Math.abs(x) - 2.0),
         a = Math.max(0, Math.sqrt(x * x + z * z) - 15);
-      return 0.10 * (C.fbm(x / 2.6 + 9, z / 2.6, 3) - 0.5) * Math.min(1, d) + 0.03 * (C.fbm(x / 0.9, z / 0.9 + 2, 2) - 0.5) + 0.03 * a * a * 0.2;
+      return 0.10 * (C.fbm(x / 2.6 + 9, z / 2.6, 3) - 0.5) * Math.min(1, d) + 0.03 * (C.fbm(x / 0.9, z / 0.9 + 2, 2) - 0.5) + 0.006 * a * a / (1 + a * a / 900);
     },
     quebrada: function (x, z) {
       var d = Math.abs(z);

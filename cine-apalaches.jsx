@@ -12,7 +12,7 @@
   var A = {
     // la ladera sube hacia +z
     monte: function (x, z) { return 0.52 * z + 0.30 * (C.fbm(x / 3.2 + 4, z / 3.2, 3) - 0.5) + 0.06 * (C.fbm(x / 0.8, z / 0.8 + 3, 2) - 0.5) - 0.05 * x; },
-    campo: function (x, z) { var d = Math.max(0, Math.abs(x) - 2.0), a = Math.max(0, Math.sqrt(x * x + z * z) - 15); return 0.10 * (C.fbm(x / 2.6 + 9, z / 2.6, 3) - 0.5) * Math.min(1, d) + 0.03 * (C.fbm(x / 0.9, z / 0.9 + 2, 2) - 0.5) + 0.03 * a * a * 0.2; },
+    campo: function (x, z) { var d = Math.max(0, Math.abs(x) - 2.0), a = Math.max(0, Math.sqrt(x * x + z * z) - 15); return 0.10 * (C.fbm(x / 2.6 + 9, z / 2.6, 3) - 0.5) * Math.min(1, d) + 0.03 * (C.fbm(x / 0.9, z / 0.9 + 2, 2) - 0.5) + 0.006 * a * a / (1 + a * a / 900); },
     quebrada: function (x, z) { var d = Math.abs(z); return -0.9 + 1.25 * suave(0.75, 2.0, d) + 0.42 * Math.max(0, d - 1.9) + 0.14 * (C.fbm(x / 1.4 + 1, z / 1.4 + 6, 3) - 0.5) * suave(0.5, 1.5, d); }
   };
 
