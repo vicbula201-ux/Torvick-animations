@@ -1,0 +1,80 @@
+{
+ "salida": "cambios/pena/media/fuente.mp4",
+ "transcripcion": "cambios/pena/transcripcion.json",
+ "tomas": {
+  "M": {
+   "video": "cambios/2027/media/maestro.mov",
+   "transcripcion": "cambios/2027/media/t/transcripcion.json"
+  }
+ },
+ "piezas": [
+  [
+   "M",
+   237.44,
+   239.36
+  ],
+  [
+   "M",
+   240.58,
+   243.63
+  ],
+  [
+   "M",
+   250.5,
+   259.7
+  ],
+  [
+   "M",
+   268.6,
+   277.98
+  ],
+  [
+   "M",
+   277.98,
+   280.6
+  ],
+  [
+   "M",
+   285.48,
+   289.53
+  ],
+  [
+   "M",
+   290.0,
+   297.2
+  ],
+  [
+   "M",
+   299.08,
+   304.78
+  ],
+  [
+   "M",
+   346.3,
+   348.86
+  ]
+ ],
+ "congelar": 2.6,
+ "corregir": {
+  "percepcionista": "perfeccionista",
+  "Entrenacontor": "Entrenacontor"
+ },
+ "hdr": "auto",
+ "apoyo": [
+  {
+   "video": "cambios/2027/media/apoyo/marco.mp4",
+   "desde": 0.0,
+   "frase": "haces videos",
+   "antes": 0.05,
+   "fin": 16.6
+  },
+  {
+   "video": "cambios/2027/media/apoyo-drive/flexion9.mp4",
+   "desde": 31.5,
+   "frase": "porque te gusta",
+   "antes": 0.05,
+   "hasta": "apasiona",
+   "despues": 0.05
+  }
+ ]
+}

@@ -1,0 +1,1780 @@
+{
+ "dur": 136.2,
+ "palabras": [
+  {
+   "p": "grabar",
+   "ini": 0.147,
+   "fin": 0.547
+  },
+  {
+   "p": "y",
+   "ini": 0.627,
+   "fin": 0.707
+  },
+  {
+   "p": "que",
+   "ini": 0.867,
+   "fin": 1.027
+  },
+  {
+   "p": "la",
+   "ini": 1.027,
+   "fin": 1.107
+  },
+  {
+   "p": "gente",
+   "ini": 1.107,
+   "fin": 1.267
+  },
+  {
+   "p": "venga",
+   "ini": 1.267,
+   "fin": 1.587
+  },
+  {
+   "p": "y",
+   "ini": 1.587,
+   "fin": 1.667
+  },
+  {
+   "p": "pase",
+   "ini": 1.747,
+   "fin": 1.907
+  },
+  {
+   "p": "al",
+   "ini": 1.987,
+   "fin": 2.067
+  },
+  {
+   "p": "lado",
+   "ini": 2.147,
+   "fin": 2.307
+  },
+  {
+   "p": "mío",
+   "ini": 2.387,
+   "fin": 2.627
+  },
+  {
+   "p": "o",
+   "ini": 2.707,
+   "fin": 2.787
+  },
+  {
+   "p": "que",
+   "ini": 2.947,
+   "fin": 3.107
+  },
+  {
+   "p": "haya",
+   "ini": 3.107,
+   "fin": 3.267
+  },
+  {
+   "p": "gente",
+   "ini": 3.347,
+   "fin": 3.587
+  },
+  {
+   "p": "allá",
+   "ini": 3.587,
+   "fin": 3.747
+  },
+  {
+   "p": "atrás",
+   "ini": 3.827,
+   "fin": 4.307
+  },
+  {
+   "p": "y",
+   "ini": 4.307,
+   "fin": 4.467
+  },
+  {
+   "p": "que",
+   "ini": 4.467,
+   "fin": 4.627
+  },
+  {
+   "p": "vea",
+   "ini": 4.627,
+   "fin": 4.947
+  },
+  {
+   "p": "que",
+   "ini": 5.027,
+   "fin": 5.107
+  },
+  {
+   "p": "estoy",
+   "ini": 5.107,
+   "fin": 5.267
+  },
+  {
+   "p": "grabando",
+   "ini": 5.427,
+   "fin": 6.433
+  },
+  {
+   "p": "me",
+   "ini": 6.54,
+   "fin": 6.78
+  },
+  {
+   "p": "da",
+   "ini": 6.78,
+   "fin": 7.1
+  },
+  {
+   "p": "una",
+   "ini": 7.1,
+   "fin": 7.26
+  },
+  {
+   "p": "pena",
+   "ini": 7.26,
+   "fin": 7.66
+  },
+  {
+   "p": "increíble",
+   "ini": 7.66,
+   "fin": 8.267
+  },
+  {
+   "p": "año",
+   "ini": 8.387,
+   "fin": 8.867
+  },
+  {
+   "p": "2027,",
+   "ini": 8.867,
+   "fin": 10.067
+  },
+  {
+   "p": "año",
+   "ini": 10.067,
+   "fin": 10.467
+  },
+  {
+   "p": "nuevo,",
+   "ini": 10.467,
+   "fin": 11.107
+  },
+  {
+   "p": "vida",
+   "ini": 11.107,
+   "fin": 11.347
+  },
+  {
+   "p": "nueva,",
+   "ini": 11.507,
+   "fin": 11.987
+  },
+  {
+   "p": "feliz",
+   "ini": 12.147,
+   "fin": 12.787
+  },
+  {
+   "p": "año",
+   "ini": 12.787,
+   "fin": 13.427
+  },
+  {
+   "p": "a",
+   "ini": 13.427,
+   "fin": 13.667
+  },
+  {
+   "p": "todos",
+   "ini": 13.667,
+   "fin": 13.907
+  },
+  {
+   "p": "los",
+   "ini": 13.907,
+   "fin": 14.067
+  },
+  {
+   "p": "que",
+   "ini": 14.067,
+   "fin": 14.227
+  },
+  {
+   "p": "están",
+   "ini": 14.227,
+   "fin": 14.467
+  },
+  {
+   "p": "viendo",
+   "ini": 14.467,
+   "fin": 14.867
+  },
+  {
+   "p": "este",
+   "ini": 14.867,
+   "fin": 15.107
+  },
+  {
+   "p": "video",
+   "ini": 15.107,
+   "fin": 16.133
+  },
+  {
+   "p": "y",
+   "ini": 16.133,
+   "fin": 16.433
+  },
+  {
+   "p": "por",
+   "ini": 17.133,
+   "fin": 17.373
+  },
+  {
+   "p": "qué",
+   "ini": 17.373,
+   "fin": 17.613
+  },
+  {
+   "p": "estoy",
+   "ini": 17.613,
+   "fin": 17.773
+  },
+  {
+   "p": "grabando",
+   "ini": 17.933,
+   "fin": 18.253
+  },
+  {
+   "p": "este",
+   "ini": 18.413,
+   "fin": 18.573
+  },
+  {
+   "p": "video",
+   "ini": 18.573,
+   "fin": 18.653
+  },
+  {
+   "p": "así",
+   "ini": 18.893,
+   "fin": 19.133
+  },
+  {
+   "p": "tan",
+   "ini": 19.133,
+   "fin": 19.373
+  },
+  {
+   "p": "espontáneo",
+   "ini": 19.373,
+   "fin": 20.253
+  },
+  {
+   "p": "a",
+   "ini": 20.493,
+   "fin": 20.733
+  },
+  {
+   "p": "las",
+   "ini": 20.733,
+   "fin": 21.053
+  },
+  {
+   "p": "6",
+   "ini": 21.267,
+   "fin": 21.427
+  },
+  {
+   "p": "y",
+   "ini": 21.667,
+   "fin": 21.747
+  },
+  {
+   "p": "53",
+   "ini": 21.907,
+   "fin": 22.467
+  },
+  {
+   "p": "de",
+   "ini": 22.547,
+   "fin": 22.627
+  },
+  {
+   "p": "la",
+   "ini": 22.627,
+   "fin": 22.707
+  },
+  {
+   "p": "mañana",
+   "ini": 22.707,
+   "fin": 23.027
+  },
+  {
+   "p": "en",
+   "ini": 23.107,
+   "fin": 23.267
+  },
+  {
+   "p": "camino",
+   "ini": 23.267,
+   "fin": 23.747
+  },
+  {
+   "p": "al",
+   "ini": 23.747,
+   "fin": 23.987
+  },
+  {
+   "p": "parque",
+   "ini": 23.987,
+   "fin": 24.227
+  },
+  {
+   "p": "a",
+   "ini": 24.227,
+   "fin": 24.307
+  },
+  {
+   "p": "entrenar.",
+   "ini": 24.467,
+   "fin": 25.427
+  },
+  {
+   "p": "bueno,",
+   "ini": 25.58,
+   "fin": 25.98
+  },
+  {
+   "p": "por",
+   "ini": 25.98,
+   "fin": 26.14
+  },
+  {
+   "p": "una",
+   "ini": 26.14,
+   "fin": 26.3
+  },
+  {
+   "p": "sencilla",
+   "ini": 26.3,
+   "fin": 26.7
+  },
+  {
+   "p": "razón,",
+   "ini": 26.78,
+   "fin": 27.42
+  },
+  {
+   "p": "uno",
+   "ini": 27.42,
+   "fin": 27.74
+  },
+  {
+   "p": "de",
+   "ini": 27.74,
+   "fin": 27.9
+  },
+  {
+   "p": "mis",
+   "ini": 27.9,
+   "fin": 28.22
+  },
+  {
+   "p": "objetivos",
+   "ini": 28.3,
+   "fin": 29.02
+  },
+  {
+   "p": "y",
+   "ini": 29.1,
+   "fin": 29.34
+  },
+  {
+   "p": "retos",
+   "ini": 29.34,
+   "fin": 29.82
+  },
+  {
+   "p": "personales",
+   "ini": 29.82,
+   "fin": 30.78
+  },
+  {
+   "p": "a",
+   "ini": 31.1,
+   "fin": 31.18
+  },
+  {
+   "p": "partir",
+   "ini": 31.18,
+   "fin": 31.58
+  },
+  {
+   "p": "de",
+   "ini": 31.58,
+   "fin": 31.74
+  },
+  {
+   "p": "este",
+   "ini": 31.74,
+   "fin": 31.9
+  },
+  {
+   "p": "nuevo",
+   "ini": 32.06,
+   "fin": 32.38
+  },
+  {
+   "p": "año",
+   "ini": 32.38,
+   "fin": 32.54
+  },
+  {
+   "p": "que",
+   "ini": 32.62,
+   "fin": 32.7
+  },
+  {
+   "p": "empieza",
+   "ini": 32.78,
+   "fin": 33.5
+  },
+  {
+   "p": "es",
+   "ini": 33.66,
+   "fin": 33.8
+  },
+  {
+   "p": "ser",
+   "ini": 33.8,
+   "fin": 33.953
+  },
+  {
+   "p": "un",
+   "ini": 33.953,
+   "fin": 34.033
+  },
+  {
+   "p": "poco",
+   "ini": 34.033,
+   "fin": 34.193
+  },
+  {
+   "p": "más",
+   "ini": 34.433,
+   "fin": 34.673
+  },
+  {
+   "p": "espontáneo",
+   "ini": 34.9,
+   "fin": 35.7
+  },
+  {
+   "p": "y",
+   "ini": 35.7,
+   "fin": 35.86
+  },
+  {
+   "p": "libre",
+   "ini": 35.86,
+   "fin": 36.1
+  },
+  {
+   "p": "a",
+   "ini": 36.26,
+   "fin": 36.34
+  },
+  {
+   "p": "la",
+   "ini": 36.34,
+   "fin": 36.42
+  },
+  {
+   "p": "hora",
+   "ini": 36.5,
+   "fin": 36.82
+  },
+  {
+   "p": "de",
+   "ini": 36.82,
+   "fin": 36.98
+  },
+  {
+   "p": "comunicarme.",
+   "ini": 37.193,
+   "fin": 38.133
+  },
+  {
+   "p": "siempre",
+   "ini": 38.22,
+   "fin": 38.62
+  },
+  {
+   "p": "he",
+   "ini": 38.62,
+   "fin": 38.78
+  },
+  {
+   "p": "sido",
+   "ini": 38.78,
+   "fin": 38.94
+  },
+  {
+   "p": "una",
+   "ini": 39.02,
+   "fin": 39.26
+  },
+  {
+   "p": "persona",
+   "ini": 39.26,
+   "fin": 39.9
+  },
+  {
+   "p": "muy,",
+   "ini": 40.14,
+   "fin": 40.46
+  },
+  {
+   "p": "muy",
+   "ini": 40.54,
+   "fin": 40.78
+  },
+  {
+   "p": "perfeccionista",
+   "ini": 40.987,
+   "fin": 42.0
+  },
+  {
+   "p": "con",
+   "ini": 42.0,
+   "fin": 42.213
+  },
+  {
+   "p": "tener",
+   "ini": 42.373,
+   "fin": 42.693
+  },
+  {
+   "p": "un",
+   "ini": 42.693,
+   "fin": 42.933
+  },
+  {
+   "p": "guión,",
+   "ini": 42.933,
+   "fin": 43.867
+  },
+  {
+   "p": "tener",
+   "ini": 43.867,
+   "fin": 44.24
+  },
+  {
+   "p": "el",
+   "ini": 44.24,
+   "fin": 44.4
+  },
+  {
+   "p": "ambiente",
+   "ini": 44.4,
+   "fin": 44.8
+  },
+  {
+   "p": "perfecto,",
+   "ini": 44.8,
+   "fin": 45.44
+  },
+  {
+   "p": "decir",
+   "ini": 45.44,
+   "fin": 45.68
+  },
+  {
+   "p": "las",
+   "ini": 45.84,
+   "fin": 45.92
+  },
+  {
+   "p": "palabras",
+   "ini": 45.92,
+   "fin": 46.4
+  },
+  {
+   "p": "correctas",
+   "ini": 46.4,
+   "fin": 47.04
+  },
+  {
+   "p": "en",
+   "ini": 47.2,
+   "fin": 47.44
+  },
+  {
+   "p": "el",
+   "ini": 47.44,
+   "fin": 47.6
+  },
+  {
+   "p": "tema",
+   "ini": 47.6,
+   "fin": 47.92
+  },
+  {
+   "p": "de",
+   "ini": 47.92,
+   "fin": 48.16
+  },
+  {
+   "p": "crear",
+   "ini": 48.16,
+   "fin": 48.56
+  },
+  {
+   "p": "contenido.",
+   "ini": 48.56,
+   "fin": 49.12
+  },
+  {
+   "p": "en",
+   "ini": 49.36,
+   "fin": 49.52
+  },
+  {
+   "p": "el",
+   "ini": 49.52,
+   "fin": 49.68
+  },
+  {
+   "p": "año",
+   "ini": 49.68,
+   "fin": 49.92
+  },
+  {
+   "p": "2026",
+   "ini": 49.92,
+   "fin": 50.64
+  },
+  {
+   "p": "he",
+   "ini": 50.8,
+   "fin": 50.96
+  },
+  {
+   "p": "avanzado.",
+   "ini": 51.12,
+   "fin": 52.08
+  },
+  {
+   "p": "pasé",
+   "ini": 52.08,
+   "fin": 52.64
+  },
+  {
+   "p": "de",
+   "ini": 52.64,
+   "fin": 52.8
+  },
+  {
+   "p": "500",
+   "ini": 52.8,
+   "fin": 53.28
+  },
+  {
+   "p": "suscriptores",
+   "ini": 53.36,
+   "fin": 53.92
+  },
+  {
+   "p": "en",
+   "ini": 53.92,
+   "fin": 54.08
+  },
+  {
+   "p": "YouTube",
+   "ini": 54.08,
+   "fin": 54.88
+  },
+  {
+   "p": "ahora",
+   "ini": 54.88,
+   "fin": 55.6
+  },
+  {
+   "p": "ya",
+   "ini": 55.74,
+   "fin": 55.98
+  },
+  {
+   "p": "casi",
+   "ini": 55.98,
+   "fin": 56.22
+  },
+  {
+   "p": "1300",
+   "ini": 56.22,
+   "fin": 56.94
+  },
+  {
+   "p": "suscriptores",
+   "ini": 57.1,
+   "fin": 57.58
+  },
+  {
+   "p": "en",
+   "ini": 57.58,
+   "fin": 57.74
+  },
+  {
+   "p": "YouTube.",
+   "ini": 57.74,
+   "fin": 58.367
+  },
+  {
+   "p": "empecé",
+   "ini": 58.367,
+   "fin": 58.88
+  },
+  {
+   "p": "el",
+   "ini": 58.88,
+   "fin": 58.96
+  },
+  {
+   "p": "podcast",
+   "ini": 58.96,
+   "fin": 59.28
+  },
+  {
+   "p": "Aprendiendo",
+   "ini": 59.28,
+   "fin": 59.647
+  },
+  {
+   "p": "a",
+   "ini": 59.647,
+   "fin": 59.697
+  },
+  {
+   "p": "Ser",
+   "ini": 59.92,
+   "fin": 60.0
+  },
+  {
+   "p": "Humano.",
+   "ini": 60.16,
+   "fin": 60.56
+  },
+  {
+   "p": "luego",
+   "ini": 60.78,
+   "fin": 61.1
+  },
+  {
+   "p": "lo",
+   "ini": 61.1,
+   "fin": 61.26
+  },
+  {
+   "p": "dejé,",
+   "ini": 61.26,
+   "fin": 61.767
+  },
+  {
+   "p": "pero",
+   "ini": 61.767,
+   "fin": 61.993
+  },
+  {
+   "p": "me",
+   "ini": 61.993,
+   "fin": 62.153
+  },
+  {
+   "p": "atreví",
+   "ini": 62.153,
+   "fin": 62.553
+  },
+  {
+   "p": "también",
+   "ini": 62.713,
+   "fin": 63.033
+  },
+  {
+   "p": "a",
+   "ini": 63.033,
+   "fin": 63.193
+  },
+  {
+   "p": "hacer",
+   "ini": 63.193,
+   "fin": 63.513
+  },
+  {
+   "p": "otra",
+   "ini": 63.513,
+   "fin": 63.673
+  },
+  {
+   "p": "vez",
+   "ini": 63.673,
+   "fin": 63.913
+  },
+  {
+   "p": "el",
+   "ini": 63.913,
+   "fin": 63.993
+  },
+  {
+   "p": "formato",
+   "ini": 63.993,
+   "fin": 64.393
+  },
+  {
+   "p": "de",
+   "ini": 64.393,
+   "fin": 64.553
+  },
+  {
+   "p": "entrevistas.",
+   "ini": 64.553,
+   "fin": 65.267
+  },
+  {
+   "p": "me",
+   "ini": 65.4,
+   "fin": 65.48
+  },
+  {
+   "p": "atreví",
+   "ini": 65.64,
+   "fin": 66.12
+  },
+  {
+   "p": "a",
+   "ini": 66.44,
+   "fin": 66.6
+  },
+  {
+   "p": "compartir",
+   "ini": 66.6,
+   "fin": 67.4
+  },
+  {
+   "p": "y",
+   "ini": 67.56,
+   "fin": 67.665
+  },
+  {
+   "p": "a",
+   "ini": 67.665,
+   "fin": 67.771
+  },
+  {
+   "p": "humanizarme",
+   "ini": 67.771,
+   "fin": 68.928
+  },
+  {
+   "p": "y",
+   "ini": 68.928,
+   "fin": 69.034
+  },
+  {
+   "p": "abrir",
+   "ini": 69.034,
+   "fin": 69.56
+  },
+  {
+   "p": "sobre",
+   "ini": 69.72,
+   "fin": 69.8
+  },
+  {
+   "p": "mi",
+   "ini": 69.96,
+   "fin": 70.064
+  },
+  {
+   "p": "situación",
+   "ini": 70.064,
+   "fin": 70.531
+  },
+  {
+   "p": "de",
+   "ini": 70.531,
+   "fin": 70.635
+  },
+  {
+   "p": "la",
+   "ini": 70.635,
+   "fin": 70.738
+  },
+  {
+   "p": "columna,",
+   "ini": 70.738,
+   "fin": 71.102
+  },
+  {
+   "p": "que",
+   "ini": 71.102,
+   "fin": 71.257
+  },
+  {
+   "p": "mucha",
+   "ini": 71.257,
+   "fin": 71.517
+  },
+  {
+   "p": "gente",
+   "ini": 71.517,
+   "fin": 71.776
+  },
+  {
+   "p": "ya",
+   "ini": 71.776,
+   "fin": 71.88
+  },
+  {
+   "p": "conoce.",
+   "ini": 72.093,
+   "fin": 72.633
+  },
+  {
+   "p": "también",
+   "ini": 72.753,
+   "fin": 72.993
+  },
+  {
+   "p": "hice",
+   "ini": 73.207,
+   "fin": 73.607
+  },
+  {
+   "p": "un",
+   "ini": 73.607,
+   "fin": 73.767
+  },
+  {
+   "p": "reto",
+   "ini": 73.767,
+   "fin": 74.247
+  },
+  {
+   "p": "tanto",
+   "ini": 74.247,
+   "fin": 74.487
+  },
+  {
+   "p": "fácil",
+   "ini": 74.727,
+   "fin": 75.207
+  },
+  {
+   "p": "y",
+   "ini": 75.287,
+   "fin": 75.527
+  },
+  {
+   "p": "entretenido",
+   "ini": 75.687,
+   "fin": 76.647
+  },
+  {
+   "p": "y",
+   "ini": 76.807,
+   "fin": 77.127
+  },
+  {
+   "p": "absurdo",
+   "ini": 77.207,
+   "fin": 78.007
+  },
+  {
+   "p": "de",
+   "ini": 78.327,
+   "fin": 78.647
+  },
+  {
+   "p": "una",
+   "ini": 78.647,
+   "fin": 78.807
+  },
+  {
+   "p": "flexión",
+   "ini": 78.967,
+   "fin": 79.447
+  },
+  {
+   "p": "por",
+   "ini": 79.447,
+   "fin": 79.607
+  },
+  {
+   "p": "cada",
+   "ini": 79.607,
+   "fin": 79.847
+  },
+  {
+   "p": "nuevo",
+   "ini": 79.847,
+   "fin": 80.087
+  },
+  {
+   "p": "suscriptor",
+   "ini": 80.087,
+   "fin": 80.807
+  },
+  {
+   "p": "y",
+   "ini": 81.06,
+   "fin": 81.38
+  },
+  {
+   "p": "en",
+   "ini": 81.7,
+   "fin": 82.02
+  },
+  {
+   "p": "octubre",
+   "ini": 82.02,
+   "fin": 82.66
+  },
+  {
+   "p": "logré",
+   "ini": 82.66,
+   "fin": 83.14
+  },
+  {
+   "p": "crear",
+   "ini": 83.22,
+   "fin": 83.7
+  },
+  {
+   "p": "mi",
+   "ini": 83.7,
+   "fin": 83.86
+  },
+  {
+   "p": "proyecto.",
+   "ini": 83.86,
+   "fin": 84.58
+  },
+  {
+   "p": "hasta",
+   "ini": 84.72,
+   "fin": 85.04
+  },
+  {
+   "p": "el",
+   "ini": 85.04,
+   "fin": 85.12
+  },
+  {
+   "p": "día",
+   "ini": 85.12,
+   "fin": 85.36
+  },
+  {
+   "p": "de",
+   "ini": 85.36,
+   "fin": 85.44
+  },
+  {
+   "p": "hoy",
+   "ini": 85.44,
+   "fin": 85.68
+  },
+  {
+   "p": "más",
+   "ini": 85.76,
+   "fin": 86.0
+  },
+  {
+   "p": "exitoso",
+   "ini": 86.0,
+   "fin": 86.56
+  },
+  {
+   "p": "que",
+   "ini": 86.88,
+   "fin": 87.12
+  },
+  {
+   "p": "es",
+   "ini": 87.12,
+   "fin": 87.28
+  },
+  {
+   "p": "Entrena con Tor",
+   "ini": 87.52,
+   "fin": 88.533
+  },
+  {
+   "p": "aún",
+   "ini": 88.533,
+   "fin": 88.98
+  },
+  {
+   "p": "así",
+   "ini": 88.98,
+   "fin": 89.54
+  },
+  {
+   "p": "todavía",
+   "ini": 89.78,
+   "fin": 90.42
+  },
+  {
+   "p": "por",
+   "ini": 90.42,
+   "fin": 90.66
+  },
+  {
+   "p": "dentro",
+   "ini": 90.66,
+   "fin": 91.54
+  },
+  {
+   "p": "tengo",
+   "ini": 91.847,
+   "fin": 92.487
+  },
+  {
+   "p": "la",
+   "ini": 93.0,
+   "fin": 93.32
+  },
+  {
+   "p": "ansiedad",
+   "ini": 93.32,
+   "fin": 93.88
+  },
+  {
+   "p": "social,",
+   "ini": 94.04,
+   "fin": 94.68
+  },
+  {
+   "p": "inseguridad,",
+   "ini": 95.0,
+   "fin": 96.033
+  },
+  {
+   "p": "síndrome",
+   "ini": 96.12,
+   "fin": 96.68
+  },
+  {
+   "p": "del",
+   "ini": 96.84,
+   "fin": 97.0
+  },
+  {
+   "p": "impostor",
+   "ini": 97.0,
+   "fin": 97.72
+  },
+  {
+   "p": "todo",
+   "ini": 97.72,
+   "fin": 97.88
+  },
+  {
+   "p": "al",
+   "ini": 98.04,
+   "fin": 98.2
+  },
+  {
+   "p": "mismo",
+   "ini": 98.2,
+   "fin": 98.6
+  },
+  {
+   "p": "tiempo",
+   "ini": 98.6,
+   "fin": 99.4
+  },
+  {
+   "p": "he",
+   "ini": 99.653,
+   "fin": 99.813
+  },
+  {
+   "p": "aprendido",
+   "ini": 99.893,
+   "fin": 100.453
+  },
+  {
+   "p": "que",
+   "ini": 100.453,
+   "fin": 100.693
+  },
+  {
+   "p": "la",
+   "ini": 100.693,
+   "fin": 100.853
+  },
+  {
+   "p": "espontaneidad",
+   "ini": 100.853,
+   "fin": 101.573
+  },
+  {
+   "p": "también",
+   "ini": 101.573,
+   "fin": 101.813
+  },
+  {
+   "p": "es",
+   "ini": 101.813,
+   "fin": 101.973
+  },
+  {
+   "p": "buena.",
+   "ini": 101.973,
+   "fin": 102.567
+  },
+  {
+   "p": "a",
+   "ini": 102.687,
+   "fin": 102.847
+  },
+  {
+   "p": "veces",
+   "ini": 102.847,
+   "fin": 103.167
+  },
+  {
+   "p": "solamente",
+   "ini": 103.247,
+   "fin": 103.647
+  },
+  {
+   "p": "esto,",
+   "ini": 103.727,
+   "fin": 104.047
+  },
+  {
+   "p": "como",
+   "ini": 104.047,
+   "fin": 104.287
+  },
+  {
+   "p": "que",
+   "ini": 104.287,
+   "fin": 104.447
+  },
+  {
+   "p": "prender",
+   "ini": 104.447,
+   "fin": 104.767
+  },
+  {
+   "p": "la",
+   "ini": 104.767,
+   "fin": 104.847
+  },
+  {
+   "p": "cámara",
+   "ini": 104.847,
+   "fin": 105.167
+  },
+  {
+   "p": "y",
+   "ini": 105.167,
+   "fin": 105.247
+  },
+  {
+   "p": "no",
+   "ini": 105.247,
+   "fin": 105.407
+  },
+  {
+   "p": "pensarlo",
+   "ini": 105.407,
+   "fin": 105.867
+  },
+  {
+   "p": "y",
+   "ini": 105.887,
+   "fin": 106.207
+  },
+  {
+   "p": "ser",
+   "ini": 106.353,
+   "fin": 106.593
+  },
+  {
+   "p": "uno",
+   "ini": 106.593,
+   "fin": 106.913
+  },
+  {
+   "p": "mismo,",
+   "ini": 106.913,
+   "fin": 107.313
+  },
+  {
+   "p": "¿no?",
+   "ini": 107.313,
+   "fin": 108.0
+  },
+  {
+   "p": "tengo",
+   "ini": 108.107,
+   "fin": 108.747
+  },
+  {
+   "p": "varios",
+   "ini": 109.067,
+   "fin": 109.547
+  },
+  {
+   "p": "proyectos",
+   "ini": 109.547,
+   "fin": 110.107
+  },
+  {
+   "p": "y",
+   "ini": 110.107,
+   "fin": 110.347
+  },
+  {
+   "p": "varias",
+   "ini": 110.347,
+   "fin": 110.987
+  },
+  {
+   "p": "aspiraciones",
+   "ini": 111.227,
+   "fin": 112.107
+  },
+  {
+   "p": "ahora",
+   "ini": 112.187,
+   "fin": 112.427
+  },
+  {
+   "p": "en",
+   "ini": 112.587,
+   "fin": 112.747
+  },
+  {
+   "p": "este",
+   "ini": 112.747,
+   "fin": 112.987
+  },
+  {
+   "p": "año.",
+   "ini": 112.987,
+   "fin": 113.547
+  },
+  {
+   "p": "y",
+   "ini": 113.78,
+   "fin": 113.94
+  },
+  {
+   "p": "una",
+   "ini": 113.94,
+   "fin": 114.1
+  },
+  {
+   "p": "de",
+   "ini": 114.1,
+   "fin": 114.26
+  },
+  {
+   "p": "ellas",
+   "ini": 114.26,
+   "fin": 114.5
+  },
+  {
+   "p": "es",
+   "ini": 114.5,
+   "fin": 114.66
+  },
+  {
+   "p": "esta,",
+   "ini": 114.66,
+   "fin": 114.9
+  },
+  {
+   "p": "ser",
+   "ini": 115.14,
+   "fin": 115.3
+  },
+  {
+   "p": "más",
+   "ini": 115.46,
+   "fin": 115.7
+  },
+  {
+   "p": "espontáneo",
+   "ini": 115.7,
+   "fin": 116.74
+  },
+  {
+   "p": "y",
+   "ini": 116.74,
+   "fin": 117.06
+  },
+  {
+   "p": "van",
+   "ini": 117.38,
+   "fin": 117.62
+  },
+  {
+   "p": "a",
+   "ini": 117.62,
+   "fin": 117.78
+  },
+  {
+   "p": "ir",
+   "ini": 117.78,
+   "fin": 118.1
+  },
+  {
+   "p": "viendo",
+   "ini": 118.1,
+   "fin": 119.133
+  },
+  {
+   "p": "diferentes",
+   "ini": 119.227,
+   "fin": 119.867
+  },
+  {
+   "p": "reflexiones",
+   "ini": 119.867,
+   "fin": 120.507
+  },
+  {
+   "p": "a",
+   "ini": 120.827,
+   "fin": 120.907
+  },
+  {
+   "p": "través",
+   "ini": 120.907,
+   "fin": 121.227
+  },
+  {
+   "p": "de",
+   "ini": 121.227,
+   "fin": 121.387
+  },
+  {
+   "p": "mi",
+   "ini": 121.547,
+   "fin": 121.787
+  },
+  {
+   "p": "canal,",
+   "ini": 121.787,
+   "fin": 122.347
+  },
+  {
+   "p": "aquí",
+   "ini": 122.667,
+   "fin": 122.827
+  },
+  {
+   "p": "en",
+   "ini": 122.987,
+   "fin": 123.227
+  },
+  {
+   "p": "Instagram,",
+   "ini": 123.387,
+   "fin": 123.867
+  },
+  {
+   "p": "en",
+   "ini": 124.107,
+   "fin": 124.267
+  },
+  {
+   "p": "TikTok",
+   "ini": 124.267,
+   "fin": 124.987
+  },
+  {
+   "p": "y",
+   "ini": 125.147,
+   "fin": 125.387
+  },
+  {
+   "p": "en",
+   "ini": 125.387,
+   "fin": 125.547
+  },
+  {
+   "p": "YouTube.",
+   "ini": 125.547,
+   "fin": 125.987
+  },
+  {
+   "p": "si",
+   "ini": 126.233,
+   "fin": 126.473
+  },
+  {
+   "p": "quieres",
+   "ini": 127.113,
+   "fin": 127.593
+  },
+  {
+   "p": "ver",
+   "ini": 128.013,
+   "fin": 128.173
+  },
+  {
+   "p": "más",
+   "ini": 128.413,
+   "fin": 128.653
+  },
+  {
+   "p": "videos",
+   "ini": 128.653,
+   "fin": 128.973
+  },
+  {
+   "p": "similares,",
+   "ini": 128.973,
+   "fin": 129.693
+  },
+  {
+   "p": "ya",
+   "ini": 129.693,
+   "fin": 129.853
+  },
+  {
+   "p": "sabes",
+   "ini": 130.013,
+   "fin": 130.253
+  },
+  {
+   "p": "lo",
+   "ini": 130.253,
+   "fin": 130.333
+  },
+  {
+   "p": "que",
+   "ini": 130.333,
+   "fin": 130.413
+  },
+  {
+   "p": "tienes",
+   "ini": 130.413,
+   "fin": 130.733
+  },
+  {
+   "p": "que",
+   "ini": 130.733,
+   "fin": 130.893
+  },
+  {
+   "p": "hacer.",
+   "ini": 130.893,
+   "fin": 131.533
+  },
+  {
+   "p": "sígueme",
+   "ini": 131.533,
+   "fin": 132.173
+  },
+  {
+   "p": "para",
+   "ini": 132.493,
+   "fin": 132.733
+  },
+  {
+   "p": "más",
+   "ini": 132.733,
+   "fin": 132.893
+  },
+  {
+   "p": "contenido.",
+   "ini": 132.893,
+   "fin": 133.6
+  }
+ ],
+ "frases": [
+  {
+   "ini": 0.147,
+   "fin": 16.433,
+   "texto": "grabar y que la gente venga y pase al lado mío o que haya gente allá atrás y que vea que estoy grabando me da una pena increíble año 2027, año nuevo, vida nueva, feliz año a todos los que están viendo este video y"
+  },
+  {
+   "ini": 17.133,
+   "fin": 25.427,
+   "texto": "por qué estoy grabando este video así tan espontáneo a las 6 y 53 de la mañana en camino al parque a entrenar."
+  },
+  {
+   "ini": 25.58,
+   "fin": 38.133,
+   "texto": "bueno, por una sencilla razón, uno de mis objetivos y retos personales a partir de este nuevo año que empieza es ser un poco más espontáneo y libre a la hora de comunicarme."
+  },
+  {
+   "ini": 38.22,
+   "fin": 49.12,
+   "texto": "siempre he sido una persona muy, muy perfeccionista con tener un guión, tener el ambiente perfecto, decir las palabras correctas en el tema de crear contenido."
+  },
+  {
+   "ini": 49.36,
+   "fin": 52.08,
+   "texto": "en el año 2026 he avanzado."
+  },
+  {
+   "ini": 52.08,
+   "fin": 58.367,
+   "texto": "pasé de 500 suscriptores en YouTube ahora ya casi 1300 suscriptores en YouTube."
+  },
+  {
+   "ini": 58.367,
+   "fin": 60.56,
+   "texto": "empecé el podcast Aprendiendo a Ser Humano."
+  },
+  {
+   "ini": 60.78,
+   "fin": 65.267,
+   "texto": "luego lo dejé, pero me atreví también a hacer otra vez el formato de entrevistas."
+  },
+  {
+   "ini": 65.4,
+   "fin": 72.633,
+   "texto": "me atreví a compartir y a humanizarme y abrir sobre mi situación de la columna, que mucha gente ya conoce."
+  },
+  {
+   "ini": 72.753,
+   "fin": 84.58,
+   "texto": "también hice un reto tanto fácil y entretenido y absurdo de una flexión por cada nuevo suscriptor y en octubre logré crear mi proyecto."
+  },
+  {
+   "ini": 84.72,
+   "fin": 92.487,
+   "texto": "hasta el día de hoy más exitoso que es Entrena con Tor aún así todavía por dentro tengo"
+  },
+  {
+   "ini": 93.0,
+   "fin": 102.567,
+   "texto": "la ansiedad social, inseguridad, síndrome del impostor todo al mismo tiempo he aprendido que la espontaneidad también es buena."
+  },
+  {
+   "ini": 102.687,
+   "fin": 108.0,
+   "texto": "a veces solamente esto, como que prender la cámara y no pensarlo y ser uno mismo, ¿no?"
+  },
+  {
+   "ini": 108.107,
+   "fin": 113.547,
+   "texto": "tengo varios proyectos y varias aspiraciones ahora en este año."
+  },
+  {
+   "ini": 113.78,
+   "fin": 125.987,
+   "texto": "y una de ellas es esta, ser más espontáneo y van a ir viendo diferentes reflexiones a través de mi canal, aquí en Instagram, en TikTok y en YouTube."
+  },
+  {
+   "ini": 126.233,
+   "fin": 126.473,
+   "texto": "si"
+  },
+  {
+   "ini": 127.113,
+   "fin": 127.593,
+   "texto": "quieres"
+  },
+  {
+   "ini": 128.013,
+   "fin": 131.533,
+   "texto": "ver más videos similares, ya sabes lo que tienes que hacer."
+  },
+  {
+   "ini": 131.533,
+   "fin": 133.6,
+   "texto": "sígueme para más contenido."
+  }
+ ],
+ "cortes_piezas": [
+  6.433,
+  8.267,
+  16.133,
+  21.167,
+  25.5,
+  33.867,
+  34.8,
+  37.1,
+  38.133,
+  40.9,
+  42.0,
+  43.867,
+  49.233,
+  58.367,
+  61.767,
+  65.267,
+  72.0,
+  72.633,
+  73.1,
+  80.933,
+  88.533,
+  91.667,
+  92.867,
+  96.033,
+  99.533,
+  102.567,
+  106.233,
+  108.0,
+  113.667,
+  119.133,
+  124.0,
+  126.1,
+  127.9
+ ],
+ "cortes": [
+  6.433,
+  8.267,
+  16.133,
+  21.167,
+  23.067,
+  25.533,
+  33.867,
+  34.8,
+  37.1,
+  38.133,
+  40.9,
+  42.0,
+  43.867,
+  49.233,
+  52.033,
+  58.333,
+  59.867,
+  61.733,
+  63.467,
+  65.367,
+  68.867,
+  70.7,
+  73.1,
+  78.267,
+  80.9,
+  80.933,
+  84.667,
+  86.833,
+  88.533,
+  91.667,
+  92.867,
+  96.033,
+  99.533,
+  102.567,
+  106.233,
+  108.0,
+  113.667,
+  119.133,
+  124.0,
+  126.1,
+  127.9
+ ]
+}

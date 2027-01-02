@@ -1096,10 +1096,10 @@
       return (
         <div key={i} style={{ opacity: e.op, transform: 'translateY(' + dy.toFixed(2) + 'px) scale(' + e.esc.toFixed(4) + ')', transformOrigin: izq ? '0 50%' : der ? '100% 50%' : '50% 50%' }}>
           <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: 16, background: BLANCO, borderRadius: 999, padding: '10px 30px 12px 12px',
+            display: 'inline-flex', alignItems: 'center', gap: 16, background: BLANCO, borderRadius: 999, padding: b.sinSigno ? '12px 34px 14px 34px' : '10px 30px 12px 12px',
             boxShadow: SOMBRA_TARJETA
           }}>
-            {it.emoji ? <Emoji n={it.emoji} tam={fs * 1.45} /> : <Signo tam={fs * 1.3} p={pi} bien={!it.mal} fondo={it.mal ? ROJO : NEGRO} tinta={it.mal ? BLANCO : AMARILLO} />}
+            {b.sinSigno ? null : it.emoji ? <Emoji n={it.emoji} tam={fs * 1.45} /> : <Signo tam={fs * 1.3} p={pi} bien={!it.mal} fondo={it.mal ? ROJO : NEGRO} tinta={it.mal ? BLANCO : AMARILLO} />}
             <span style={{ position: 'relative', fontFamily: F, fontWeight: 800, fontSize: fs, letterSpacing: '-0.02em', color: it.mal ? 'rgba(20,17,15,0.55)' : NEGRO, whiteSpace: 'pre' }}>
               {it.texto}
               {it.mal ? <span style={{ position: 'absolute', left: -4, top: '52%', height: 6, width: (104 * clamp(pi * 1.4 - 0.3, 0, 1)).toFixed(1) + '%', background: ROJO, borderRadius: 3 }} /> : null}

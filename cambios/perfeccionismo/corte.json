@@ -1,0 +1,82 @@
+{
+ "salida": "cambios/perfeccionismo/media/fuente.mp4",
+ "transcripcion": "cambios/perfeccionismo/transcripcion.json",
+ "tomas": {
+  "M": {
+   "video": "cambios/2027/media/maestro.mov",
+   "transcripcion": "cambios/2027/media/t/transcripcion.json"
+  }
+ },
+ "piezas": [
+  [
+   "M",
+   160.62,
+   160.95
+  ],
+  [
+   "M",
+   161.69,
+   166.06
+  ],
+  [
+   "M",
+   168.74,
+   179.34
+  ],
+  [
+   "M",
+   179.42,
+   184.06
+  ],
+  [
+   "M",
+   188.02,
+   204.44
+  ],
+  [
+   "M",
+   346.3,
+   348.86
+  ]
+ ],
+ "congelar": 2.6,
+ "corregir": {
+  "percepcionista": "perfeccionista",
+  "Entrenacontor": "Entrenacontor"
+ },
+ "hdr": "auto",
+ "apoyo": [
+  {
+   "video": "cambios/2027/media/apoyo/tor2d.mp4",
+   "desde": 0.0,
+   "frase": "por ejemplo",
+   "antes": 0.1,
+   "hasta": "2d",
+   "despues": 0.1
+  },
+  {
+   "video": "cambios/2027/media/apoyo/lsit.mp4",
+   "desde": 0.0,
+   "frase": "poco a poco",
+   "antes": 0.05,
+   "hasta": "llegar al",
+   "despues": 0.0
+  },
+  {
+   "video": "cambios/2027/media/apoyo/everest.mp4",
+   "desde": 0.0,
+   "frase": "punto en el",
+   "antes": 0.05,
+   "hasta": "hoy",
+   "despues": 0.0
+  },
+  {
+   "video": "cambios/2027/media/apoyo/torgraf.mp4",
+   "desde": 0.0,
+   "frase": "que la verdad le",
+   "antes": 0.05,
+   "hasta": "crecimiento constante",
+   "despues": 0.15
+  }
+ ]
+}

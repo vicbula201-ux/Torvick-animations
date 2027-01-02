@@ -1885,10 +1885,10 @@
           gap: 16,
           background: BLANCO,
           borderRadius: 999,
-          padding: '10px 30px 12px 12px',
+          padding: b.sinSigno ? '12px 34px 14px 34px' : '10px 30px 12px 12px',
           boxShadow: SOMBRA_TARJETA
         }
-      }, it.emoji ? /*#__PURE__*/React.createElement(Emoji, {
+      }, b.sinSigno ? null : it.emoji ? /*#__PURE__*/React.createElement(Emoji, {
         n: it.emoji,
         tam: fs * 1.45
       }) : /*#__PURE__*/React.createElement(Signo, {

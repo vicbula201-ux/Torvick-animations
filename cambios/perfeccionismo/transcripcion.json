@@ -1,0 +1,502 @@
+{
+ "dur": 38.633,
+ "palabras": [
+  {
+   "p": "la",
+   "ini": 0.12,
+   "fin": 0.45
+  },
+  {
+   "p": "raíz",
+   "ini": 0.74,
+   "fin": 1.22
+  },
+  {
+   "p": "de",
+   "ini": 1.427,
+   "fin": 1.667
+  },
+  {
+   "p": "la",
+   "ini": 1.667,
+   "fin": 1.907
+  },
+  {
+   "p": "inseguridad",
+   "ini": 1.907,
+   "fin": 2.947
+  },
+  {
+   "p": "es",
+   "ini": 3.187,
+   "fin": 3.427
+  },
+  {
+   "p": "el",
+   "ini": 3.427,
+   "fin": 3.587
+  },
+  {
+   "p": "perfeccionismo",
+   "ini": 3.587,
+   "fin": 4.433
+  },
+  {
+   "p": "créeme",
+   "ini": 4.54,
+   "fin": 5.1
+  },
+  {
+   "p": "que",
+   "ini": 5.26,
+   "fin": 5.5
+  },
+  {
+   "p": "no",
+   "ini": 5.5,
+   "fin": 5.66
+  },
+  {
+   "p": "lleva",
+   "ini": 5.66,
+   "fin": 6.22
+  },
+  {
+   "p": "absolutamente",
+   "ini": 6.22,
+   "fin": 6.94
+  },
+  {
+   "p": "nada",
+   "ini": 6.94,
+   "fin": 7.18
+  },
+  {
+   "p": "bueno",
+   "ini": 7.34,
+   "fin": 8.06
+  },
+  {
+   "p": "porque",
+   "ini": 8.06,
+   "fin": 8.38
+  },
+  {
+   "p": "cuando",
+   "ini": 8.6,
+   "fin": 8.76
+  },
+  {
+   "p": "eres",
+   "ini": 8.92,
+   "fin": 9.32
+  },
+  {
+   "p": "perfeccionista",
+   "ini": 9.32,
+   "fin": 9.96
+  },
+  {
+   "p": "como",
+   "ini": 10.04,
+   "fin": 10.2
+  },
+  {
+   "p": "yo",
+   "ini": 10.2,
+   "fin": 10.52
+  },
+  {
+   "p": "quieres",
+   "ini": 10.88,
+   "fin": 11.36
+  },
+  {
+   "p": "que",
+   "ini": 11.36,
+   "fin": 11.52
+  },
+  {
+   "p": "todo",
+   "ini": 11.52,
+   "fin": 11.68
+  },
+  {
+   "p": "salga",
+   "ini": 11.68,
+   "fin": 12.08
+  },
+  {
+   "p": "bien",
+   "ini": 12.08,
+   "fin": 12.24
+  },
+  {
+   "p": "pero",
+   "ini": 12.24,
+   "fin": 12.48
+  },
+  {
+   "p": "al",
+   "ini": 12.48,
+   "fin": 12.56
+  },
+  {
+   "p": "mismo",
+   "ini": 12.56,
+   "fin": 12.8
+  },
+  {
+   "p": "tiempo",
+   "ini": 12.8,
+   "fin": 12.96
+  },
+  {
+   "p": "no",
+   "ini": 13.04,
+   "fin": 13.2
+  },
+  {
+   "p": "tomas",
+   "ini": 13.2,
+   "fin": 13.6
+  },
+  {
+   "p": "acción",
+   "ini": 13.6,
+   "fin": 14.0
+  },
+  {
+   "p": "nunca",
+   "ini": 14.0,
+   "fin": 14.64
+  },
+  {
+   "p": "y",
+   "ini": 14.72,
+   "fin": 14.88
+  },
+  {
+   "p": "mediante",
+   "ini": 15.12,
+   "fin": 15.6
+  },
+  {
+   "p": "la",
+   "ini": 15.6,
+   "fin": 15.68
+  },
+  {
+   "p": "acción",
+   "ini": 15.76,
+   "fin": 16.08
+  },
+  {
+   "p": "constante",
+   "ini": 16.08,
+   "fin": 16.48
+  },
+  {
+   "p": "es",
+   "ini": 16.48,
+   "fin": 16.56
+  },
+  {
+   "p": "que",
+   "ini": 16.64,
+   "fin": 16.8
+  },
+  {
+   "p": "precisamente",
+   "ini": 16.8,
+   "fin": 17.28
+  },
+  {
+   "p": "tú",
+   "ini": 17.44,
+   "fin": 17.6
+  },
+  {
+   "p": "puedes",
+   "ini": 17.6,
+   "fin": 17.92
+  },
+  {
+   "p": "ir",
+   "ini": 17.92,
+   "fin": 18.16
+  },
+  {
+   "p": "ajustando",
+   "ini": 18.16,
+   "fin": 19.167
+  },
+  {
+   "p": "por",
+   "ini": 19.167,
+   "fin": 19.207
+  },
+  {
+   "p": "ejemplo",
+   "ini": 19.2,
+   "fin": 19.44
+  },
+  {
+   "p": "en",
+   "ini": 19.52,
+   "fin": 19.6
+  },
+  {
+   "p": "mi",
+   "ini": 19.6,
+   "fin": 19.76
+  },
+  {
+   "p": "proyecto",
+   "ini": 19.76,
+   "fin": 20.0
+  },
+  {
+   "p": "con",
+   "ini": 20.0,
+   "fin": 20.08
+  },
+  {
+   "p": "Entrena con Tor,",
+   "ini": 20.4,
+   "fin": 21.36
+  },
+  {
+   "p": "en",
+   "ini": 21.547,
+   "fin": 21.787
+  },
+  {
+   "p": "el",
+   "ini": 21.787,
+   "fin": 22.027
+  },
+  {
+   "p": "cual",
+   "ini": 22.027,
+   "fin": 22.667
+  },
+  {
+   "p": "empezó",
+   "ini": 22.907,
+   "fin": 23.627
+  },
+  {
+   "p": "una",
+   "ini": 23.627,
+   "fin": 23.787
+  },
+  {
+   "p": "animación",
+   "ini": 23.787,
+   "fin": 24.187
+  },
+  {
+   "p": "2D",
+   "ini": 24.187,
+   "fin": 24.827
+  },
+  {
+   "p": "y",
+   "ini": 25.167,
+   "fin": 25.327
+  },
+  {
+   "p": "luego",
+   "ini": 25.327,
+   "fin": 25.727
+  },
+  {
+   "p": "fui",
+   "ini": 25.727,
+   "fin": 26.127
+  },
+  {
+   "p": "puliéndolo",
+   "ini": 26.127,
+   "fin": 26.767
+  },
+  {
+   "p": "poco",
+   "ini": 26.767,
+   "fin": 27.007
+  },
+  {
+   "p": "a",
+   "ini": 27.007,
+   "fin": 27.167
+  },
+  {
+   "p": "poco",
+   "ini": 27.167,
+   "fin": 27.487
+  },
+  {
+   "p": "hasta",
+   "ini": 27.727,
+   "fin": 28.047
+  },
+  {
+   "p": "llegar",
+   "ini": 28.047,
+   "fin": 28.447
+  },
+  {
+   "p": "al",
+   "ini": 28.447,
+   "fin": 28.687
+  },
+  {
+   "p": "punto",
+   "ini": 28.687,
+   "fin": 28.927
+  },
+  {
+   "p": "en",
+   "ini": 28.927,
+   "fin": 29.087
+  },
+  {
+   "p": "el",
+   "ini": 29.087,
+   "fin": 29.247
+  },
+  {
+   "p": "que",
+   "ini": 29.247,
+   "fin": 29.407
+  },
+  {
+   "p": "está",
+   "ini": 29.407,
+   "fin": 29.647
+  },
+  {
+   "p": "hoy,",
+   "ini": 29.647,
+   "fin": 29.967
+  },
+  {
+   "p": "que",
+   "ini": 29.967,
+   "fin": 30.287
+  },
+  {
+   "p": "la",
+   "ini": 30.287,
+   "fin": 30.447
+  },
+  {
+   "p": "verdad",
+   "ini": 30.447,
+   "fin": 30.927
+  },
+  {
+   "p": "le",
+   "ini": 31.127,
+   "fin": 31.367
+  },
+  {
+   "p": "va",
+   "ini": 31.367,
+   "fin": 31.607
+  },
+  {
+   "p": "súper",
+   "ini": 31.607,
+   "fin": 31.847
+  },
+  {
+   "p": "bien",
+   "ini": 31.847,
+   "fin": 32.087
+  },
+  {
+   "p": "y",
+   "ini": 32.087,
+   "fin": 32.247
+  },
+  {
+   "p": "está",
+   "ini": 32.487,
+   "fin": 32.647
+  },
+  {
+   "p": "en",
+   "ini": 32.647,
+   "fin": 32.807
+  },
+  {
+   "p": "crecimiento",
+   "ini": 32.807,
+   "fin": 33.367
+  },
+  {
+   "p": "constante",
+   "ini": 33.367,
+   "fin": 34.0
+  },
+  {
+   "p": "sígueme",
+   "ini": 34.0,
+   "fin": 34.607
+  },
+  {
+   "p": "para",
+   "ini": 34.927,
+   "fin": 35.167
+  },
+  {
+   "p": "más",
+   "ini": 35.167,
+   "fin": 35.327
+  },
+  {
+   "p": "contenido.",
+   "ini": 35.327,
+   "fin": 36.033
+  }
+ ],
+ "frases": [
+  {
+   "ini": 0.12,
+   "fin": 10.52,
+   "texto": "la raíz de la inseguridad es el perfeccionismo créeme que no lleva absolutamente nada bueno porque cuando eres perfeccionista como yo"
+  },
+  {
+   "ini": 10.88,
+   "fin": 36.033,
+   "texto": "quieres que todo salga bien pero al mismo tiempo no tomas acción nunca y mediante la acción constante es que precisamente tú puedes ir ajustando por ejemplo en mi proyecto con Entrena con Tor, en el cual empezó una animación 2D y luego fui puliéndolo poco a poco hasta llegar al punto en el que está hoy, que la verdad le va súper bien y está en crecimiento constante sígueme para más contenido."
+  }
+ ],
+ "cortes_piezas": [
+  0.567,
+  1.333,
+  4.433,
+  8.5,
+  14.667,
+  19.167,
+  21.433,
+  22.8,
+  31.033,
+  34.0
+ ],
+ "cortes": [
+  0.567,
+  1.333,
+  4.433,
+  8.5,
+  14.667,
+  19.067,
+  24.933,
+  26.733,
+  28.633,
+  29.933,
+  34.133
+ ]
+}

@@ -177,7 +177,7 @@ tres videos, cada uno con su gancho para gente que no lo conoce:
 
 | Video | Gancho | Dura |
 |---|---|---|
-| `cambios/feliz2027/` | «Grabar y que la gente pase al lado mío… me da una pena increíble» (traído del final) y después el saludo de año nuevo | 2:15 |
+| `cambios/feliz2027/` | «Grabar y que la gente pase al lado mío… me da una pena increíble» (traído del final) y después el saludo de año nuevo | 2:16 |
 | `cambios/pena/` | «A mí todavía me da pena decir que hago videos» + «$0 GANADOS» | 0:47 |
 | `cambios/perfeccionismo/` | «La raíz de la inseguridad es el perfeccionismo» + «POR ESO NUNCA EMPIEZAS» | 0:39 |
 

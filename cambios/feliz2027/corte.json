@@ -1,0 +1,235 @@
+{
+ "salida": "cambios/feliz2027/media/fuente.mp4",
+ "transcripcion": "cambios/feliz2027/transcripcion.json",
+ "tomas": {
+  "M": {
+   "video": "cambios/2027/media/maestro.mov",
+   "transcripcion": "cambios/2027/media/t/transcripcion.json"
+  }
+ },
+ "piezas": [
+  [
+   "M",
+   214.45999999999998,
+   220.88
+  ],
+  [
+   "M",
+   228.24,
+   230.32
+  ],
+  [
+   "M",
+   2.72,
+   10.48
+  ],
+  [
+   "M",
+   10.48,
+   20.06
+  ],
+  [
+   "M",
+   20.18,
+   33.7
+  ],
+  [
+   "M",
+   33.82,
+   38.14
+  ],
+  [
+   "M",
+   41.44,
+   43.36
+  ],
+  [
+   "M",
+   43.84,
+   49.12
+  ],
+  [
+   "M",
+   58.96,
+   68.06
+  ],
+  [
+   "M",
+   69.02,
+   72.52
+  ],
+  [
+   "M",
+   72.52,
+   76.12
+  ],
+  [
+   "M",
+   76.4,
+   84.48
+  ],
+  [
+   "M",
+   85.22,
+   93.94
+  ],
+  [
+   "M",
+   94.66,
+   102.4
+  ],
+  [
+   "M",
+   104.6,
+   107.66
+  ],
+  [
+   "M",
+   108.1,
+   109.3,
+   {
+    "natural": true
+   }
+  ],
+  [
+   "M",
+   109.4,
+   116.2
+  ],
+  [
+   "M",
+   153.42,
+   156.46
+  ],
+  [
+   "M",
+   136.12,
+   139.64
+  ],
+  [
+   "M",
+   140.52,
+   142.2
+  ],
+  [
+   "M",
+   318.34,
+   337.62
+  ],
+  [
+   "M",
+   340.87,
+   342.67,
+   {
+    "natural": true
+   }
+  ],
+  [
+   "M",
+   342.78,
+   348.86
+  ]
+ ],
+ "congelar": 2.6,
+ "corregir": {
+  "percepcionista": "perfeccionista",
+  "Entrenacontor": "Entrenacontor"
+ },
+ "hdr": "auto",
+ "apoyo": [
+  {
+   "video": "cambios/subida/media/apoyo/IMG_0528.MOV",
+   "desde": 10.0,
+   "frase": "en camino al",
+   "antes": 0.05,
+   "hasta": "entrenar",
+   "despues": 0.1,
+   "encuadre": [
+    720,
+    1280,
+    180,
+    180
+   ]
+  },
+  {
+   "video": "cambios/2027/media/apoyo/yt.mp4",
+   "desde": 0.0,
+   "frase": "pasé de",
+   "antes": 0.05,
+   "hasta": "1300 suscriptores en youtube",
+   "despues": 0.1
+  },
+  {
+   "video": "cambios/2027/media/apoyo/pod-logo.mp4",
+   "desde": 0.0,
+   "frase": "empecé el",
+   "antes": 0.05,
+   "hasta": "aprendiendo a",
+   "despues": 0.0
+  },
+  {
+   "video": "cambios/2027/media/apoyo/pod-charla.mp4",
+   "desde": 0.0,
+   "frase": "ser humano",
+   "antes": 0.05,
+   "hasta": "dejé",
+   "despues": 0.05
+  },
+  {
+   "video": "cambios/2027/media/apoyo/marco.mp4",
+   "desde": 0.0,
+   "frase": "pero me atreví",
+   "antes": 0.05,
+   "hasta": "también a hacer",
+   "despues": 0.0
+  },
+  {
+   "video": "cambios/arcelio/media/drive/entrevista.mp4",
+   "desde": 12.8,
+   "frase": "otra vez",
+   "antes": 0.05,
+   "hasta": "formato de entrevistas",
+   "despues": 0.1
+  },
+  {
+   "video": "cambios/2027/media/apoyo/rayosx.mp4",
+   "desde": 0.0,
+   "frase": "y abrir sobre",
+   "antes": 0.05,
+   "hasta": "situación de la",
+   "despues": 0.0
+  },
+  {
+   "video": "cambios/2027/media/apoyo/cicatriz.mp4",
+   "desde": 0.0,
+   "frase": "columna que mucha",
+   "antes": 0.05,
+   "hasta": "conoce",
+   "despues": 0.47
+  },
+  {
+   "video": "cambios/2027/media/apoyo-drive/flexion9.mp4",
+   "desde": 29.5,
+   "frase": "de una flexión",
+   "antes": 0.05,
+   "hasta": "suscriptor",
+   "despues": 0.1
+  },
+  {
+   "video": "cambios/2027/media/apoyo/lsit.mp4",
+   "desde": 0.0,
+   "frase": "hasta el día de hoy más",
+   "antes": 0.05,
+   "hasta": "exitoso",
+   "despues": 0.0
+  },
+  {
+   "video": "cambios/2027/media/apoyo/everest.mp4",
+   "desde": 0.0,
+   "frase": "que es entrenacontor",
+   "antes": 0.05,
+   "hasta": "entrenacontor",
+   "despues": 0.0
+  }
+ ]
+}
