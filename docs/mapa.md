@@ -153,6 +153,7 @@ cine-aire, cine-agua, cine-ola, cine-arena, cine-via, cine-octagono, cine-templo
                                   los mundos de deporte: cual usa cada video, en docs/3d.md ("Los mundos de deporte")
 cine-agarre.jsx                  las manos que agarran (lapiz, hoja, cigarro, mechero, mango, borde), escribir, el gesto de loco, señalar a la camara
 cine-andes.jsx                   llantas de verdad, nevados y la carretera en zetas
+cine-estilo.jsx                  EL ESTILO DE TORVICK: camViva, girando, lento, camaras, solLado, contraluz, gotas, rayosSol
 paracaidismo, skysurf, buceo, nazare, sandboard, badwater, ticlio, ufc, shaolin, lanceros, goggins, decatlon, barkley, letras-libano (-3d.jsx)
                                   un video cada uno; letras-libano-3d usa la voz clonada de Victor (prueba)
 herramientas/nombres.js           avisa si dos modulos cine definen el mismo nombre en C o G

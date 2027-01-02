@@ -1,4 +1,4 @@
-// node herramientas/tirones.js <id-3d> [toma,toma…]   (con nombres mide solo esas tomas, para probar un arreglo)
+// node herramientas/tirones.js <id-3d> [toma,toma… | 0-20 (segundos)]   (con nombres mide solo esas tomas, para probar un arreglo)
 // Busca tirones en un video cine antes de grabarlo (sin dibujar nada, tarda segundos): en cada toma mide cuanto
 // cambia de un cuadro al siguiente el movimiento de cada hueso (cm y grados) y de la camara. Un brazo que nada o
 // un pie que corre da hasta unos 13 grados; 20 o mas en un solo cuadro es un salto que se ve.
@@ -9,7 +9,7 @@ const { chromium } = require('playwright'), fs = require('fs'), path = require('
   if (V) await p.route('**/*', r => { const f = path.join(V, path.basename(new URL(r.request().url()).pathname)); return /^https?:/.test(r.request().url()) && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: 'application/javascript' }) : r.continue(); });
   await p.goto('file://' + path.join(raiz, 'reels.html') + '#' + id, { waitUntil: 'load', timeout: 120000 });
   await p.waitForFunction(i => (window.CINE_VIDEOS && window.CINE_VIDEOS[i]) || (/marathon/.test(i) && window.MDS), id, { timeout: 90000 });
-  const L = await p.evaluate(([i, solo]) => ((window.CINE_VIDEOS || {})[i] || window.MDS).tomas.filter(t => !solo || solo.includes(t.nombre)).map(t => {
+  const L = await p.evaluate(([i, solo]) => ((window.CINE_VIDEOS || {})[i] || window.MDS).tomas.filter(t => !solo || solo.includes(t.nombre) || solo.includes(t.nombre.replace(/ \d$/, '')) || solo.some(x => /^\d+-\d+$/.test(x) && t.de >= +x.split('-')[0] && t.de < +x.split('-')[1])).map(t => {
     if (t.prepara && !t._lista) { t.prepara(t); t._lista = true; }
     let a = null, bb = null; const mx = {};
     for (let s = t.de + 0.001; s < t.a; s += 1 / 60) {

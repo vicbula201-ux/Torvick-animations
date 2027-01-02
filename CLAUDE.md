@@ -24,6 +24,7 @@ cine-malecon / cine-quilla / cine-mando.jsx  el malecón de Barranquilla; comand
 cine-aire / agua / ola / arena / via / octagono / templo / selva / estadio / apalaches.jsx  los mundos de deporte (CINE)
 cine-agarre.jsx, cine-andes.jsx  cómo se agarra cada cosa (lápiz, hoja, cigarro...) y el gesto de loco; llantas de verdad, nevados y la carretera en zetas (CINE)
 cine-cosas.jsx  celular y portátil con una página real, libro, balanza, cama y alcoba (CINE)
+cine-estilo.jsx  EL ESTILO DE TORVICK: cámara viva, cámara lenta, varias cámaras por acción, luz de costado y contraluz (CINE)
 plano.jsx (PS), plantilla.jsx (PT), zombis.jsx (ZB), relojes.jsx (RJ)
 <video>.jsx / <video>-3d.jsx   un archivo por video (solo escenas)
 voces/<id>.js          tiempos y volumen de la voz (generado por herramientas/voz.py)
@@ -43,7 +44,7 @@ referencia (copiá su forma, no la inventes):
 |---|---|---|
 | un reel nuevo o tocar el armazón, estilo 1/2/fluido, top 3 2D, caras, ropa, escenografía, exportar | `docs/reels.md` | `face-pull.jsx`, `fondos.jsx`, `curl-mancuernas.jsx`, `plancha.jsx` (V.escena), `hierro.jsx` (PL), `remo-serrucho.jsx`, `biceps-top3.jsx` |
 | Tor 3D, el look vivo, el desenfoque `--fluido`, el estilo arena (ejercicios y deportes nuevos) | `docs/3d.md` | `remo-mancuernas-3d.jsx`, `hyrox.jsx` |
-| el estilo cine (Tor con volumen, luz real, paisaje: carreras y deportes al aire libre) | `docs/3d.md` | `marathon-sables.jsx`, `ultraman.jsx`, `formula-1.jsx` (con el taller); gimnasio y consejos: `que-es-peor-3d.jsx` (`C.kit`) |
+| el estilo cine (Tor con volumen, luz real, paisaje: carreras y deportes al aire libre) | `docs/3d.md` (primero "El estilo de Torvick") | `ufc-3d.jsx`, `buceo-3d.jsx` (el estilo vigente); `marathon-sables.jsx`, `ultraman.jsx`, `formula-1.jsx` (con el taller); gimnasio y consejos: `que-es-peor-3d.jsx` (`C.kit`) |
 | un plano secuencia, `PT.concepto`, la fábrica, la tanda de 12 ideas, la canción, relojes | `docs/plano-secuencia.md` | `pesado-liviano.jsx`, `frecuencia.jsx` |
 | la voz (clonada, doblaje, sincronizar la voz de Víctor) | `docs/voz.md` | `herramientas/voz.py`, `sincronizar.py` |
 | una colaboración (Passa, el Dr. Emmanuel) o APOCALIPSIS FIT | `docs/colaboraciones.md` | `tor-passa.jsx`, `rodilla-doc.jsx`, `zombis-2.jsx` |
@@ -62,6 +63,12 @@ aquí solo entra una regla nueva que valga para todo.
   referencia, la voz de Víctor (`~/.torvick/`), planes de negocio y finanzas, ni lo de un colaborador que no lo
   aprobó (la propuesta, la arroba y la foto del Dr. Emmanuel).
 - **Solo se entregan videos 3D** (id con `-3d`); los nuevos de ejercicios y deportes van en el estilo arena.
+- **El estilo de Torvick (2 de enero de 2027, aprobado por Víctor con el video de la UFC: "de ahora en adelante").** Todo
+  video nuevo del estilo cine, y todo audio nuevo que mande, sale así desde la primera versión, sin que lo pida: apertura
+  con un plano cada 0.6-1 s y Tor en casi todos, el primer cuadro ya en acción, un plano cada 1.5 s en promedio, la misma
+  acción desde varias cámaras, cámara lenta en el impacto, luz de costado con contraluz y aire con haces, y las poses
+  revisadas cuadro a cuadro. La receta: "El estilo de Torvick" en `docs/3d.md`; las piezas: `cine-estilo.jsx`; antes de
+  grabar: `node herramientas/ritmo.js <id>`.
 - **La firma de Torvick va en todos los videos** (sello y cierre de `reel.jsx`; no se apaga) y los nuevos llevan
   la escena de acción (`accion`).
 - **Cada dato lleva su estudio** (verificado, y lo vigente: los modelos y precios cambian). No exagerar la

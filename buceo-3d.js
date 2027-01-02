@@ -213,49 +213,125 @@
       lejos: 2600
     }
   };
+  // la luz del estilo nuevo: sol bajo de manana en el bote, aula en penumbra con la ventana encendida y agua con sombra y rayos
   LUZ.boteSol = Object.assign({}, LUZ.dia, {
-    sol: [0.46, 0.58, 0.64],
-    solC: 0xFFF2DC,
-    solK: 1.75,
-    amb: 0x9CC8F2,
-    ambK: 0.62,
-    hor: 0xBFE2F0,
-    horK: 0.62,
-    reb: 0xBFD2CC,
-    rebK: 0.50,
-    niebla: 0xBFE4F0,
-    nieblaSol: 0xF4FAF4,
-    dens: 0.0010,
+    sol: [0.62, 0.36, 0.50],
+    solC: 0xFFDDA6,
+    solK: 1.72,
+    amb: 0x86ACE4,
+    ambK: 0.46,
+    hor: 0xE8C8A4,
+    horK: 0.46,
+    reb: 0x7FA8B4,
+    rebK: 0.42,
+    niebla: 0xE6CFB4,
+    nieblaSol: 0xFFE2AE,
+    dens: 0.0014,
     cielo: {
-      alto: 0x2F8FDC,
-      medio: 0x86C8EE,
-      bajo: 0xCBE9F4,
-      halo: 0xFFF6DC,
-      nubes: 0.45,
-      nube: 0xFFFFFF,
-      tam: 1.4
+      alto: 0x2A6FBE,
+      medio: 0x7FB2DC,
+      bajo: 0xF6D3A4,
+      halo: 0xFFE9BE,
+      nubes: 0.55,
+      nube: 0xFFF1DC,
+      tam: 1.5
+    }
+  });
+  LUZ.pisC = Object.assign({}, LUZ.piscina, {
+    solK: 2.05,
+    amb: 0x6CC0DC,
+    ambK: 0.40,
+    hor: 0x3E9CBC,
+    horK: 0.36,
+    reb: 0x66BCCC,
+    rebK: 0.36,
+    niebla: 0x1F87A8,
+    nieblaSol: 0x8FE6F0,
+    dens: 0.058,
+    rayos: 0.55,
+    causticas: {
+      k: 1.15,
+      e: 0.46,
+      y: 0
+    }
+  });
+  LUZ.marC = Object.assign({}, LUZ.arrecife, {
+    solK: 2.0,
+    amb: 0x5CB4DC,
+    ambK: 0.46,
+    hor: 0x3A8CB8,
+    horK: 0.42,
+    reb: 0x5A9AA4,
+    rebK: 0.40,
+    niebla: 0x0F6C9C,
+    nieblaSol: 0x62D0E0,
+    dens: 0.044,
+    rayos: 1.15,
+    causticas: {
+      k: 1.05,
+      e: 0.36,
+      y: 0
+    }
+  });
+  LUZ.azulC = Object.assign({}, LUZ.azulHondo, {
+    solK: 1.95,
+    amb: 0x4E9CD4,
+    ambK: 0.44,
+    hor: 0x2C78B0,
+    horK: 0.38,
+    reb: 0x205E90,
+    rebK: 0.34,
+    niebla: 0x0A4E82,
+    nieblaSol: 0x52BCE2,
+    dens: 0.046,
+    rayos: 1.5,
+    causticas: {
+      k: 0.85,
+      e: 0.34,
+      y: 0
+    },
+    cielo: Object.assign({}, LUZ.azulHondo.cielo, {
+      bajo: 0x115E94,
+      medio: 0x115E94
+    })
+  });
+  LUZ.lagoC = Object.assign({}, LUZ.lago, {
+    solK: 1.9,
+    ambK: 0.46,
+    horK: 0.42,
+    rebK: 0.36,
+    niebla: 0x2C6850,
+    dens: 0.10,
+    rayos: 0.95,
+    causticas: {
+      k: 0.85,
+      e: 0.36,
+      y: 0
     }
   });
   LUZ.aulaC = Object.assign({}, LUZ.casa, {
-    solK: 1.75,
-    amb: 0xD4E6F0,
-    ambK: 0.95,
-    hor: 0xF4EEE0,
-    horK: 0.95,
-    reb: 0xE8DCC8,
-    rebK: 0.7
+    solC: 0xFFE2B4,
+    solK: 2.3,
+    amb: 0xB4C8DE,
+    ambK: 0.82,
+    hor: 0xEADCC6,
+    horK: 0.80,
+    reb: 0xD8BE98,
+    rebK: 0.62
   });
   LUZ.aulaAgua = Object.assign({}, LUZ.casa, {
     sol: [-0.25, 0.90, 0.36],
     solC: 0xE8FFF8,
-    solK: 1.2,
-    amb: 0x7CC8DC,
-    hor: 0x5CB0C8,
+    solK: 1.7,
+    amb: 0x6CB8D8,
+    ambK: 0.50,
+    hor: 0x4C9CBC,
+    horK: 0.45,
     reb: 0x5CB4C4,
-    niebla: 0x2E94B4,
+    niebla: 0x1F7EA4,
     nieblaSol: 0x86DCE6,
-    dens: 0.050,
-    rayos: 0.35,
+    dens: 0.060,
+    rayos: 0.6,
     causticas: {
       k: 0.9,
       e: 0.55,
@@ -363,12 +439,12 @@
       }
     },
     mar: {
-      luz: LUZ.arrecife,
+      luz: LUZ.marC,
       lugar: C.SITIO.bajoAgua(altoR),
       obj: jardin
     },
     azul: {
-      luz: LUZ.azulHondo,
+      luz: LUZ.azulC,
       lugar: C.SITIO.bajoAgua(function (x, z) {
         return altoR(x, z) - 6;
       }, {
@@ -377,7 +453,7 @@
       obj: function () {}
     },
     piscina: {
-      luz: LUZ.piscina,
+      luz: LUZ.pisC,
       lugar: C.SITIO.bajoAgua(function () {
         return -3.4;
       }, {
@@ -391,7 +467,7 @@
       }
     },
     lago: {
-      luz: LUZ.lago,
+      luz: LUZ.lagoC,
       lugar: C.SITIO.bajoAgua(altoL, {
         arena: 0x8A8452,
         arena2: 0x6E6C42,
@@ -434,32 +510,60 @@
       obj: aula
     }
   };
+  // una toma: la luz se acomoda a la camara (52 grados de costado), un contraluz despega a Tor del fondo y caen rayos
   function toma(a, b, n, s, q) {
     var L = S[s],
-      agua = s !== 'bote' && s !== 'aula';
-    plano(a, b, n, s, Object.assign({
-      luz: L.luz
-    }, q, {
+      agua = s !== 'bote' && s !== 'aula',
+      lz = q.luz || L.luz,
+      ult = null;
+    if (q.lado !== false && !(s === 'aula' && q.lado == null)) lz = Object.assign({}, lz, {
+      sol: q.sol ? norma(q.sol) : C.solLado(q.cam, q.lado == null ? 52 : q.lado, q.alto == null ? agua ? 58 : s === 'bote' ? 26 : 40 : q.alto)
+    });
+    plano(a, b, n, s, Object.assign({}, q, {
+      luz: lz,
       lugar: L.lugar,
       sinSitio: true,
       sombraR: q.sombraR || (agua ? 4.5 : 3.2),
+      cam: function (x, t, u, F, to) {
+        ult = q.cam(x, t, u, F, to);
+        return ult;
+      },
       obj: function (ob, u, t, F, qq, ac) {
         L.obj(ob, u);
         if (q.obj) q.obj(ob, u, t, F, qq, ac);
       },
-      luces: q.luces || (s === 'azul' || s === 'mar' ? function (F) {
-        return F.slice(0, 1).map(function (f) {
-          return {
-            p: add(f.torax.o, [0.5, 0.7, 2.3]),
-            alcance: 6,
-            color: 0xE4F8FF,
-            k: s === 'azul' ? 1.1 : 0.7,
-            dir: [0, -1, 0],
-            cono: -1
-          };
+      luces: q.luces || function (F) {
+        if (!F[0]) return [];
+        if (s === 'aula' && !agua && !q.luz) return [{
+          p: add(F[0].torax.o, [1.5, 1.1, 2.0]),
+          alcance: 6.5,
+          color: 0xFFD9A8,
+          k: 5.5,
+          dir: [0, -1, 0],
+          cono: -1
+        }, C.contraluz(F[0], ult, {
+          k: 1.6,
+          color: 0xBFD8FF,
+          alto: 1.1
+        })];
+        var r = [C.contraluz(F[0], ult, {
+          k: q.filo == null ? agua ? 7 : 2.6 : q.filo,
+          color: agua ? 0x9FE8FF : s === 'bote' ? 0xFFD9A0 : 0xBFD8FF,
+          lado: q.filoL,
+          alto: 1.3
+        })];
+        if (s === 'azul' || s === 'mar') r.push({
+          p: add(F[0].torax.o, [0.5, 0.7, 2.3]),
+          alcance: 6,
+          color: 0xE4F8FF,
+          k: 0.75,
+          dir: [0, -1, 0],
+          cono: -1
         });
-      } : null),
-      polvo: function (e, u, t, F) {
+        return r;
+      },
+      polvo: function (e, u, t, F, to, v) {
+        var c = ult ? ult.m : [0, 0, 0];
         if (agua && q.aire !== false) F.forEach(function (f, i) {
           C.exhala(e, u, f, {
             per: 2.9 + 0.5 * i,
@@ -468,10 +572,44 @@
           });
         });
         if (agua && s !== 'piscina') C.plancton(e, u, q.pl || [0, F[0] ? F[0].pelvis.o[1] : -3, 1]);
-        if (q.polvo) q.polvo(e, u, t, F);
+        if (agua && q.haces !== 0) C.rayosSol(e, v, t, {
+          de: [c[0] - 1.6, -0.15, c[2] - 2.6],
+          a: [c[0] + 0.5, s === 'piscina' ? -3.3 : c[1] - 3.4, c[2] - 1.4],
+          abre: 3.1,
+          n: 6,
+          w: [0.10, 0.62],
+          color: s === 'lago' ? [0.86, 0.95, 0.55] : [0.62, 0.95, 1.0],
+          k: (q.haces || 1) * (s === 'piscina' ? 0.13 : 0.16),
+          sem: a
+        });
+        if (s === 'aula' && !agua && q.haces !== 0 && !q.luz) {
+          C.rayosSol(e, v, t, {
+            de: [3.7, 2.9, -1.2],
+            a: [0.2, 0.1, -1.6],
+            abre: 1.5,
+            n: 4,
+            w: [0.16, 0.46],
+            color: [1, 0.86, 0.60],
+            k: 0.10,
+            sem: 2
+          });
+          for (var i = 0; i < 60; i++) {
+            var z = i * 2.7;
+            e(((azar(z) + 0.01 * t) % 1 - 0.5) * 5, 0.4 + 2.2 * ((azar(z + 1) + 0.012 * t) % 1), (azar(z + 2) - 0.5) * 6 - 0.6, 0.0035, 0, 1, 1, 5, 1, 0.92, 0.74, 0.5);
+          }
+        }
+        if (q.polvo) q.polvo(e, u, t, F, to, v);
       }
     }));
   }
+  // la misma accion desde varias camaras
+  function cams(a, b, n, s, q, L) {
+    C.camaras(function (x, y, m, o) {
+      toma(x, y, m, s, o);
+    }, a, b, n, q, L);
+  }
+  var V4 = C.camViva,
+    GI = C.girando;
   function cam4(a, m, b, n, f, o) {
     return function (q, t) {
       var e = o && o.lin ? q : lerp(q, suave(0, 1, q), 0.7);
@@ -516,64 +654,112 @@
   }
 
   /* ============================================================
-     1 · EL GANCHO
+     1 · EL GANCHO: seis mundos en cinco segundos, cada corte en una palabra
      ============================================================ */
+  // la matriz de un tiburon que va de a hacia b
+  function tibM(p, d, kk, rol) {
+    d = norma(d);
+    var R = norma(cruz(U, d)),
+      Y = C.giraV(cruz(d, R), d, (rol || 0) * C.G2R),
+      X = cruz(Y, d);
+    return C.Me(p, mul(X, kk), mul(Y, kk), mul(d, kk));
+  }
+  var SG = [];
+  // 1a: el tiburon pasa pegado al lente y detras aparece Tor
+  toma(0, 0.87, 'loco', 'azul', {
+    modelo: de(TB, {
+      fino: true,
+      manoL: 'abierta',
+      manoR: 'abierta'
+    }),
+    cara: OH,
+    fase: 2.55,
+    lado: -58,
+    pl: [0, -7.5, 1],
+    pose: function (u) {
+      var p = C.hincado(u, {
+        p: [0.42, -8.55, -0.95],
+        rumbo: -6
+      });
+      DOS.forEach(function (n) {
+        p['pie' + n[0]].p = add(p['pie' + n[0]].p, [0, 0.10 + 0.05 * Math.sin(u * 3 + n[1]), 0.03]);
+        p['pie' + n[0]].cab = 60;
+        C.lleva(p, n[0], add(p.o, [n[1] * 0.40, 0.16 + 0.03 * Math.sin(u * 5 + n[1]), 0.24]), 1, {
+          polo: [n[1], -0.6, -0.2],
+          dedos: norma([n[1] * 0.35, 0.9, 0.35]),
+          pulgar: norma([-n[1], 0.2, 0.2])
+        });
+      });
+      p.o[2] -= 0.22 * suave(0, 0.5, u);
+      p.torax[0] -= 6;
+      p.cabeza[1] -= 16 * (1 - suave(0.25, 0.7, u));
+      return p;
+    },
+    obj: function (ob, u) {
+      G.tiburon(ob, 'tibA', tibM([-0.34 - 0.62 * u, -7.44 - 0.02 * u, 0.02 + 3.1 * u], [-0.16, -0.01, 1], 2.5, -10), u, {
+        f: 7
+      });
+      G.tiburon(ob, 'tibB', tibM([2.6 - 0.8 * u, -6.5, -4.6], [-1, 0.02, 0.15], 2.4, 6), u, {
+        fase: 2
+      });
+    },
+    cam: V4([0.22, -7.58, 2.85], [-0.02, -7.42, 0], [0.30, -7.46, 1.75], [0.36, -7.34, -1], [60, 54], {
+      r: [-7, 3],
+      mano: 0.035,
+      ap: 0.0022
+    })
+  });
+  // 1b: el paso de gigante, visto desde el agua
   (function () {
-    var J = 0.34,
-      V = function (u) {
-        var w = Math.max(0, u - J),
-          tc = 0.36,
-          y = w < tc ? -0.385 + 0.75 * w - 4.9 * w * w : -0.750 - 2.78 / 2.1 * (1 - Math.exp(-2.1 * (w - tc)));
-        return [0, y, 1.32 + (w < tc ? 1.55 * w : 1.55 * tc + 1.55 / 2.6 * (1 - Math.exp(-2.6 * (w - tc))))];
-      };
-    toma(0, 1.48, 'el paso de gigante', 'bote', {
+    var V = function (u) {
+      return [0, 0.10 + 0.95 * u - 3.9 * u * u, 1.45 + 1.7 * u];
+    };
+    toma(0.87, 1.59, 'el paso de gigante', 'bote', {
       modelo: TB,
       cara: OJO,
+      lado: -40,
+      alto: 20,
+      filo: 4,
       pose: function (u) {
         return C.pasoGigante(u, {
           p: V(u),
-          k: lerp(0.25, 1, suave(-0.15, 0.55, u))
+          k: suave(-0.30, 0.16, u)
         });
       },
       polvo: function (e, u) {
-        [0, 0.06, 0.13].forEach(function (d, i) {
-          C.salpica(e, [0, -0.72, 1.32 + 1.55 * 0.5], u - J - 0.38 - d, {
-            sem: 3 + i * 7,
-            n: 300,
-            v: 4.6 - i * 0.6,
-            dir: [0, 0.9, 0.1],
-            bruma: 30,
-            tam: 2.3,
-            vida: 1.2
-          });
+        for (var i = 0; i < 26; i++) C.gotas(e, u + 0.06, 0.0 + 0.012 * i, [0.25 * (azar(i) - 0.5), 0.05, 1.5], {
+          n: 3,
+          v: 1.2,
+          sube: 1.0,
+          tam: 0.008
         });
       },
-      cam: function (q, t) {
-        return {
-          p: add([lerp(1.5, 1.0, q), lerp(-0.25, -0.42, q), lerp(6.2, 5.2, q)], C.mano(t, 0.03, 2)),
-          m: [0, lerp(0.62, -0.10, suave(0.1, 0.8, q)), 1.8],
-          fov: 50,
-          rola: lerp(-5, 2, q),
-          libre: true,
-          ap: 0.003
-        };
-      }
+      cam: V4([2.35, -0.34, 4.35], [0.0, 0.92, 1.7], [1.95, -0.48, 4.45], [0, 0.34, 2.3], [56, 60], {
+        r: [9, -4],
+        mano: 0.035,
+        ap: 0.0015
+      })
     });
   })();
+  // 1c: rompe la superficie, en camara lenta
   (function () {
-    var V = function (u) {
-      return [0, -0.95 - 1.55 * (1 - Math.exp(-2.1 * u)) + 0.16 * u, 0];
-    };
-    toma(1.48, 3.02, 'entra al agua', 'azul', {
+    var S1 = C.lento(1.59, 0.0, 0.30, 0.46, 0.22),
+      V = function (u) {
+        return [0, -0.62 - 1.75 * (1 - Math.exp(-2.3 * u)) + 0.10 * u, 0];
+      };
+    toma(1.59, 2.55, 'entra al agua', 'azul', {
+      tau: S1.tau,
       modelo: TB,
       cara: OJO,
       aire: false,
+      lado: 130,
+      alto: 62,
       pose: function (u) {
         var p = C.pasoGigante(u, {
           p: V(u + 0.05),
-          k: lerp(0.95, 0.30, suave(0, 1.0, u))
+          k: lerp(0.95, 0.45, suave(0, 1.0, u))
         });
-        p.cabeza[0] += 14 * suave(0.4, 1.0, u);
+        p.cabeza[0] += 12 * suave(0.3, 0.8, u);
         return p;
       },
       obj: function (ob, u) {
@@ -590,76 +776,196 @@
         }, C.Mt([-1.6, 0.05, -5.6], 28), {
           linea: 0.0012
         });
-        G.cardumen(ob, 'cg', u, {
-          c: [1.5, -4.2, -4],
-          n: 24,
-          r: [3.4, 0.9, 2.2],
-          tipo: 'plata',
-          tam: 0.26,
-          v: 0.06
-        });
       },
       polvo: function (e, u) {
         C.zambulle(e, [0, -0.04, 0], u + 0.10, {
-          n: 420,
+          n: 460,
           r: 0.95,
-          baja: 2.4
+          baja: 2.3
         });
       },
-      cam: function (q, t) {
-        var e = suave(0, 1, q);
-        return {
-          p: add([lerp(1.7, 0.8, e), lerp(-3.9, -2.9, e), lerp(3.4, 3.9, e)], C.mano(t, 0.04, 3)),
-          m: [0, lerp(-0.65, -1.45, e), 0],
-          fov: 58,
-          rola: lerp(12, -3, e),
-          libre: true,
-          ap: 0.002
-        };
-      }
+      cam: V4([0.75, -2.75, 2.15], [0, -0.62, 0], [0.55, -2.25, 2.05], [0, -0.98, 0], [60, 56], {
+        r: [12, -4],
+        mano: 0.03,
+        ap: 0.002
+      })
     });
   })();
-  toma(3.02, 4.71, 'mar abierto', 'mar', {
-    modelo: TB,
-    cara: OJO,
-    pose: nada({
-      p: function (u) {
-        return [-0.55 + 0.32 * u, -4.35 + 0.10 * u, -1.4 + 0.95 * u];
-      },
-      dir: [0.32, 0.06, 0.95],
-      rol: -8
+  // 1d: la cara, nadando hacia el lente entre los peces
+  toma(2.55, 3.03, 'la cara', 'mar', {
+    modelo: de(TB, {
+      fino: true
     }),
+    cara: function () {
+      return {
+        boca: 'seria',
+        cejas: 0.55,
+        parpado: 0
+      };
+    },
+    fase: 2.5,
+    lado: -50,
+    pose: function (u) {
+      var p = C.hincado(u, {
+        p: [0.02, -5.72, 0.55 * u],
+        rumbo: 10
+      });
+      p.torax[0] += 8;
+      p.cabeza[0] -= 8;
+      p.cabeza[1] -= 10 - 8 * suave(0, 0.4, u);
+      return p;
+    },
     obj: function (ob, u) {
       G.cardumen(ob, 'c1', u, {
-        c: [1.7, -5.2, -2.6],
-        n: 20,
-        r: [1.5, 0.7, 2.6],
-        tipo: 'sargento',
-        tam: 0.24,
-        dir: [0.5, 0, 1],
-        vel: 0.6
+        c: [0.9, -4.55, 0.1],
+        n: 22,
+        r: [1.3, 0.7, 1.3],
+        tipo: 'amarillo',
+        tam: 0.20,
+        dir: [-1, 0.05, 0.3],
+        vel: 3.0
       });
       G.cardumen(ob, 'c2', u, {
-        c: [-2.8, -4.0, -4.6],
+        c: [-1.2, -4.9, -2.6],
         n: 16,
-        r: [1.6, 0.6, 1.8],
+        r: [1.6, 0.6, 1.2],
         tipo: 'cirujano',
-        tam: 0.30,
-        v: 0.05
-      });
-      G.cardumen(ob, 'c3', u, {
-        c: [1.6, -5.9, 2.0],
-        n: 8,
-        r: [0.8, 0.25, 0.7],
-        tipo: 'payaso',
-        tam: 0.15,
-        v: 0.09,
-        sem: 5
+        tam: 0.28,
+        dir: [1, 0, 0.1],
+        vel: 1.6
       });
     },
-    cam: cam4([1.5, -5.7, 2.6], [-0.2, -4.75, -1.2], [0.8, -5.1, 3.6], [0.0, -4.65, -0.2], [56, 60], {
-      r: [8, -3],
-      mano: 0.03
+    cam: V4([0.34, -4.72, 1.22], [0.0, -4.54, 0.05], [0.22, -4.66, 1.10], [0.0, -4.53, 0.25], [48, 52], {
+      r: [-6, 4],
+      mano: 0.03,
+      ap: 0.005
+    })
+  });
+  // 1e: desde el fondo, a contraluz, con los tiburones dando vueltas
+  toma(3.03, 3.64, 'a contraluz', 'azul', {
+    modelo: TB,
+    cara: OJO,
+    lado: false,
+    luz: Object.assign({}, LUZ.azulC, {
+      sol: norma([0.06, 1, 0.05]),
+      solK: 0.9,
+      ambK: 0.10,
+      horK: 0.08,
+      rebK: 0.02,
+      rayos: 1.5,
+      niebla: 0x06385F,
+      nieblaSol: 0x2E90B8,
+      dens: 0.020
+    }),
+    filo: 0.01,
+    haces: 1.3,
+    sombraR: 7,
+    reve: function () {
+      return {
+        contr: 0.5,
+        vin: 0.75
+      };
+    },
+    pose: function (u) {
+      return C.flota(u * 1.4, {
+        p: [0.05, -4.3, 0],
+        rumbo: 20 + 16 * u,
+        cab: 4,
+        brazos: 'abre',
+        patea: 1.2
+      });
+    },
+    obj: function (ob, u) {
+      G.tiburon(ob, 'k1', C.rondaTiburon(u, {
+        c: [0, -4.1, 0],
+        r: 1.75,
+        v: 0.95,
+        a: 40,
+        k: 2.2
+      }), u, {});
+      G.tiburon(ob, 'k2', C.rondaTiburon(u, {
+        c: [0, -3.9, 0],
+        r: 1.9,
+        v: 0.85,
+        a: 165,
+        k: 2.4
+      }), u, {
+        fase: 2
+      });
+      G.tiburon(ob, 'k3', C.rondaTiburon(u, {
+        c: [0, -3.0, 0],
+        r: 2.1,
+        v: 0.75,
+        a: 285,
+        k: 2.3
+      }), u, {
+        fase: 4
+      });
+    },
+    cam: V4([0.4, -9.3, 0.75], [0, -4.0, 0], [0.15, -8.2, 0.45], [0, -4.0, 0], [60, 58], {
+      r: [-22, 8],
+      mano: 0.03,
+      ap: 0.001
+    })
+  });
+  // 1f: le señala al que mira
+  toma(3.64, 4.71, 'mira este video', 'mar', {
+    modelo: de(TB, {
+      fino: true,
+      manoR: 'senala'
+    }),
+    cara: function (t) {
+      return {
+        boca: 'seria',
+        cejas: 0.35,
+        parpado: 0
+      };
+    },
+    fase: 2.2,
+    pose: function (u) {
+      var p = C.hincado(u, {
+          p: [0.0, -5.65, 0.16 * suave(0, 0.4, u)],
+          rumbo: 8
+        }),
+        x = suave(-0.05, 0.24, u),
+        e = x + 0.08 * Math.sin(Math.PI * suave(0.02, 0.46, u));
+      DOS.forEach(function (n) {
+        p['pie' + n[0]].p = add(p['pie' + n[0]].p, [0, 0.10, 0.03]);
+        p['pie' + n[0]].cab = 60;
+      });
+      p.torax[1] += 10 * e;
+      p.pelvis[1] += 8 * e;
+      p.cabeza[1] -= 20 * e;
+      C.lleva(p, 'L', add(p.o, [0.36, 0.10, 0.20]), 1, {
+        polo: [0.9, -0.5, -0.4],
+        dedos: norma([0.2, 0.1, 1]),
+        pulgar: [-0.6, 0.7, 0]
+      });
+      return C.senalaCamara(p, e, [0.20, -4.42, 2.2], {
+        largo: 0.50
+      });
+    },
+    obj: function (ob, u) {
+      G.cardumen(ob, 'm1', u, {
+        c: [-1.5, -4.5, -2.4],
+        n: 34,
+        r: [1.6, 1.2, 1.4],
+        tipo: 'plata',
+        tam: 0.24,
+        v: 0.14
+      });
+      G.cardumen(ob, 'm2', u, {
+        c: [1.7, -5.3, -1.6],
+        n: 14,
+        r: [1.0, 0.6, 1.2],
+        tipo: 'sargento',
+        tam: 0.24,
+        dir: [-0.6, 0, 1],
+        vel: 0.9
+      });
+    },
+    cam: V4([0.34, -4.62, 2.25], [0, -4.62, 0.1], [0.20, -4.56, 1.80], [-0.02, -4.60, 0.1], [54, 50], {
+      r: [-5, 2]
     })
   });
 
@@ -667,7 +973,7 @@
      2 · LA CERTIFICACION Y SUS TRES FASES
      ============================================================ */
   var CARNE = 0.002; // del pellizco al centro de la tarjeta
-  toma(4.71, 7.55, 'la certificacion', 'bote', {
+  cams(4.71, 7.91, 'la certificacion', 'bote', {
     modelo: de(SECO, {
       manoR: 'hoja'
     }),
@@ -685,23 +991,34 @@
           ancho: 0.14,
           suelo: CERO
         }),
-        x = suave(0.05, 0.55, u);
+        x = suave(0.30, 0.95, u);
       C.toma3(p, 'R', 'hoja', {
-        en: [lerp(-0.26, -0.31, x), lerp(1.20, 1.40, x) + 0.010 * Math.sin(u * 2.2), lerp(-0.30, -0.27, x)],
+        en: [lerp(-0.28, -0.31, x), lerp(1.02, 1.40, x) + 0.010 * Math.sin(u * 2.2), lerp(-0.30, -0.27, x)],
         eje: norma([0.14, 1, -0.04]),
         cara: norma([0.10, 0.06, 1])
       }, 1, {
         polo: [-0.45, -1, -0.2]
       });
-      p.cabeza[1] += 5 * Math.sin(u * 1.6);
+      p.cabeza[1] += 5 * Math.sin(u * 1.6) - 9 * suave(2.2, 2.6, u);
+      p.cabeza[0] += 5 * suave(2.2, 2.6, u);
       return p;
     },
     obj: function (ob, u, t, F) {
       G.carne(ob, 'carne', C.matrizEn(C.enMano(F[0], 'R', 'hoja'), [0.045, CARNE, 0.0012], 0, 0, 10));
     },
-    cam: cam4([0.32, 1.46, 1.75], [-0.05, 1.44, -0.5], [-0.12, 1.50, 1.20], [-0.08, 1.48, -0.5], 46)
-  });
-  toma(7.55, 9.32, 'open water', 'bote', {
+    cam: V4([1.95, 0.25, 2.9], [0, 1.02, -0.6], [1.05, 0.95, 2.05], [-0.05, 1.18, -0.6], [54, 50], {
+      r: [7, -1]
+    })
+  }, [[5.91, V4([0.52, 1.36, 1.25], [-0.06, 1.42, -0.5], [0.10, 1.47, 0.92], [-0.08, 1.46, -0.5], 46, {
+    r: [-4, 1]
+  }), {}], [7.04, V4([-0.62, 1.44, 0.42], [-0.27, 1.445, -0.27], [-0.48, 1.47, 0.26], [-0.265, 1.45, -0.27], [40, 36], {
+    r: [5, 0],
+    ap: 0.006,
+    mano: 0.010
+  }), {
+    lado: 70
+  }]]);
+  toma(7.91, 9.32, 'open water', 'bote', {
     figs: [{
       modelo: de(TB, {
         manoR: 'ok'
@@ -717,7 +1034,7 @@
             return 0.02;
           }
         });
-        return senia(p, null, suave(0.25, 0.7, u), 'R', {
+        return senia(p, null, suave(0.15, 0.6, u), 'R', {
           h: [-0.30, 1.40, 0.36]
         });
       }
@@ -738,11 +1055,11 @@
         });
       }
     }],
-    cam: cam4([1.35, 0.85, 2.75], [0, 1.10, -0.4], [0.55, 1.35, 2.45], [-0.04, 1.28, -0.4], 48, {
-      r: [-5, 1]
+    cam: V4([1.35, 0.35, 2.55], [0, 1.05, -0.4], [0.45, 0.85, 2.05], [-0.04, 1.28, -0.4], [56, 50], {
+      r: [-8, 2]
     })
   });
-  toma(9.32, 11.02, 'tres fases', 'piscina', {
+  cams(9.32, 11.02, 'tres fases', 'piscina', {
     modelo: de(TB, {
       manoR: 'tres',
       fino: true
@@ -754,14 +1071,16 @@
         p: [0, -3, 0],
         rumbo: 0
       });
-      return senia(p, null, suave(-0.05, 0.35, u), 'R', {
+      return senia(p, null, suave(0.35, 0.80, u), 'R', {
         h: [-0.25, 1.46, 0.42]
       });
     },
-    cam: cam4([0.62, -2.05, 2.75], [-0.04, -1.95, 0], [-0.34, -1.85, 2.0], [-0.06, -1.84, 0], 48, {
-      r: [4, -2]
+    cam: V4([2.1, -2.75, 2.9], [0, -2.15, 0], [1.3, -2.55, 2.5], [-0.02, -2.0, 0], [58, 54], {
+      r: [8, 0]
     })
-  });
+  }, [[10.10, V4([-0.10, -1.72, 1.55], [-0.10, -1.72, 0], [-0.24, -1.72, 1.28], [-0.12, -1.70, 0], [46, 44], {
+    r: [-3, 2]
+  }), {}]]);
 
   /* ============================================================
      3 · ETAPA 1: TEORIA
@@ -818,7 +1137,7 @@
     });
     return p;
   }
-  toma(11.02, 14.12, 'la teoria', 'aula', {
+  cams(11.02, 13.71, 'la teoria', 'aula', {
     sombraR: 4.6,
     sombra: function () {
       return [0, 0, -1.4, 4.6];
@@ -845,9 +1164,13 @@
         return profe(u, suave(1.0, 1.9, u));
       }
     }],
-    cam: cam4([2.85, 2.05, 2.35], [0.32, 1.26, -2.2], [2.10, 1.66, 1.55], [0.12, 1.36, -2.3], 57)
-  });
-  toma(14.12, 15.64, 'el equipo', 'aula', {
+    cam: V4([3.0, 2.35, 2.55], [0.25, 1.10, -2.0], [2.35, 1.75, 1.85], [0.20, 1.24, -2.2], [60, 54], {
+      r: [-5, 0]
+    })
+  }, [[12.11, V4([0.55, 1.28, -1.20], [-0.85, 1.50, -3.3], [0.25, 1.40, -1.35], [-0.90, 1.52, -3.3], [56, 50], {
+    r: [4, -1]
+  }), {}]]);
+  toma(13.71, 14.59, 'el equipo', 'aula', {
     figs: [{
       modelo: de(PROFE, {
         manoL: 'relajada',
@@ -875,7 +1198,53 @@
         return p;
       }
     }],
-    cam: cam4([-1.05, 1.62, 0.62], [-1.66, 1.24, -1.9], [-1.55, 1.48, 0.20], [-1.86, 1.18, -1.9], 46)
+    cam: V4([-0.55, 1.05, 0.55], [-1.60, 1.26, -2.0], [-0.95, 1.20, 0.10], [-1.66, 1.24, -2.0], [54, 48], {
+      r: [6, -1]
+    })
+  });
+  toma(14.59, 15.64, 'con el equipo puesto', 'aula', {
+    figs: [{
+      modelo: de(TB, {
+        aletas: false,
+        botas: true,
+        fino: true,
+        manoR: 'agarra',
+        colores: Object.assign({}, TB.colores, {
+          bota: 0x24262B
+        })
+      }),
+      cara: function () {
+        return {
+          boca: 'sonrisa',
+          cejas: 0.1,
+          parpado: 0
+        };
+      },
+      pose: function (u) {
+        var p = C.parado(u, {
+            p: [-0.55, 0, -1.55],
+            rumbo: 12,
+            ancho: 0.16,
+            suelo: CERO
+          }),
+          x = suave(-0.2, 0.25, u),
+          F,
+          T;
+        p.torax[1] -= 10 * suave(0.1, 0.9, u);
+        p.cabeza[1] += 8;
+        F = C.esqueleto(p);
+        T = F.torax;
+        C.lleva(p, 'R', C.pegado(F, 'cabeza', [-0.105, 1.535, 0.205]), x, {
+          polo: norma(add(mul(T.X, -1), [0, -1.1, 0])),
+          dedos: norma(add(mul(T.X, 0.90), add([0, 0.20, 0], mul(T.Z, 0.20)))),
+          pulgar: norma(add(mul(T.X, -0.2), [0, 1, 0]))
+        });
+        return p;
+      }
+    }],
+    cam: V4([0.45, 1.02, 0.35], [-0.55, 1.26, -1.55], [0.05, 1.34, -0.25], [-0.56, 1.44, -1.55], [52, 48], {
+      r: [-6, 2]
+    })
   });
   // el globo que se encoge al bajar
   (function () {
@@ -885,7 +1254,7 @@
       vol = function (u) {
         return 1 / (1 + prof(u) / 10);
       };
-    toma(15.64, 18.02, 'la presion', 'azul', {
+    cams(15.64, 18.02, 'la presion', 'azul', {
       modelo: de(TB, {
         manoR: 'abierta',
         manoL: 'relajada'
@@ -937,12 +1306,16 @@
           e((azar(s + 1) - 0.5) * 5, -5 + y, (azar(s + 2) - 0.5) * 3, 0.0055, 0, 1, 1, 5, 0.85, 0.97, 1, 0.5);
         }
       },
-      cam: cam4([0.55, -4.50, 2.75], [-0.08, -4.62, 0.2], [0.28, -4.56, 2.70], [-0.06, -4.62, 0.2], 48, {
-        r: [3, -2]
+      cam: V4([0.95, -4.95, 2.95], [-0.02, -4.66, 0.1], [0.45, -4.72, 2.55], [-0.02, -4.60, 0.2], [52, 48], {
+        r: [7, -2]
       })
-    });
+    }, [[16.99, V4([-1.25, -5.25, 2.55], [-0.14, -4.52, 0.2], [-0.95, -5.05, 2.45], [-0.14, -4.54, 0.2], [54, 51], {
+      r: [-8, 2]
+    }), {
+      lado: -50
+    }]]);
   })();
-  toma(18.02, 20.48, 'las senas', 'piscina', {
+  cams(18.02, 20.48, 'las senas', 'piscina', {
     fase: 2.0,
     figs: [{
       modelo: de(TB, {
@@ -975,10 +1348,14 @@
         });
       }
     }],
-    cam: cam4([0.35, -1.95, 3.6], [0.14, -1.98, 0], [0.10, -1.88, 3.25], [0.05, -1.90, 0], 50, {
-      r: [-3, 2]
+    cam: V4([0.55, -2.55, 3.5], [0.14, -2.0, 0], [0.25, -2.25, 2.9], [0.10, -1.92, 0], [54, 50], {
+      r: [-6, 2]
     })
-  });
+  }, [[19.16, V4([0.62, -1.62, 1.20], [-0.42, -1.64, 0.12], [0.42, -1.58, 1.02], [-0.44, -1.62, 0.14], [46, 42], {
+    r: [4, -2]
+  }), {
+    lado: -52
+  }]]);
 
   /* ============================================================
      4 · ETAPA 2: LA PISCINA
@@ -1017,7 +1394,7 @@
       }
     }];
   }
-  toma(20.48, 23.96, 'la piscina', 'piscina', {
+  cams(20.48, 23.96, 'la piscina', 'piscina', {
     fase: 1.4,
     sombraR: 5.5,
     figs: [{
@@ -1057,11 +1434,17 @@
         });
       }
     }],
-    cam: cam4([2.3, -0.55, 6.6], [0, -1.8, -0.6], [0.35, -1.55, 4.1], [0.02, -2.05, -0.6], [58, 52], {
-      r: [9, 0]
+    cam: V4([0.75, -0.22, 2.35], [0.05, -2.35, -0.95], [-0.35, -0.28, 2.05], [0.05, -2.3, -0.95], [74, 70], {
+      r: [-9, 4]
     })
-  });
-  toma(23.96, 26.18, 'cinco sesiones', 'piscina', {
+  }, [[21.50, V4([2.7, -2.70, 3.6], [0, -2.05, -0.6], [1.4, -2.55, 3.3], [0, -2.0, -0.6], [56, 54], {
+    r: [7, 0]
+  }), {}], [22.94, V4([-1.9, -1.55, 0.95], [0.10, -1.85, -1.3], [-1.55, -1.60, 0.55], [0.12, -1.80, -1.4], [50, 46], {
+    r: [-4, 2]
+  }), {
+    lado: -50
+  }]]);
+  cams(23.96, 26.18, 'cinco sesiones', 'piscina', {
     fase: 0.8,
     figs: [{
       modelo: TB,
@@ -1089,12 +1472,16 @@
         return p;
       }
     }],
-    cam: cam4([1.9, -2.3, 3.2], [0.1, -1.78, 0], [0.4, -1.9, 3.7], [0.12, -1.72, 0], 50, {
-      r: [-4, 3]
+    cam: V4([2.3, -2.75, 2.5], [0.1, -1.80, 0], [1.2, -2.45, 3.1], [0.12, -1.74, 0], [56, 52], {
+      r: [-9, 3]
     })
-  });
+  }, [[25.01, V4([1.15, -2.05, 1.85], [-0.34, -1.52, 0.45], [0.70, -1.88, 1.80], [-0.28, -1.50, 0.45], [48, 46], {
+    r: [5, -2]
+  }), {
+    lado: -50
+  }]]);
   // compartir el aire: el segundo regulador va de una mano a la boca del otro
-  toma(26.18, 28.62, 'compartir aire', 'piscina', {
+  cams(26.18, 28.62, 'compartir aire', 'piscina', {
     fase: 2.1,
     figs: [{
       modelo: de(TB, {
@@ -1165,10 +1552,14 @@
         sombra: false
       });
     },
-    cam: cam4([0.30, -1.85, 3.1], [0, -1.86, 0], [0.05, -1.72, 2.45], [0.02, -1.76, 0], 47, {
-      r: [2, -1]
+    cam: V4([0.95, -2.30, 2.9], [0, -1.92, 0], [0.45, -2.0, 2.5], [0, -1.84, 0], [52, 47], {
+      r: [7, -1]
     })
-  });
+  }, [[27.41, V4([-0.30, -1.62, 1.30], [0.10, -1.74, 0.05], [0.0, -1.66, 1.12], [0.14, -1.74, 0.05], [44, 40], {
+    r: [-4, 2]
+  }), {
+    lado: -56
+  }]]);
   // el agua adentro de la mascara, y como se saca
   function aguaMascara(ob, F, h) {
     if (h < 0.03) return;
@@ -1226,8 +1617,8 @@
       obj: function (ob, u, t, F) {
         aguaMascara(ob, F[0], 0.86 * suave(0.35, 1.55, u) + 0.02 * Math.sin(u * 9));
       },
-      cam: cam4([0.45, -1.62, 1.95], [0, -1.70, 0], [0.10, -1.66, 1.30], [0, -1.67, 0], 40, {
-        r: [-3, 2]
+      cam: V4([0.62, -1.80, 1.55], [0, -1.68, 0], [0.16, -1.68, 0.98], [0, -1.655, 0], [46, 42], {
+        r: [-7, 2]
       })
     });
     toma(30.34, 32.08, 'vaciarla', 'piscina', {
@@ -1284,8 +1675,8 @@
           });
         }
       },
-      cam: cam4([-0.55, -1.78, 2.15], [0, -1.62, 0], [-0.35, -1.80, 1.85], [0, -1.60, 0], 42, {
-        r: [2, -2]
+      cam: V4([1.05, -2.10, 1.70], [0, -1.56, 0], [0.70, -1.95, 1.45], [0, -1.52, 0], [50, 46], {
+        r: [7, -2]
       })
     });
   })();
@@ -1293,7 +1684,7 @@
   /* ============================================================
      5 · ETAPA 3: LA FLOTABILIDAD
      ============================================================ */
-  toma(32.08, 35.17, 'control de flotabilidad', 'piscina', {
+  cams(32.08, 35.17, 'control de flotabilidad', 'piscina', {
     fase: 0.9,
     modelo: TB,
     cara: SER,
@@ -1305,11 +1696,15 @@
         resp: 1.6
       });
     },
-    cam: cam4([-2.2, -2.45, 3.0], [0.1, -1.72, 0], [1.6, -1.55, 3.2], [0.05, -1.74, 0], 50, {
-      r: [-6, 2]
+    cam: V4([-2.3, -2.85, 2.2], [0.1, -1.72, 0], [-0.9, -2.70, 2.7], [0.05, -1.72, 0], [58, 54], {
+      r: [-9, 2]
     })
-  });
-  toma(35.17, 39.02, 'quieto', 'piscina', {
+  }, [[33.61, V4([1.75, -1.62, 1.30], [0.32, -1.70, 0.22], [1.30, -1.70, 1.45], [0.28, -1.72, 0.20], [46, 44], {
+    r: [4, -2]
+  }), {
+    lado: -50
+  }]]);
+  cams(35.17, 39.02, 'quieto', 'piscina', {
     fase: 2.3,
     modelo: de(TB, {
       fino: true,
@@ -1335,22 +1730,20 @@
         rumbo: 0
       });
     },
-    cam: function (q, t) {
-      var e = suave(0, 1, q),
-        a = lerp(-34, 26, e) * C.G2R,
-        d = lerp(3.5, 2.75, e);
-      return {
-        p: add([Math.sin(a) * d, lerp(-2.45, -1.35, e), Math.cos(a) * d], C.mano(t, 0.02, 3)),
-        m: [0, lerp(-1.62, -1.46, e), 0.05],
-        fov: 48,
-        rola: lerp(5, -2, e),
-        libre: true,
-        ap: 0.004
-      };
-    }
-  });
+    cam: GI([3.6, -48, -2.85], [2.7, -18, -2.35], [0, -1.66, 0.05], [0, -1.58, 0.05], [54, 50], {
+      r: [-8, 0]
+    })
+  }, [[36.49, GI([1.75, 24, -0.50], [1.55, 52, -0.42], [0, -1.50, 0.05], [0, -1.44, 0.05], [60, 57], {
+    r: [-12, 8]
+  }), {
+    haces: 0
+  }], [37.69, V4([0.42, -1.42, 1.85], [0, -1.24, 0], [0.12, -1.34, 1.45], [0, -1.12, 0], [48, 45], {
+    r: [4, -1]
+  }), {
+    lado: -52
+  }]]);
   // ni subir ni tocar el fondo: uno se va para arriba, el otro cae, y Tor sigue en el medio
-  toma(39.02, 41.61, 'ni subir ni caer', 'piscina', {
+  cams(39.02, 41.61, 'ni subir ni caer', 'piscina', {
     fase: 0.6,
     sombraR: 5,
     figs: [{
@@ -1425,10 +1818,16 @@
         tam: 0.8
       });
     },
-    cam: cam4([0.2, -1.35, 5.3], [0, -1.66, -0.3], [-0.1, -1.75, 4.5], [0, -1.68, -0.3], 56, {
-      r: [2, -1]
+    cam: V4([-0.9, -2.70, 4.4], [0, -1.55, -0.3], [-0.5, -2.45, 3.9], [0, -1.55, -0.3], [60, 56], {
+      r: [-7, 2]
     })
-  });
+  }, [[40.20, V4([2.1, -2.76, 2.35], [0.36, -1.84, -0.25], [1.75, -2.70, 2.55], [0.30, -1.80, -0.2], [60, 56], {
+    r: [6, -2],
+    hits: [1.70],
+    mano: 0.025
+  }), {
+    lado: -50
+  }]]);
 
   /* ============================================================
      6 · EL MAR: CUATRO INMERSIONES
@@ -1438,7 +1837,7 @@
         return [q[0], q[1] - 0.42 * u, q[2]];
       },
       L = [[-0.42, -2.15, 0.10, 70], [0.55, -1.15, -0.20, -60], [-0.62, -3.75, -0.35, 60]];
-    toma(41.61, 44.56, 'por el cabo', 'azul', {
+    cams(41.61, 44.56, 'por el cabo', 'azul', {
       sombraR: 5,
       fase: 0.5,
       figs: [TB, INS, BUD].map(function (m, i) {
@@ -1484,21 +1883,15 @@
           v: 0.05
         });
       },
-      cam: function (q, t, u) {
-        var e = suave(0, 1, q),
-          a = lerp(-26, 24, e) * C.G2R;
-        return {
-          p: add([Math.sin(a) * 5.0, lerp(-4.9, -4.3, e), Math.cos(a) * 5.0], C.mano(t, 0.03, 3)),
-          m: [0, lerp(-1.7, -3.0, e), 0],
-          fov: 56,
-          rola: lerp(-6, 4, e),
-          libre: true,
-          ap: 0.002
-        };
-      }
-    });
+      cam: GI([3.9, -34, -6.1], [3.5, 4, -5.5], [0, -2.0, 0], [0, -2.6, 0], [60, 58], {
+        r: [-12, 4],
+        ap: 0.002
+      })
+    }, [[43.02, GI([1.95, 62, -2.45], [1.75, 34, -2.85], [-0.22, -2.25, 0.05], [-0.22, -2.75, 0.05], [50, 46], {
+      r: [5, -2]
+    }), {}]]);
   })();
-  toma(44.56, 46.78, 'cuatro inmersiones', 'mar', {
+  cams(44.56, 46.78, 'cuatro inmersiones', 'mar', {
     fase: 1.0,
     figs: [{
       modelo: TB,
@@ -1543,10 +1936,14 @@
         v: 0.07
       });
     },
-    cam: cam4([1.7, -4.0, 3.3], [-0.1, -4.75, -0.4], [-1.1, -4.35, 4.1], [0.15, -4.6, 0.2], 56, {
-      r: [6, -4]
+    cam: V4([1.9, -5.75, 2.5], [-0.1, -4.65, -0.4], [0.6, -5.45, 3.1], [0.0, -4.55, 0.2], [60, 56], {
+      r: [11, -3]
     })
-  });
+  }, [[45.60, V4([-1.55, -3.35, 2.1], [-0.1, -4.75, 0.3], [-1.15, -3.75, 2.55], [-0.05, -4.70, 0.7], [56, 52], {
+    r: [-7, 2]
+  }), {
+    lado: -50
+  }]]);
   toma(46.78, 48.46, 'o en un lago', 'lago', {
     fase: 1.7,
     modelo: TB,
@@ -1569,11 +1966,11 @@
         sem: 3
       });
     },
-    cam: cam4([-1.5, -3.5, 3.3], [0.35, -3.05, 0], [-1.0, -3.0, 3.1], [-0.15, -3.05, 0], 54, {
-      r: [-5, 3]
+    cam: V4([-1.9, -3.75, 2.3], [0.35, -3.0, 0], [-1.35, -3.35, 2.2], [-0.15, -3.05, 0], [58, 54], {
+      r: [-9, 3]
     })
   });
-  toma(48.46, 50.63, 'el entorno real', 'mar', {
+  cams(48.46, 50.63, 'el entorno real', 'mar', {
     fase: 2.2,
     figs: [{
       modelo: de(TB, {
@@ -1608,10 +2005,14 @@
         v: 0.06
       });
     },
-    cam: cam4([0.7, -4.75, 3.7], [0.12, -4.68, 0], [0.05, -4.15, 3.3], [0.02, -4.62, 0], 50, {
-      r: [4, -2]
+    cam: V4([1.5, -5.45, 3.1], [0.15, -4.66, 0], [0.9, -5.15, 2.8], [0.10, -4.62, 0], [56, 52], {
+      r: [8, -1]
     })
-  });
+  }, [[49.62, V4([-1.30, -5.55, 1.75], [0.05, -4.52, -0.35], [-1.02, -5.40, 1.62], [0.02, -4.52, -0.35], [58, 54], {
+    r: [-8, 2]
+  }), {
+    lado: -50
+  }]]);
 
   /* ============================================================
      7 · DEL ESCRITORIO A LOS TIBURONES
@@ -1624,7 +2025,7 @@
       parpado: 0.15
     };
   };
-  toma(50.63, 51.78, 'el escritorio', 'aula', {
+  toma(50.63, 51.74, 'el escritorio', 'aula', {
     modelo: de(ALUM, {
       fino: true
     }),
@@ -1634,11 +2035,14 @@
         lee: lerp(10, -10, suave(0, 0.8, u))
       });
     },
-    cam: cam4([1.75, 1.52, -2.75], [1.10, 1.05, 0.15], [1.45, 1.40, -2.25], [1.10, 1.10, 0.15], 46)
+    lado: -56,
+    cam: V4([2.15, 1.05, -2.15], [1.10, 1.08, 0.15], [1.65, 1.22, -1.70], [1.10, 1.12, 0.15], [50, 46], {
+      r: [5, 0]
+    })
   });
-  toma(51.78, 52.66, 'el aula se llena de mar', 'aula', {
+  toma(51.74, 52.66, 'el aula se llena de mar', 'aula', {
     luz: LUZ.aulaAgua,
-    desde: 1.15,
+    desde: 1.11,
     modelo: de(ALUM, {
       fino: true
     }),
@@ -1682,8 +2086,10 @@
         r: 5
       });
     },
-    cam: cam4([1.45, 1.40, -2.25], [1.10, 1.10, 0.15], [1.25, 1.34, -1.95], [1.10, 1.14, 0.15], 46, {
-      r: [0, 5]
+    lado: -56,
+    cam: V4([1.65, 1.22, -1.70], [1.10, 1.12, 0.15], [1.20, 1.30, -1.25], [1.10, 1.16, 0.15], [46, 54], {
+      r: [0, -7],
+      entra: 0
     })
   });
   (function () {
@@ -1699,8 +2105,9 @@
         fase: i * 2
       });
     }
-    toma(52.66, 55.42, 'junto a tiburones', 'azul', {
+    cams(52.66, 55.42, 'junto a tiburones', 'azul', {
       fase: 1.2,
+      filo: 0.4,
       sombraR: 6,
       modelo: TB,
       cara: OJO,
@@ -1727,21 +2134,23 @@
           v: 0.04
         });
       },
-      cam: function (q, t, u) {
-        var e = suave(0, 1, q),
-          a = lerp(-24, 16, e) * C.G2R,
-          d = lerp(4.9, 5.3, e);
-        return {
-          p: add([Math.sin(a) * d, lerp(-8.7, -7.8, e), Math.cos(a) * d], C.mano(t, 0.03, 3)),
-          m: [0, lerp(-7.25, -7.35, e), 0],
-          fov: 55,
-          rola: lerp(-7, 4, e),
-          libre: true,
-          ap: 0.002
-        };
-      }
-    });
-    toma(55.42, 57.91, 'una completa locura', 'azul', {
+      cam: GI([4.6, -36, -9.0], [4.0, -6, -8.5], [0, -7.3, 0], [0, -7.45, 0], [60, 56], {
+        r: [-11, 3],
+        ap: 0.002
+      })
+    }, [[53.66, GI([2.3, 48, -8.35], [2.0, 30, -7.95], [0.0, -7.62, 0.1], [0, -7.60, 0.1], [56, 52], {
+      r: [8, -2],
+      mano: 0.03,
+      ap: 0.003
+    }), {
+      lado: -56
+    }], [54.50, GI([0.9, 10, -3.55], [0.8, 52, -3.9], [0, -7.6, 0], [0, -7.6, 0], [62, 58], {
+      r: [14, -10],
+      ap: 0.001
+    }), {
+      haces: 0
+    }]]);
+    cams(55.42, 57.91, 'una completa locura', 'azul', {
       fase: 2.7,
       sombraR: 5,
       modelo: de(TB, {
@@ -1780,10 +2189,14 @@
           fase: 2
         });
       },
-      cam: cam4([0.35, -7.38, 2.45], [0.05, -7.36, 0], [-0.12, -7.28, 1.85], [-0.02, -7.27, 0], 47, {
-        r: [-3, 2]
+      cam: V4([0.75, -7.85, 2.35], [0.05, -7.38, 0], [0.40, -7.60, 1.95], [0.0, -7.32, 0], [54, 50], {
+        r: [-7, 2]
       })
-    });
+    }, [[56.31, V4([-0.10, -7.22, 1.55], [-0.06, -7.22, 0], [-0.16, -7.20, 1.22], [-0.08, -7.20, 0], [46, 43], {
+      r: [3, -2]
+    }), {
+      lado: -50
+    }]]);
   })();
 
   /* ============================================================
@@ -1837,10 +2250,11 @@
           return k.boca(t, q.cara || null);
         },
         pose: function (u) {
-          var T = a + u;
-          return habla(T, {
-            w: suave(q.g[0], q.g[0] + 0.3, T) * (1 - suave(q.g[1], q.g[1] + 0.3, T))
-          });
+          var T = a + u,
+            p = habla(T, {
+              w: suave(q.g[0], q.g[0] + 0.3, T) * (1 - suave(q.g[1], q.g[1] + 0.3, T))
+            });
+          return C.miraA(p, q.mira, 1);
         }
       }, {
         modelo: de(INS, {
@@ -1857,18 +2271,66 @@
       cam: q.cam
     });
   }
-  pregunta(57.91, 61.72, 'y tu', {
-    g: [58.2, 61.4],
+  // y tu: le señala al que mira y despues pregunta, cada vez mas cerca
+  toma(57.91, 58.67, 'y tu', 'bote', {
+    modelo: de(SECO, {
+      manoR: 'senala'
+    }),
+    cara: function (t) {
+      return k.boca(t, {
+        cejas: 0.35,
+        parpado: 0
+      });
+    },
+    lado: -50,
+    pose: function (u) {
+      var p = C.parado(u, {
+          p: [0, 0, -0.55],
+          rumbo: 0,
+          ancho: 0.17,
+          suelo: CERO
+        }),
+        x = suave(-0.05, 0.22, u),
+        e = x + 0.08 * Math.sin(Math.PI * suave(0.0, 0.42, u));
+      p.torax[1] += 11 * e;
+      p.cabeza[1] -= 11 * e;
+      return C.senalaCamara(p, e, [0.30, 1.42, 1.45], {
+        largo: 0.50
+      });
+    },
+    cam: V4([0.50, 1.20, 1.75], [-0.03, 1.32, -0.55], [0.32, 1.34, 1.35], [-0.03, 1.38, -0.55], [54, 50], {
+      r: [-6, 1]
+    })
+  });
+  pregunta(58.67, 60.43, 'en que lugar', {
+    mira: [0.95, 1.30, 1.45],
+    g: [58.75, 60.35],
     cara: {
       cejas: 0.15
     },
-    cam: cam4([0.62, 1.48, 2.05], [0.06, 1.32, -0.55], [0.30, 1.52, 1.35], [0.02, 1.44, -0.55], 45, {
-      r: [-2, 1]
+    cam: V4([1.35, 1.10, 1.70], [0.04, 1.22, -0.55], [0.85, 1.25, 1.35], [0.02, 1.34, -0.55], [52, 48], {
+      r: [5, 0]
     })
   });
-  pregunta(61.72, 62.82, 'te leo', {
-    g: [61.7, 62.6],
-    cam: cam4([-0.22, 1.56, 1.10], [0.0, 1.52, -0.55], [-0.12, 1.57, 0.85], [0.0, 1.54, -0.55], 42)
+  pregunta(60.43, 61.41, 'tu primera inmersion', {
+    mira: [-0.26, 1.50, 0.85],
+    g: [60.2, 61.3],
+    cara: {
+      cejas: 0.2
+    },
+    cam: V4([-0.34, 1.44, 0.95], [0.0, 1.46, -0.55], [-0.22, 1.48, 0.70], [0.0, 1.50, -0.55], [46, 43], {
+      r: [-3, 1]
+    })
+  });
+  pregunta(61.41, 62.82, 'te leo', {
+    mira: [0.10, 1.54, 0.50],
+    g: [61.5, 62.5],
+    cara: {
+      feliz: true
+    },
+    cam: V4([0.20, 1.50, 0.62], [0.0, 1.60, -0.55], [0.08, 1.56, 0.42], [0.0, 1.64, -0.55], [46, 43], {
+      r: [2, 0]
+    })
   });
 
   /* ---------------- los rotulos y el sonido ---------------- */
@@ -1920,7 +2382,7 @@
       vo: 'Y tú, ¿en qué lugar del mundo harías tu primera inmersión? Te leo en los comentarios.'
     }],
     etapas: [[11.07, 14.06, 1, 'TEORÍA', 60], [20.53, 23.9, 2, 'AGUAS CONFINADAS', 54], [32.13, 35.1, 3, 'FLOTABILIDAD', 58]],
-    rotulos: [[0.05, 1.42, '¿ESTÁS *LOCO*?', 1.3], [1.55, 2.98, 'QUIERES *BUCEAR*', 1.15], [3.08, 4.66, 'EN MAR *ABIERTO*', 1.1], [5.9, 7.5, 'LA *CERTIFICACIÓN*', 1.05], [7.6, 9.28, 'OPEN WATER *DIVER*', 1.0], [9.9, 10.98, '*3* FASES', 1.5], [14.3, 15.6, 'TU *EQUIPO*', 1.35], [16.3, 17.98, 'LA *PRESIÓN*', 1.3], [18.3, 20.44, 'HABLAR CON *SEÑAS*', 1.0], [24.05, 26.12, '*5* SESIONES', 1.4], [27.4, 28.58, 'HABILIDADES *BASE*', 1.0], [29.0, 30.3, '¿*AGUA* EN LA MÁSCARA?', 0.88], [30.4, 32.04, 'MIRA ARRIBA Y *SOPLA*', 0.9], [35.4, 36.96, 'LA PRÁCTICA *CLAVE*', 0.98], [37.05, 38.98, 'QUIETO EN EL *MEDIO*', 0.95], [39.1, 41.56, 'NI *SUBIR* NI CAER', 1.0], [42.8, 44.5, 'YA ESTÁS *LISTO*', 1.15], [45.0, 46.74, '*4* INMERSIONES', 1.25], [46.95, 48.42, 'MAR O *LAGO*', 1.35], [49.3, 50.58, 'EL ENTORNO *REAL*', 1.05], [51.2, 52.62, 'DEL *ESCRITORIO*...', 1.1], [53.6, 55.38, 'A LOS *TIBURONES*', 1.1], [56.3, 57.86, 'UNA *LOCURA*', 1.3], [58.6, 61.66, '¿TU PRIMERA *INMERSIÓN*?', 0.88], [61.78, 62.76, 'TE LEO *ABAJO*', 1.2]],
+    rotulos: [[0.05, 0.84, '¿ESTÁS *LOCO*?', 1.3], [1.62, 2.52, 'QUIERES *BUCEAR*', 1.15], [3.06, 3.62, 'MAR *ABIERTO*', 1.25], [5.95, 7.0, 'LA *CERTIFICACIÓN*', 1.05], [7.95, 9.28, 'OPEN WATER *DIVER*', 1.0], [9.9, 10.98, '*3* FASES', 1.5], [14.2, 15.6, 'TU *EQUIPO*', 1.35], [16.3, 17.98, 'LA *PRESIÓN*', 1.3], [18.3, 20.44, 'HABLAR CON *SEÑAS*', 1.0], [24.05, 26.12, '*5* SESIONES', 1.4], [27.4, 28.58, 'HABILIDADES *BASE*', 1.0], [29.0, 30.3, '¿*AGUA* EN LA MÁSCARA?', 0.88], [30.4, 32.04, 'MIRA ARRIBA Y *SOPLA*', 0.9], [35.4, 36.96, 'LA PRÁCTICA *CLAVE*', 0.98], [37.05, 38.98, 'QUIETO EN EL *MEDIO*', 0.95], [39.1, 41.56, 'NI *SUBIR* NI CAER', 1.0], [42.8, 44.5, 'YA ESTÁS *LISTO*', 1.15], [45.0, 46.74, '*4* INMERSIONES', 1.25], [46.95, 48.42, 'MAR O *LAGO*', 1.35], [49.3, 50.58, 'EL ENTORNO *REAL*', 1.05], [51.2, 52.62, 'DEL *ESCRITORIO*...', 1.1], [53.6, 55.38, 'A LOS *TIBURONES*', 1.1], [56.3, 57.86, 'UNA *LOCURA*', 1.3], [58.9, 61.36, '¿TU PRIMERA *INMERSIÓN*?', 0.88], [61.5, 62.76, 'TE LEO *ABAJO*', 1.2]],
     fichas: [[17.05, 17.98, 'A 10 M, LA MITAD DEL AIRE', 'amarillo'], [54.3, 55.38, 'MÁXIMO 18 M CON ESTE NIVEL', 'amarillo']],
     contadores: [{
       de: 0,
@@ -1968,6 +2430,6 @@
       'inmersión': 'amarillo',
       comentarios: 'amarillo'
     },
-    suena: [['whoosh', 0.10, 0.4], ['ola', 0.0, 0.25], ['agua', 0.72, 0.9], ['ola', 0.74, 0.7], ['whoosh', 1.48, 0.45], ['agua', 1.5, 0.7], ['whoosh', 3.02, 0.36], ['agua', 3.4, 0.3], ['whoosh', 4.71, 0.36], ['ola', 4.8, 0.14], ['pop', 5.3, 0.35], ['whoosh', 7.55, 0.32], ['ola', 7.6, 0.14], ['whoosh', 9.32, 0.36], ['agua', 9.8, 0.35], ['pop', 10.0, 0.35], ['whoosh', 11.02, 0.42], ['whoosh', 14.12, 0.32], ['click', 14.5, 0.35], ['whoosh', 15.64, 0.42], ['agua', 15.9, 0.35], ['pop', 17.05, 0.4], ['whoosh', 18.02, 0.34], ['pop', 18.4, 0.35], ['pop', 19.2, 0.35], ['agua', 19.5, 0.28], ['whoosh', 20.48, 0.42], ['agua', 20.6, 0.5], ['whoosh', 23.96, 0.34], ['pop', 24.05, 0.35], ['agua', 25.0, 0.3], ['whoosh', 26.18, 0.34], ['agua', 27.2, 0.32], ['click', 27.05, 0.35], ['whoosh', 28.62, 0.4], ['agua', 29.0, 0.6], ['whoosh', 30.34, 0.34], ['agua', 30.8, 0.7], ['bien', 31.5, 0.4], ['whoosh', 32.08, 0.42], ['agua', 33.2, 0.3], ['whoosh', 35.17, 0.34], ['agua', 36.0, 0.25], ['ding', 37.05, 0.35], ['whoosh', 39.02, 0.36], ['whoosh', 39.7, 0.4], ['golpe', 40.7, 0.4], ['agua', 40.75, 0.4], ['whoosh', 41.61, 0.42], ['agua', 42.0, 0.4], ['whoosh', 44.56, 0.34], ['pop', 45.0, 0.35], ['agua', 45.4, 0.3], ['whoosh', 46.78, 0.34], ['agua', 47.3, 0.3], ['whoosh', 48.46, 0.34], ['bien', 49.3, 0.35], ['agua', 49.8, 0.28], ['whoosh', 50.63, 0.36], ['agua', 51.74, 0.9], ['whoosh', 51.76, 0.5], ['whoosh', 52.66, 0.42], ['agua', 53.2, 0.3], ['whoosh', 53.9, 0.3], ['whoosh', 55.42, 0.42], ['whoosh', 56.1, 0.4], ['agua', 57.0, 0.28], ['whoosh', 57.91, 0.36], ['ola', 58.0, 0.14], ['whoosh', 61.72, 0.32], ['ola', 61.8, 0.12]]
+    suena: C.suenaCortes(Z.TOMAS, [['whoosh', 0.02, 0.45], ['agua', 0.15, 0.5], ['whoosh', 0.87, 0.4], ['ola', 0.9, 0.3], ['whoosh', 1.59, 0.4], ['agua', 1.60, 0.95], ['ola', 1.62, 0.5], ['whoosh', 2.55, 0.36], ['agua', 2.7, 0.3], ['whoosh', 3.03, 0.4], ['agua', 3.1, 0.3], ['whoosh', 3.64, 0.36], ['pop', 3.80, 0.35], ['whoosh', 4.71, 0.36], ['ola', 4.8, 0.14], ['pop', 5.3, 0.35], ['whoosh', 7.55, 0.32], ['ola', 7.6, 0.14], ['whoosh', 9.32, 0.36], ['agua', 9.8, 0.35], ['pop', 10.0, 0.35], ['whoosh', 11.02, 0.42], ['whoosh', 14.12, 0.32], ['click', 14.5, 0.35], ['whoosh', 15.64, 0.42], ['agua', 15.9, 0.35], ['pop', 17.05, 0.4], ['whoosh', 18.02, 0.34], ['pop', 18.4, 0.35], ['pop', 19.2, 0.35], ['agua', 19.5, 0.28], ['whoosh', 20.48, 0.42], ['agua', 20.6, 0.5], ['whoosh', 23.96, 0.34], ['pop', 24.05, 0.35], ['agua', 25.0, 0.3], ['whoosh', 26.18, 0.34], ['agua', 27.2, 0.32], ['click', 27.05, 0.35], ['whoosh', 28.62, 0.4], ['agua', 29.0, 0.6], ['whoosh', 30.34, 0.34], ['agua', 30.8, 0.7], ['bien', 31.5, 0.4], ['whoosh', 32.08, 0.42], ['agua', 33.2, 0.3], ['whoosh', 35.17, 0.34], ['agua', 36.0, 0.25], ['ding', 37.05, 0.35], ['whoosh', 39.02, 0.36], ['whoosh', 39.7, 0.4], ['golpe', 40.7, 0.4], ['agua', 40.75, 0.4], ['whoosh', 41.61, 0.42], ['agua', 42.0, 0.4], ['whoosh', 44.56, 0.34], ['pop', 45.0, 0.35], ['agua', 45.4, 0.3], ['whoosh', 46.78, 0.34], ['agua', 47.3, 0.3], ['whoosh', 48.46, 0.34], ['bien', 49.3, 0.35], ['agua', 49.8, 0.28], ['whoosh', 50.63, 0.36], ['agua', 51.74, 0.9], ['whoosh', 51.76, 0.5], ['whoosh', 52.66, 0.42], ['agua', 53.2, 0.3], ['whoosh', 53.9, 0.3], ['whoosh', 55.42, 0.42], ['whoosh', 56.1, 0.4], ['agua', 57.0, 0.28], ['whoosh', 57.91, 0.36], ['ola', 58.0, 0.14], ['pop', 58.05, 0.35], ['whoosh', 61.41, 0.3], ['ola', 61.5, 0.12]], 0.22)
   });
 })(window);
