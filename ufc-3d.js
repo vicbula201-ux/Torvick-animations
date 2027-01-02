@@ -1241,11 +1241,11 @@
   }, {
     desde: 1.2,
     luz: Object.assign({}, LUZ.arena, {
-      sol: norma([0.45, 0.84, -0.40]),
-      solK: 1.9,
-      ambK: 0.42,
-      horK: 0.36,
-      dens: 0.022
+      sol: norma([-0.80, 0.52, 0.45]),
+      solK: 2.0,
+      ambK: 0.36,
+      horK: 0.32,
+      dens: 0.016
     })
   });
   (function () {
